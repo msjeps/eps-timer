@@ -230,7 +230,7 @@ L'état de la séance (programme, n° de phase, heure de fin prévue ou temps re
 
 ## 8. Plein écran, ex-« Affichage élèves » (vidéoprojecteur, tablette posée)
 
-> Mise à jour après la phase 2 (24/11/2026, demande de Nathalie) : le bouton s’appelle « Plein écran » avec l’icône quatre coins, et le fond est le même bleu nuit partout ; la couleur de phase reste sur l’étiquette (avec le texte) et sur la barre de progression.
+> Mise à jour après la phase 2 (24/11/2026, demande de Nathalie) : le bouton s’appelle « Plein écran » avec l’icône quatre coins, Le fond de séance garde la couleur de la phase (essai d’un fond unique abandonné le même soir).
 
 - **MVP** : écran « Affichage élèves » plein écran dans l'appli : temps géant (≈ 60-70 % de la hauteur), nom et type de phase (texte + couleur, jamais la couleur seule), cycle/répétition, barre de progression, aucun bouton visible. Un appui long ou un double appui fait réapparaître les commandes.
 - **Étape suivante (gratuite techniquement)** : sur un **même ordinateur** relié au vidéoprojecteur, une 2ᵉ fenêtre « élèves » pilotée depuis la fenêtre « prof » via `BroadcastChannel` : aucune connexion réseau, fonctionne hors ligne.

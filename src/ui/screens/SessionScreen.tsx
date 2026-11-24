@@ -130,18 +130,18 @@ function SessionView({ session }: { session: SessionController }) {
 
   const completed = s.status === 'completed';
   const phase: Phase | null = s.phase;
-  // Fond unique pour toute l'appli : la couleur de la phase n'apparaît que sur l'étiquette et la barre.
-  const phaseColor = phase?.color ?? 'var(--couleur-primaire)';
+  // Le fond prend la couleur de la phase (bleu préparation, orange effort, vert récupération…) : lisible de loin.
+  const background = completed ? 'var(--couleur-fin)' : (phase?.color ?? 'var(--couleur-seance)');
   const kindLabel = phase ? KIND_LABEL[phase.kind] : '';
   const paused = s.status === 'paused';
 
   return (
-    <div className={`seance${bigScreen ? ' grand-ecran' : ''}`} onPointerUp={onPointerUp}>
+    <div className={`seance${bigScreen ? ' grand-ecran' : ''}`} style={{ backgroundColor: background }} onPointerUp={onPointerUp}>
       <div className="seance-haut">
         <div>
           {!completed && phase && (
             <>
-              <div className="badge-phase" style={{ backgroundColor: phaseColor }}>
+              <div className="badge-phase">
                 {paused ? `Pause · ${kindLabel}` : kindLabel}
               </div>
               {phase.label !== kindLabel && <div className="seance-nom-phase">{phase.label}</div>}
@@ -222,7 +222,7 @@ function SessionView({ session }: { session: SessionController }) {
           aria-valuemax={100}
           aria-valuenow={Math.round(s.phaseProgress * 100)}
         >
-          <div key={`${s.runId}-${s.index}`} style={{ transform: `scaleX(${s.phaseProgress})`, transition: paused ? 'none' : undefined, backgroundColor: phaseColor }} />
+          <div key={`${s.runId}-${s.index}`} style={{ transform: `scaleX(${s.phaseProgress})`, transition: paused ? 'none' : undefined }} />
         </div>
       )}
 

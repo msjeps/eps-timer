@@ -17,7 +17,7 @@ Phase 2 terminée et testée. Prochaine étape : phase 3 (éditeurs Tabata, frac
   - Minuteur : heures / minutes / secondes avec steppers − / +, préparation, bips des dernières secondes (0 à 10), répétitions avec repos ; derniers réglages mémorisés.
   - Écran de séance : fond de la couleur de phase + nom du type (jamais la couleur seule), temps restant géant, temps écoulé, cycle, répétition, total restant, phase suivante, barre de progression ; Pause/Reprendre, Suivant, Recommencer la série, Arrêter (confirmé) ; raccourcis clavier (espace, flèche droite) ; plein écran ; son oui/non.
   - Bouton « Plein écran » (icône quatre coins) : plus aucun bouton, temps encore plus grand, plein écran du navigateur si possible ; deux touchers rapprochés (ou Échap) font revenir les commandes.
-  - Fond unique (bleu nuit) pour tous les écrans ; la couleur de la phase n’apparaît que sur l’étiquette et la barre de progression.
+  - Fond de séance aux couleurs de la phase, pour la reconnaître de loin : bleu préparation, orange effort, vert récupération, gris repos, violet transition, bleu-vert récupération finale.
   - Reprise après fermeture brutale : « Reprendre la séance interrompue ? » au lancement.
   - Écran allumé (Wake Lock, réacquis au retour et au toucher), sons PROVISOIRES (bips synthétisés, un seul AudioContext ; vrais réglages en phase 4).
   - React ne redessine l'écran de séance qu'une fois par seconde (tablettes lentes).

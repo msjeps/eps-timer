@@ -118,7 +118,7 @@ await check('minuteur : préparation → effort → fin de séance', async () =>
   assert(page.url().endsWith('#/minuteur'), 'retour au minuteur');
 });
 
-await check('séance : fond unique, pause, suivant, plein écran, arrêt confirmé', async () => {
+await check('séance : fond coloré par phase, pause, suivant, plein écran, arrêt confirmé', async () => {
   await setTimer(30, 5);
   await page.getByRole('button', { name: 'Démarrer' }).click();
   await page.waitForSelector('.seance');
@@ -133,7 +133,8 @@ await check('séance : fond unique, pause, suivant, plein écran, arrêt confirm
   await page.getByRole('button', { name: 'Suivant' }).click();
   assert((await page.locator('.badge-phase').textContent()) === 'Pause · Effort', 'suivant en pause → effort en pause');
   assert((await page.locator('.seance-temps').textContent()) === '00:30', 'durée complète');
-  assert((await bg()) === bgPrepa, `le fond change selon la phase (${bgPrepa} → ${await bg()})`);
+  await page.waitForTimeout(400); // fin du fondu de couleur (0,3 s)
+  assert((await bg()) !== bgPrepa, `le fond ne change pas entre préparation et effort (${bgPrepa})`);
   await page.getByRole('button', { name: 'Reprendre' }).click();
   await page.getByRole('button', { name: 'Plein écran' }).click();
   assert(!(await page.locator('.seance-commandes').isVisible()), 'commandes masquées');
