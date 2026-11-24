@@ -10,7 +10,7 @@ Phase 0 (audit et conception) rédigée : [docs/CONCEPTION.md](docs/CONCEPTION.m
 - Architecture, modèles de données, moteur temporel, plan de développement.
 
 ## En cours
-- Attente des décisions D1 à D5 (voir CONCEPTION.md §11).
+- Attente des décisions D1 à D4 (D5 validée : police système grasse à chiffres fixes pour les chiffres géants) (voir CONCEPTION.md §11).
 
 ## Problèmes connus
 - Charte lue : ../DESIGN-SYSTEM-EPS.md (dossier AndroidStudioProjects). Exception proposée pour la police des chiffres géants (D5).

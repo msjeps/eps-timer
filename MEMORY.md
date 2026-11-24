@@ -2,7 +2,7 @@
 
 Faits à retenir entre les sessions de travail.
 
-- 24/11/2026 : Phase 0 rédigée (docs/CONCEPTION.md). En attente des décisions D1–D5.
+- 24/11/2026 : Phase 0 rédigée (docs/CONCEPTION.md). D5 validée le 24/11 (police système grasse, tabular-nums, chiffres géants seulement ; Courier New ailleurs). D1–D4 en attente.
 - Dépôt de départ vide (README seul).
 - Instructions communes et charte : ~/AndroidStudioProjects/CLAUDE.md, DESIGN-SYSTEM-EPS.md, LECONS-TECHNIQUES.md, .claude/agents/ (sur le Mac). Lues le 24/11/2026.
 - Précédent React + Capacitor 8 sur la flotte : EPSetVIDEO.
