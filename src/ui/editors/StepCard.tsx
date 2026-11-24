@@ -39,12 +39,18 @@ interface StepCardProps<K extends string> {
   onDelete: () => void;
 }
 
+/** Couleur #RRGGBB → rgba transparente (fond teinté de la carte). */
+function tint(hex: string, alpha: number): string {
+  const n = parseInt(hex.slice(1), 16);
+  return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
+}
+
 /** Carte d'édition d'un élément de liste (séquence, atelier, étape). */
 export function StepCard<K extends string>(p: StepCardProps<K>) {
   const [showColors, setShowColors] = useState(false);
   const shownColor = p.color ?? p.autoColor;
   return (
-    <li className="carte-etape" style={{ borderLeftColor: shownColor }}>
+    <li className="carte-etape" style={{ borderColor: shownColor, backgroundColor: tint(shownColor, 0.2) }}>
       <div className="carte-etape-tete">
         <span className="carte-etape-numero">{p.heading}</span>
         <input

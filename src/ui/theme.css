@@ -408,8 +408,8 @@ body.mode-sombre .section h2::before {
   display: grid;
   grid-row-gap: 12px;
   padding: 14px;
-  border: 2px solid var(--couleur-bordure);
-  border-left: 8px solid var(--couleur-secondaire);
+  /* Bordure sur tout le contour et fond teinté, aux couleurs de l'étape (StepCard). */
+  border: 3px solid var(--couleur-secondaire);
   border-radius: 14px;
   background: var(--couleur-champ);
 }
