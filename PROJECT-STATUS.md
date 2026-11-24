@@ -3,18 +3,18 @@
 **Dernière mise à jour : 24/11/2026**
 
 ## État actuel
-Phase 0 (audit et conception) rédigée : [docs/CONCEPTION.md](docs/CONCEPTION.md). En attente de validation de Nathalie avant la phase 1.
+Phase 0 validée le 24/11/2026 ([docs/CONCEPTION.md](docs/CONCEPTION.md)). Prochaine étape : phase 1 (moteur temporel + tests).
 
 ## Terminé
 - Audit du dépôt (vide) et du contexte matériel (flotte Lenovo P22T, Android 10, WebView figée).
 - Architecture, modèles de données, moteur temporel, plan de développement.
 
 ## En cours
-- Attente des décisions D1 à D4 (D5 validée : police système grasse à chiffres fixes pour les chiffres géants) (voir CONCEPTION.md §11).
+- Rien (phase 1 pas encore démarrée).
 
 ## Problèmes connus
 - Charte lue : ../DESIGN-SYSTEM-EPS.md (dossier AndroidStudioProjects). Exception proposée pour la police des chiffres géants (D5).
-- Version exacte de la WebView des tablettes inconnue.
+- Version exacte de la WebView des tablettes inconnue (D1, non bloquant : cible Chrome 83).
 
 ## Dernière étape validée
-Aucune (phase 0 en attente de validation).
+Phase 0 (conception) validée le 24/11/2026.

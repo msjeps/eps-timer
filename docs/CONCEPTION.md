@@ -169,7 +169,7 @@ Le moteur ne fait **jamais** « −1 seconde toutes les secondes ». Il retient 
 | Reprendre | `finPrévue = maintenant + resteMs` : la phase continue, elle ne redémarre pas. |
 | Étape suivante | Passe à la phase suivante ; joue **seulement** le signal de début de la nouvelle phase (pas le signal de fin de l'ancienne, pas ses bips restants). |
 | Recommencer la série | Revient à `groupStart` de la phase en cours (cycle en fractionné, tour en HIIT, série en Tabata). |
-| Modifier la durée (en séance) | Pour la phase en cours : nouveau reste = nouvelle durée − temps déjà écoulé (minimum 0 → fin immédiate). L'écran affiche « Nouveau temps restant : 00:42 » pendant 2 s. |
+| Modifier la durée | **Uniquement avant de lancer la séance** (décision D4). Pendant la séance, aucune durée n'est modifiable : on arrête, on édite, on relance. |
 | Fin | Signal de fin de programme, état `completed`, écran de fin. |
 
 ### Rattrapage après interruption
@@ -190,7 +190,7 @@ L'état de la séance (programme, n° de phase, heure de fin prévue ou temps re
 - React ne redessine le grand chiffre **que lorsqu'il change** (1 fois/s pour un compte à rebours) : essentiel pour les P22T.
 
 ### Plan de tests du moteur (phase 1)
-États et transitions, préparation, effort/récup, fin de séquence, fin de cycle, cycles répétés (A), cycles différents (B), pause/reprise (y compris pause pile sur une échéance), avance manuelle (aucun doublon), recommencer la série, modification de durée (plus courte que l'écoulé, plus longue), fin de programme, rattrapage de plusieurs phases, phases très courtes enchaînées, absence de dérive sur 1 h simulée.
+États et transitions, préparation, effort/récup, fin de séquence, fin de cycle, cycles répétés (A), cycles différents (B), pause/reprise (y compris pause pile sur une échéance), avance manuelle (aucun doublon), recommencer la série, fin de programme, rattrapage de plusieurs phases, phases très courtes enchaînées, absence de dérive sur 1 h simulée.
 
 ---
 
@@ -208,7 +208,7 @@ L'état de la séance (programme, n° de phase, heure de fin prévue ou temps re
 4. **Synthèse vocale** :
    - Sur ordinateur, `speechSynthesis` marche, mais **certaines voix (« Google français ») exigent Internet**. Je filtrerai pour n'utiliser que les voix installées localement.
    - **Dans l'APK Android, la WebView ne propose pas `speechSynthesis`**. Il faut un plugin natif (moteur de synthèse vocale Android), qui dépend de la présence d'une voix française téléchargée sur la tablette : non garanti sur la flotte.
-   - → Solution robuste : **clips audio préenregistrés** pour les phrases fixes (« Préparation », « Trois, deux, un, go ! », « Effort », « Récupération », « Dernière série », « Fin de séance ») livrés avec l'appli ; synthèse vocale seulement pour les noms libres (ateliers), quand elle existe. Voir D2.
+   - → Solution robuste : **clips audio préenregistrés** pour les phrases fixes (« Préparation », « Trois, deux, un, go ! », « Effort », « Récupération », « Dernière série », « Fin de séance ») livrés avec l'appli ; synthèse vocale seulement pour les noms libres (ateliers), quand elle existe. **D2 validée : les clips sont enregistrés avec la voix de Nathalie.**
 
 ### Arrière-plan et veille : ce que je ne promets pas
 - **Écran allumé** : Wake Lock dans le navigateur (Chrome ≥ 84, Edge ; absent des vieilles WebView) et, dans l'APK, maintien natif de l'écran allumé pendant une séance. C'est la vraie protection.
@@ -276,9 +276,9 @@ Un commit par étape significative, docs (README, PROJECT-STATUS, TODO, FIXME) m
 | # | Question | Recommandation |
 |---|---|---|
 | D1 | Version de la WebView des P22T. | Sur une tablette : Paramètres › Applications › (afficher les applis système) › *Android System WebView* › numéro de version. Pas bloquant : je pars sur Chrome 83 en attendant. |
-| D2 | Source des annonces vocales. | **Clips préenregistrés** pour les 6 phrases fixes + synthèse vocale facultative pour les noms d'ateliers. Les clips peuvent être enregistrés avec ta voix (plus parlant pour les élèves) ou générés une fois pour toutes par une voix de synthèse libre de droits. |
-| D3 | Où fabriquer l'APK. | **Ta procédure habituelle** : build sur ton Mac (JDK d'Android Studio), clé `eps-timer.jks` neuve rangée dans 1Password, Release GitHub. Je peux lancer ce build sur ton Mac moi-même le moment venu. GitHub Actions est possible mais obligerait à confier la clé à GitHub, ce que ton workflow évite. |
-| D4 | Modification des durées pendant une séance. | MVP : **phase en cours uniquement** (stepper − / + par 10 s et saisie). Modifier tout le reste du programme en pleine séance complique beaucoup pour un usage rare : on arrête et on édite. |
+| D2 ✅ | Source des annonces vocales. **Validé le 24/11/2026 : clips enregistrés avec la voix de Nathalie.** | **Clips préenregistrés** pour les 6 phrases fixes + synthèse vocale facultative pour les noms d'ateliers. Les clips peuvent être enregistrés avec ta voix (plus parlant pour les élèves) ou générés une fois pour toutes par une voix de synthèse libre de droits. |
+| D3 ✅ | Où fabriquer l'APK. **Validé le 24/11/2026 : procédure habituelle sur le Mac.** | **Ta procédure habituelle** : build sur ton Mac (JDK d'Android Studio), clé `eps-timer.jks` neuve rangée dans 1Password, Release GitHub. Je peux lancer ce build sur ton Mac moi-même le moment venu. GitHub Actions est possible mais obligerait à confier la clé à GitHub, ce que ton workflow évite. |
+| D4 ✅ | Modification des durées pendant une séance. **Validé le 24/11/2026 : modification uniquement avant de lancer la séance** (plus strict que ma recommandation ; la partie « modification pendant la séance » du cahier des charges est retirée). | MVP : **phase en cours uniquement** (stepper − / + par 10 s et saisie). Modifier tout le reste du programme en pleine séance complique beaucoup pour un usage rare : on arrête et on édite. |
 | D5 ✅ | Police des chiffres géants. **Validé le 24/11/2026 : police système en gras, chiffres à largeur fixe, uniquement pour les chiffres géants.** | La charte réserve `Courier New` aux temps. Problème : c'est une police fine à empattements, peu lisible à 15 m, et elle n'existe pas sur Android (remplacée par une autre police à chasse fixe). **Je recommande une exception pour l'écran de séance** : police système sans empattements, en gras, chiffres à largeur fixe (`tabular-nums`), donc aussi stables que Courier. Courier New resterait pour les petits temps (liste des tours). |
 
 Choix pris sans te solliciter (réversibles) : navigation sans bibliothèque, sons synthétisés, ▲▼ au lieu du glisser-déposer, thème sombre par défaut avec mode clair (bascule `body.mode-sombre` de la charte), publication sur `apps.outils-eps.fr/eps-timer/`.

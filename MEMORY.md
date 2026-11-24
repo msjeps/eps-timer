@@ -2,7 +2,7 @@
 
 Faits à retenir entre les sessions de travail.
 
-- 24/11/2026 : Phase 0 rédigée (docs/CONCEPTION.md). D5 validée le 24/11 (police système grasse, tabular-nums, chiffres géants seulement ; Courier New ailleurs). D1–D4 en attente.
+- 24/11/2026 : Phase 0 rédigée (docs/CONCEPTION.md). Phase 0 validée le 24/11. D2 voix = clips enregistrés par Nathalie ; D3 APK = procédure habituelle sur le Mac ; D4 durées modifiables seulement avant la séance ; D5 police système grasse tabular-nums pour les chiffres géants (Courier New ailleurs). D1 (version WebView) toujours inconnue.
 - Dépôt de départ vide (README seul).
 - Instructions communes et charte : ~/AndroidStudioProjects/CLAUDE.md, DESIGN-SYSTEM-EPS.md, LECONS-TECHNIQUES.md, .claude/agents/ (sur le Mac). Lues le 24/11/2026.
 - Précédent React + Capacitor 8 sur la flotte : EPSetVIDEO.
