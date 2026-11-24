@@ -1,0 +1,214 @@
+import { playEventSounds } from '../audio/provisionalSounds';
+import { systemClock, type Clock } from '../engine/clock';
+import type { EngineEvent } from '../engine/events';
+import { SequenceEngine, type PersistedSession } from '../engine/sequenceEngine';
+import type { Timeline } from '../engine/timeline';
+import { KEYS, readJson, remove, writeJson } from '../platform/storage';
+
+/**
+ * Pilote d'une séance : relie le moteur au navigateur.
+ * - fait avancer le moteur (requestAnimationFrame + réveil calé sur la
+ *   prochaine échéance, utile quand l'affichage est ralenti) ;
+ * - joue les sons ;
+ * - sauvegarde la séance en continu pour la reprendre après une fermeture
+ *   brutale (changement de phase, commandes, visibilitychange, 15 s).
+ */
+
+export interface SessionMeta {
+  /** Titre affiché (nom du programme). */
+  title: string;
+  /** Écran où revenir à la fin (ex. « #/minuteur »). */
+  returnTo: string;
+}
+
+interface StoredSession {
+  v: 1;
+  meta: SessionMeta;
+  timeline: Timeline;
+  engine: PersistedSession;
+}
+
+const SAVE_EVERY_MS = 15_000;
+
+export class SessionController {
+  readonly engine: SequenceEngine;
+  readonly meta: SessionMeta;
+  private readonly timeline: Timeline;
+  private raf = 0;
+  private timer: ReturnType<typeof setTimeout> | null = null;
+  private saveTimer: ReturnType<typeof setInterval> | null = null;
+  private disposed = false;
+  private soundEnabled = true;
+  private readonly offEvents: () => void;
+  private readonly onVisibility = () => {
+    this.save();
+    if (document.visibilityState === 'visible') this.pump();
+  };
+  private readonly onPageHide = () => this.save();
+  /** Nombre de phases franchies lors du dernier rattrapage (bandeau d'information). */
+  lastCatchUp = 0;
+
+  constructor(timeline: Timeline, meta: SessionMeta, clock: Clock = systemClock) {
+    this.timeline = timeline;
+    this.meta = meta;
+    this.engine = new SequenceEngine(timeline, clock);
+    this.offEvents = this.engine.onEvents((events) => this.handleEvents(events));
+    document.addEventListener('visibilitychange', this.onVisibility);
+    window.addEventListener('pagehide', this.onPageHide);
+    this.saveTimer = setInterval(() => this.save(), SAVE_EVERY_MS);
+  }
+
+  setSound(enabled: boolean): void {
+    this.soundEnabled = enabled;
+  }
+
+  /** Relance la boucle d'animation (après start, resume, restauration…). */
+  pump(): void {
+    if (this.disposed) return;
+    if (this.raf) cancelAnimationFrame(this.raf);
+    const loop = () => {
+      this.raf = 0;
+      if (this.disposed) return;
+      this.engine.tick();
+      const status = this.engine.getStatus();
+      if (status === 'preparing' || status === 'running') {
+        this.raf = requestAnimationFrame(loop);
+        this.armTimer();
+      }
+    };
+    this.raf = requestAnimationFrame(loop);
+    this.armTimer();
+  }
+
+  /**
+   * Réveil de secours : quand l'onglet est masqué, requestAnimationFrame
+   * s'arrête. Un setTimeout calé sur la prochaine échéance fait avancer le
+   * moteur (sans garantie de précision : les navigateurs le ralentissent).
+   */
+  private armTimer(): void {
+    if (this.timer) clearTimeout(this.timer);
+    this.timer = null;
+    const deadline = this.engine.nextDeadline();
+    if (deadline === null) return;
+    const delay = Math.max(0, deadline - performance.now()) + 5;
+    this.timer = setTimeout(() => {
+      this.timer = null;
+      if (this.disposed) return;
+      this.engine.tick();
+      this.armTimer();
+    }, delay);
+  }
+
+  private handleEvents(events: EngineEvent[]): void {
+    const changedPhase = events.some((e) => e.type === 'phaseStart' || e.type === 'programEnd');
+    const catchUp = events.filter((e) => e.type === 'phaseStart' && e.lateMs > 1000).length;
+    if (catchUp > 0) this.lastCatchUp = catchUp;
+    if (this.soundEnabled) playEventSounds(events);
+    if (changedPhase || events.some((e) => e.type !== 'countdown')) this.save();
+    const status = this.engine.getStatus();
+    if (status === 'preparing' || status === 'running') {
+      if (!this.raf) this.pump();
+    }
+  }
+
+  start(): void {
+    this.engine.start();
+    this.pump();
+  }
+
+  pause(): void {
+    this.engine.pause();
+  }
+
+  resume(): void {
+    this.engine.resume();
+    this.pump();
+  }
+
+  skip(): void {
+    this.engine.skip();
+    this.pump();
+  }
+
+  restartGroup(): void {
+    this.engine.restartGroup();
+    this.pump();
+  }
+
+  /** Arrête et oublie la séance. */
+  stop(): void {
+    this.engine.stop();
+    this.clearSaved();
+  }
+
+  /** Enregistre l'état pour une reprise après fermeture. */
+  save(): void {
+    if (this.disposed) return;
+    const status = this.engine.getStatus();
+    if (status === 'idle' || status === 'completed') {
+      this.clearSaved();
+      return;
+    }
+    const stored: StoredSession = { v: 1, meta: this.meta, timeline: this.timeline, engine: this.engine.serialize() };
+    writeJson(KEYS.session, stored);
+  }
+
+  clearSaved(): void {
+    remove(KEYS.session);
+  }
+
+  dispose(): void {
+    this.disposed = true;
+    if (this.raf) cancelAnimationFrame(this.raf);
+    if (this.timer) clearTimeout(this.timer);
+    if (this.saveTimer) clearInterval(this.saveTimer);
+    this.offEvents();
+    document.removeEventListener('visibilitychange', this.onVisibility);
+    window.removeEventListener('pagehide', this.onPageHide);
+  }
+
+  /** Séance interrompue trouvée au lancement de l'appli (ou null). */
+  static findInterrupted(): StoredSession | null {
+    const stored = readJson<StoredSession>(KEYS.session);
+    if (!stored || stored.v !== 1 || !stored.timeline || !Array.isArray(stored.timeline.phases) || !stored.engine) {
+      return null;
+    }
+    const s = stored.engine.status;
+    return s === 'preparing' || s === 'running' || s === 'paused' ? stored : null;
+  }
+
+  /** Recrée une séance à partir d'une sauvegarde. Renvoie null si elle est inutilisable. */
+  static restore(stored: StoredSession, clock: Clock = systemClock): SessionController | null {
+    const c = new SessionController(stored.timeline, stored.meta, clock);
+    if (!c.engine.restore(stored.engine)) {
+      c.dispose();
+      remove(KEYS.session);
+      return null;
+    }
+    c.engine.tick();
+    c.pump();
+    return c;
+  }
+}
+
+// ------------------------------------------------------------------ séance active (une seule à la fois)
+
+let active: SessionController | null = null;
+const listeners = new Set<() => void>();
+
+export function getActiveSession(): SessionController | null {
+  return active;
+}
+
+export function setActiveSession(next: SessionController | null): void {
+  if (active && active !== next) active.dispose();
+  active = next;
+  for (const l of listeners) l();
+}
+
+export function subscribeActiveSession(l: () => void): () => void {
+  listeners.add(l);
+  return () => listeners.delete(l);
+}
+
+export type { StoredSession };

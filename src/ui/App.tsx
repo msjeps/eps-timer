@@ -1,0 +1,71 @@
+import { useEffect, useState } from 'react';
+import { formatCountdown } from '../engine/format';
+import { KEYS, remove } from '../platform/storage';
+import { installWakeLock } from '../platform/wakeLock';
+import { applyTheme, loadTheme, type Theme } from '../platform/theme';
+import { SessionController, setActiveSession, type StoredSession } from '../session/sessionController';
+import { ConfirmModal } from './components/Modal';
+import { navigate, useRoute } from './router';
+import { HomeScreen } from './screens/HomeScreen';
+import { SessionScreen } from './screens/SessionScreen';
+import { StopwatchScreen } from './screens/StopwatchScreen';
+import { TimerScreen } from './screens/TimerScreen';
+
+export function App() {
+  const route = useRoute();
+  const [theme, setTheme] = useState<Theme>(loadTheme);
+  const [interrupted, setInterrupted] = useState<StoredSession | null>(() => SessionController.findInterrupted());
+
+  useEffect(() => applyTheme(theme), [theme]);
+  useEffect(() => installWakeLock(), []);
+
+  const resumeInterrupted = () => {
+    if (!interrupted) return;
+    const c = SessionController.restore(interrupted);
+    setInterrupted(null);
+    if (c) {
+      setActiveSession(c);
+      navigate('#/seance');
+    }
+  };
+
+  const dropInterrupted = () => {
+    if (!interrupted) return;
+    remove(KEYS.session);
+    setInterrupted(null);
+    navigate('#/');
+  };
+
+  if (interrupted) {
+    const phaseCount = interrupted.timeline.phases.length;
+    const state = interrupted.engine.status === 'paused' ? 'en pause' : 'en cours';
+    return (
+      <div className="page">
+        <ConfirmModal
+          title="Reprendre la séance interrompue ?"
+          confirmLabel="Reprendre"
+          cancelLabel="Abandonner"
+          onConfirm={resumeInterrupted}
+          onCancel={dropInterrupted}
+        >
+          <p>
+            « {interrupted.meta.title} » était {state} (phase {interrupted.engine.index + 1} sur {phaseCount}, il restait{' '}
+            {formatCountdown(interrupted.engine.remainingMs)} dans cette phase).
+            {interrupted.engine.status !== 'paused' && ' Le temps écoulé pendant la fermeture est décompté.'}
+          </p>
+        </ConfirmModal>
+      </div>
+    );
+  }
+
+  switch (route) {
+    case '#/chrono':
+      return <StopwatchScreen />;
+    case '#/minuteur':
+      return <TimerScreen />;
+    case '#/seance':
+      return <SessionScreen />;
+    default:
+      return <HomeScreen theme={theme} onToggleTheme={() => setTheme(theme === 'sombre' ? 'clair' : 'sombre')} />;
+  }
+}

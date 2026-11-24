@@ -1,0 +1,30 @@
+import { useEffect, useState } from 'react';
+
+/** Navigation minimale par l'adresse (#/ecran) : pas de bibliothèque pour ~10 écrans. */
+
+export type Route = '#/' | '#/chrono' | '#/minuteur' | '#/seance';
+
+const ROUTES: Route[] = ['#/', '#/chrono', '#/minuteur', '#/seance'];
+
+export function currentRoute(): Route {
+  const h = window.location.hash || '#/';
+  return (ROUTES as string[]).indexOf(h) >= 0 ? (h as Route) : '#/';
+}
+
+export function navigate(to: string): void {
+  if (window.location.hash !== to) window.location.hash = to;
+  window.scrollTo(0, 0);
+}
+
+export function useRoute(): Route {
+  const [route, setRoute] = useState<Route>(currentRoute);
+  useEffect(() => {
+    const on = () => {
+      setRoute(currentRoute());
+      window.scrollTo(0, 0);
+    };
+    window.addEventListener('hashchange', on);
+    return () => window.removeEventListener('hashchange', on);
+  }, []);
+  return route;
+}

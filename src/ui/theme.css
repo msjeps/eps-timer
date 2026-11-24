@@ -1,0 +1,768 @@
+/*
+ * EPS TIMER — thème.
+ * Charte : ../DESIGN-SYSTEM-EPS.md (AndroidStudioProjects). Contraintes tablettes P22T :
+ * pas de dégradé, pas de halo coloré, pas de `transition: all`, graisses <= 700,
+ * pas de `gap` en flexbox (Chrome 83) : la grille CSS sert aux espacements.
+ */
+
+:root {
+  --couleur-primaire: #1b3572; /* marine outils-eps */
+  --couleur-primaire-fonce: #0e2147;
+  --couleur-secondaire: #e8520a; /* orange outils-eps */
+  --couleur-danger: #fc466b;
+  --couleur-blanc: #ffffff;
+  --couleur-texte: #14213d;
+  --couleur-texte-doux: #4b5563;
+  --couleur-fond: #f4f6f9;
+  --couleur-carte: #ffffff;
+  --couleur-bordure: #e0e0e0;
+  --couleur-champ: #fafafa;
+  --couleur-fin: #1b3572; /* écran « séance terminée » */
+  --ombre-douce: 0 1px 3px rgba(0, 0, 0, 0.12);
+  --ombre-forte: 0 3px 8px rgba(0, 0, 0, 0.18);
+  --rayon: 16px;
+  --police: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  /* Chiffres géants (décision D5) : police système grasse, chiffres à largeur fixe. */
+  --police-chiffres: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  /* Petits temps (liste des tours) : charte. */
+  --police-temps: 'Courier New', monospace;
+}
+
+body.mode-sombre {
+  --couleur-texte: #f3f4f6;
+  --couleur-texte-doux: #c3c9d4;
+  --couleur-fond: #0b1426;
+  --couleur-carte: #15213b;
+  --couleur-bordure: #2c3a58;
+  --couleur-champ: #1d2a47;
+  --ombre-douce: 0 1px 3px rgba(0, 0, 0, 0.5);
+  --ombre-forte: 0 3px 8px rgba(0, 0, 0, 0.6);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+}
+
+body {
+  font-family: var(--police);
+  background: var(--couleur-fond);
+  color: var(--couleur-texte);
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+}
+
+#root {
+  min-height: 100%;
+}
+
+.cache {
+  display: none !important;
+}
+
+.chiffres {
+  font-family: var(--police-chiffres);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+/* ------------------------------------------------------------------ page */
+
+.page {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 16px 16px 24px;
+}
+
+.barre-haut {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-column-gap: 12px;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.barre-haut h1 {
+  margin: 0;
+  font-size: 1.5em;
+  font-weight: 700;
+}
+
+.en-tete {
+  text-align: center;
+  margin: 8px 0 20px;
+}
+
+.en-tete h1 {
+  margin: 0;
+  font-size: 2.2em;
+  font-weight: 700;
+  color: var(--couleur-texte);
+}
+
+.en-tete p {
+  margin: 4px 0 0;
+  opacity: 0.7;
+}
+
+/* ------------------------------------------------------------------ boutons */
+
+.bouton {
+  display: block;
+  padding: 12px 30px;
+  min-height: 52px;
+  border: none;
+  border-radius: 25px;
+  font-family: var(--police);
+  font-size: 1.1em;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease;
+  box-shadow: var(--ombre-douce);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  width: 100%;
+  color: var(--couleur-blanc);
+  background: var(--couleur-primaire);
+}
+
+.bouton:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--ombre-forte);
+}
+
+.bouton:active {
+  transform: translateY(0);
+}
+
+.bouton:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.bouton-primaire {
+  background: var(--couleur-secondaire);
+}
+
+.bouton-secondaire {
+  background: var(--couleur-primaire);
+}
+
+body.mode-sombre .bouton-secondaire {
+  background: #2d4f9e;
+}
+
+.bouton-danger {
+  background: var(--couleur-danger);
+}
+
+.bouton-discret {
+  background: transparent;
+  color: var(--couleur-texte);
+  box-shadow: none;
+  border: 2px solid var(--couleur-bordure);
+}
+
+.bouton-icone {
+  width: 52px;
+  height: 52px;
+  min-height: 52px;
+  padding: 0;
+  border-radius: 14px;
+  font-size: 1.4em;
+  line-height: 1;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.rangee-boutons {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  grid-column-gap: 12px;
+}
+
+/* ------------------------------------------------------------------ accueil */
+
+.grille-modes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-gap: 16px;
+}
+
+.carte-mode {
+  display: block;
+  min-height: 130px;
+  padding: 20px;
+  border: none;
+  border-left: 8px solid var(--couleur-secondaire);
+  border-radius: var(--rayon);
+  background: var(--couleur-carte);
+  color: var(--couleur-texte);
+  box-shadow: var(--ombre-douce);
+  text-align: left;
+  font-family: var(--police);
+  cursor: pointer;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  text-decoration: none;
+}
+
+.carte-mode:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--ombre-forte);
+}
+
+.carte-mode strong {
+  display: block;
+  font-size: 1.45em;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.carte-mode span {
+  display: block;
+  color: var(--couleur-texte-doux);
+  font-size: 1em;
+  line-height: 1.35;
+}
+
+.carte-mode:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+  transform: none;
+}
+
+.carte-mode .bientot {
+  margin-top: 10px;
+  font-size: 0.85em;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.grille-acces {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  grid-gap: 12px;
+  margin-top: 20px;
+}
+
+/* ------------------------------------------------------------------ sections */
+
+.section {
+  background: var(--couleur-carte);
+  border-radius: var(--rayon);
+  padding: 20px;
+  margin-bottom: 20px;
+  box-shadow: var(--ombre-douce);
+  border-left: 5px solid var(--couleur-primaire);
+}
+
+body.mode-sombre .section {
+  border-left-color: #4a6fc4;
+}
+
+.section h2 {
+  display: grid;
+  grid-template-columns: 8px 1fr;
+  grid-column-gap: 10px;
+  align-items: center;
+  margin: 0 0 16px;
+  font-size: 1.25em;
+  font-weight: 700;
+}
+
+.section h2::before {
+  content: '';
+  width: 8px;
+  height: 26px;
+  background: var(--couleur-primaire);
+  border-radius: 4px;
+}
+
+body.mode-sombre .section h2::before {
+  background: #4a6fc4;
+}
+
+.section-effort {
+  border-left-color: var(--couleur-secondaire) !important;
+}
+
+.section-effort h2::before {
+  background: var(--couleur-secondaire) !important;
+}
+
+.champ {
+  display: grid;
+  grid-row-gap: 6px;
+  margin-bottom: 14px;
+}
+
+.champ > label,
+.champ > .etiquette {
+  font-weight: 600;
+}
+
+.aide {
+  color: var(--couleur-texte-doux);
+  font-size: 0.9em;
+}
+
+/* ------------------------------------------------------------------ stepper */
+
+.stepper-nombre {
+  display: grid;
+  grid-template-columns: 52px 1fr 52px;
+  grid-column-gap: 8px;
+  align-items: stretch;
+}
+
+.stepper-nombre input {
+  text-align: center;
+  min-width: 0;
+  font-size: 1.4em;
+  font-family: var(--police-chiffres);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  border: 2px solid var(--couleur-bordure);
+  border-radius: 10px;
+  background: var(--couleur-champ);
+  color: var(--couleur-texte);
+  padding: 8px 4px;
+}
+
+.stepper-btn {
+  width: 52px;
+  min-height: 52px;
+  border: 2px solid var(--couleur-bordure);
+  border-radius: 10px;
+  background: var(--couleur-champ);
+  color: var(--couleur-texte);
+  font-size: 1.5em;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.stepper-btn:hover,
+.stepper-btn:active {
+  background: var(--couleur-primaire);
+  color: var(--couleur-blanc);
+  border-color: var(--couleur-primaire);
+}
+
+.stepper-btn:disabled {
+  opacity: 0.4;
+}
+
+.duree {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-column-gap: 10px;
+}
+
+.duree .unite {
+  text-align: center;
+  font-size: 0.85em;
+  color: var(--couleur-texte-doux);
+  margin-top: 4px;
+}
+
+.resume-duree {
+  margin-top: 6px;
+  font-weight: 600;
+}
+
+/* ------------------------------------------------------------------ modale */
+
+.modale-fond {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: grid;
+  align-items: center;
+  justify-items: center;
+  padding: 16px;
+  z-index: 100;
+}
+
+.modale {
+  width: 100%;
+  max-width: 460px;
+  background: var(--couleur-carte);
+  color: var(--couleur-texte);
+  border-radius: var(--rayon);
+  box-shadow: var(--ombre-forte);
+  padding: 24px;
+}
+
+.modale h2 {
+  margin: 0 0 10px;
+  font-size: 1.35em;
+}
+
+.modale p {
+  margin: 0 0 20px;
+  line-height: 1.4;
+}
+
+/* ------------------------------------------------------------------ pied de page (charte §2) */
+
+.pied-page {
+  display: grid;
+  grid-template-columns: 36px auto;
+  grid-column-gap: 10px;
+  justify-content: center;
+  align-items: center;
+  margin-top: 30px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(128, 128, 128, 0.3);
+}
+
+.pied-page-logo {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+}
+
+.pied-page p {
+  margin: 0;
+  font-size: 0.85em;
+  opacity: 0.7;
+}
+
+/* ------------------------------------------------------------------ chronomètre */
+
+.chrono-ecran {
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 100vh;
+  max-width: 1400px;
+}
+
+.chrono-temps {
+  text-align: center;
+  white-space: nowrap;
+  font-size: min(15vw, 30vh);
+  line-height: 1;
+  margin: 2vh 0;
+  color: var(--couleur-texte);
+}
+
+.chrono-tour-en-cours {
+  text-align: center;
+  font-size: 1.4em;
+  color: var(--couleur-texte-doux);
+  margin-bottom: 16px;
+}
+
+.chrono-resume {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-column-gap: 12px;
+  margin: 16px 0;
+}
+
+.chrono-resume div {
+  background: var(--couleur-carte);
+  border-radius: 12px;
+  padding: 12px;
+  text-align: center;
+  box-shadow: var(--ombre-douce);
+}
+
+.chrono-resume strong {
+  display: block;
+  font-size: 1.8em;
+}
+
+.liste-tours {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-family: var(--police-temps);
+  font-size: 1.25em;
+}
+
+.liste-tours li {
+  display: grid;
+  grid-template-columns: 4em 1fr 1fr;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--couleur-bordure);
+}
+
+.entete-tours {
+  display: grid;
+  grid-template-columns: 4em 1fr 1fr;
+  padding: 6px 12px;
+  font-family: var(--police);
+  font-size: 0.85em;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--couleur-texte-doux);
+}
+
+.liste-tours li.meilleur {
+  font-weight: 700;
+  color: #1e9e5a;
+}
+
+body.mode-sombre .liste-tours li.meilleur {
+  color: #5fd394;
+}
+
+/* ------------------------------------------------------------------ séance */
+
+.seance {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: grid;
+  grid-template-rows: auto 1fr auto auto;
+  color: #ffffff;
+  background: #333;
+  transition: background-color 0.3s ease;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.seance-haut {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  padding: 12px 16px 0;
+}
+
+.badge-phase {
+  justify-self: start;
+  padding: 6px 18px;
+  border: 3px solid #ffffff;
+  border-radius: 12px;
+  font-size: min(5vw, 5vh);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  background: rgba(0, 0, 0, 0.18);
+}
+
+.seance-nom-phase {
+  font-size: min(4.5vw, 4.5vh);
+  font-weight: 600;
+  margin-top: 6px;
+}
+
+.seance-centre {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  min-height: 0;
+  padding: 0 8px;
+}
+
+.seance-temps {
+  font-size: min(30vw, 48vh);
+  line-height: 0.95;
+  color: #ffffff;
+  white-space: nowrap;
+}
+
+.seance-infos {
+  display: grid;
+  grid-auto-flow: column;
+  grid-column-gap: 28px;
+  justify-content: center;
+  font-size: min(4.2vw, 4.2vh);
+  font-weight: 600;
+  margin-top: 1vh;
+  text-align: center;
+}
+
+.seance-infos small {
+  display: block;
+  font-size: 0.6em;
+  font-weight: 600;
+  opacity: 0.85;
+  text-transform: uppercase;
+}
+
+.seance-suivante {
+  margin-top: 1.2vh;
+  font-size: min(3.6vw, 3.6vh);
+  opacity: 0.95;
+}
+
+.barre-progression {
+  height: 18px;
+  margin: 0 16px 10px;
+  background: rgba(0, 0, 0, 0.3);
+  border-radius: 9px;
+  overflow: hidden;
+}
+
+.barre-progression div {
+  height: 100%;
+  width: 100%;
+  background: #ffffff;
+  transform-origin: left center;
+  transition: transform 1s linear;
+}
+
+.seance-commandes {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  grid-column-gap: 10px;
+  padding: 0 16px 16px;
+}
+
+.seance-commandes .bouton {
+  min-height: 64px;
+  padding: 10px 8px;
+  font-size: 1.15em;
+  border: 3px solid rgba(255, 255, 255, 0.9);
+  box-shadow: none;
+}
+
+.seance-commandes .bouton-ghost {
+  background: rgba(0, 0, 0, 0.25);
+}
+
+.seance-outils {
+  display: grid;
+  grid-auto-flow: column;
+  grid-column-gap: 8px;
+}
+
+.seance-outils .bouton {
+  background: rgba(0, 0, 0, 0.25);
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  box-shadow: none;
+  width: auto;
+  min-width: 52px;
+  padding: 0 14px;
+  font-size: 0.95em;
+}
+
+.seance-bandeau {
+  margin: 0 16px 10px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.35);
+  font-weight: 600;
+  text-align: center;
+}
+
+/* Affichage élèves : aucun bouton, temps encore plus grand. */
+.seance.eleves .seance-commandes,
+.seance.eleves .seance-outils {
+  display: none;
+}
+
+.seance.eleves .seance-temps {
+  font-size: min(33vw, 56vh);
+}
+
+.seance-aide-eleves {
+  position: absolute;
+  bottom: 34px;
+  right: 12px;
+  font-size: 0.8em;
+  opacity: 0.6;
+}
+
+.seance-fin {
+  text-align: center;
+}
+
+.seance-fin h2 {
+  font-size: min(10vw, 12vh);
+  margin: 0 0 3vh;
+}
+
+.seance-fin .rangee-boutons {
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+/* Portrait : commandes sur deux lignes. */
+@media (orientation: portrait) {
+  .seance-commandes {
+    grid-template-columns: 1fr 1fr 1fr;
+    grid-row-gap: 10px;
+  }
+  .seance-commandes .commande-principale {
+    grid-column: 1 / 4;
+  }
+  .seance-temps {
+    font-size: min(32vw, 40vh);
+  }
+  .seance.eleves .seance-temps {
+    font-size: min(34vw, 50vh);
+  }
+  .seance-infos {
+    grid-auto-flow: row;
+    grid-row-gap: 8px;
+  }
+}
+
+@media (max-width: 760px) {
+  .seance-haut {
+    grid-template-columns: 1fr;
+    grid-row-gap: 10px;
+  }
+  .seance-outils {
+    grid-auto-columns: 1fr;
+  }
+  .seance-outils .bouton {
+    width: 100%;
+    min-width: 0;
+    padding: 0 6px;
+    font-size: 0.75em;
+    letter-spacing: 0;
+  }
+  .seance-commandes .bouton {
+    font-size: 0.95em;
+  }
+}
+
+@media (max-width: 560px) {
+  .rangee-boutons {
+    grid-auto-flow: row;
+    grid-row-gap: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .barre-progression div,
+  .bouton,
+  .carte-mode,
+  .seance {
+    transition: none;
+  }
+}
+
+/* Flèches natives des champs numériques masquées : le stepper les remplace (charte §6). */
+.stepper-nombre input::-webkit-outer-spin-button,
+.stepper-nombre input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.stepper-nombre input[type='number'] {
+  -moz-appearance: textfield;
+}

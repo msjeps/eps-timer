@@ -23,6 +23,8 @@ export interface StopwatchSnapshot {
   elapsedMs: number;
   /** Temps du tour en cours (depuis le dernier LAP). */
   currentLapMs: number;
+  /** Temps total au départ du tour en cours. */
+  currentLapStartMs: number;
   laps: readonly Lap[];
   lastLap: Lap | null;
   bestLap: Lap | null;
@@ -138,6 +140,7 @@ export class Stopwatch {
       status: this.status,
       elapsedMs: elapsed,
       currentLapMs: elapsed - lapBase,
+      currentLapStartMs: lapBase,
       laps: this.laps,
       lastLap: last,
       bestLap: best,
