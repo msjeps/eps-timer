@@ -11,6 +11,7 @@
 - [ ] Phase 4 : sons, voix (clips à enregistrer par Nathalie : liste des phrases et format à lui fournir), profils, réglages, compensation Bluetooth.
 - [ ] Phase 5 : mes programmes, bibliothèque, export/import JSON.
 - [ ] Phase 6 : PWA hors ligne, mises à jour.
+- [ ] **Avant la phase 7 : passer le Mac de Node 25 (non LTS) à Node 24 LTS** avant toute construction d'APK (demandé par Nathalie le 24/11/2026).
 - [ ] Phase 7 : APK Capacitor, écran allumé, cycle de vie.
 - [ ] Phase 8 : recette, version stable.
 
