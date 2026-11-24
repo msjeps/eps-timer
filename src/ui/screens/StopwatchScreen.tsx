@@ -3,6 +3,7 @@ import { systemClock } from '../../engine/clock';
 import { formatStopwatch } from '../../engine/format';
 import { Stopwatch } from '../../engine/stopwatch';
 import { fullscreenSupported, toggleFullscreen } from '../../platform/fullscreen';
+import { FullscreenIcon } from '../components/FullscreenIcon';
 import { ConfirmModal } from '../components/Modal';
 import { TopBar } from '../components/TopBar';
 
@@ -55,7 +56,7 @@ export function StopwatchScreen() {
         right={
           fullscreenSupported() ? (
             <button type="button" className="bouton bouton-discret bouton-icone" aria-label="Plein écran" onClick={() => void toggleFullscreen()}>
-              {'⛶'}
+              <FullscreenIcon />
             </button>
           ) : null
         }

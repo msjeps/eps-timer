@@ -3,6 +3,7 @@ import { unlockAudio } from '../../audio/beeper';
 import { formatCountdown, formatElapsed } from '../../engine/format';
 import type { Phase, PhaseKind } from '../../engine/timeline';
 import { fullscreenSupported, isFullscreen, onFullscreenChange, toggleFullscreen } from '../../platform/fullscreen';
+import { FullscreenIcon } from '../components/FullscreenIcon';
 import { KEYS, readJson, writeJson } from '../../platform/storage';
 import { getActiveSession, setActiveSession, subscribeActiveSession, type SessionController } from '../../session/sessionController';
 import { ConfirmModal } from '../components/Modal';
@@ -32,14 +33,26 @@ export function SessionScreen() {
 
 function SessionView({ session }: { session: SessionController }) {
   const s = useEngineView(session.engine);
-  const [students, setStudents] = useState(false);
+  // Plein écran : plus aucun bouton, temps encore plus grand (vidéoprojecteur, tablette posée).
+  const [bigScreen, setBigScreen] = useState(false);
   const [confirmStop, setConfirmStop] = useState(false);
-  const [fullscreen, setFullscreen] = useState(isFullscreen());
   const [soundOn, setSoundOn] = useState(() => readJson<boolean>(KEYS.soundOn) !== false);
   const [banner, setBanner] = useState<string | null>(null);
   const lastTap = useRef(0);
 
-  useEffect(() => onFullscreenChange(() => setFullscreen(isFullscreen())), []);
+  // Si le navigateur quitte le plein écran (bouton retour, Échap), les commandes reviennent.
+  useEffect(() => onFullscreenChange(() => {
+    if (!isFullscreen()) setBigScreen(false);
+  }), []);
+
+  const enterBigScreen = () => {
+    setBigScreen(true);
+    if (fullscreenSupported() && !isFullscreen()) void toggleFullscreen();
+  };
+  const exitBigScreen = () => {
+    setBigScreen(false);
+    if (isFullscreen()) void toggleFullscreen();
+  };
   useEffect(() => {
     session.setSound(soundOn);
     writeJson(KEYS.soundOn, soundOn);
@@ -85,9 +98,9 @@ function SessionView({ session }: { session: SessionController }) {
     navigate(session.meta.returnTo);
   };
 
-  // Raccourcis clavier : espace = pause/reprise, flèche droite = suivant, Échap = quitter l'affichage élèves.
-  const keyRef = useRef({ togglePause, skip });
-  keyRef.current = { togglePause, skip };
+  // Raccourcis clavier : espace = pause/reprise, flèche droite = suivant, Échap = quitter le plein écran.
+  const keyRef = useRef({ togglePause, skip, exitBigScreen });
+  keyRef.current = { togglePause, skip, exitBigScreen };
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.code === 'Space') {
@@ -96,19 +109,19 @@ function SessionView({ session }: { session: SessionController }) {
       } else if (e.key === 'ArrowRight') {
         keyRef.current.skip();
       } else if (e.key === 'Escape') {
-        setStudents(false);
+        keyRef.current.exitBigScreen();
       }
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
   }, []);
 
-  // Affichage élèves : deux touchers rapprochés n'importe où font revenir les commandes.
+  // Plein écran : deux touchers rapprochés n'importe où font revenir les commandes.
   const onPointerUp = () => {
-    if (!students) return;
+    if (!bigScreen) return;
     const now = Date.now();
     if (now - lastTap.current < 450) {
-      setStudents(false);
+      exitBigScreen();
       lastTap.current = 0;
     } else {
       lastTap.current = now;
@@ -117,17 +130,20 @@ function SessionView({ session }: { session: SessionController }) {
 
   const completed = s.status === 'completed';
   const phase: Phase | null = s.phase;
-  const background = completed ? 'var(--couleur-fin)' : (phase?.color ?? '#333');
+  // Fond unique pour toute l'appli : la couleur de la phase n'apparaît que sur l'étiquette et la barre.
+  const phaseColor = phase?.color ?? 'var(--couleur-primaire)';
   const kindLabel = phase ? KIND_LABEL[phase.kind] : '';
   const paused = s.status === 'paused';
 
   return (
-    <div className={`seance${students ? ' eleves' : ''}`} style={{ backgroundColor: background }} onPointerUp={onPointerUp}>
+    <div className={`seance${bigScreen ? ' grand-ecran' : ''}`} onPointerUp={onPointerUp}>
       <div className="seance-haut">
         <div>
           {!completed && phase && (
             <>
-              <div className="badge-phase">{paused ? `Pause · ${kindLabel}` : kindLabel}</div>
+              <div className="badge-phase" style={{ backgroundColor: phaseColor }}>
+                {paused ? `Pause · ${kindLabel}` : kindLabel}
+              </div>
               {phase.label !== kindLabel && <div className="seance-nom-phase">{phase.label}</div>}
             </>
           )}
@@ -137,13 +153,9 @@ function SessionView({ session }: { session: SessionController }) {
           <button type="button" className="bouton" onClick={() => setSoundOn(!soundOn)} aria-pressed={soundOn}>
             {soundOn ? 'Son : oui' : 'Son : non'}
           </button>
-          {fullscreenSupported() && (
-            <button type="button" className="bouton" onClick={() => void toggleFullscreen()}>
-              {fullscreen ? 'Quitter plein écran' : 'Plein écran'}
-            </button>
-          )}
-          <button type="button" className="bouton" onClick={() => setStudents(true)}>
-            Affichage élèves
+          <button type="button" className="bouton bouton-avec-icone" onClick={enterBigScreen}>
+            <FullscreenIcon />
+            <span>Plein écran</span>
           </button>
         </div>
       </div>
@@ -210,7 +222,7 @@ function SessionView({ session }: { session: SessionController }) {
           aria-valuemax={100}
           aria-valuenow={Math.round(s.phaseProgress * 100)}
         >
-          <div key={`${s.runId}-${s.index}`} style={{ transform: `scaleX(${s.phaseProgress})`, transition: paused ? 'none' : undefined }} />
+          <div key={`${s.runId}-${s.index}`} style={{ transform: `scaleX(${s.phaseProgress})`, transition: paused ? 'none' : undefined, backgroundColor: phaseColor }} />
         </div>
       )}
 
@@ -231,7 +243,7 @@ function SessionView({ session }: { session: SessionController }) {
         </div>
       )}
 
-      {students && <div className="seance-aide-eleves">Toucher deux fois l’écran pour afficher les commandes</div>}
+      {bigScreen && <div className="seance-aide-grand-ecran">Toucher deux fois l’écran pour afficher les commandes</div>}
 
       {confirmStop && (
         <ConfirmModal

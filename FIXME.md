@@ -11,4 +11,4 @@ Aucun bug connu (phase 1 : 64 tests verts).
 - Couche audio (phase 4) : ignorer les événements dont `lateMs` dépasse ~300 ms (voir docs/MOTEUR.md §5).
 - Sons de la phase 2 PROVISOIRES (`src/audio/provisionalSounds.ts`) : à remplacer par la bibliothèque et les réglages de la phase 4.
 - Wake Lock absent avant Chrome 84 : si la WebView des tablettes est plus ancienne, la PWA ne peut pas empêcher la veille (l'APK le fera par `FLAG_KEEP_SCREEN_ON`).
-- Affichage élèves : le retour des commandes par double toucher est testé à la souris dans Chromium, pas encore au doigt sur tablette.
+- Plein écran : le retour des commandes par double toucher est testé à la souris dans Chromium, pas encore au doigt sur tablette.

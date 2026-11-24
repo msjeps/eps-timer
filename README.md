@@ -11,7 +11,7 @@ Le développement se fait en local (dépôt git sur le Mac). Ce dépôt GitHub s
 - 6 modes : Chronomètre (tours), Minuteur, Tabata, Fractionné personnalisé (cycle répété ou cycles différents), HIIT / circuit, Enchaînement libre d'ateliers.
 - Moteur temporel indépendant de l'interface, sans dérive (horloge monotone, échéances absolues).
 - Sons générés localement (Web Audio), annonces vocales, profils Gymnase / Extérieur / Silencieux.
-- Affichage élèves plein écran (vidéoprojecteur, tablette posée).
+- Mode « Plein écran » sans boutons (vidéoprojecteur, tablette posée).
 - Bibliothèque de programmes (athlétisme, Laser Run, Tabata, HIIT, musculation), sauvegarde locale, export/import JSON.
 
 ## Technologies

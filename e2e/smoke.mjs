@@ -118,10 +118,12 @@ await check('minuteur : préparation → effort → fin de séance', async () =>
   assert(page.url().endsWith('#/minuteur'), 'retour au minuteur');
 });
 
-await check('séance : pause, suivant, affichage élèves, arrêt confirmé', async () => {
+await check('séance : fond unique, pause, suivant, plein écran, arrêt confirmé', async () => {
   await setTimer(30, 5);
   await page.getByRole('button', { name: 'Démarrer' }).click();
   await page.waitForSelector('.seance');
+  const bg = () => page.locator('.seance').evaluate((el) => getComputedStyle(el).backgroundColor);
+  const bgPrepa = await bg();
   await page.getByRole('button', { name: 'Pause' }).click();
   const t1 = await page.locator('.seance-temps').textContent();
   await page.waitForTimeout(1300);
@@ -131,10 +133,11 @@ await check('séance : pause, suivant, affichage élèves, arrêt confirmé', as
   await page.getByRole('button', { name: 'Suivant' }).click();
   assert((await page.locator('.badge-phase').textContent()) === 'Pause · Effort', 'suivant en pause → effort en pause');
   assert((await page.locator('.seance-temps').textContent()) === '00:30', 'durée complète');
+  assert((await bg()) === bgPrepa, `le fond change selon la phase (${bgPrepa} → ${await bg()})`);
   await page.getByRole('button', { name: 'Reprendre' }).click();
-  await page.getByRole('button', { name: 'Affichage élèves' }).click();
+  await page.getByRole('button', { name: 'Plein écran' }).click();
   assert(!(await page.locator('.seance-commandes').isVisible()), 'commandes masquées');
-  await page.screenshot({ path: `${SHOTS}/seance-eleves.png` });
+  await page.screenshot({ path: `${SHOTS}/seance-plein-ecran.png` });
   await page.mouse.click(600, 400);
   await page.mouse.click(600, 400);
   assert(await page.locator('.seance-commandes').isVisible(), 'commandes revenues après double toucher');
@@ -179,8 +182,13 @@ await check('tablette Lenovo en paysage (1920×1200) et smartphone en portrait',
   await q.getByRole('button', { name: 'Démarrer' }).click();
   await q.waitForSelector('.seance');
   await q.screenshot({ path: `${SHOTS}/smartphone-portrait.png` });
-  const overflow = await q.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
-  assert(!overflow, 'défilement horizontal sur smartphone');
+  // La séance est en position fixe : on vérifie que chaque élément tient dans la largeur.
+  const outside = await q.evaluate(() =>
+    Array.from(document.querySelectorAll('.seance *'))
+      .filter((el) => el.getBoundingClientRect().right > window.innerWidth + 1)
+      .map((el) => el.className || el.tagName),
+  );
+  assert(outside.length === 0, `éléments coupés sur smartphone : ${outside.join(', ')}`);
   await phone.close();
 });
 

@@ -17,7 +17,8 @@
   --couleur-carte: #ffffff;
   --couleur-bordure: #e0e0e0;
   --couleur-champ: #fafafa;
-  --couleur-fin: #1b3572; /* écran « séance terminée » */
+  /* Fond unique des écrans de séance (identique au fond sombre de l'appli). */
+  --couleur-seance: #0b1426;
   --ombre-douce: 0 1px 3px rgba(0, 0, 0, 0.12);
   --ombre-forte: 0 3px 8px rgba(0, 0, 0, 0.18);
   --rayon: 16px;
@@ -535,8 +536,7 @@ body.mode-sombre .liste-tours li.meilleur {
   display: grid;
   grid-template-rows: auto 1fr auto auto;
   color: #ffffff;
-  background: #333;
-  transition: background-color 0.3s ease;
+  background: var(--couleur-seance);
   overflow: hidden;
   user-select: none;
   -webkit-user-select: none;
@@ -610,7 +610,7 @@ body.mode-sombre .liste-tours li.meilleur {
 .barre-progression {
   height: 18px;
   margin: 0 16px 10px;
-  background: rgba(0, 0, 0, 0.3);
+  background: rgba(255, 255, 255, 0.15);
   border-radius: 9px;
   overflow: hidden;
 }
@@ -626,20 +626,25 @@ body.mode-sombre .liste-tours li.meilleur {
 .seance-commandes {
   display: grid;
   grid-template-columns: 2fr 1fr 1fr 1fr;
-  grid-column-gap: 10px;
+  grid-column-gap: 14px;
   padding: 0 16px 16px;
 }
 
+/* Gros boutons, utilisables au doigt sans viser (tablette posée, prof en mouvement). */
 .seance-commandes .bouton {
-  min-height: 64px;
+  min-height: max(88px, 11vh);
   padding: 10px 8px;
-  font-size: 1.15em;
+  border-radius: 22px;
+  font-size: max(1.25em, min(3vw, 3.4vh));
   border: 3px solid rgba(255, 255, 255, 0.9);
   box-shadow: none;
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: break-word;
 }
 
 .seance-commandes .bouton-ghost {
-  background: rgba(0, 0, 0, 0.25);
+  background: rgba(255, 255, 255, 0.08);
 }
 
 .seance-outils {
@@ -649,35 +654,48 @@ body.mode-sombre .liste-tours li.meilleur {
 }
 
 .seance-outils .bouton {
-  background: rgba(0, 0, 0, 0.25);
+  background: rgba(255, 255, 255, 0.08);
   border: 2px solid rgba(255, 255, 255, 0.85);
   box-shadow: none;
   width: auto;
-  min-width: 52px;
-  padding: 0 14px;
-  font-size: 0.95em;
+  min-width: 64px;
+  min-height: max(64px, 7vh);
+  padding: 0 20px;
+  font-size: max(1em, min(1.8vw, 2.2vh));
+}
+
+.bouton-avec-icone {
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-column-gap: 10px;
+  align-items: center;
+  justify-content: center;
+}
+
+.icone-plein-ecran {
+  display: block;
 }
 
 .seance-bandeau {
   margin: 0 16px 10px;
   padding: 8px 12px;
   border-radius: 10px;
-  background: rgba(0, 0, 0, 0.35);
+  background: rgba(255, 255, 255, 0.12);
   font-weight: 600;
   text-align: center;
 }
 
-/* Affichage élèves : aucun bouton, temps encore plus grand. */
-.seance.eleves .seance-commandes,
-.seance.eleves .seance-outils {
+/* Plein écran : aucun bouton, temps encore plus grand. */
+.seance.grand-ecran .seance-commandes,
+.seance.grand-ecran .seance-outils {
   display: none;
 }
 
-.seance.eleves .seance-temps {
+.seance.grand-ecran .seance-temps {
   font-size: min(33vw, 56vh);
 }
 
-.seance-aide-eleves {
+.seance-aide-grand-ecran {
   position: absolute;
   bottom: 34px;
   right: 12px;
@@ -702,7 +720,7 @@ body.mode-sombre .liste-tours li.meilleur {
 /* Portrait : commandes sur deux lignes. */
 @media (orientation: portrait) {
   .seance-commandes {
-    grid-template-columns: 1fr 1fr 1fr;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     grid-row-gap: 10px;
   }
   .seance-commandes .commande-principale {
@@ -711,7 +729,7 @@ body.mode-sombre .liste-tours li.meilleur {
   .seance-temps {
     font-size: min(32vw, 40vh);
   }
-  .seance.eleves .seance-temps {
+  .seance.grand-ecran .seance-temps {
     font-size: min(34vw, 50vh);
   }
   .seance-infos {
@@ -726,7 +744,7 @@ body.mode-sombre .liste-tours li.meilleur {
     grid-row-gap: 10px;
   }
   .seance-outils {
-    grid-auto-columns: 1fr;
+    grid-auto-columns: minmax(0, 1fr);
   }
   .seance-outils .bouton {
     width: 100%;
@@ -735,8 +753,25 @@ body.mode-sombre .liste-tours li.meilleur {
     font-size: 0.75em;
     letter-spacing: 0;
   }
+  .seance-commandes {
+    grid-column-gap: 10px;
+    padding: 0 12px 12px;
+  }
   .seance-commandes .bouton {
-    font-size: 0.95em;
+    min-height: 76px;
+    padding: 8px 4px;
+    font-size: 1em;
+    letter-spacing: 0;
+  }
+  .seance-commandes .bouton:not(.commande-principale) {
+    font-size: 0.85em;
+  }
+}
+
+@media (max-width: 420px) {
+  .seance-commandes .bouton:not(.commande-principale) {
+    font-size: 0.74em;
+    padding: 8px 2px;
   }
 }
 
@@ -750,8 +785,7 @@ body.mode-sombre .liste-tours li.meilleur {
 @media (prefers-reduced-motion: reduce) {
   .barre-progression div,
   .bouton,
-  .carte-mode,
-  .seance {
+  .carte-mode {
     transition: none;
   }
 }
