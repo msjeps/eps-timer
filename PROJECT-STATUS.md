@@ -5,6 +5,9 @@
 ## État actuel
 Phase 0 validée le 24/11/2026 ([docs/CONCEPTION.md](docs/CONCEPTION.md)). Prochaine étape : phase 1 (moteur temporel + tests).
 
+## Organisation
+- Dépôt git local : `~/AndroidStudioProjects/EPS TIMER` (Mac). Pas de push GitHub avant que le projet soit bien avancé.
+
 ## Terminé
 - Audit du dépôt (vide) et du contexte matériel (flotte Lenovo P22T, Android 10, WebView figée).
 - Architecture, modèles de données, moteur temporel, plan de développement.

@@ -4,6 +4,9 @@ Application de chronométrage sportif pour l'Éducation Physique et Sportive : r
 
 > **Statut : Phase 0 (conception) terminée, en attente de validation.** Aucun code applicatif n'est encore écrit. Voir [docs/CONCEPTION.md](docs/CONCEPTION.md).
 
+## Développement
+Le développement se fait en local (dépôt git sur le Mac). Ce dépôt GitHub sera mis à jour quand le projet sera bien avancé.
+
 ## Fonctionnalités prévues
 - 6 modes : Chronomètre (tours), Minuteur, Tabata, Fractionné personnalisé (cycle répété ou cycles différents), HIIT / circuit, Enchaînement libre d'ateliers.
 - Moteur temporel indépendant de l'interface, sans dérive (horloge monotone, échéances absolues).

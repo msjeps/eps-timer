@@ -9,3 +9,4 @@ Faits à retenir entre les sessions de travail.
 - CLAUDE.md de l'app : non versionné (convention), gardé dans le dossier local EPS TIMER.
 - Flotte cible : 15 Lenovo TB-X606F (P22T), Android 10, WebView figée (détails : Outils-eps/outils-eps-v2/memory/hardware_limitations.md sur le Mac).
 - APK des autres applis distribués via GitHub Releases (`releases/latest/download/…apk`).
+- 24/11/2026 : règle Git — travail et commits en local dans ~/AndroidStudioProjects/EPS TIMER ; pas de push GitHub avant que le projet soit bien avancé (décision de Nathalie).
