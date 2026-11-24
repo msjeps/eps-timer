@@ -10,3 +10,4 @@ Faits à retenir entre les sessions de travail.
 - Flotte cible : 15 Lenovo TB-X606F (P22T), Android 10, WebView figée (détails : Outils-eps/outils-eps-v2/memory/hardware_limitations.md sur le Mac).
 - APK des autres applis distribués via GitHub Releases (`releases/latest/download/…apk`).
 - 24/11/2026 : règle Git — travail et commits en local dans ~/AndroidStudioProjects/EPS TIMER ; pas de push GitHub avant que le projet soit bien avancé (décision de Nathalie).
+- 24/11/2026 : Phase 1 terminée (moteur src/engine, compilateurs src/programs, 64 tests verts). Versions : React 19.3, TS 5.9.3, Vite 7.3.8, Vitest 4.1.12 (Vite 8 / TS 7 écartés : trop récents). Passage manuel absorbé si la phase vient de changer (< 500 ms).

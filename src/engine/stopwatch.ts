@@ -1,0 +1,146 @@
+import type { Clock } from './clock';
+
+/**
+ * Chronomètre (mode 1) avec temps intermédiaires.
+ *
+ * Même principe que le moteur de séance : on mémorise l'instant de départ sur
+ * l'horloge monotone et le temps écoulé est recalculé à chaque lecture.
+ */
+
+export type StopwatchStatus = 'idle' | 'running' | 'paused';
+
+export interface Lap {
+  /** Numéro du tour, à partir de 1. */
+  number: number;
+  /** Durée de ce tour seul. */
+  lapMs: number;
+  /** Temps total au moment du tour. */
+  totalMs: number;
+}
+
+export interface StopwatchSnapshot {
+  status: StopwatchStatus;
+  elapsedMs: number;
+  /** Temps du tour en cours (depuis le dernier LAP). */
+  currentLapMs: number;
+  laps: readonly Lap[];
+  lastLap: Lap | null;
+  bestLap: Lap | null;
+}
+
+type Listener = () => void;
+
+export class Stopwatch {
+  private readonly clock: Clock;
+  private status: StopwatchStatus = 'idle';
+  /** Temps accumulé avant le dernier démarrage / reprise. */
+  private accumulatedMs = 0;
+  private startedAt = 0;
+  private laps: Lap[] = [];
+  /** Temps auquel la liste des tours a été effacée (base du tour suivant). */
+  private lapOffsetMs = 0;
+  private listeners = new Set<Listener>();
+  private snapshot: StopwatchSnapshot;
+
+  constructor(clock: Clock) {
+    this.clock = clock;
+    this.snapshot = this.compute();
+  }
+
+  subscribe = (listener: Listener): (() => void) => {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
+  };
+
+  getSnapshot = (): StopwatchSnapshot => this.snapshot;
+
+  /** Temps écoulé à l'instant présent. */
+  elapsed(): number {
+    if (this.status === 'running') return this.accumulatedMs + (this.clock.now() - this.startedAt);
+    return this.accumulatedMs;
+  }
+
+  start(): void {
+    if (this.status !== 'idle') return;
+    this.accumulatedMs = 0;
+    this.laps = [];
+    this.lapOffsetMs = 0;
+    this.startedAt = this.clock.now();
+    this.status = 'running';
+    this.changed();
+  }
+
+  pause(): void {
+    if (this.status !== 'running') return;
+    this.accumulatedMs = this.elapsed();
+    this.status = 'paused';
+    this.changed();
+  }
+
+  resume(): void {
+    if (this.status !== 'paused') return;
+    this.startedAt = this.clock.now();
+    this.status = 'running';
+    this.changed();
+  }
+
+  /** Remet à zéro (temps et tours). */
+  reset(): void {
+    this.status = 'idle';
+    this.accumulatedMs = 0;
+    this.laps = [];
+    this.changed();
+  }
+
+  /** Enregistre un temps intermédiaire. Possible en marche uniquement. */
+  lap(): Lap | null {
+    if (this.status !== 'running') return null;
+    const total = this.elapsed();
+    const previous = this.laps[this.laps.length - 1];
+    const lap: Lap = {
+      number: this.laps.length + 1,
+      lapMs: total - (previous ? previous.totalMs : this.lapOffsetMs),
+      totalMs: total,
+    };
+    this.laps = [...this.laps, lap];
+    this.changed();
+    return lap;
+  }
+
+  /** Efface la liste des temps intermédiaires sans arrêter le chronomètre. */
+  clearLaps(): void {
+    const last = this.laps[this.laps.length - 1];
+    if (!last) return;
+    // Le tour en cours garde son point de départ (le dernier LAP enregistré).
+    this.lapOffsetMs = last.totalMs;
+    this.laps = [];
+    this.changed();
+  }
+
+  /** À appeler régulièrement pour rafraîchir l'affichage. */
+  tick(): void {
+    if (this.status === 'running') this.changed();
+  }
+
+  private changed(): void {
+    if (this.status === 'idle') this.lapOffsetMs = 0;
+    this.snapshot = this.compute();
+    for (const l of this.listeners) l();
+  }
+
+  private compute(): StopwatchSnapshot {
+    const elapsed = this.elapsed();
+    const last = this.laps[this.laps.length - 1] ?? null;
+    let best: Lap | null = null;
+    for (const l of this.laps) if (!best || l.lapMs < best.lapMs) best = l;
+    const lapBase = last ? last.totalMs : this.lapOffsetMs;
+    return {
+      status: this.status,
+      elapsedMs: elapsed,
+      currentLapMs: elapsed - lapBase,
+      laps: this.laps,
+      lastLap: last,
+      bestLap: best,
+    };
+  }
+}

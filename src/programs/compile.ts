@@ -1,0 +1,299 @@
+import type { Timeline } from '../engine/timeline';
+import { TimelineBuilder } from './builder';
+import {
+  LIMITS,
+  type FreeflowModel,
+  type HiitModel,
+  type IntervalCycle,
+  type IntervalModel,
+  type Program,
+  type TabataModel,
+  type TimerModel,
+} from './types';
+
+/**
+ * Compilateurs : transforment chaque modèle de programme en ligne du temps.
+ *
+ * Conventions communes :
+ * - la préparation est hors cycle (cycle 0) ;
+ * - les pauses ENTRE cycles / séries / tours sont hors cycle (cycle 0) : ainsi
+ *   « fin de cycle » sonne à la fin du dernier effort, et « nouveau cycle » au
+ *   début du suivant. Leur `groupStart` pointe sur le cycle qui vient de finir
+ *   (« Recommencer la série » pendant la pause refait ce cycle) ;
+ * - une durée de 0 s supprime la phase.
+ */
+
+export class ProgramValidationError extends Error {
+  constructor(readonly errors: string[]) {
+    super(errors.join(' '));
+    this.name = 'ProgramValidationError';
+  }
+}
+
+// ----------------------------------------------------------------- validation
+
+function isInt(n: unknown): n is number {
+  return typeof n === 'number' && Number.isInteger(n);
+}
+
+function checkDuration(errors: string[], label: string, sec: number, allowZero: boolean): void {
+  if (!isInt(sec) || sec < 0) {
+    errors.push(`${label} : durée invalide.`);
+  } else if (sec === 0 && !allowZero) {
+    errors.push(`${label} : la durée doit être d'au moins ${LIMITS.minPhaseSec} s.`);
+  } else if (sec > LIMITS.maxPhaseSec) {
+    errors.push(`${label} : durée limitée à ${LIMITS.maxPhaseSec / 60} min.`);
+  }
+}
+
+function checkCount(errors: string[], label: string, n: number, min: number, max: number): void {
+  if (!isInt(n) || n < min || n > max) errors.push(`${label} : entre ${min} et ${max}.`);
+}
+
+function checkItems(errors: string[], label: string, count: number): void {
+  if (count < 1) errors.push(`${label} : au moins un élément.`);
+  if (count > LIMITS.maxItems) errors.push(`${label} : ${LIMITS.maxItems} au maximum.`);
+}
+
+export function validateTimer(m: TimerModel): string[] {
+  const e: string[] = [];
+  const total = m.hours * 3600 + m.minutes * 60 + m.seconds;
+  if (![m.hours, m.minutes, m.seconds].every((v) => isInt(v) && v >= 0) || m.minutes > 59 || m.seconds > 59) {
+    e.push('Minuteur : heures, minutes ou secondes invalides.');
+  } else if (total < 1) {
+    e.push("Minuteur : la durée doit être d'au moins 1 s.");
+  } else if (total > LIMITS.maxTimerSec) {
+    e.push('Minuteur : 23 h 59 min 59 s au maximum.');
+  }
+  checkDuration(e, 'Préparation', m.prepareSec, true);
+  checkCount(e, 'Répétitions', m.repeatCount, 1, LIMITS.maxTimerRepeat);
+  checkDuration(e, 'Repos entre répétitions', m.restBetweenSec, true);
+  checkCount(e, 'Bips de fin', m.countdownFrom, 0, LIMITS.maxCountdown);
+  return e;
+}
+
+export function validateTabata(m: TabataModel): string[] {
+  const e: string[] = [];
+  checkDuration(e, 'Préparation', m.prepareSec, true);
+  checkDuration(e, 'Effort', m.workSec, false);
+  checkDuration(e, 'Récupération', m.restSec, true);
+  checkCount(e, 'Répétitions', m.reps, 1, LIMITS.maxItems);
+  checkCount(e, 'Séries', m.sets, LIMITS.minCycles, LIMITS.maxCycles);
+  checkDuration(e, 'Récupération entre séries', m.restBetweenSetsSec, true);
+  return e;
+}
+
+function validateCycle(e: string[], cycle: IntervalCycle, label: string): void {
+  checkItems(e, `${label} – séquences`, cycle.sequences.length);
+  cycle.sequences.forEach((s, i) => {
+    const name = `${label}, séquence ${i + 1}`;
+    checkDuration(e, `${name} (effort)`, s.workSec, false);
+    checkDuration(e, `${name} (récupération)`, s.recoverSec, true);
+  });
+}
+
+export function validateInterval(m: IntervalModel): string[] {
+  const e: string[] = [];
+  checkDuration(e, 'Préparation', m.prepareSec, true);
+  if (m.layout === 'repeat') {
+    checkCount(e, 'Répétitions du cycle', m.repeatCount, LIMITS.minCycles, LIMITS.maxCycles);
+    const first = m.cycles[0];
+    if (!first) e.push('Il faut un cycle.');
+    else validateCycle(e, first, 'Cycle');
+  } else {
+    checkCount(e, 'Nombre de cycles', m.cycles.length, LIMITS.minCycles, LIMITS.maxCycles);
+    m.cycles.forEach((c, i) => validateCycle(e, c, `Cycle ${i + 1}`));
+  }
+  checkDuration(e, 'Pause entre cycles', m.betweenCyclesSec, true);
+  checkDuration(e, 'Récupération finale', m.finalRecoverySec, true);
+  return e;
+}
+
+export function validateHiit(m: HiitModel): string[] {
+  const e: string[] = [];
+  checkDuration(e, 'Préparation', m.prepareSec, true);
+  checkItems(e, 'Ateliers', m.stations.length);
+  const usesCommon = m.stations.some((s) => s.workSec === undefined);
+  if (usesCommon) checkDuration(e, 'Durée de travail', m.workSec, false);
+  m.stations.forEach((s, i) => {
+    if (s.workSec !== undefined) checkDuration(e, `Atelier ${i + 1}`, s.workSec, false);
+  });
+  checkDuration(e, 'Récupération entre ateliers', m.restSec, true);
+  checkCount(e, 'Tours', m.rounds, LIMITS.minCycles, LIMITS.maxCycles);
+  checkDuration(e, 'Pause entre tours', m.restBetweenRoundsSec, true);
+  return e;
+}
+
+export function validateFreeflow(m: FreeflowModel): string[] {
+  const e: string[] = [];
+  checkDuration(e, 'Préparation', m.prepareSec, true);
+  checkItems(e, 'Étapes', m.steps.length);
+  m.steps.forEach((s, i) => checkDuration(e, `Étape ${i + 1}`, s.durationSec, false));
+  checkCount(e, 'Passages', m.rounds, LIMITS.minCycles, LIMITS.maxCycles);
+  checkDuration(e, 'Pause entre passages', m.restBetweenRoundsSec, true);
+  return e;
+}
+
+function ensureValid(errors: string[]): void {
+  if (errors.length > 0) throw new ProgramValidationError(errors);
+}
+
+// ----------------------------------------------------------------- compilateurs
+
+export function compileTimer(m: TimerModel, name = 'Minuteur'): Timeline {
+  ensureValid(validateTimer(m));
+  const b = new TimelineBuilder(name);
+  b.add('prepare', undefined, m.prepareSec);
+  const duration = m.hours * 3600 + m.minutes * 60 + m.seconds;
+  let lastStart = 0;
+  for (let i = 1; i <= m.repeatCount; i++) {
+    lastStart = b.nextIndex;
+    const pos = { cycle: 1, cycleCount: 1, rep: i, repCount: m.repeatCount };
+    b.add('work', 'Minuteur', duration, { ...pos, countdownFrom: m.countdownFrom });
+    if (i < m.repeatCount) b.add('rest', 'Repos', m.restBetweenSec, { ...pos, groupStart: lastStart });
+  }
+  return b.build();
+}
+
+export function compileTabata(m: TabataModel, name = 'Tabata'): Timeline {
+  ensureValid(validateTabata(m));
+  const b = new TimelineBuilder(name);
+  b.add('prepare', undefined, m.prepareSec);
+  for (let s = 1; s <= m.sets; s++) {
+    const setStart = b.nextIndex;
+    for (let r = 1; r <= m.reps; r++) {
+      const pos = { cycle: s, cycleCount: m.sets, rep: r, repCount: m.reps, groupStart: setStart };
+      b.add('work', 'Effort', m.workSec, pos);
+      if (r < m.reps) b.add('recover', 'Récupération', m.restSec, pos);
+    }
+    if (s < m.sets) {
+      b.add('rest', 'Récupération entre séries', m.restBetweenSetsSec, {
+        cycleCount: m.sets,
+        repCount: m.reps,
+        groupStart: setStart,
+      });
+    }
+  }
+  return b.build();
+}
+
+export function compileInterval(m: IntervalModel, name = 'Fractionné'): Timeline {
+  ensureValid(validateInterval(m));
+  const first = m.cycles[0];
+  const cycles: IntervalCycle[] =
+    m.layout === 'repeat' && first ? Array.from({ length: m.repeatCount }, () => first) : m.cycles;
+  const b = new TimelineBuilder(name);
+  b.add('prepare', undefined, m.prepareSec);
+  cycles.forEach((cycle, ci) => {
+    const c = ci + 1;
+    const cycleStart = b.nextIndex;
+    const count = cycle.sequences.length;
+    cycle.sequences.forEach((seq, si) => {
+      const pos = { cycle: c, cycleCount: cycles.length, rep: si + 1, repCount: count, groupStart: cycleStart };
+      const style = {
+        ...(seq.color !== undefined ? { color: seq.color } : {}),
+        ...(seq.startSound !== undefined ? { startSound: seq.startSound } : {}),
+        ...(seq.endSound !== undefined ? { endSound: seq.endSound } : {}),
+        ...(seq.voice !== undefined ? { voice: seq.voice } : {}),
+      };
+      b.add(seq.kind, seq.name, seq.workSec, { ...pos, ...style });
+      b.add('recover', 'Récupération', seq.recoverSec, pos);
+    });
+    if (c < cycles.length) {
+      b.add('rest', 'Pause entre cycles', m.betweenCyclesSec, { cycleCount: cycles.length, groupStart: cycleStart });
+    }
+  });
+  b.add('cooldown', undefined, m.finalRecoverySec);
+  return b.build();
+}
+
+export function compileHiit(m: HiitModel, name = 'HIIT'): Timeline {
+  ensureValid(validateHiit(m));
+  const b = new TimelineBuilder(name);
+  b.add('prepare', undefined, m.prepareSec);
+  const n = m.stations.length;
+  for (let r = 1; r <= m.rounds; r++) {
+    const roundStart = b.nextIndex;
+    m.stations.forEach((st, i) => {
+      const pos = { cycle: r, cycleCount: m.rounds, rep: i + 1, repCount: n, groupStart: roundStart };
+      const style = {
+        ...(st.color !== undefined ? { color: st.color } : {}),
+        ...(st.startSound !== undefined ? { startSound: st.startSound } : {}),
+        ...(st.endSound !== undefined ? { endSound: st.endSound } : {}),
+        ...(st.voice !== undefined ? { voice: st.voice } : {}),
+      };
+      b.add('station', st.name || `Atelier ${i + 1}`, st.workSec ?? m.workSec, { ...pos, ...style });
+      if (i < n - 1) b.add('recover', 'Récupération', m.restSec, pos);
+    });
+    if (r < m.rounds) {
+      b.add('rest', 'Pause entre les tours', m.restBetweenRoundsSec, {
+        cycleCount: m.rounds,
+        repCount: n,
+        groupStart: roundStart,
+      });
+    }
+  }
+  return b.build();
+}
+
+export function compileFreeflow(m: FreeflowModel, name = 'Enchaînement libre'): Timeline {
+  ensureValid(validateFreeflow(m));
+  const b = new TimelineBuilder(name);
+  b.add('prepare', undefined, m.prepareSec);
+  const n = m.steps.length;
+  for (let r = 1; r <= m.rounds; r++) {
+    const roundStart = b.nextIndex;
+    m.steps.forEach((st, i) => {
+      const style = {
+        ...(st.color !== undefined ? { color: st.color } : {}),
+        ...(st.startSound !== undefined ? { startSound: st.startSound } : {}),
+        ...(st.endSound !== undefined ? { endSound: st.endSound } : {}),
+        ...(st.voice !== undefined ? { voice: st.voice } : {}),
+      };
+      b.add(st.kind, st.name, st.durationSec, {
+        cycle: r,
+        cycleCount: m.rounds,
+        rep: i + 1,
+        repCount: n,
+        groupStart: roundStart,
+        ...style,
+      });
+    });
+    if (r < m.rounds) {
+      b.add('rest', 'Pause entre passages', m.restBetweenRoundsSec, { cycleCount: m.rounds, groupStart: roundStart });
+    }
+  }
+  return b.build();
+}
+
+/** Compile n'importe quel programme enregistré. */
+export function compileProgram(p: Program): Timeline {
+  switch (p.mode) {
+    case 'timer':
+      return compileTimer(p.data, p.name);
+    case 'tabata':
+      return compileTabata(p.data, p.name);
+    case 'interval':
+      return compileInterval(p.data, p.name);
+    case 'hiit':
+      return compileHiit(p.data, p.name);
+    case 'freeflow':
+      return compileFreeflow(p.data, p.name);
+  }
+}
+
+/** Erreurs de validation d'un programme (liste vide = valide). */
+export function validateProgram(p: Program): string[] {
+  switch (p.mode) {
+    case 'timer':
+      return validateTimer(p.data);
+    case 'tabata':
+      return validateTabata(p.data);
+    case 'interval':
+      return validateInterval(p.data);
+    case 'hiit':
+      return validateHiit(p.data);
+    case 'freeflow':
+      return validateFreeflow(p.data);
+  }
+}

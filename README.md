@@ -2,7 +2,7 @@
 
 Application de chronométrage sportif pour l'Éducation Physique et Sportive : rapide, fiable, lisible à 15 mètres et **utilisable entièrement hors connexion**. Livrée en PWA (ordinateur, tablette, smartphone) et en APK Android (tablettes Lenovo de la flotte).
 
-> **Statut : Phase 0 (conception) terminée, en attente de validation.** Aucun code applicatif n'est encore écrit. Voir [docs/CONCEPTION.md](docs/CONCEPTION.md).
+> **Statut : Phase 1 (moteur de temps) terminée.** L'interface arrive en phase 2. Conception : [docs/CONCEPTION.md](docs/CONCEPTION.md) · Moteur : [docs/MOTEUR.md](docs/MOTEUR.md).
 
 ## Développement
 Le développement se fait en local (dépôt git sur le Mac). Ce dépôt GitHub sera mis à jour quand le projet sera bien avancé.
@@ -15,10 +15,18 @@ Le développement se fait en local (dépôt git sur le Mac). Ce dépôt GitHub s
 - Bibliothèque de programmes (athlétisme, Laser Run, Tabata, HIIT, musculation), sauvegarde locale, export/import JSON.
 
 ## Technologies
-React · TypeScript strict · Vite · vite-plugin-pwa · IndexedDB (idb) · Web Audio API · Capacitor (Android) · Vitest · Playwright.
+React 19 · TypeScript 5.9 strict · Vite 7 · Vitest 4 (en place) — puis vite-plugin-pwa · IndexedDB (idb) · Web Audio API · Capacitor (Android) · Playwright (phases suivantes).
 
 ## Installation et lancement
-*(disponible à partir de la phase 1)*
+Prérequis : Node.js 20 ou plus récent.
+
+```bash
+npm install          # installe les dépendances (.npmrc : legacy-peer-deps)
+npm test             # lance les tests (moteur, chronomètre, compilateurs)
+npm run typecheck    # vérification TypeScript stricte
+npm run dev          # serveur de développement
+npm run build        # version de production dans dist/ (cible Chrome 83)
+```
 
 ## Génération PWA / APK
 *(documentée en phases 6 et 7, voir docs/APK.md)*

@@ -1,0 +1,151 @@
+import type { PhaseKind, SoundId } from '../engine/timeline';
+
+/**
+ * Modèles des programmes, tels que les éditeurs les manipulent et tels qu'ils
+ * sont enregistrés. Toutes les durées sont en SECONDES (entiers).
+ * Chaque modèle est transformé en ligne du temps par son compilateur.
+ */
+
+export const LIMITS = {
+  /** Nombre de cycles / répétitions / séries / tours (cahier des charges : 1 à 15). */
+  minCycles: 1,
+  maxCycles: 15,
+  /** Durée d'une phase : de 1 s à 60 min. */
+  minPhaseSec: 1,
+  maxPhaseSec: 60 * 60,
+  /** Minuteur : jusqu'à 23 h 59 min 59 s. */
+  maxTimerSec: 24 * 3600 - 1,
+  /** Répétitions du minuteur. */
+  maxTimerRepeat: 99,
+  /** Ateliers / étapes / séquences par cycle. */
+  maxItems: 30,
+  /** Bips de décompte. */
+  maxCountdown: 10,
+} as const;
+
+/** Types de phase proposés pour une séquence de fractionné. */
+export type SequenceKind = Extract<PhaseKind, 'work' | 'recover' | 'rest' | 'transition'>;
+/** Types d'étape proposés en enchaînement libre. */
+export type StepKind = Extract<PhaseKind, 'work' | 'recover' | 'rest' | 'transition' | 'station'>;
+
+/** Réglages communs facultatifs d'une étape. */
+export interface StepStyle {
+  /** Couleur personnalisée (sinon couleur par défaut du type). */
+  color?: string;
+  startSound?: SoundId;
+  endSound?: SoundId;
+  /** Annonce vocale facultative au début. */
+  voice?: string;
+}
+
+// ----------------------------------------------------------------- Minuteur
+export interface TimerModel {
+  hours: number;
+  minutes: number;
+  seconds: number;
+  prepareSec: number;
+  /** Nombre de répétitions du minuteur (1 = pas de répétition). */
+  repeatCount: number;
+  /** Repos entre deux répétitions. */
+  restBetweenSec: number;
+  /** Bips des dernières secondes. */
+  countdownFrom: number;
+}
+
+// ----------------------------------------------------------------- Tabata
+export interface TabataModel {
+  prepareSec: number;
+  workSec: number;
+  restSec: number;
+  /** Répétitions par série. */
+  reps: number;
+  /** Nombre de séries. */
+  sets: number;
+  restBetweenSetsSec: number;
+}
+
+// ----------------------------------------------------------------- Fractionné
+export interface Sequence extends StepStyle {
+  id: string;
+  name: string;
+  kind: SequenceKind;
+  workSec: number;
+  /** Récupération après la séquence (0 = aucune). */
+  recoverSec: number;
+}
+
+export interface IntervalCycle {
+  id: string;
+  name?: string;
+  sequences: Sequence[];
+}
+
+export interface IntervalModel {
+  prepareSec: number;
+  /** A : un cycle répété / B : cycles différents. */
+  layout: 'repeat' | 'distinct';
+  /** Nombre de répétitions du cycle (mode A). */
+  repeatCount: number;
+  /** Mode A : seul le premier cycle est utilisé. Mode B : tous. */
+  cycles: IntervalCycle[];
+  betweenCyclesSec: number;
+  /** Récupération finale facultative (0 = aucune). */
+  finalRecoverySec: number;
+}
+
+// ----------------------------------------------------------------- HIIT
+export interface Station extends StepStyle {
+  id: string;
+  name: string;
+  /** Durée propre de l'atelier ; absente = durée commune. */
+  workSec?: number;
+}
+
+export interface HiitModel {
+  prepareSec: number;
+  stations: Station[];
+  /** Durée de travail commune. */
+  workSec: number;
+  /** Récupération entre les ateliers. */
+  restSec: number;
+  rounds: number;
+  restBetweenRoundsSec: number;
+}
+
+// ----------------------------------------------------------------- Enchaînement libre
+export interface FreeStep extends StepStyle {
+  id: string;
+  name: string;
+  kind: StepKind;
+  durationSec: number;
+}
+
+export interface FreeflowModel {
+  prepareSec: number;
+  steps: FreeStep[];
+  /** Nombre de passages de l'enchaînement (1 par défaut). */
+  rounds: number;
+  restBetweenRoundsSec: number;
+}
+
+// ----------------------------------------------------------------- Programme enregistré
+export type ProgramCategory = 'athletisme' | 'laser-run' | 'tabata' | 'hiit' | 'musculation' | 'autre';
+
+interface ProgramBase {
+  id: string;
+  schemaVersion: 1;
+  name: string;
+  category: ProgramCategory;
+  createdAt: string;
+  updatedAt: string;
+  favorite?: boolean;
+}
+
+export type Program =
+  | (ProgramBase & { mode: 'timer'; data: TimerModel })
+  | (ProgramBase & { mode: 'tabata'; data: TabataModel })
+  | (ProgramBase & { mode: 'interval'; data: IntervalModel })
+  | (ProgramBase & { mode: 'hiit'; data: HiitModel })
+  | (ProgramBase & { mode: 'freeflow'; data: FreeflowModel });
+
+export type ProgramMode = Program['mode'];
