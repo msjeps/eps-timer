@@ -13,7 +13,7 @@ Phase 0 validée le 24/11/2026 ([docs/CONCEPTION.md](docs/CONCEPTION.md)). Proch
 - Rien (phase 1 pas encore démarrée).
 
 ## Problèmes connus
-- Charte lue : ../DESIGN-SYSTEM-EPS.md (dossier AndroidStudioProjects). Exception proposée pour la police des chiffres géants (D5).
+- Charte lue : ../DESIGN-SYSTEM-EPS.md (dossier AndroidStudioProjects). Exception validée pour la police des chiffres géants (D5).
 - Version exacte de la WebView des tablettes inconnue (D1, non bloquant : cible Chrome 83).
 
 ## Dernière étape validée
