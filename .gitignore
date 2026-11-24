@@ -1,0 +1,8 @@
+node_modules/
+dist/
+build/
+*.apk
+*.jks
+keystore.properties
+CLAUDE.md
+.DS_Store

@@ -10,13 +10,15 @@ Date : 24/11/2026 · Statut : **en attente de validation** (aucun code applicati
 |---|---|
 | Dépôt `msjeps/eps-timer` | Vide : un seul `README.md` de deux lignes, un commit initial. Rien à supprimer, aucune contrainte héritée. |
 | Dossier local `AndroidStudioProjects/EPS TIMER` | Vide. |
-| Charte `DESIGN-SYSTEM-EPS.md` | **Introuvable** dans le dépôt, dans le dossier EPS TIMER et dans `Outils-eps`. Elle est citée dans `site-wordpress/docs/phase2-homepage/todo-phase2.md` comme « charte des apps, qui ne fixe aucune valeur de couleur ». → À me transmettre (voir décision D0). En attendant, je m'appuie sur la palette mesurée d'outils-eps.fr (marine `#0E2147` / `#1B3572`, orange `#E8520A`). |
-| Matériel cible | Fiche `outils-eps-v2/memory/hardware_limitations.md` : flotte de **15 Lenovo TB-X606F (Helio P22T)**, Android 10, **WebView figée version d'usine**, GPU PowerVR GE8320 faible. C'est la contrainte technique la plus forte du projet. |
-| Distribution APK habituelle | GitHub Releases (`releases/latest/download/xxx.apk`), lien depuis outils-eps.fr. |
+| Charte `AndroidStudioProjects/DESIGN-SYSTEM-EPS.md` | Lue (référence Biathlon VMA). Appliquée au §12. |
+| Instructions communes `AndroidStudioProjects/CLAUDE.md` + `LECONS-TECHNIQUES.md` + agents `.claude/agents/` | Lus. Conventions reprises au §12 (écran allumé, Retour Android, sauvegarde continue, publication, noms de fichiers, guide PDF…). |
+| Matériel cible | **15 Lenovo TB-X606F (Helio P22T)**, Android 10, **WebView figée version d'usine** (estimée Chrome 83 à 96 dans `eps-apk-packager.md`), GPU PowerVR GE8320 faible. C'est la contrainte technique la plus forte du projet. |
+| Précédent React + Capacitor | **EPSetVIDEO** (React 19 + TS + Vite 6 + Capacitor 8) est déjà distribuée sur la flotte : la pile demandée a un précédent dans le workspace. |
+| Distribution APK habituelle | Build sur le Mac (JDK d'Android Studio), clé `.jks` propre à l'app sauvegardée dans 1Password, APK + guide PDF joints à une Release GitHub (`releases/latest/download/…`), PWA sur `apps.outils-eps.fr/<app>/`. |
 
 ### Leçons déjà apprises sur les tablettes (reprises telles quelles)
 - `linear-gradient` + `border-radius` sur le même élément = élément invisible → **aucun dégradé** dans l'interface.
-- Polices externes peu fiables → **polices système uniquement** (Roboto sur Android, dont les chiffres ont tous la même largeur : le temps ne « tremble » pas).
+- Polices externes peu fiables → **polices système uniquement** (charte : Segoe UI / Tahoma / Geneva / Verdana / sans-serif ; voir D5 pour les chiffres géants).
 - Animations lourdes = saccades → seulement `transform` / `opacity`, et l'affichage du temps ne se redessine que quand le chiffre change.
 - IndexedDB signalé « parfois instable » → couche de stockage isolée, avec repli possible sur localStorage (les programmes pèsent quelques Ko).
 
@@ -92,7 +94,7 @@ eps-timer/
 ├─ android/              ← généré par Capacitor (phase 7)
 ├─ e2e/                  ← tests Playwright
 ├─ docs/                 ← CONCEPTION.md, MOTEUR.md, SONS.md, APK.md
-├─ README.md  PROJECT-STATUS.md  TODO.md  FIXME.md  CLAUDE.md  MEMORY.md
+├─ README.md  PROJECT-STATUS.md  TODO.md  FIXME.md  MEMORY.md  (CLAUDE.md : local, non versionné)
 ```
 
 ---
@@ -179,6 +181,9 @@ Le moteur émet des événements (`phaseStart`, `phaseEnd`, `countdownTick` (3-2
 ### Qui fait avancer le moteur ?
 Le moteur n'a pas de minuterie interne : il expose `tick(maintenant)`. Dans l'appli, `tick` est appelé par `requestAnimationFrame` (affichage) et par un `setTimeout` calé sur la prochaine échéance (filet de sécurité). Dans les tests, c'est une **horloge simulée** qu'on avance de « 45 minutes » en une milliseconde.
 
+### Reprise après fermeture brutale (convention « sauvegarde automatique » du workspace)
+L'état de la séance (programme, n° de phase, heure de fin prévue ou temps restant si en pause) est enregistré à chaque changement de phase, à chaque commande, sur `visibilitychange` et toutes les 15 s. Si Android tue l'appli (appel, verrouillage, batterie), la réouverture propose « Reprendre la séance interrompue ? ». Pour ce cas seulement, l'heure de référence est l'heure murale (`Date.now()`), car `performance.now()` repart de zéro à chaque lancement ; si l'heure de la tablette a changé entre-temps, la séance reprend en pause plutôt qu'à un endroit faux.
+
 ### Affichage
 - Compte à rebours : arrondi **au supérieur** (on voit 00:01 jusqu'au bout, 00:00 = fin).
 - Chronomètre : arrondi à l'inférieur, au 1/10 ou 1/100 s.
@@ -213,11 +218,13 @@ Le moteur n'a pas de minuterie interne : il expose `tick(maintenant)`. Dans l'ap
 
 ## 7. Android et contraintes de la flotte P22T
 
-- **Point critique : la version de la WebView figée** des tablettes. Si elle est ancienne (Chrome 70-80), une appli construite « à la moderne » peut afficher un **écran blanc**. Je règle donc Vite sur une cible JavaScript prudente (ES2019) et je vérifie que React et les plugins tiennent sur cette cible. J'ai besoin du numéro de version exact (D1).
-- Capacitor exige une WebView ≥ 60 environ : a priori bon pour Android 10.
+- **Point critique : la version de la WebView figée** des tablettes (estimée Chrome 83 à 96). Vite 6 vise par défaut Chrome 87 : sur une WebView 83, une partie du code pourrait ne pas se lancer (**écran blanc**). Je règle donc la cible de build sur **Chrome 83** et j'évite en CSS tout ce qui est plus récent (`:has()`, `@layer`, container queries, `gap` en flex sans repli, `oklch`). Le numéro exact (D1) permettra d'ajuster.
+- Angle mort repéré au passage : EPSetVIDEO utilise **Tailwind 4**, qui exige Chrome 111+. Soit la WebView des tablettes est plus récente qu'estimé, soit EPSetVIDEO s'y affiche partiellement mal. Le numéro de version (D1) tranchera aussi cette question.
+- Pas de Wake Lock avant Chrome 84 : dans l'APK, l'écran reste allumé par `FLAG_KEEP_SCREEN_ON` (natif), donc ce n'est pas un problème.
 - **Export JSON dans l'APK** : le classique « télécharger un fichier » ne marche pas dans une WebView. Il faut les plugins Capacitor *Filesystem* + *Share* (enregistrer / envoyer par Drive, mail, Bluetooth). Prévu.
-- Plugins envisagés : `@capacitor/app` (cycle de vie : pause/reprise de l'appli), `@capacitor-community/keep-awake` (écran allumé), `@capacitor/filesystem`, `@capacitor/share`, éventuellement `@capacitor-community/text-to-speech`.
-- Pas de compte Google, pas de Play Store : APK signé, distribué comme les autres applis (GitHub Releases).
+- Plugins envisagés : `@capacitor/app` (cycle de vie, bouton Retour), `@capacitor/filesystem`, `@capacitor/share`, éventuellement `@capacitor-community/text-to-speech`. L'écran allumé et le mode immersif se font en quelques lignes dans `MainActivity` (comme les autres applis), sans plugin.
+- Checklist APK du workspace appliquée : `FLAG_KEEP_SCREEN_ON` + mode immersif (rappelé dans `onWindowFocusChanged`), bouton Retour délégué à la page (confirmation si séance en cours), `allowBackup="false"`, navigation limitée à l'appli, service worker désactivé dans l'APK, `minSdk` 29 maximum, `versionName` = version affichée.
+- Pas de compte Google, pas de Play Store : APK signé avec une clé propre à EPS TIMER, distribué comme les autres applis (GitHub Releases).
 
 ---
 
@@ -240,7 +247,6 @@ Le moteur n'a pas de minuterie interne : il expose `tick(maintenant)`. Dans l'ap
 | vite-plugin-pwa | PWA, hors ligne | 6 |
 | @playwright/test | tests de bout en bout, mode avion simulé | 2/6 |
 | @capacitor/core, /cli, /android, /app, /filesystem, /share | APK | 7 |
-| @capacitor-community/keep-awake | écran allumé (APK) | 7 |
 | eslint (+ typescript-eslint) | qualité du code | 1 |
 
 Pas de bibliothèque d'interface, d'icônes en police, de glisser-déposer (le déplacement d'une séquence se fait par gros boutons ▲ ▼, plus fiable au doigt), ni de gestion d'état.
@@ -259,7 +265,7 @@ Pas de bibliothèque d'interface, d'icônes en police, de glisser-déposer (le d
 | 5 | Mes programmes, bibliothèque préchargée, export/import JSON | transfert entre 2 tablettes |
 | 6 | PWA : installation, hors ligne, mises à jour | test en mode avion |
 | 7 | Capacitor, écran allumé, cycle de vie, APK de test | installation sur une P22T |
-| 8 | Recette complète, corrections, documentation, version stable | ta validation terrain |
+| 8 | Recette complète sur la tablette la plus lente, aide intégrée (lien APK en texte brut), guide PDF, Release GitHub, fiche outils-eps.fr | ta validation terrain |
 
 Un commit par étape significative, docs (README, PROJECT-STATUS, TODO, FIXME) mises à jour à chaque phase.
 
@@ -269,10 +275,34 @@ Un commit par étape significative, docs (README, PROJECT-STATUS, TODO, FIXME) m
 
 | # | Question | Recommandation |
 |---|---|---|
-| D0 | Me transmettre `DESIGN-SYSTEM-EPS.md` (introuvable). | Le déposer dans le dossier `EPS TIMER` ou dans la conversation. Sans lui, je pars sur marine/orange d'outils-eps.fr, en thème sombre comme demandé. |
-| D1 | Version de la WebView des P22T. | Sur une tablette : Paramètres › Applications › (afficher les applis système) › *Android System WebView* › numéro de version. En attendant : cible prudente ES2019. |
+| D1 | Version de la WebView des P22T. | Sur une tablette : Paramètres › Applications › (afficher les applis système) › *Android System WebView* › numéro de version. Pas bloquant : je pars sur Chrome 83 en attendant. |
 | D2 | Source des annonces vocales. | **Clips préenregistrés** pour les 6 phrases fixes + synthèse vocale facultative pour les noms d'ateliers. Les clips peuvent être enregistrés avec ta voix (plus parlant pour les élèves) ou générés une fois pour toutes par une voix de synthèse libre de droits. |
-| D3 | Où fabriquer l'APK. | **GitHub Actions** : l'APK est construit automatiquement et déposé dans les *Releases*, comme tes autres applis, sans rien installer. Alternative : Android Studio sur ton Mac. Il faudra une clé de signature dédiée (gardée dans les secrets GitHub). |
-| D4 | Modification des durées pendant une séance. | MVP : **phase en cours uniquement** (boutons −10 s / +10 s et saisie). Modifier tout le reste du programme en pleine séance complique beaucoup pour un usage rare : on arrête et on édite. |
+| D3 | Où fabriquer l'APK. | **Ta procédure habituelle** : build sur ton Mac (JDK d'Android Studio), clé `eps-timer.jks` neuve rangée dans 1Password, Release GitHub. Je peux lancer ce build sur ton Mac moi-même le moment venu. GitHub Actions est possible mais obligerait à confier la clé à GitHub, ce que ton workflow évite. |
+| D4 | Modification des durées pendant une séance. | MVP : **phase en cours uniquement** (stepper − / + par 10 s et saisie). Modifier tout le reste du programme en pleine séance complique beaucoup pour un usage rare : on arrête et on édite. |
+| D5 | Police des chiffres géants. | La charte réserve `Courier New` aux temps. Problème : c'est une police fine à empattements, peu lisible à 15 m, et elle n'existe pas sur Android (remplacée par une autre police à chasse fixe). **Je recommande une exception pour l'écran de séance** : police système sans empattements, en gras, chiffres à largeur fixe (`tabular-nums`), donc aussi stables que Courier. Courier New resterait pour les petits temps (liste des tours). |
 
-Choix pris sans te solliciter (réversibles) : navigation sans bibliothèque, sons synthétisés, ▲▼ au lieu du glisser-déposer, chemin de publication relatif (l'appli marchera aussi bien sur GitHub Pages que sur apps.outils-eps.fr).
+Choix pris sans te solliciter (réversibles) : navigation sans bibliothèque, sons synthétisés, ▲▼ au lieu du glisser-déposer, thème sombre par défaut avec mode clair (bascule `body.mode-sombre` de la charte), publication sur `apps.outils-eps.fr/eps-timer/`.
+
+---
+
+## 12. Conformité à la charte et aux conventions du workspace
+
+| Règle (DESIGN-SYSTEM-EPS / CLAUDE.md racine) | Application dans EPS TIMER |
+|---|---|
+| « Version X.Y » sous le titre = `versionName` | Sur l'écran d'accueil (départ `Version 0.1`). |
+| Pied de page logo outils-eps + texte non cliquable | Sur l'accueil et les réglages, pas sur l'écran de séance (lisibilité). Logo en cache hors ligne. |
+| Police Segoe UI/Tahoma/Geneva/Verdana ; jamais de `@font-face` | Oui (exception chiffres géants : D5). |
+| `.bouton` primaire / secondaire / danger, zones ≥ 44-48 px | Oui. Démarrer = primaire, Recommencer = secondaire, Arrêter = danger (avec confirmation). Boutons de séance ≥ 64 px. |
+| Sections à liseré coloré par thème métier | Éditeurs : liseré par type de phase (effort, récup, repos, transition). |
+| Stepper − / + (U+2212), jamais de flèches natives | Pour toutes les durées et répétitions, avec saisie directe au clavier en plus. |
+| Mode sombre `body.mode-sombre` complet | Oui, et sombre par défaut comme demandé. |
+| Couleurs en variables `:root` | Oui, y compris les couleurs de phase personnalisables. |
+| Finition : pas de `transition: all`, de dégradé, de halo coloré, de graisse > 700, d'emoji décoratif | Oui. |
+| Fichiers exportés avec date ET heure, un seul helper | `EPS-TIMER_programmes_jj-mm-aaaa_HHhMM.json`, testé. |
+| Modales maison, jamais `alert`/`confirm`/`prompt` | Oui (confirmation d'arrêt, suppression). |
+| Accès prof `ADMINPROF` | Rien à protéger dans le MVP (pas de données élèves). Option possible plus tard : verrouiller l'« affichage élèves » pour qu'un élève ne puisse pas arrêter le chrono. |
+| Un seul `AudioContext`, débloqué au premier geste | Oui (§6). |
+| Deux onglets ouverts sur l'appli | Détection via l'événement `storage` : la 2ᵉ fenêtre cesse d'écrire et propose de recharger. |
+| Parcours Configuration → Récapitulatif → Déroulement | Éditeur → Aperçu du déroulé → Séance (pas d'export de résultats : pas d'historique demandé). |
+| `CLAUDE.md` non versionné dans le dépôt public | `CLAUDE.md` gardé dans le dossier local `EPS TIMER`, exclu par `.gitignore`. |
+| Lien APK en texte brut dans l'aide + guide PDF joint à la Release | Phase 8. |
