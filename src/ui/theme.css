@@ -383,6 +383,383 @@ body.mode-sombre .section h2::before {
   font-weight: 600;
 }
 
+/* ------------------------------------------------------------------ éditeurs (phase 3) */
+
+.page-editeur {
+  padding-bottom: 0;
+}
+
+.section h2 .sous-titre {
+  grid-column: 2;
+  font-size: 0.7em;
+  font-weight: 600;
+  color: var(--couleur-texte-doux);
+}
+
+.liste-etapes {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  display: grid;
+  grid-row-gap: 12px;
+}
+
+.carte-etape {
+  display: grid;
+  grid-row-gap: 12px;
+  padding: 14px;
+  border: 2px solid var(--couleur-bordure);
+  border-left: 8px solid var(--couleur-secondaire);
+  border-radius: 14px;
+  background: var(--couleur-champ);
+}
+
+.carte-etape-tete {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-column-gap: 10px;
+  align-items: center;
+}
+
+.carte-etape-numero {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.champ-nom {
+  min-width: 0;
+  min-height: 48px;
+  padding: 8px 12px;
+  font-family: var(--police);
+  font-size: 1.1em;
+  font-weight: 600;
+  border: 2px solid var(--couleur-bordure);
+  border-radius: 10px;
+  background: var(--couleur-carte);
+  color: var(--couleur-texte);
+}
+
+.carte-etape-durees {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-gap: 12px;
+}
+
+.duree-compacte {
+  display: grid;
+  grid-row-gap: 4px;
+}
+
+.duree-compacte label {
+  font-weight: 600;
+  font-size: 0.95em;
+}
+
+.duree-compacte input {
+  width: 100%;
+}
+
+/* Boutons de choix (type de phase, organisation) : remplacent le <select> natif. */
+.choix {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  grid-gap: 8px;
+  margin-bottom: 8px;
+}
+
+.choix-option {
+  min-height: 48px;
+  padding: 6px 10px;
+  border: 2px solid var(--couleur-bordure);
+  border-left-width: 6px;
+  border-radius: 10px;
+  background: var(--couleur-carte);
+  color: var(--couleur-texte);
+  font-family: var(--police);
+  font-size: 1em;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.choix-option.choisi {
+  background: var(--couleur-primaire);
+  border-color: var(--couleur-primaire);
+  color: var(--couleur-blanc);
+}
+
+body.mode-sombre .choix-option.choisi {
+  background: #2d4f9e;
+  border-color: #6f8fd8;
+}
+
+.choix-option.choisi::before {
+  content: '✓ ';
+}
+
+.couleurs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 52px);
+  grid-gap: 8px;
+}
+
+.pastille {
+  width: 52px;
+  height: 52px;
+  border: 3px solid transparent;
+  border-radius: 12px;
+  color: #ffffff;
+  font-size: 1.3em;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.pastille.choisi {
+  border-color: var(--couleur-texte);
+}
+
+.pastille-auto {
+  font-size: 0.8em;
+}
+
+.pastille-mini {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  margin-right: 6px;
+  vertical-align: -2px;
+}
+
+.outils-element {
+  display: grid;
+  grid-template-columns: 48px 48px repeat(3, auto);
+  grid-column-gap: 8px;
+  justify-content: start;
+}
+
+.bouton-outil {
+  min-width: 48px;
+  min-height: 48px;
+  padding: 6px 12px;
+  border: 2px solid var(--couleur-bordure);
+  border-radius: 10px;
+  background: var(--couleur-carte);
+  color: var(--couleur-texte);
+  font-family: var(--police);
+  font-size: 0.95em;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.bouton-outil:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.bouton-outil-danger {
+  color: var(--couleur-danger);
+  border-color: var(--couleur-danger);
+}
+
+.bouton-lien {
+  justify-self: start;
+}
+
+.section-cycle > .outils-element {
+  margin-bottom: 14px;
+}
+
+.bouton-ajout {
+  margin-bottom: 20px;
+}
+
+.section .bouton-ajout {
+  margin-bottom: 0;
+}
+
+.bouton-reinit {
+  margin: 0 0 20px;
+}
+
+.section-erreurs {
+  border-left-color: var(--couleur-danger) !important;
+}
+
+.section-erreurs ul {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.texte-erreur {
+  color: var(--couleur-danger);
+  font-weight: 700;
+}
+
+/* Bas d'éditeur toujours visible (durée totale, aperçu, démarrer). */
+.pied-editeur {
+  position: sticky;
+  bottom: 0;
+  margin: 0 -16px;
+  padding: 12px 16px 16px;
+  background: var(--couleur-fond);
+  border-top: 2px solid var(--couleur-bordure);
+  z-index: 5;
+}
+
+.pied-editeur-total {
+  text-align: center;
+  margin-bottom: 10px;
+  font-size: 1.05em;
+}
+
+.pied-editeur-total strong {
+  margin-left: 6px;
+  font-size: 1.2em;
+}
+
+.bandeau-annuler {
+  position: fixed;
+  left: 50%;
+  bottom: 150px;
+  transform: translateX(-50%);
+  width: calc(100% - 32px);
+  max-width: 560px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-column-gap: 12px;
+  align-items: center;
+  padding: 10px 12px 10px 16px;
+  border-radius: 14px;
+  background: #14213d;
+  color: #ffffff;
+  box-shadow: var(--ombre-forte);
+  z-index: 20;
+}
+
+.bandeau-annuler .bouton {
+  width: auto;
+  padding: 10px 20px;
+}
+
+/* Aperçu du déroulé */
+.apercu-resume {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-column-gap: 12px;
+  text-align: center;
+  margin-bottom: 10px;
+}
+
+.apercu-resume small {
+  display: block;
+  color: var(--couleur-texte-doux);
+  font-weight: 600;
+}
+
+.apercu-resume strong {
+  font-size: 1.3em;
+}
+
+.liste-apercu {
+  list-style: none;
+  margin: 0 0 20px;
+  padding: 0;
+}
+
+.apercu-entete {
+  margin: 14px 0 6px;
+  font-weight: 700;
+  font-size: 1.05em;
+}
+
+.apercu-ligne {
+  display: grid;
+  grid-template-columns: 4.2em auto minmax(0, 1fr) auto;
+  grid-column-gap: 10px;
+  align-items: center;
+  min-height: 46px;
+  padding: 6px 12px;
+  margin-bottom: 4px;
+  border-left: 6px solid var(--couleur-bordure);
+  border-radius: 8px;
+  background: var(--couleur-carte);
+}
+
+.apercu-debut {
+  color: var(--couleur-texte-doux);
+}
+
+.apercu-type {
+  padding: 3px 10px;
+  border-radius: 8px;
+  color: #ffffff;
+  font-size: 0.85em;
+  font-weight: 700;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.apercu-nom {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.apercu-duree {
+  font-size: 1.1em;
+}
+
+.apercu-fin .apercu-nom {
+  grid-column: 2 / 5;
+}
+
+@media (max-width: 560px) {
+  .choix {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pied-editeur {
+    padding: 8px 12px 10px;
+  }
+  .pied-editeur-total {
+    margin-bottom: 6px;
+  }
+  .pied-editeur .rangee-boutons {
+    grid-auto-flow: column;
+    grid-column-gap: 8px;
+  }
+  .pied-editeur .bouton {
+    padding: 10px 8px;
+    font-size: 0.95em;
+    letter-spacing: 0;
+  }
+  .outils-element {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-row-gap: 8px;
+  }
+  .bouton-outil {
+    padding: 6px 4px;
+    font-size: 0.9em;
+  }
+  .choix-option {
+    padding: 4px 4px;
+    font-size: 0.9em;
+  }
+  .carte-etape {
+    padding: 10px;
+  }
+  .section {
+    padding: 16px 12px;
+  }
+  .apercu-ligne {
+    grid-template-columns: 3.6em auto minmax(0, 1fr) auto;
+    grid-column-gap: 6px;
+    padding: 6px 8px;
+  }
+}
+
 /* ------------------------------------------------------------------ modale */
 
 .modale-fond {

@@ -28,3 +28,41 @@ describe('affichage des temps', () => {
     expect(formatDurationLabel(0)).toBe('0 s');
   });
 });
+
+describe('saisie directe des durées', () => {
+  it('lit les écritures courantes', async () => {
+    const { parseDurationInput: p } = await import('../format');
+    expect(p('1:30')).toBe(90);
+    expect(p('1.30')).toBe(90);
+    expect(p('1,30')).toBe(90);
+    expect(p('1 30')).toBe(90);
+    expect(p('1m30')).toBe(90);
+    expect(p('2 min')).toBe(120);
+    expect(p('2:')).toBe(120);
+    expect(p('45')).toBe(45);
+    expect(p('45s')).toBe(45);
+    expect(p('90')).toBe(90);
+    expect(p('130')).toBe(90);
+    expect(p('1000')).toBe(600);
+    expect(p(' 0:05 ')).toBe(5);
+  });
+
+  it('refuse ce qui est illisible ou ambigu', async () => {
+    const { parseDurationInput: p } = await import('../format');
+    expect(p('')).toBeNull();
+    expect(p('abc')).toBeNull();
+    expect(p('1:75')).toBeNull();
+    expect(p('175')).toBeNull();
+    expect(p('-5')).toBeNull();
+    expect(p('12345')).toBeNull();
+  });
+
+  it('affiche les durées courtes', async () => {
+    const { formatDurationShort: f } = await import('../format');
+    expect(f(0)).toBe('0:00');
+    expect(f(5)).toBe('0:05');
+    expect(f(90)).toBe('1:30');
+    expect(f(3600)).toBe('1:00:00');
+    expect(f(3725)).toBe('1:02:05');
+  });
+});

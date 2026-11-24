@@ -1,12 +1,12 @@
 # PROJECT STATUS — EPS TIMER
 
-**Dernière mise à jour : 24/11/2026 — version affichée 0.2**
+**Dernière mise à jour : 24/11/2026 — version affichée 0.3**
 
 ## Organisation
 - Dépôt git local : `~/AndroidStudioProjects/EPS TIMER` (Mac). Pas de push GitHub avant que le projet soit bien avancé.
 
 ## État actuel
-Phase 2 terminée et testée. Prochaine étape : phase 3 (éditeurs Tabata, fractionné A/B, HIIT, enchaînement libre, aperçu du déroulé), après validation.
+Phase 3 terminée et testée (version 0.3). Prochaine étape : phase 4 (sons, voix, profils), après validation.
 
 ## Terminé
 - Phase 0 : conception validée le 24/11/2026 ([docs/CONCEPTION.md](docs/CONCEPTION.md)).
@@ -21,10 +21,21 @@ Phase 2 terminée et testée. Prochaine étape : phase 3 (éditeurs Tabata, frac
   - Reprise après fermeture brutale : « Reprendre la séance interrompue ? » au lancement.
   - Écran allumé (Wake Lock, réacquis au retour et au toucher), sons PROVISOIRES (bips synthétisés, un seul AudioContext ; vrais réglages en phase 4).
   - React ne redessine l'écran de séance qu'une fois par seconde (tablettes lentes).
-- Tests : 64 tests unitaires + 8 parcours automatisés dans Chromium (`npm run e2e`) : accueil, thème, chronomètre, minuteur jusqu'à la fin, pause / suivant / affichage élèves / arrêt, reprise après rechargement, tablette 1920×1200 et smartphone portrait, aucune erreur JavaScript.
+- Phase 3 :
+  - Les 6 cartes de l'accueil sont actives.
+  - Tabata : effort, récupération, répétitions, séries, récupération entre séries, préparation (exemple 20/10 × 8 × 3).
+  - Fractionné : « Un cycle répété » (1 à 15 fois) ou « Cycles différents » (1 à 15 cycles) ; séquences avec nom, type (effort, récupération, repos, transition), durée, récupération après, couleur ; ajouter, dupliquer, monter, descendre, supprimer (séquences et cycles) ; pause entre cycles, récupération finale facultative. Exemple du cahier des charges proposé.
+  - HIIT / Circuit : ateliers nommés, durée commune ou propre à chaque atelier, récupération entre ateliers, tours, pause entre tours (exemple gainage / squats / burpees / corde).
+  - Enchaînement libre : étapes de 5 types (effort, récupération, repos, transition, atelier), nom, durée, couleur, passages.
+  - Saisie des durées : − / + (5 s, puis 15 s après 1 min, 30 s après 5 min) ou saisie directe (« 1:30 », « 130 », « 90 »).
+  - Suppression rattrapable (bandeau « Annuler » 8 s) ; « Revenir à l'exemple » confirmé.
+  - Aperçu du déroulé : chaque phase avec heure de début, type, nom et durée, regroupée par cycle ; durée totale, temps d'effort, heure de fin estimée.
+  - Réglages de chaque éditeur gardés d'une fois sur l'autre (brouillon vérifié au démarrage : une sauvegarde abîmée ramène l'exemple au lieu de bloquer l'appli).
+  - Pas de menu déroulant natif (peu fiable dans la WebView des tablettes) : boutons de choix et pastilles de couleur.
+- Tests : 78 tests unitaires (dont les exemples du cahier des charges, la saisie des durées, le contrôle des brouillons) + 17 parcours automatisés dans Chromium. Phase 2 : 64 tests unitaires + 8 parcours automatisés dans Chromium (`npm run e2e`) : accueil, thème, chronomètre, minuteur jusqu'à la fin, fond coloré par phase / pause / suivant / plein écran / arrêt, reprise après rechargement, tablette 1920×1200 et smartphone portrait, aucune erreur JavaScript.
 
 ## En cours
-- Rien (attente de validation pour la phase 3).
+- Rien (attente de validation pour la phase 4).
 
 ## Problèmes connus
 - Pas encore testé sur une tablette Lenovo P22T réelle (à faire, idéalement dès maintenant via la version web).
@@ -32,4 +43,4 @@ Phase 2 terminée et testée. Prochaine étape : phase 3 (éditeurs Tabata, frac
 - Voir FIXME.md.
 
 ## Dernière étape validée
-Phase 1 validée le 24/11/2026. Phase 2 livrée le 24/11/2026, en attente de validation.
+Phase 2 validée le 24/11/2026 (après retouches : boutons de séance agrandis, « Affichage élèves » renommé « Plein écran »). Phase 3 livrée le 24/11/2026, en attente de validation.

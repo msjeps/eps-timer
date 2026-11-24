@@ -9,6 +9,10 @@ export const KEYS = {
   session: 'epstimer_session',
   timerSettings: 'epstimer_timer_settings',
   soundOn: 'epstimer_sound_on',
+  draftTabata: 'epstimer_draft_tabata',
+  draftInterval: 'epstimer_draft_interval',
+  draftHiit: 'epstimer_draft_hiit',
+  draftFreeflow: 'epstimer_draft_freeflow',
 } as const;
 
 export function readJson<T>(key: string): T | null {

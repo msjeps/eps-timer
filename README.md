@@ -2,7 +2,7 @@
 
 Application de chronométrage sportif pour l'Éducation Physique et Sportive : rapide, fiable, lisible à 15 mètres et **utilisable entièrement hors connexion**. Livrée en PWA (ordinateur, tablette, smartphone) et en APK Android (tablettes Lenovo de la flotte).
 
-> **Statut : Phase 2 (interface, chronomètre, minuteur, écran de séance) terminée — version 0.2.** Les éditeurs Tabata, fractionné, HIIT et enchaînement libre arrivent en phase 3. Conception : [docs/CONCEPTION.md](docs/CONCEPTION.md) · Moteur : [docs/MOTEUR.md](docs/MOTEUR.md).
+> **Statut : Phase 3 (éditeurs de programmes) terminée — version 0.3.** Les six modes fonctionnent. Prochaine étape : sons et voix (phase 4). Conception : [docs/CONCEPTION.md](docs/CONCEPTION.md) · Moteur : [docs/MOTEUR.md](docs/MOTEUR.md).
 
 ## Développement
 Le développement se fait en local (dépôt git sur le Mac). Ce dépôt GitHub sera mis à jour quand le projet sera bien avancé.

@@ -55,7 +55,7 @@ await check('accueil : 6 modes, version, pied de page', async () => {
   await page.goto(BASE);
   await page.waitForSelector('.carte-mode');
   assert((await page.locator('.carte-mode').count()) === 6, '6 cartes attendues');
-  assert(await page.getByText('Version 0.2').isVisible(), 'version absente');
+  assert(await page.getByText('Version 0.3').isVisible(), 'version absente');
   assert(await page.getByText('https://outils-eps.fr par Nathalie Prenois').isVisible(), 'pied de page absent');
   assert(await page.evaluate(() => document.body.classList.contains('mode-sombre')), 'thème sombre par défaut');
   await page.screenshot({ path: `${SHOTS}/accueil.png` });
@@ -164,6 +164,136 @@ await check('reprise après fermeture brutale (rechargement)', async () => {
   await page.getByRole('dialog').getByRole('button', { name: 'Arrêter' }).click();
   await page.reload();
   assert(!(await page.getByText('Reprendre la séance interrompue ?').isVisible()), 'plus de reprise après arrêt');
+});
+
+const stopSession = async () => {
+  await page.getByRole('button', { name: 'Arrêter' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Arrêter' }).click();
+};
+const totalText = () => page.locator('.pied-editeur-total').textContent();
+
+await check('accueil : les 6 modes sont ouverts', async () => {
+  await page.goto(BASE);
+  assert((await page.locator('.carte-mode:disabled').count()) === 0, 'une carte de mode est encore désactivée');
+});
+
+await check('Tabata : exemple 20/10 × 8 × 3, aperçu, démarrage', async () => {
+  await page.evaluate(() => localStorage.clear());
+  await page.goto(BASE + '#/tabata');
+  await page.reload();
+  assert((await totalText()).includes('13 min 40 s'), `durée totale : ${await totalText()}`);
+  await page.screenshot({ path: `${SHOTS}/editeur-tabata.png`, fullPage: true });
+  await page.getByRole('button', { name: 'Aperçu du déroulé' }).click();
+  await page.waitForSelector('.liste-apercu li');
+  assert(page.url().endsWith('#/apercu'), 'aperçu non ouvert');
+  // 1 préparation + 3 × (8 efforts + 7 récup) + 2 pauses = 48 phases, + la ligne « Fin ».
+  assert((await page.locator('.liste-apercu > li').count()) === 49, `lignes d'aperçu : ${await page.locator('.liste-apercu > li').count()}`);
+  assert(await page.getByText('Cycle 3 / 3').isVisible(), 'en-tête de série absent');
+  await page.getByRole('button', { name: 'Modifier' }).click();
+  assert(page.url().endsWith('#/tabata'), 'retour à l’éditeur');
+  await page.getByRole('button', { name: 'Augmenter le nombre de séries' }).click();
+  assert((await totalText()).includes('18 min 30 s'), `après + 1 série : ${await totalText()}`);
+  await page.reload();
+  assert((await page.locator('#series').inputValue()) === '4', 'réglage non conservé après rechargement');
+  await page.getByRole('button', { name: 'Démarrer', exact: true }).click();
+  await page.waitForSelector('.seance');
+  assert((await page.locator('.badge-phase').textContent()) === 'Préparation', 'séance non lancée');
+  await stopSession();
+  assert(page.url().endsWith('#/tabata'), 'retour au Tabata après arrêt');
+});
+
+await check('Fractionné : cycles différents (exemple), séquences, annulation', async () => {
+  await page.goto(BASE + '#/fractionne');
+  assert((await totalText()).includes('16 min 30 s'), `cycle répété × 3 : ${await totalText()}`);
+  await page.getByRole('radio', { name: 'Cycles différents' }).click();
+  assert((await page.locator('.section-cycle').count()) === 3, '3 cycles attendus');
+  assert((await totalText()).includes('13 min 35 s'), `exemple du cahier des charges : ${await totalText()}`);
+  // Saisie directe : 1re séquence du cycle 3 à « 130 » = 1:30.
+  const c3 = page.locator('.section-cycle').nth(2);
+  const field = c3.locator('.duree-compacte input').first();
+  await field.fill('130');
+  await field.press('Enter');
+  assert((await field.inputValue()) === '1:30', `saisie directe : ${await field.inputValue()}`);
+  assert((await totalText()).includes('14 min 5 s'), `après saisie : ${await totalText()}`);
+  // Ajouter, supprimer puis annuler une séquence.
+  await c3.getByRole('button', { name: '+ Ajouter une séquence' }).click();
+  assert((await c3.locator('.carte-etape').count()) === 2, 'séquence non ajoutée');
+  await c3.getByRole('button', { name: 'Supprimer la séquence 1' }).click();
+  assert((await c3.locator('.carte-etape').count()) === 1, 'séquence non supprimée');
+  await page.getByRole('button', { name: 'Annuler' }).click();
+  assert((await c3.locator('.carte-etape').count()) === 2, 'annulation sans effet');
+  // Type, couleur, déplacement.
+  await c3.getByRole('radio', { name: 'Transition' }).nth(1).click();
+  await c3.getByRole('button', { name: 'Couleur' }).nth(1).click();
+  await c3.getByRole('radio', { name: 'violet' }).click();
+  await c3.getByRole('button', { name: 'Monter la séquence 2' }).click();
+  assert((await c3.locator('.carte-etape').first().getByRole('radio', { name: 'Transition' }).getAttribute('aria-checked')) === 'true', 'déplacement');
+  // Dupliquer le cycle 1 : 4 cycles.
+  await page.getByRole('button', { name: 'Dupliquer le cycle 1' }).click();
+  assert((await page.locator('.section-cycle').count()) === 4, 'cycle non dupliqué');
+  await page.screenshot({ path: `${SHOTS}/editeur-fractionne.png`, fullPage: true });
+  await page.getByRole('button', { name: 'Aperçu du déroulé' }).click();
+  await page.waitForSelector('.liste-apercu li');
+  assert(await page.getByText('Cycle 4 / 4').isVisible(), 'aperçu : cycle 4 absent');
+  await page.screenshot({ path: `${SHOTS}/apercu.png`, fullPage: true });
+  await page.getByRole('button', { name: 'Démarrer', exact: true }).click();
+  await page.waitForSelector('.seance');
+  await page.getByRole('button', { name: 'Suivant' }).click();
+  assert((await page.locator('.badge-phase').textContent()) === 'Effort', 'première séquence');
+  assert(await page.getByText('1 / 4').first().isVisible(), 'cycle 1 / 4 affiché');
+  await stopSession();
+});
+
+await check('HIIT : ateliers nommés, durée propre, démarrage', async () => {
+  await page.goto(BASE + '#/hiit');
+  assert((await totalText()).includes('12 min 25 s'), `exemple HIIT : ${await totalText()}`);
+  await page.getByRole('button', { name: 'Reprendre la durée commune' }).first().click();
+  assert((await totalText()).includes('11 min 55 s'), `gainage à la durée commune : ${await totalText()}`);
+  await page.getByRole('button', { name: '+ Ajouter un atelier' }).click();
+  assert((await page.locator('.carte-etape').count()) === 5, '5 ateliers attendus');
+  await page.getByRole('button', { name: 'Démarrer', exact: true }).click();
+  await page.waitForSelector('.seance');
+  await page.getByRole('button', { name: 'Suivant' }).click();
+  assert((await page.locator('.badge-phase').textContent()) === 'Atelier', 'badge atelier');
+  assert((await page.locator('.seance-nom-phase').textContent()) === 'Gainage', 'nom de l’atelier affiché');
+  await page.screenshot({ path: `${SHOTS}/seance-hiit.png` });
+  await stopSession();
+});
+
+await check('Enchaînement libre : étapes de tous types', async () => {
+  await page.goto(BASE + '#/libre');
+  assert((await totalText()).includes('10 min 10 s'), `exemple libre : ${await totalText()}`);
+  await page.locator('.carte-etape').first().getByRole('radio', { name: 'Repos' }).click();
+  await page.getByRole('button', { name: 'Augmenter le nombre de passages' }).click();
+  assert(await page.locator('#entre-passages-m').isHidden() === false, 'pause entre passages visible');
+  await page.getByRole('button', { name: 'Aperçu du déroulé' }).click();
+  await page.waitForSelector('.liste-apercu li');
+  assert((await page.locator('.apercu-type', { hasText: 'Repos' }).count()) >= 4, 'étape repos dans l’aperçu');
+  await page.goBack();
+  await page.getByRole('button', { name: 'Revenir à l’exemple' }).click().catch(() => page.getByRole('button', { name: "Revenir à l'exemple" }).click());
+  await page.getByRole('dialog').getByRole('button', { name: "Revenir à l'exemple" }).click();
+  assert((await totalText()).includes('10 min 10 s'), `retour à l'exemple : ${await totalText()}`);
+});
+
+await check('brouillon abîmé : l’éditeur repart de l’exemple', async () => {
+  await page.evaluate(() => localStorage.setItem('epstimer_draft_hiit', '{"stations":"cassé"}'));
+  await page.goto(BASE + '#/');
+  await page.goto(BASE + '#/hiit');
+  await page.reload();
+  assert((await page.locator('.carte-etape').count()) === 4, 'exemple HIIT non rechargé');
+});
+
+await check('éditeurs sur smartphone : rien ne dépasse', async () => {
+  const phone = await browser.newContext({ viewport: { width: 360, height: 780 }, deviceScaleFactor: 1 });
+  const q = await phone.newPage();
+  for (const route of ['#/tabata', '#/fractionne', '#/hiit', '#/libre']) {
+    await q.goto(BASE + route);
+    await q.waitForSelector('.pied-editeur');
+    const wide = await q.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+    assert(!wide, `défilement horizontal sur ${route}`);
+  }
+  await q.screenshot({ path: `${SHOTS}/smartphone-editeur.png` });
+  await phone.close();
 });
 
 await check('tablette Lenovo en paysage (1920×1200) et smartphone en portrait', async () => {

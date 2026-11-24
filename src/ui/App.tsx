@@ -6,7 +6,12 @@ import { applyTheme, loadTheme, type Theme } from '../platform/theme';
 import { SessionController, setActiveSession, type StoredSession } from '../session/sessionController';
 import { ConfirmModal } from './components/Modal';
 import { navigate, useRoute } from './router';
+import { FreeflowScreen } from './editors/FreeflowScreen';
+import { HiitScreen } from './editors/HiitScreen';
+import { IntervalScreen } from './editors/IntervalScreen';
+import { TabataScreen } from './editors/TabataScreen';
 import { HomeScreen } from './screens/HomeScreen';
+import { PreviewScreen } from './screens/PreviewScreen';
 import { SessionScreen } from './screens/SessionScreen';
 import { StopwatchScreen } from './screens/StopwatchScreen';
 import { TimerScreen } from './screens/TimerScreen';
@@ -63,6 +68,16 @@ export function App() {
       return <StopwatchScreen />;
     case '#/minuteur':
       return <TimerScreen />;
+    case '#/tabata':
+      return <TabataScreen />;
+    case '#/fractionne':
+      return <IntervalScreen />;
+    case '#/hiit':
+      return <HiitScreen />;
+    case '#/libre':
+      return <FreeflowScreen />;
+    case '#/apercu':
+      return <PreviewScreen />;
     case '#/seance':
       return <SessionScreen />;
     default:

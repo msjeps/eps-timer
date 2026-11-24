@@ -1,0 +1,78 @@
+import type { FreeflowModel, HiitModel, IntervalCycle, IntervalModel, Sequence, StepStyle, TabataModel } from './types';
+
+/**
+ * Contrôle de FORME des brouillons relus au démarrage (localStorage).
+ * Une sauvegarde abîmée ne doit jamais empêcher l'appli de s'ouvrir
+ * (LECONS-TECHNIQUES, « Valider les données chargées ») : si la forme est
+ * mauvaise, l'éditeur repart de l'exemple par défaut.
+ * Les valeurs hors limites (ex. effort à 0 s) restent acceptées : l'éditeur
+ * les signale lui-même.
+ */
+
+type Obj = Record<string, unknown>;
+
+const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v);
+const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
+const isStr = (v: unknown): v is string => typeof v === 'string';
+const isId = (v: unknown): v is string => isStr(v) && /^[A-Za-z0-9_-]{1,64}$/.test(v);
+const nums = (o: Obj, keys: string[]) => keys.every((k) => isNum(o[k]));
+const COLOR = /^#[0-9A-Fa-f]{6}$/;
+
+function styleOk(o: Obj): boolean {
+  return (
+    (o.color === undefined || (isStr(o.color) && COLOR.test(o.color))) &&
+    (o.startSound === undefined || isStr(o.startSound)) &&
+    (o.endSound === undefined || isStr(o.endSound)) &&
+    (o.voice === undefined || isStr(o.voice))
+  );
+}
+
+const SEQ_KINDS = ['work', 'recover', 'rest', 'transition'];
+const STEP_KINDS = ['work', 'recover', 'rest', 'transition', 'station'];
+
+export function isTabata(v: unknown): v is TabataModel {
+  return isObj(v) && nums(v, ['prepareSec', 'workSec', 'restSec', 'reps', 'sets', 'restBetweenSetsSec']);
+}
+
+function isSequence(v: unknown): v is Sequence {
+  return (
+    isObj(v) && isId(v.id) && isStr(v.name) && SEQ_KINDS.indexOf(v.kind as string) >= 0 && nums(v, ['workSec', 'recoverSec']) && styleOk(v)
+  );
+}
+
+function isCycle(v: unknown): v is IntervalCycle {
+  return isObj(v) && isId(v.id) && Array.isArray(v.sequences) && v.sequences.every(isSequence);
+}
+
+export function isInterval(v: unknown): v is IntervalModel {
+  return (
+    isObj(v) &&
+    (v.layout === 'repeat' || v.layout === 'distinct') &&
+    nums(v, ['prepareSec', 'repeatCount', 'betweenCyclesSec', 'finalRecoverySec']) &&
+    Array.isArray(v.cycles) &&
+    v.cycles.length > 0 &&
+    v.cycles.every(isCycle)
+  );
+}
+
+export function isHiit(v: unknown): v is HiitModel {
+  return (
+    isObj(v) &&
+    nums(v, ['prepareSec', 'workSec', 'restSec', 'rounds', 'restBetweenRoundsSec']) &&
+    Array.isArray(v.stations) &&
+    v.stations.every(
+      (s) => isObj(s) && isId(s.id) && isStr(s.name) && (s.workSec === undefined || isNum(s.workSec)) && styleOk(s as StepStyle as Obj),
+    )
+  );
+}
+
+export function isFreeflow(v: unknown): v is FreeflowModel {
+  return (
+    isObj(v) &&
+    nums(v, ['prepareSec', 'rounds', 'restBetweenRoundsSec']) &&
+    Array.isArray(v.steps) &&
+    v.steps.every(
+      (s) => isObj(s) && isId(s.id) && isStr(s.name) && STEP_KINDS.indexOf(s.kind as string) >= 0 && isNum(s.durationSec) && styleOk(s),
+    )
+  );
+}

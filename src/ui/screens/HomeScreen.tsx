@@ -14,10 +14,10 @@ interface ModeCard {
 const MODES: ModeCard[] = [
   { title: 'Chronomètre', text: 'Temps écoulé, tours, meilleur tour.', route: '#/chrono', color: '#2D6CDF' },
   { title: 'Minuteur', text: 'Compte à rebours, préparation, répétitions.', route: '#/minuteur', color: '#E8520A' },
-  { title: 'Tabata', text: 'Effort / récupération, répétitions et séries.', color: '#E8520A' },
-  { title: 'Fractionné', text: 'Cycles répétés ou cycles différents.', color: '#1E9E5A' },
-  { title: 'HIIT / Circuit', text: 'Ateliers nommés, tours, récupérations.', color: '#8E5BD0' },
-  { title: 'Enchaînement libre', text: 'Étapes libres : effort, repos, transition…', color: '#0E8F8F' },
+  { title: 'Tabata', text: 'Effort / récupération, répétitions et séries.', route: '#/tabata', color: '#E8520A' },
+  { title: 'Fractionné', text: 'Cycles répétés ou cycles différents.', route: '#/fractionne', color: '#1E9E5A' },
+  { title: 'HIIT / Circuit', text: 'Ateliers nommés, tours, récupérations.', route: '#/hiit', color: '#8E5BD0' },
+  { title: 'Enchaînement libre', text: 'Étapes libres : effort, repos, transition…', route: '#/libre', color: '#0E8F8F' },
 ];
 
 interface HomeScreenProps {
@@ -57,7 +57,6 @@ export function HomeScreen({ theme, onToggleTheme }: HomeScreenProps) {
           >
             <strong>{m.title}</strong>
             <span>{m.text}</span>
-            {!m.route && <span className="bientot">Arrive en phase 3</span>}
           </button>
         ))}
       </div>

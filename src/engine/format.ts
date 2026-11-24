@@ -48,3 +48,38 @@ export function formatDurationLabel(ms: number): string {
   if (s || parts.length === 0) parts.push(`${s} s`);
   return parts.join(' ');
 }
+
+/**
+ * Lit une durée tapée au clavier, en secondes (null si illisible).
+ * Accepte « 1:30 », « 1.30 », « 1,30 », « 1 30 », « 1m30 », « 90 » (secondes)
+ * et, sans séparateur, 3 ou 4 chiffres = minutes + secondes (« 130 » = 1:30),
+ * comme sur un four à micro-ondes : le clavier numérique des tablettes n'a pas « : ».
+ */
+export function parseDurationInput(raw: string): number | null {
+  const t = raw.trim().toLowerCase().replace(/s$/, '');
+  if (t === '') return null;
+  const sep = /^(\d{1,3})\s*(?::|\.|,|\s|m|min)\s*(\d{1,2})?$/.exec(t);
+  if (sep) {
+    const m = parseInt(sep[1] ?? '0', 10);
+    const s = sep[2] === undefined ? 0 : parseInt(sep[2], 10);
+    if (s > 59) return null;
+    return m * 60 + s;
+  }
+  if (!/^\d{1,4}$/.test(t)) return null;
+  if (t.length <= 2) return parseInt(t, 10);
+  const m = parseInt(t.slice(0, -2), 10);
+  const s = parseInt(t.slice(-2), 10);
+  if (s > 59) return null;
+  return m * 60 + s;
+}
+
+/** Durée courte pour un champ : « 0:30 », « 2:05 », « 1:00:00 ». */
+export function formatDurationShort(sec: number): string {
+  const total = Math.max(0, Math.round(sec));
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = total % 60;
+  const ss = s < 10 ? `0${s}` : String(s);
+  if (h > 0) return `${h}:${m < 10 ? `0${m}` : m}:${ss}`;
+  return `${m}:${ss}`;
+}

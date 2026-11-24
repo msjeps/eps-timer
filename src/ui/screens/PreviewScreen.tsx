@@ -1,0 +1,99 @@
+import { useEffect } from 'react';
+import { formatDurationLabel, formatDurationShort } from '../../engine/format';
+import { totalDurationMs, type Phase } from '../../engine/timeline';
+import { DEFAULT_LABELS } from '../../programs/builder';
+import { TopBar } from '../components/TopBar';
+import { getPendingProgram, startProgram } from '../launch';
+import { navigate } from '../router';
+
+const EFFORT_KINDS = ['work', 'station'];
+
+function endTimeLabel(totalMs: number): string {
+  const end = new Date(Date.now() + totalMs);
+  const m = end.getMinutes();
+  return `${end.getHours()} h ${m < 10 ? `0${m}` : m}`;
+}
+
+/** Aperçu du déroulé complet avant de démarrer (lecture seule). */
+export function PreviewScreen() {
+  const pending = getPendingProgram();
+  // Adresse rechargée sans programme en attente : retour à l'accueil.
+  useEffect(() => {
+    if (!getPendingProgram()) navigate('#/');
+  }, []);
+  if (!pending) return null;
+
+  const { timeline, meta } = pending;
+  const total = totalDurationMs(timeline);
+  const effort = timeline.phases.filter((p) => EFFORT_KINDS.indexOf(p.kind) >= 0).reduce((t, p) => t + p.durationMs, 0);
+
+  let start = 0;
+  let lastCycle = -1;
+  const rows: { phase: Phase; startMs: number; header: string | null }[] = timeline.phases.map((phase) => {
+    const { cycle, cycleCount } = phase.position;
+    let header: string | null = null;
+    if (cycle > 0 && cycle !== lastCycle && cycleCount > 1) header = `Cycle ${cycle} / ${cycleCount}`;
+    if (cycle > 0) lastCycle = cycle;
+    const row = { phase, startMs: start, header };
+    start += phase.durationMs;
+    return row;
+  });
+
+  return (
+    <div className="page page-editeur">
+      <TopBar title="Aperçu du déroulé" back={meta.returnTo} />
+
+      <div className="section">
+        <h2>{meta.title}</h2>
+        <div className="apercu-resume">
+          <div>
+            <small>Durée totale</small>
+            <strong className="chiffres">{formatDurationLabel(total)}</strong>
+          </div>
+          <div>
+            <small>Temps d'effort</small>
+            <strong className="chiffres">{formatDurationLabel(effort)}</strong>
+          </div>
+          <div>
+            <small>Phases</small>
+            <strong className="chiffres">{timeline.phases.length}</strong>
+          </div>
+        </div>
+        <p className="aide">Si tu démarres maintenant, la séance se termine vers {endTimeLabel(total)}.</p>
+      </div>
+
+      <ol className="liste-apercu" aria-label="Déroulé de la séance">
+        {rows.map(({ phase, startMs, header }) => (
+          <li key={phase.id} className={header ? 'avec-entete' : undefined}>
+            {header && <div className="apercu-entete">{header}</div>}
+            <div className="apercu-ligne" style={{ borderLeftColor: phase.color }}>
+              <span className="apercu-debut chiffres">{formatDurationShort(startMs / 1000)}</span>
+              <span className="apercu-type" style={{ backgroundColor: phase.color }}>
+                {DEFAULT_LABELS[phase.kind]}
+              </span>
+              <span className="apercu-nom">{phase.label !== DEFAULT_LABELS[phase.kind] ? phase.label : ''}</span>
+              <span className="apercu-duree chiffres">{formatDurationShort(phase.durationMs / 1000)}</span>
+            </div>
+          </li>
+        ))}
+        <li>
+          <div className="apercu-ligne apercu-fin">
+            <span className="apercu-debut chiffres">{formatDurationShort(total / 1000)}</span>
+            <span className="apercu-nom">Fin de séance</span>
+          </div>
+        </li>
+      </ol>
+
+      <div className="pied-editeur">
+        <div className="rangee-boutons">
+          <button type="button" className="bouton bouton-secondaire" onClick={() => navigate(meta.returnTo)}>
+            Modifier
+          </button>
+          <button type="button" className="bouton bouton-primaire" onClick={() => startProgram(timeline, meta)}>
+            Démarrer
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

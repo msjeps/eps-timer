@@ -1,0 +1,96 @@
+import { useState, type ReactNode } from 'react';
+import { ChoiceGroup } from '../components/ChoiceGroup';
+import { ColorChoice } from '../components/ColorChoice';
+import { DurationInput } from '../components/DurationInput';
+import { ItemTools } from '../components/ItemTools';
+
+export interface DurationSpec {
+  key: string;
+  label: string;
+  seconds: number;
+  min: number;
+  max: number;
+  zeroLabel?: string;
+  onChange: (sec: number) => void;
+}
+
+interface StepCardProps<K extends string> {
+  /** Identifiant unique (pour les id des champs). */
+  id: string;
+  /** « Séquence 2 », « Atelier 3 »… */
+  heading: string;
+  /** Pour les libellés d'accessibilité : « la séquence 2 ». */
+  what: string;
+  name: string;
+  namePlaceholder: string;
+  onName: (name: string) => void;
+  kind?: { value: K; options: { value: K; label: string; color: string }[]; onChange: (k: K) => void };
+  durations: DurationSpec[];
+  /** Contenu supplémentaire sous les durées (ex. « durée commune »). */
+  after?: ReactNode;
+  color: string | undefined;
+  autoColor: string;
+  onColor: (c: string | undefined) => void;
+  index: number;
+  count: number;
+  maxCount: number;
+  onMove: (to: number) => void;
+  onDuplicate: () => void;
+  onDelete: () => void;
+}
+
+/** Carte d'édition d'un élément de liste (séquence, atelier, étape). */
+export function StepCard<K extends string>(p: StepCardProps<K>) {
+  const [showColors, setShowColors] = useState(false);
+  const shownColor = p.color ?? p.autoColor;
+  return (
+    <li className="carte-etape" style={{ borderLeftColor: shownColor }}>
+      <div className="carte-etape-tete">
+        <span className="carte-etape-numero">{p.heading}</span>
+        <input
+          type="text"
+          className="champ-nom"
+          aria-label={`Nom : ${p.what}`}
+          maxLength={40}
+          value={p.name}
+          placeholder={p.namePlaceholder}
+          onChange={(e) => p.onName(e.target.value)}
+        />
+      </div>
+      {p.kind && <ChoiceGroup label={`Type : ${p.what}`} value={p.kind.value} options={p.kind.options} onChange={p.kind.onChange} />}
+      <div className="carte-etape-durees">
+        {p.durations.map((d) => (
+          <DurationInput
+            key={d.key}
+            id={`${p.id}-${d.key}`}
+            label={d.label}
+            seconds={d.seconds}
+            min={d.min}
+            max={d.max}
+            {...(d.zeroLabel !== undefined ? { zeroLabel: d.zeroLabel } : {})}
+            onChange={d.onChange}
+          />
+        ))}
+      </div>
+      {p.after}
+      {showColors && <ColorChoice label={`Couleur : ${p.what}`} value={p.color} autoColor={p.autoColor} onChange={p.onColor} />}
+      <ItemTools
+        what={p.what}
+        canUp={p.index > 0}
+        canDown={p.index < p.count - 1}
+        canDuplicate={p.count < p.maxCount}
+        canDelete={p.count > 1}
+        onUp={() => p.onMove(p.index - 1)}
+        onDown={() => p.onMove(p.index + 1)}
+        onDuplicate={p.onDuplicate}
+        onDelete={p.onDelete}
+        extra={
+          <button type="button" className="bouton-outil" aria-expanded={showColors} onClick={() => setShowColors(!showColors)}>
+            <span className="pastille-mini" style={{ backgroundColor: shownColor }} aria-hidden="true" />
+            Couleur
+          </button>
+        }
+      />
+    </li>
+  );
+}

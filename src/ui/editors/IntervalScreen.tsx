@@ -1,0 +1,251 @@
+import type { ReactNode } from 'react';
+import { formatDurationLabel } from '../../engine/format';
+import { totalDurationMs } from '../../engine/timeline';
+import { KEYS } from '../../platform/storage';
+import { DEFAULT_PHASE_COLORS } from '../../programs/builder';
+import { compileInterval, validateInterval } from '../../programs/compile';
+import { defaultInterval, newCycle, newId, newSequence } from '../../programs/defaults';
+import { isInterval } from '../../programs/shape';
+import { LIMITS, type IntervalCycle, type IntervalModel, type Sequence } from '../../programs/types';
+import { ChoiceGroup } from '../components/ChoiceGroup';
+import { DurationField } from '../components/DurationField';
+import { EditorFooter } from '../components/EditorFooter';
+import { ErrorList } from '../components/ErrorList';
+import { ItemTools } from '../components/ItemTools';
+import { Stepper } from '../components/Stepper';
+import { TopBar } from '../components/TopBar';
+import { UndoBar } from '../components/UndoBar';
+import { openPreview, startProgram } from '../launch';
+import { insertAfter, moveItem, removeItem, replaceItem, useDraft } from '../useDraft';
+import { SEQUENCE_KINDS } from './kinds';
+import { ResetExample } from './ResetExample';
+import { StepCard } from './StepCard';
+
+const ROUTE = '#/fractionne';
+
+function cycleSeconds(c: IntervalCycle): number {
+  return c.sequences.reduce((t, s) => t + s.workSec + s.recoverSec, 0);
+}
+
+function copySequence(s: Sequence): Sequence {
+  return { ...s, id: newId('s') };
+}
+
+function copyCycle(c: IntervalCycle): IntervalCycle {
+  return { ...c, id: newId('c'), sequences: c.sequences.map(copySequence) };
+}
+
+/** Mode 4 : fractionné personnalisé, A (un cycle répété) ou B (cycles différents). */
+export function IntervalScreen() {
+  const draft = useDraft(KEYS.draftInterval, isInterval, defaultInterval);
+  const m = draft.model;
+  const update = (patch: Partial<IntervalModel>) => draft.set({ ...m, ...patch });
+  const repeat = m.layout === 'repeat';
+  /** Cycles affichés : le premier seulement en mode A. */
+  const shown = repeat ? m.cycles.slice(0, 1) : m.cycles;
+  const cycleCount = repeat ? m.repeatCount : m.cycles.length;
+
+  const errors = validateInterval(m);
+  const title = repeat ? `Fractionné, cycle × ${m.repeatCount}` : `Fractionné, ${m.cycles.length} cycles`;
+  const timeline = errors.length === 0 ? compileInterval(m, title) : null;
+  const meta = { title, returnTo: ROUTE };
+
+  const setCycle = (ci: number, c: IntervalCycle) => update({ cycles: replaceItem(m.cycles, ci, c) });
+
+  return (
+    <div className="page page-editeur">
+      <TopBar title="Fractionné" />
+
+      <div className="section">
+        <h2>Organisation</h2>
+        <ChoiceGroup
+          label="Organisation des cycles"
+          value={m.layout}
+          options={[
+            { value: 'repeat', label: 'Un cycle répété' },
+            { value: 'distinct', label: 'Cycles différents' },
+          ]}
+          onChange={(layout) => update({ layout })}
+        />
+        <p className="aide">
+          {repeat
+            ? 'Tu construis un cycle de séquences, puis tu choisis combien de fois il se répète.'
+            : 'Chaque cycle a ses propres séquences, durées et récupérations.'}
+          {repeat && m.cycles.length > 1 && ` Tes ${m.cycles.length - 1} autres cycles sont gardés pour « Cycles différents ».`}
+        </p>
+        {repeat && (
+          <div className="champ">
+            <label htmlFor="repetitions">Nombre de répétitions du cycle</label>
+            <Stepper
+              id="repetitions"
+              value={m.repeatCount}
+              min={LIMITS.minCycles}
+              max={LIMITS.maxCycles}
+              label="le nombre de répétitions du cycle"
+              onChange={(v) => update({ repeatCount: v })}
+            />
+          </div>
+        )}
+      </div>
+
+      {shown.map((cycle, ci) => (
+        <CycleEditor
+          key={cycle.id}
+          cycle={cycle}
+          heading={repeat ? 'Le cycle' : `Cycle ${ci + 1}`}
+          what={repeat ? 'le cycle' : `le cycle ${ci + 1}`}
+          tools={
+            repeat ? null : (
+              <ItemTools
+                what={`le cycle ${ci + 1}`}
+                canUp={ci > 0}
+                canDown={ci < m.cycles.length - 1}
+                canDuplicate={m.cycles.length < LIMITS.maxCycles}
+                canDelete={m.cycles.length > 1}
+                onUp={() => update({ cycles: moveItem(m.cycles, ci, ci - 1) })}
+                onDown={() => update({ cycles: moveItem(m.cycles, ci, ci + 1) })}
+                onDuplicate={() => update({ cycles: insertAfter(m.cycles, ci, copyCycle(cycle)) })}
+                onDelete={() => draft.setUndoable({ ...m, cycles: removeItem(m.cycles, ci) }, `Cycle ${ci + 1} supprimé.`)}
+              />
+            )
+          }
+          onChange={(c) => setCycle(ci, c)}
+          onDeleteSequence={(si) =>
+            draft.setUndoable(
+              { ...m, cycles: replaceItem(m.cycles, ci, { ...cycle, sequences: removeItem(cycle.sequences, si) }) },
+              `Séquence ${si + 1} supprimée.`,
+            )
+          }
+        />
+      ))}
+
+      {!repeat && (
+        <button
+          type="button"
+          className="bouton bouton-secondaire bouton-ajout"
+          disabled={m.cycles.length >= LIMITS.maxCycles}
+          onClick={() => update({ cycles: [...m.cycles, newCycle()] })}
+        >
+          + Ajouter un cycle
+        </button>
+      )}
+
+      <div className="section">
+        <h2>Pauses</h2>
+        {cycleCount > 1 && (
+          <DurationField
+            id="entre-cycles"
+            label="Pause entre les cycles"
+            seconds={m.betweenCyclesSec}
+            maxSeconds={LIMITS.maxPhaseSec}
+            onChange={(v) => update({ betweenCyclesSec: v })}
+          />
+        )}
+        <DurationField
+          id="recup-finale"
+          label="Récupération finale (facultative)"
+          seconds={m.finalRecoverySec}
+          maxSeconds={LIMITS.maxPhaseSec}
+          onChange={(v) => update({ finalRecoverySec: v })}
+        />
+      </div>
+
+      <div className="section">
+        <h2>Préparation</h2>
+        <DurationField id="prepa" label="Décompte avant le départ" seconds={m.prepareSec} maxSeconds={600} onChange={(v) => update({ prepareSec: v })} />
+      </div>
+
+      <ErrorList errors={errors} />
+      <ResetExample what="le fractionné" onReset={() => draft.set(defaultInterval())} />
+      <EditorFooter
+        totalMs={timeline ? totalDurationMs(timeline) : 0}
+        errors={errors}
+        onPreview={() => timeline && openPreview(timeline, meta)}
+        onStart={() => timeline && startProgram(timeline, meta)}
+      />
+      {draft.undoMessage && <UndoBar message={draft.undoMessage} onUndo={draft.undo} onClose={draft.clearUndo} />}
+    </div>
+  );
+}
+
+interface CycleEditorProps {
+  cycle: IntervalCycle;
+  heading: string;
+  what: string;
+  tools: ReactNode;
+  onChange: (c: IntervalCycle) => void;
+  onDeleteSequence: (index: number) => void;
+}
+
+function CycleEditor({ cycle, heading, what, tools, onChange, onDeleteSequence }: CycleEditorProps) {
+  const seqs = cycle.sequences;
+  const setSeqs = (sequences: Sequence[]) => onChange({ ...cycle, sequences });
+  const setSeq = (i: number, patch: Partial<Sequence>) => {
+    const s = seqs[i];
+    if (s) setSeqs(replaceItem(seqs, i, { ...s, ...patch }));
+  };
+  const n = seqs.length;
+
+  return (
+    <div className="section section-effort section-cycle">
+      <h2>
+        {heading}
+        <span className="sous-titre">
+          {n} séquence{n > 1 ? 's' : ''} · {formatDurationLabel(cycleSeconds(cycle) * 1000)}
+        </span>
+      </h2>
+      {tools}
+      <ol className="liste-etapes" aria-label={`Séquences : ${what}`}>
+        {seqs.map((s, i) => (
+          <StepCard
+            key={s.id}
+            id={s.id}
+            heading={`Séquence ${i + 1}`}
+            what={`la séquence ${i + 1}`}
+            name={s.name}
+            namePlaceholder="Nom (ex. course rapide)"
+            onName={(name) => setSeq(i, { name })}
+            kind={{ value: s.kind, options: SEQUENCE_KINDS, onChange: (kind) => setSeq(i, { kind }) }}
+            durations={[
+              { key: 'duree', label: 'Durée', seconds: s.workSec, min: LIMITS.minPhaseSec, max: LIMITS.maxPhaseSec, onChange: (workSec) => setSeq(i, { workSec }) },
+              {
+                key: 'recup',
+                label: 'Récupération après',
+                seconds: s.recoverSec,
+                min: 0,
+                max: LIMITS.maxPhaseSec,
+                zeroLabel: 'Aucune',
+                onChange: (recoverSec) => setSeq(i, { recoverSec }),
+              },
+            ]}
+            color={s.color}
+            autoColor={DEFAULT_PHASE_COLORS[s.kind]}
+            onColor={(color) => {
+              const next: Sequence = { ...s };
+              if (color === undefined) delete next.color;
+              else next.color = color;
+              setSeqs(replaceItem(seqs, i, next));
+            }}
+            index={i}
+            count={n}
+            maxCount={LIMITS.maxItems}
+            onMove={(to) => setSeqs(moveItem(seqs, i, to))}
+            onDuplicate={() => setSeqs(insertAfter(seqs, i, copySequence(s)))}
+            onDelete={() => onDeleteSequence(i)}
+          />
+        ))}
+      </ol>
+      <button
+        type="button"
+        className="bouton bouton-discret bouton-ajout"
+        disabled={n >= LIMITS.maxItems}
+        onClick={() => {
+          const last = seqs[n - 1];
+          setSeqs([...seqs, last ? { ...copySequence(last) } : newSequence()]);
+        }}
+      >
+        + Ajouter une séquence
+      </button>
+    </div>
+  );
+}
