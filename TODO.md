@@ -10,10 +10,11 @@
 - [ ] Deux fenêtres ouvertes sur l'appli : détecter via l'événement `storage` et cesser d'écrire dans la 2ᵉ (convention LECONS-TECHNIQUES).
 - [ ] Essai sur une vraie tablette P22T : lisibilité à 15 m, double toucher du mode plein écran, fluidité.
 - [x] Phase 3 : éditeurs Tabata, Fractionné (A/B), HIIT, Enchaînement libre, aperçu du déroulé (24/11/2026).
-- [ ] Phase 4 : ajouter dans les éditeurs le choix du son de début / fin de chaque séquence ou étape (champs déjà prévus dans les modèles) et les annonces vocales.
-- [ ] Phase 4 : sons, voix (clips à enregistrer par Nathalie : liste des phrases et format à lui fournir), profils, réglages, compensation Bluetooth.
+- [x] Phase 4 : sons, voix, profils, réglages, compensation Bluetooth (25/11/2026).
+- [ ] Recevoir les 12 clips de Nathalie (docs/VOIX.md), les convertir (ffmpeg) dans public/voix/, vérifier le calage sur tablette.
+- [ ] Essai en gymnase : distinction des sons, volume, avance Bluetooth avec l'enceinte du collège.
 - [ ] Phase 5 : mes programmes, bibliothèque, export/import JSON.
-- [ ] Phase 6 : PWA hors ligne, mises à jour.
+- [ ] Phase 6 : PWA hors ligne, mises à jour (mettre les clips public/voix/*.mp3 dans le cache hors ligne).
 - [ ] **Avant la phase 7 : passer le Mac de Node 25 (non LTS) à Node 24 LTS** avant toute construction d'APK (demandé par Nathalie le 24/11/2026).
 - [ ] Phase 7 : APK Capacitor, écran allumé, cycle de vie.
 - [ ] Phase 8 : recette, version stable.

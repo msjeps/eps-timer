@@ -2,9 +2,9 @@ import { useEffect, useState } from 'react';
 
 /** Navigation minimale par l'adresse (#/ecran) : pas de bibliothèque pour ~10 écrans. */
 
-export type Route = '#/' | '#/chrono' | '#/minuteur' | '#/tabata' | '#/fractionne' | '#/hiit' | '#/libre' | '#/apercu' | '#/seance';
+export type Route = '#/' | '#/chrono' | '#/minuteur' | '#/tabata' | '#/fractionne' | '#/hiit' | '#/libre' | '#/apercu' | '#/sons' | '#/seance';
 
-const ROUTES: Route[] = ['#/', '#/chrono', '#/minuteur', '#/tabata', '#/fractionne', '#/hiit', '#/libre', '#/apercu', '#/seance'];
+const ROUTES: Route[] = ['#/', '#/chrono', '#/minuteur', '#/tabata', '#/fractionne', '#/hiit', '#/libre', '#/apercu', '#/sons', '#/seance'];
 
 export function currentRoute(): Route {
   const h = window.location.hash || '#/';

@@ -149,3 +149,11 @@ export type Program =
   | (ProgramBase & { mode: 'freeflow'; data: FreeflowModel });
 
 export type ProgramMode = Program['mode'];
+
+/** Copie d'un élément avec un réglage de style changé (undefined = retour à l'automatique). */
+export function withStyle<T extends StepStyle>(item: T, key: keyof StepStyle, value: string | undefined): T {
+  const next = { ...item };
+  if (value === undefined) delete next[key];
+  else next[key] = value;
+  return next;
+}

@@ -1,12 +1,12 @@
 # PROJECT STATUS — EPS TIMER
 
-**Dernière mise à jour : 24/11/2026 — version affichée 0.3**
+**Dernière mise à jour : 25/11/2026 — version affichée 0.4**
 
 ## Organisation
 - Dépôt git local : `~/AndroidStudioProjects/EPS TIMER` (Mac). Pas de push GitHub avant que le projet soit bien avancé.
 
 ## État actuel
-Phase 3 terminée et testée (version 0.3). Prochaine étape : phase 4 (sons, voix, profils), après validation.
+Phase 4 terminée et testée (version 0.4). Prochaine étape : phase 5 (mes programmes, bibliothèque, export/import JSON), après validation. En attente : les 12 clips de voix de Nathalie (docs/VOIX.md).
 
 ## Terminé
 - Phase 0 : conception validée le 24/11/2026 ([docs/CONCEPTION.md](docs/CONCEPTION.md)).
@@ -32,10 +32,18 @@ Phase 3 terminée et testée (version 0.3). Prochaine étape : phase 4 (sons, vo
   - Aperçu du déroulé : chaque phase avec heure de début, type, nom et durée, regroupée par cycle ; durée totale, temps d'effort, heure de fin estimée.
   - Réglages de chaque éditeur gardés d'une fois sur l'autre (brouillon vérifié au démarrage : une sauvegarde abîmée ramène l'exemple au lieu de bloquer l'appli).
   - Pas de menu déroulant natif (peu fiable dans la WebView des tablettes) : boutons de choix et pastilles de couleur.
-- Tests : 78 tests unitaires (dont les exemples du cahier des charges, la saisie des durées, le contrôle des brouillons) + 17 parcours automatisés dans Chromium. Phase 2 : 64 tests unitaires + 8 parcours automatisés dans Chromium (`npm run e2e`) : accueil, thème, chronomètre, minuteur jusqu'à la fin, fond coloré par phase / pause / suivant / plein écran / arrêt, reprise après rechargement, tablette 1920×1200 et smartphone portrait, aucune erreur JavaScript.
+- Phase 4 (docs/SONS.md) :
+  - 15 sons synthétisés (bips, double / triple bip, sifflets, gong, cloche, buzzer, sirène, notes montantes / descendantes, fanfare).
+  - Sons programmés à l'avance sur l'horloge audio (à l'instant exact même si l'écran rame), annulés à la pause / Suivant / Recommencer, jamais joués deux fois.
+  - 8 événements du cahier des charges, chacun activable, avec son au choix, nombre de fois et bouton Tester ; un seul son par instant (ordre de priorité documenté).
+  - Profils Gymnase / Extérieur / Silencieux, modifiables, rétablissables ; volume ; nombre de dernières secondes ; durée des bips ; avance Bluetooth.
+  - Annonces vocales : 12 phrases (clips enregistrés par Nathalie, docs/VOIX.md), « trois, deux, un, go » en fin de préparation, « Dernière série », « Fin de séance ». Voix de synthèse de secours sur ordinateur.
+  - Éditeurs : bouton « Sons » sur chaque séquence / atelier / étape (son de début, son de fin, annonce).
+  - Pendant la séance, le bouton de son affiche le profil (« Son : Gymnase ») ou « Son coupé ».
+- Tests : 103 tests unitaires (dont 25 sur la planification des sons) + 17 parcours e2e. Phase 3 : 78 tests unitaires (dont les exemples du cahier des charges, la saisie des durées, le contrôle des brouillons) + 17 parcours automatisés dans Chromium. Phase 2 : 64 tests unitaires + 8 parcours automatisés dans Chromium (`npm run e2e`) : accueil, thème, chronomètre, minuteur jusqu'à la fin, fond coloré par phase / pause / suivant / plein écran / arrêt, reprise après rechargement, tablette 1920×1200 et smartphone portrait, aucune erreur JavaScript.
 
 ## En cours
-- Rien (attente de validation pour la phase 4).
+- Rien (attente de validation pour la phase 5).
 
 ## Problèmes connus
 - Pas encore testé sur une tablette Lenovo P22T réelle (à faire, idéalement dès maintenant via la version web).
@@ -43,4 +51,4 @@ Phase 3 terminée et testée (version 0.3). Prochaine étape : phase 4 (sons, vo
 - Voir FIXME.md.
 
 ## Dernière étape validée
-Phase 2 validée le 24/11/2026 (après retouches : boutons de séance agrandis, « Affichage élèves » renommé « Plein écran »). Phase 3 livrée le 24/11/2026, en attente de validation.
+Phase 2 validée le 24/11/2026 (après retouches : boutons de séance agrandis, « Affichage élèves » renommé « Plein écran »). Phase 3 validée le 25/11/2026. Phase 4 livrée le 25/11/2026, en attente de validation.

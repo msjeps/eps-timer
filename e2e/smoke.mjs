@@ -55,7 +55,7 @@ await check('accueil : 6 modes, version, pied de page', async () => {
   await page.goto(BASE);
   await page.waitForSelector('.carte-mode');
   assert((await page.locator('.carte-mode').count()) === 6, '6 cartes attendues');
-  assert(await page.getByText('Version 0.3').isVisible(), 'version absente');
+  assert(await page.getByText('Version 0.4').isVisible(), 'version absente');
   assert(await page.getByText('https://outils-eps.fr par Nathalie Prenois').isVisible(), 'pied de page absent');
   assert(await page.evaluate(() => document.body.classList.contains('mode-sombre')), 'thème sombre par défaut');
   await page.screenshot({ path: `${SHOTS}/accueil.png` });
@@ -170,6 +170,15 @@ const stopSession = async () => {
   await page.getByRole('button', { name: 'Arrêter' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Arrêter' }).click();
 };
+/** Attend qu'un champ affiche une valeur (les champs se mettent à jour juste après le rendu). */
+const valueIs = async (sel, v) => {
+  try {
+    await page.waitForFunction(([q, x]) => document.querySelector(q)?.value === x, [sel, v], { timeout: 2000 });
+    return true;
+  } catch {
+    return false;
+  }
+};
 const totalText = () => page.locator('.pied-editeur-total').textContent();
 
 await check('accueil : les 6 modes sont ouverts', async () => {
@@ -283,16 +292,68 @@ await check('brouillon abîmé : l’éditeur repart de l’exemple', async () =
   assert((await page.locator('.carte-etape').count()) === 4, 'exemple HIIT non rechargé');
 });
 
+await check('réglages sonores : profils, événements, choix du son, conservation', async () => {
+  await page.goto(BASE + '#/');
+  await page.getByRole('button', { name: 'Réglages sonores' }).click();
+  assert(page.url().endsWith('#/sons'), 'écran des réglages sonores');
+  assert((await page.getByRole('radio', { name: 'Gymnase' }).getAttribute('aria-checked')) === 'true', 'Gymnase par défaut');
+  assert(await valueIs('#volume', '90'), 'volume Gymnase');
+  await page.getByRole('radio', { name: 'Extérieur / stade' }).click();
+  assert(await valueIs('#volume', '100'), 'volume Extérieur');
+  assert(await valueIs('#secondes', '5'), '5 dernières secondes en extérieur');
+  // Changer le son du début d'effort, puis couper la fin de séquence.
+  await page.locator('#son-workStart').click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Gong' }).first().click();
+  assert((await page.locator('#son-workStart').textContent()).includes('Gong'), 'son choisi');
+  await page.getByRole('switch', { name: "Fin d'une séquence" }).click();
+  assert((await page.getByRole('switch', { name: "Fin d'une séquence" }).getAttribute('aria-checked')) === 'false', 'événement coupé');
+  // Boutons d'essai : aucun ne doit provoquer d'erreur.
+  for (const b of await page.getByRole('button', { name: '▶ Tester' }).all()) await b.click();
+  await page.getByRole('button', { name: /▶ Effort/ }).click();
+  await page.screenshot({ path: `${SHOTS}/reglages-sonores.png`, fullPage: true });
+  await page.reload();
+  assert((await page.getByRole('radio', { name: 'Extérieur / stade' }).getAttribute('aria-checked')) === 'true', 'profil conservé');
+  assert((await page.locator('#son-workStart').textContent()).includes('Gong'), 'son conservé');
+  // Rétablir le profil d'origine.
+  await page.getByRole('button', { name: /Rétablir le profil/ }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Rétablir' }).click();
+  assert((await page.locator('#son-workStart').textContent()).includes('Double sifflet'), 'profil rétabli');
+  await page.getByRole('radio', { name: 'Gymnase' }).click();
+});
+
+await check('éditeur : son et annonce propres à une séquence, séance sonorisée sans erreur', async () => {
+  await page.goto(BASE + '#/libre');
+  const card = page.locator('.carte-etape').first();
+  await card.getByRole('button', { name: 'Sons' }).click();
+  await card.locator('[id$="-son-debut"]').click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Sifflet', exact: true }).click();
+  await card.locator('[id$="-voix"]').click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Aucune annonce' }).click();
+  assert(await card.getByRole('button', { name: 'Sons (2)' }).isVisible(), 'compteur de sons personnalisés');
+  await page.reload();
+  assert(await page.locator('.carte-etape').first().getByRole('button', { name: 'Sons (2)' }).isVisible(), 'sons conservés');
+  await page.getByRole('button', { name: 'Démarrer', exact: true }).click();
+  await page.waitForSelector('.seance');
+  assert((await page.getByRole('button', { name: /Son : Gymnase/ }).count()) === 1, 'profil affiché pendant la séance');
+  await page.waitForTimeout(1500);
+  await page.getByRole('button', { name: 'Suivant' }).click();
+  await page.waitForTimeout(500);
+  await page.getByRole('button', { name: 'Pause' }).click();
+  await page.getByRole('button', { name: 'Reprendre' }).click();
+  await stopSession();
+});
+
 await check('éditeurs sur smartphone : rien ne dépasse', async () => {
   const phone = await browser.newContext({ viewport: { width: 360, height: 780 }, deviceScaleFactor: 1 });
   const q = await phone.newPage();
-  for (const route of ['#/tabata', '#/fractionne', '#/hiit', '#/libre']) {
+  for (const route of ['#/tabata', '#/fractionne', '#/hiit', '#/libre', '#/sons']) {
     await q.goto(BASE + route);
-    await q.waitForSelector('.pied-editeur');
+    await q.waitForSelector('.barre-haut');
     const wide = await q.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     assert(!wide, `défilement horizontal sur ${route}`);
+    if (route === '#/libre') await q.screenshot({ path: `${SHOTS}/smartphone-editeur.png` });
+    if (route === '#/sons') await q.screenshot({ path: `${SHOTS}/smartphone-sons.png`, fullPage: true });
   }
-  await q.screenshot({ path: `${SHOTS}/smartphone-editeur.png` });
   await phone.close();
 });
 

@@ -4,7 +4,7 @@ import { DEFAULT_PHASE_COLORS } from '../../programs/builder';
 import { compileFreeflow, validateFreeflow } from '../../programs/compile';
 import { defaultFreeflow, newId } from '../../programs/defaults';
 import { isFreeflow } from '../../programs/shape';
-import { LIMITS, type FreeStep, type FreeflowModel } from '../../programs/types';
+import { LIMITS, withStyle, type FreeStep, type FreeflowModel } from '../../programs/types';
 import { DurationField } from '../components/DurationField';
 import { EditorFooter } from '../components/EditorFooter';
 import { ErrorList } from '../components/ErrorList';
@@ -66,6 +66,8 @@ export function FreeflowScreen() {
                   onChange: (durationSec) => setStep(i, { durationSec }),
                 },
               ]}
+              sounds={s}
+              onSound={(key, v) => setSteps(replaceItem(steps, i, withStyle(s, key, v)))}
               color={s.color}
               autoColor={DEFAULT_PHASE_COLORS[s.kind]}
               onColor={(color) => {

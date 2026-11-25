@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { unlockAudio } from '../../audio/beeper';
+import { unlockAudio } from '../../audio/player';
+import { getSoundStore, PROFILES } from '../../audio/settings';
 import { formatCountdown, formatElapsed } from '../../engine/format';
 import type { Phase, PhaseKind } from '../../engine/timeline';
 import { fullscreenSupported, isFullscreen, onFullscreenChange, toggleFullscreen } from '../../platform/fullscreen';
@@ -151,7 +152,7 @@ function SessionView({ session }: { session: SessionController }) {
         </div>
         <div className="seance-outils">
           <button type="button" className="bouton" onClick={() => setSoundOn(!soundOn)} aria-pressed={soundOn}>
-            {soundOn ? 'Son : oui' : 'Son : non'}
+            {soundOn ? `Son : ${PROFILES.find((p) => p.id === getSoundStore().active)?.label ?? 'oui'}` : 'Son coupé'}
           </button>
           <button type="button" className="bouton bouton-avec-icone" onClick={enterBigScreen}>
             <FullscreenIcon />

@@ -264,6 +264,15 @@ export class SequenceEngine {
     return this.computeSnapshot(this.clock.now());
   }
 
+  /**
+   * Échéance de la phase en cours (horloge monotone), ou null hors
+   * préparation / course. Sert à la couche audio pour programmer les sons à l'avance.
+   */
+  phaseEndsAt(): number | null {
+    if (this.status !== 'preparing' && this.status !== 'running') return null;
+    return this.phaseEndAt;
+  }
+
   /** Prochaine échéance (horloge monotone) : utile pour programmer un réveil précis. */
   nextDeadline(): number | null {
     if (this.status !== 'preparing' && this.status !== 'running') return null;

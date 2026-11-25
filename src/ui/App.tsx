@@ -13,6 +13,7 @@ import { TabataScreen } from './editors/TabataScreen';
 import { HomeScreen } from './screens/HomeScreen';
 import { PreviewScreen } from './screens/PreviewScreen';
 import { SessionScreen } from './screens/SessionScreen';
+import { SoundSettingsScreen } from './screens/SoundSettingsScreen';
 import { StopwatchScreen } from './screens/StopwatchScreen';
 import { TimerScreen } from './screens/TimerScreen';
 
@@ -78,6 +79,8 @@ export function App() {
       return <FreeflowScreen />;
     case '#/apercu':
       return <PreviewScreen />;
+    case '#/sons':
+      return <SoundSettingsScreen />;
     case '#/seance':
       return <SessionScreen />;
     default:

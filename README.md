@@ -2,7 +2,7 @@
 
 Application de chronométrage sportif pour l'Éducation Physique et Sportive : rapide, fiable, lisible à 15 mètres et **utilisable entièrement hors connexion**. Livrée en PWA (ordinateur, tablette, smartphone) et en APK Android (tablettes Lenovo de la flotte).
 
-> **Statut : Phase 3 (éditeurs de programmes) terminée — version 0.3.** Les six modes fonctionnent. Prochaine étape : sons et voix (phase 4). Conception : [docs/CONCEPTION.md](docs/CONCEPTION.md) · Moteur : [docs/MOTEUR.md](docs/MOTEUR.md).
+> **Statut : Phase 4 (sons, voix, profils) terminée — version 0.4.** Prochaine étape : mes programmes, bibliothèque, export/import (phase 5). Sons : [docs/SONS.md](docs/SONS.md) · Phrases à enregistrer : [docs/VOIX.md](docs/VOIX.md). Conception : [docs/CONCEPTION.md](docs/CONCEPTION.md) · Moteur : [docs/MOTEUR.md](docs/MOTEUR.md).
 
 ## Développement
 Le développement se fait en local (dépôt git sur le Mac). Ce dépôt GitHub sera mis à jour quand le projet sera bien avancé.
@@ -10,7 +10,7 @@ Le développement se fait en local (dépôt git sur le Mac). Ce dépôt GitHub s
 ## Fonctionnalités prévues
 - 6 modes : Chronomètre (tours), Minuteur, Tabata, Fractionné personnalisé (cycle répété ou cycles différents), HIIT / circuit, Enchaînement libre d'ateliers.
 - Moteur temporel indépendant de l'interface, sans dérive (horloge monotone, échéances absolues).
-- Sons générés localement (Web Audio), annonces vocales, profils Gymnase / Extérieur / Silencieux.
+- 15 sons générés localement (Web Audio), programmés à l'avance sur l'horloge audio ; annonces vocales enregistrées ; profils Gymnase / Extérieur / Silencieux modifiables ; son et annonce par séquence.
 - Fond de séance aux couleurs de la phase, pour la reconnaître de loin : bleu = préparation, orange = effort, vert = récupération, gris = repos, violet = transition, bleu-vert = récupération finale.
 - Mode « Plein écran » sans boutons (vidéoprojecteur, tablette posée).
 - Bibliothèque de programmes (athlétisme, Laser Run, Tabata, HIIT, musculation), sauvegarde locale, export/import JSON.

@@ -68,7 +68,7 @@ export function HomeScreen({ theme, onToggleTheme }: HomeScreenProps) {
         <button type="button" className="bouton bouton-secondaire" disabled title="Arrive en phase 5">
           Bibliothèque
         </button>
-        <button type="button" className="bouton bouton-secondaire" disabled title="Arrive en phase 4">
+        <button type="button" className="bouton bouton-secondaire" onClick={() => navigate('#/sons')}>
           Réglages sonores
         </button>
         <button type="button" className="bouton bouton-secondaire" onClick={onToggleTheme}>
@@ -76,7 +76,7 @@ export function HomeScreen({ theme, onToggleTheme }: HomeScreenProps) {
         </button>
       </div>
       <p className="aide" style={{ textAlign: 'center' }}>
-        Mes programmes et Bibliothèque arrivent en phase 5, les réglages sonores en phase 4.
+        Mes programmes et Bibliothèque arrivent en phase 5.
       </p>
 
       <Footer />

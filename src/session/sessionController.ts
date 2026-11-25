@@ -1,4 +1,5 @@
-import { playEventSounds } from '../audio/provisionalSounds';
+import { CueScheduler } from '../audio/cueScheduler';
+import { getActiveSettings } from '../audio/settings';
 import { systemClock, type Clock } from '../engine/clock';
 import type { EngineEvent } from '../engine/events';
 import { SequenceEngine, type PersistedSession } from '../engine/sequenceEngine';
@@ -40,6 +41,7 @@ export class SessionController {
   private disposed = false;
   private soundEnabled = true;
   private readonly offEvents: () => void;
+  private readonly cues: CueScheduler;
   private readonly onVisibility = () => {
     this.save();
     if (document.visibilityState === 'visible') this.pump();
@@ -52,6 +54,7 @@ export class SessionController {
     this.timeline = timeline;
     this.meta = meta;
     this.engine = new SequenceEngine(timeline, clock);
+    this.cues = new CueScheduler(timeline, getActiveSettings, () => this.soundEnabled, () => clock.now());
     this.offEvents = this.engine.onEvents((events) => this.handleEvents(events));
     document.addEventListener('visibilitychange', this.onVisibility);
     window.addEventListener('pagehide', this.onPageHide);
@@ -60,6 +63,13 @@ export class SessionController {
 
   setSound(enabled: boolean): void {
     this.soundEnabled = enabled;
+    this.updateCues();
+  }
+
+  /** Programme / annule les sons à venir selon l'état du moteur. */
+  private updateCues(): void {
+    if (this.disposed) return;
+    this.cues.update({ status: this.engine.getStatus(), index: this.engine.getSnapshot().index, phaseEndsAt: this.engine.phaseEndsAt() });
   }
 
   /** Relance la boucle d'animation (après start, resume, restauration…). */
@@ -70,6 +80,7 @@ export class SessionController {
       this.raf = 0;
       if (this.disposed) return;
       this.engine.tick();
+      this.updateCues();
       const status = this.engine.getStatus();
       if (status === 'preparing' || status === 'running') {
         this.raf = requestAnimationFrame(loop);
@@ -95,6 +106,7 @@ export class SessionController {
       this.timer = null;
       if (this.disposed) return;
       this.engine.tick();
+      this.updateCues();
       this.armTimer();
     }, delay);
   }
@@ -103,7 +115,7 @@ export class SessionController {
     const changedPhase = events.some((e) => e.type === 'phaseStart' || e.type === 'programEnd');
     const catchUp = events.filter((e) => e.type === 'phaseStart' && e.lateMs > 1000).length;
     if (catchUp > 0) this.lastCatchUp = catchUp;
-    if (this.soundEnabled) playEventSounds(events);
+    if (this.soundEnabled) this.cues.onEvents(events);
     if (changedPhase || events.some((e) => e.type !== 'countdown')) this.save();
     const status = this.engine.getStatus();
     if (status === 'preparing' || status === 'running') {
@@ -118,26 +130,31 @@ export class SessionController {
 
   pause(): void {
     this.engine.pause();
+    this.updateCues();
   }
 
   resume(): void {
     this.engine.resume();
+    this.updateCues();
     this.pump();
   }
 
   skip(): void {
     this.engine.skip();
+    this.updateCues();
     this.pump();
   }
 
   restartGroup(): void {
     this.engine.restartGroup();
+    this.updateCues();
     this.pump();
   }
 
   /** Arrête et oublie la séance. */
   stop(): void {
     this.engine.stop();
+    this.cues.dispose();
     this.clearSaved();
   }
 
@@ -159,6 +176,7 @@ export class SessionController {
 
   dispose(): void {
     this.disposed = true;
+    this.cues.dispose();
     if (this.raf) cancelAnimationFrame(this.raf);
     if (this.timer) clearTimeout(this.timer);
     if (this.saveTimer) clearInterval(this.saveTimer);

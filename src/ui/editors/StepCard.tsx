@@ -1,6 +1,8 @@
 import { useState, type ReactNode } from 'react';
 import { ChoiceGroup } from '../components/ChoiceGroup';
 import { ColorChoice } from '../components/ColorChoice';
+import { StepSoundPicker, VoicePicker } from '../components/SoundPicker';
+import type { StepStyle } from '../../programs/types';
 import { DurationInput } from '../components/DurationInput';
 import { ItemTools } from '../components/ItemTools';
 
@@ -31,6 +33,9 @@ interface StepCardProps<K extends string> {
   color: string | undefined;
   autoColor: string;
   onColor: (c: string | undefined) => void;
+  /** Sons et annonce propres à l'étape (undefined = automatique). */
+  sounds: Pick<StepStyle, 'startSound' | 'endSound' | 'voice'>;
+  onSound: (key: 'startSound' | 'endSound' | 'voice', value: string | undefined) => void;
   index: number;
   count: number;
   maxCount: number;
@@ -48,6 +53,8 @@ function tint(hex: string, alpha: number): string {
 /** Carte d'édition d'un élément de liste (séquence, atelier, étape). */
 export function StepCard<K extends string>(p: StepCardProps<K>) {
   const [showColors, setShowColors] = useState(false);
+  const [showSounds, setShowSounds] = useState(false);
+  const customSounds = [p.sounds.startSound, p.sounds.endSound, p.sounds.voice].filter((v) => v !== undefined).length;
   const shownColor = p.color ?? p.autoColor;
   return (
     <li className="carte-etape" style={{ borderColor: shownColor, backgroundColor: tint(shownColor, 0.2) }}>
@@ -79,6 +86,13 @@ export function StepCard<K extends string>(p: StepCardProps<K>) {
         ))}
       </div>
       {p.after}
+      {showSounds && (
+        <div className="sons-etape">
+          <StepSoundPicker id={`${p.id}-son-debut`} label="Son de début" value={p.sounds.startSound} onChange={(v) => p.onSound('startSound', v)} />
+          <StepSoundPicker id={`${p.id}-son-fin`} label="Son de fin" value={p.sounds.endSound} onChange={(v) => p.onSound('endSound', v)} />
+          <VoicePicker id={`${p.id}-voix`} label="Annonce" value={p.sounds.voice} onChange={(v) => p.onSound('voice', v)} />
+        </div>
+      )}
       {showColors && <ColorChoice label={`Couleur : ${p.what}`} value={p.color} autoColor={p.autoColor} onChange={p.onColor} />}
       <ItemTools
         what={p.what}
@@ -94,6 +108,11 @@ export function StepCard<K extends string>(p: StepCardProps<K>) {
           <button type="button" className="bouton-outil" aria-expanded={showColors} onClick={() => setShowColors(!showColors)}>
             <span className="pastille-mini" style={{ backgroundColor: shownColor }} aria-hidden="true" />
             Couleur
+          </button>
+        }
+        extra2={
+          <button type="button" className="bouton-outil" aria-expanded={showSounds} onClick={() => setShowSounds(!showSounds)}>
+            Sons{customSounds > 0 ? ` (${customSounds})` : ''}
           </button>
         }
       />

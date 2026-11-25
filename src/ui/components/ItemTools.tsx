@@ -13,10 +13,12 @@ interface ItemToolsProps {
   onDelete: () => void;
   /** Bouton supplémentaire (ex. « Couleur »). */
   extra?: ReactNode;
+  /** Second bouton supplémentaire (ex. « Sons »). */
+  extra2?: ReactNode;
 }
 
 /** Barre d'outils d'un élément de liste : monter, descendre, dupliquer, supprimer. */
-export function ItemTools({ what, canUp, canDown, canDuplicate, canDelete, onUp, onDown, onDuplicate, onDelete, extra }: ItemToolsProps) {
+export function ItemTools({ what, canUp, canDown, canDuplicate, canDelete, onUp, onDown, onDuplicate, onDelete, extra, extra2 }: ItemToolsProps) {
   return (
     <div className="outils-element">
       <button type="button" className="bouton-outil" aria-label={`Monter ${what}`} disabled={!canUp} onClick={onUp}>
@@ -26,6 +28,7 @@ export function ItemTools({ what, canUp, canDown, canDuplicate, canDelete, onUp,
         {'↓'}
       </button>
       {extra}
+      {extra2}
       <button type="button" className="bouton-outil" aria-label={`Dupliquer ${what}`} disabled={!canDuplicate} onClick={onDuplicate}>
         Dupliquer
       </button>

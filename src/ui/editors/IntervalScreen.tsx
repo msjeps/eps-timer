@@ -6,7 +6,7 @@ import { DEFAULT_PHASE_COLORS } from '../../programs/builder';
 import { compileInterval, validateInterval } from '../../programs/compile';
 import { defaultInterval, newCycle, newId, newSequence } from '../../programs/defaults';
 import { isInterval } from '../../programs/shape';
-import { LIMITS, type IntervalCycle, type IntervalModel, type Sequence } from '../../programs/types';
+import { LIMITS, withStyle, type IntervalCycle, type IntervalModel, type Sequence } from '../../programs/types';
 import { ChoiceGroup } from '../components/ChoiceGroup';
 import { DurationField } from '../components/DurationField';
 import { EditorFooter } from '../components/EditorFooter';
@@ -218,6 +218,8 @@ function CycleEditor({ cycle, heading, what, tools, onChange, onDeleteSequence }
                 onChange: (recoverSec) => setSeq(i, { recoverSec }),
               },
             ]}
+            sounds={s}
+            onSound={(key, v) => setSeqs(replaceItem(seqs, i, withStyle(s, key, v)))}
             color={s.color}
             autoColor={DEFAULT_PHASE_COLORS[s.kind]}
             onColor={(color) => {

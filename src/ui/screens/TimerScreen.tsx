@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { unlockAudio } from '../../audio/beeper';
+import { unlockAudio } from '../../audio/player';
 import { formatDurationLabel } from '../../engine/format';
 import { totalDurationMs } from '../../engine/timeline';
 import { KEYS, readJson, writeJson } from '../../platform/storage';

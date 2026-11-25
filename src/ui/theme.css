@@ -533,7 +533,7 @@ body.mode-sombre .choix-option.choisi {
 
 .outils-element {
   display: grid;
-  grid-template-columns: 48px 48px repeat(3, auto);
+  grid-template-columns: 48px 48px repeat(4, auto);
   grid-column-gap: 8px;
   justify-content: start;
 }
@@ -757,6 +757,208 @@ body.mode-sombre .choix-option.choisi {
     grid-template-columns: 3.6em auto minmax(0, 1fr) auto;
     grid-column-gap: 6px;
     padding: 6px 8px;
+  }
+}
+
+/* ------------------------------------------------------------------ sons (phase 4) */
+
+.interrupteur {
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-column-gap: 10px;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 4px;
+  border: none;
+  background: transparent;
+  color: var(--couleur-texte);
+  font-family: var(--police);
+  font-size: 1em;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.interrupteur-piste {
+  position: relative;
+  display: block;
+  width: 60px;
+  height: 34px;
+  border-radius: 17px;
+  background: #cccccc;
+  transition: background-color 0.2s ease;
+}
+
+.interrupteur-curseur {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 26px;
+  height: 26px;
+  border-radius: 13px;
+  background: #ffffff;
+  transition: transform 0.2s ease;
+}
+
+.interrupteur[aria-checked='true'] .interrupteur-piste {
+  background: var(--couleur-secondaire);
+}
+
+.interrupteur[aria-checked='true'] .interrupteur-curseur {
+  transform: translateX(26px);
+}
+
+.interrupteur-texte {
+  min-width: 2.2em;
+  text-align: left;
+}
+
+.ligne-reglage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-column-gap: 12px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.ligne-reglage label {
+  font-weight: 600;
+}
+
+.ligne-reglage .aide {
+  display: block;
+  font-weight: 400;
+}
+
+.liste-evenements {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  display: grid;
+  grid-row-gap: 10px;
+}
+
+.evenement {
+  padding: 12px;
+  border: 2px solid var(--couleur-bordure);
+  border-radius: 12px;
+  background: var(--couleur-champ);
+}
+
+.evenement.inactif {
+  opacity: 0.75;
+}
+
+.evenement .ligne-reglage {
+  margin-bottom: 0;
+}
+
+.evenement-reglages {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1.4fr) auto;
+  grid-column-gap: 10px;
+  align-items: end;
+  margin-top: 10px;
+}
+
+.champ-compact {
+  margin-bottom: 0;
+}
+
+.champ-compact label {
+  font-size: 0.9em;
+}
+
+.bouton-tester {
+  min-height: 52px;
+}
+
+.bouton-choix-son {
+  display: grid;
+  grid-row-gap: 2px;
+  min-height: 52px;
+  padding: 6px 12px;
+  border: 2px solid var(--couleur-bordure);
+  border-radius: 10px;
+  background: var(--couleur-carte);
+  color: var(--couleur-texte);
+  font-family: var(--police);
+  text-align: left;
+  cursor: pointer;
+}
+
+.bouton-choix-son-etiquette {
+  font-size: 0.8em;
+  color: var(--couleur-texte-doux);
+  font-weight: 600;
+}
+
+.bouton-choix-son-valeur {
+  font-size: 1em;
+  font-weight: 700;
+}
+
+.bouton-choix-son-valeur::after {
+  content: ' ▾';
+}
+
+.sons-etape {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  grid-gap: 8px;
+}
+
+.grille-phrases {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  grid-gap: 8px;
+}
+
+.modale-liste {
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+}
+
+.liste-sons {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  display: grid;
+  grid-row-gap: 6px;
+}
+
+.liste-sons li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-column-gap: 8px;
+}
+
+.liste-sons-choisir {
+  min-height: 48px;
+  padding: 6px 12px;
+  border: 2px solid var(--couleur-bordure);
+  border-radius: 10px;
+  background: var(--couleur-champ);
+  color: var(--couleur-texte);
+  font-family: var(--police);
+  font-size: 1em;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.liste-sons li.choisi .liste-sons-choisir {
+  background: var(--couleur-primaire);
+  border-color: var(--couleur-primaire);
+  color: var(--couleur-blanc);
+}
+
+@media (max-width: 560px) {
+  .evenement-reglages {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-row-gap: 8px;
+  }
+  .evenement-reglages .bouton-choix-son {
+    grid-column: 1 / 3;
   }
 }
 

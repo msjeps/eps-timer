@@ -4,7 +4,7 @@ import { DEFAULT_PHASE_COLORS } from '../../programs/builder';
 import { compileHiit, validateHiit } from '../../programs/compile';
 import { defaultHiit, newId } from '../../programs/defaults';
 import { isHiit } from '../../programs/shape';
-import { LIMITS, type HiitModel, type Station } from '../../programs/types';
+import { LIMITS, withStyle, type HiitModel, type Station } from '../../programs/types';
 import { DurationField } from '../components/DurationField';
 import { EditorFooter } from '../components/EditorFooter';
 import { ErrorList } from '../components/ErrorList';
@@ -80,6 +80,8 @@ export function HiitScreen() {
                     </button>
                   ) : null
                 }
+                sounds={s}
+                onSound={(key, v) => setStation(i, withStyle(s, key, v))}
                 color={s.color}
                 autoColor={DEFAULT_PHASE_COLORS.station}
                 onColor={(color) => {

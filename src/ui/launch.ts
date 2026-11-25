@@ -1,4 +1,4 @@
-import { unlockAudio } from '../audio/beeper';
+import { unlockAudio } from '../audio/player';
 import type { Timeline } from '../engine/timeline';
 import { SessionController, setActiveSession, type SessionMeta } from '../session/sessionController';
 import { navigate } from './router';

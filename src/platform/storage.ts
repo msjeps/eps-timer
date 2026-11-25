@@ -9,6 +9,7 @@ export const KEYS = {
   session: 'epstimer_session',
   timerSettings: 'epstimer_timer_settings',
   soundOn: 'epstimer_sound_on',
+  soundSettings: 'epstimer_sound_settings',
   draftTabata: 'epstimer_draft_tabata',
   draftInterval: 'epstimer_draft_interval',
   draftHiit: 'epstimer_draft_hiit',
