@@ -1,6 +1,6 @@
 # EPS TIMER — Dossier de conception (Phase 0)
 
-Date : 24/11/2026 · Statut : **en attente de validation** (aucun code applicatif écrit)
+Date : 24/11/2026 · Statut : **validée le 24/11/2026**. Suivi des phases : PROJECT-STATUS.md (phases 1 à 4 validées, phase 5 livrée le 30/11/2026, en attente de validation).
 
 ---
 

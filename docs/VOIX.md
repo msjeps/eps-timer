@@ -46,5 +46,5 @@ du maximum, premier bloc seulement : un bruit isolé en fin d'enregistrement est
 Le MP3 est lu partout (navigateurs, ancienne WebView des P22T). Le blanc de début est retiré
 parce que les annonces sont programmées à l'instant près : un blanc retarderait la voix.
 
-État au 30/11/2026 : les 12 phrases sont enregistrées et installées (0,4 à 1,1 s chacune).
+État au 30/11/2026 : les 12 phrases sont enregistrées et installées (0,4 à 1,1 s chacune), au même volume perçu ; « go » réenregistré et validé le 30/11/2026. Pour refaire une phrase : remplacer le fichier dans `sons/` puis relancer le script.
 Pour en refaire une : la réenregistrer sous le même nom dans `sons/`, relancer le script.
