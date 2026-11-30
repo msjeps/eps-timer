@@ -1,0 +1,81 @@
+/**
+ * Icônes des six modes de l'accueil, dessinées en SVG (pas d'emoji : rendu inégal sur les tablettes).
+ * Traits simples, épais et arrondis : lisibles en petit et légers pour le GPU des tablettes.
+ * Chaque dessin évoque le fonctionnement du mode :
+ * - chrono : chronomètre à poussoir (temps qui monte) ;
+ * - minuteur : sablier (temps qui s'écoule jusqu'à zéro) ;
+ * - tabata : barres hautes (effort) et basses (récupération) en alternance ;
+ * - fractionne : flèches de cycle (cycles répétés) ;
+ * - hiit : haltère (ateliers d'un circuit) ;
+ * - libre : étapes de formes différentes reliées les unes aux autres.
+ */
+export type ModeIconName = 'chrono' | 'minuteur' | 'tabata' | 'fractionne' | 'hiit' | 'libre';
+
+const TRAIT = {
+  fill: 'none',
+  stroke: 'currentColor',
+  strokeWidth: 2.2,
+  strokeLinecap: 'round',
+  strokeLinejoin: 'round',
+} as const;
+
+function Dessin({ name }: { name: ModeIconName }) {
+  switch (name) {
+    case 'chrono':
+      return (
+        <>
+          <circle cx="12" cy="13.5" r="7.5" {...TRAIT} />
+          <path d="M10 2.5h4M12 2.5v3.5M18.2 6.6l1.6-1.6M12 13.5V9.2M12 13.5l2.8 1.8" {...TRAIT} />
+        </>
+      );
+    case 'minuteur':
+      return (
+        <>
+          <path d="M5.5 2.5h13M5.5 21.5h13" {...TRAIT} />
+          <path d="M7 2.5c0 5 5 6.2 5 9.5s-5 4.5-5 9.5M17 2.5c0 5-5 6.2-5 9.5s5 4.5 5 9.5" {...TRAIT} />
+          <path d="M9 19.6c0-1.6 3-2.8 3-2.8s3 1.2 3 2.8z" fill="currentColor" />
+        </>
+      );
+    case 'tabata':
+      return (
+        <>
+          <rect x="1" y="4" width="4.2" height="16" rx="1" fill="currentColor" />
+          <rect x="6.6" y="14" width="2.2" height="6" rx="0.8" fill="currentColor" />
+          <rect x="10.2" y="4" width="4.2" height="16" rx="1" fill="currentColor" />
+          <rect x="15.8" y="14" width="2.2" height="6" rx="0.8" fill="currentColor" />
+          <rect x="19.4" y="4" width="3.6" height="16" rx="1" fill="currentColor" />
+        </>
+      );
+    case 'fractionne':
+      return (
+        <>
+          <path d="M19.5 10.5A7.8 7.8 0 0 0 5.6 7.4M4.5 13.5a7.8 7.8 0 0 0 13.9 3.1" {...TRAIT} />
+          <path d="M5.2 3.4v4.4h4.4M18.8 20.6v-4.4h-4.4" {...TRAIT} />
+        </>
+      );
+    case 'hiit':
+      return (
+        <>
+          <path d="M8 12h8M1.8 12h1.4M20.8 12h1.4" {...TRAIT} />
+          <rect x="3.6" y="7" width="4.4" height="10" rx="1.4" {...TRAIT} />
+          <rect x="16" y="7" width="4.4" height="10" rx="1.4" {...TRAIT} />
+        </>
+      );
+    case 'libre':
+      return (
+        <>
+          <circle cx="4.2" cy="12" r="3" {...TRAIT} />
+          <rect x="9" y="9" width="6" height="6" rx="0.8" {...TRAIT} />
+          <path d="M7.2 12H9M15 12h1.6M16.6 7.6 22.6 12l-6 4.4z" {...TRAIT} />
+        </>
+      );
+  }
+}
+
+export function ModeIcon({ name }: { name: ModeIconName }) {
+  return (
+    <svg className="icone-mode" viewBox="0 0 24 24" width="32" height="32" aria-hidden="true" focusable="false">
+      <Dessin name={name} />
+    </svg>
+  );
+}

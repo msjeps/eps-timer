@@ -55,7 +55,7 @@ await check('accueil : 6 modes, version, pied de page', async () => {
   await page.goto(BASE);
   await page.waitForSelector('.carte-mode');
   assert((await page.locator('.carte-mode').count()) === 6, '6 cartes attendues');
-  assert(await page.getByText('Version 0.8').isVisible(), 'version absente');
+  assert(await page.getByText('Version 0.9').isVisible(), 'version absente');
   assert(await page.getByText('https://outils-eps.fr par Nathalie Prenois').isVisible(), 'pied de page absent');
   assert(await page.evaluate(() => document.body.classList.contains('mode-sombre')), 'thème sombre par défaut');
   await page.screenshot({ path: `${SHOTS}/accueil.png` });

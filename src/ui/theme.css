@@ -24,7 +24,7 @@
   --couleur-fin: #1b3572; /* écran « séance terminée » */
   --couleur-bandeau: #14213d; /* bandeaux flottants */
   --couleur-meilleur: #1e9e5a; /* meilleur tour */
-  --couleur-favori: var(--couleur-favori);
+  --couleur-favori: #c98a00; /* étoile des favoris */
   --couleur-inactif: #cccccc; /* interrupteur éteint */
   /* Un liseré par mode (charte §5). */
   --couleur-mode-chrono: #2d6cdf;
@@ -33,6 +33,31 @@
   --couleur-mode-fractionne: #1e9e5a;
   --couleur-mode-hiit: #8e5bd0;
   --couleur-mode-libre: #0e8f8f;
+  /*
+   * Cartes « verre » de l'accueil : teinte translucide du mode (pas de color-mix ni de
+   * dégradé : rgba écrites en clair), bord teinté, arête inférieure pleine (effet 3D).
+   */
+  --verre-chrono: rgba(45, 108, 223, 0.16);
+  --verre-minuteur: rgba(232, 82, 10, 0.15);
+  --verre-tabata: rgba(198, 40, 40, 0.14);
+  --verre-fractionne: rgba(30, 158, 90, 0.16);
+  --verre-hiit: rgba(142, 91, 208, 0.16);
+  --verre-libre: rgba(14, 143, 143, 0.16);
+  --verre-bord-chrono: rgba(45, 108, 223, 0.45);
+  --verre-bord-minuteur: rgba(232, 82, 10, 0.45);
+  --verre-bord-tabata: rgba(198, 40, 40, 0.45);
+  --verre-bord-fractionne: rgba(30, 158, 90, 0.45);
+  --verre-bord-hiit: rgba(142, 91, 208, 0.45);
+  --verre-bord-libre: rgba(14, 143, 143, 0.45);
+  --arete-chrono: #2253a8;
+  --arete-minuteur: #a83c08;
+  --arete-tabata: #921d1d;
+  --arete-fractionne: #167244;
+  --arete-hiit: #66419a;
+  --arete-libre: #0a6767;
+  --verre-reflet: rgba(255, 255, 255, 0.5); /* bande brillante en haut de carte */
+  --verre-liseret-haut: rgba(255, 255, 255, 0.95); /* lumière sur le bord supérieur */
+  --verre-ombre: rgba(20, 33, 61, 0.18); /* ombre neutre portée */
   --ombre-douce: 0 1px 3px rgba(0, 0, 0, 0.12);
   --ombre-forte: 0 3px 8px rgba(0, 0, 0, 0.18);
   --rayon: 16px;
@@ -54,6 +79,27 @@ body.mode-sombre {
   --couleur-bouton-secondaire: #2d4f9e;
   --couleur-choix-bordure: #6f8fd8;
   --couleur-meilleur: #5fd394;
+  --verre-chrono: rgba(45, 108, 223, 0.42);
+  --verre-minuteur: rgba(232, 82, 10, 0.4);
+  --verre-tabata: rgba(198, 40, 40, 0.42);
+  --verre-fractionne: rgba(30, 158, 90, 0.4);
+  --verre-hiit: rgba(142, 91, 208, 0.42);
+  --verre-libre: rgba(14, 143, 143, 0.42);
+  --verre-bord-chrono: rgba(140, 180, 255, 0.45);
+  --verre-bord-minuteur: rgba(255, 170, 120, 0.45);
+  --verre-bord-tabata: rgba(255, 140, 140, 0.45);
+  --verre-bord-fractionne: rgba(120, 225, 165, 0.45);
+  --verre-bord-hiit: rgba(200, 170, 255, 0.45);
+  --verre-bord-libre: rgba(110, 220, 220, 0.45);
+  --arete-chrono: #183c7c;
+  --arete-minuteur: #7a2c06;
+  --arete-tabata: #6c1616;
+  --arete-fractionne: #0f5432;
+  --arete-hiit: #4b3072;
+  --arete-libre: #074c4c;
+  --verre-reflet: rgba(255, 255, 255, 0.09);
+  --verre-liseret-haut: rgba(255, 255, 255, 0.5);
+  --verre-ombre: rgba(0, 0, 0, 0.45);
   --ombre-douce: 0 1px 3px rgba(0, 0, 0, 0.5);
   --ombre-forte: 0 3px 8px rgba(0, 0, 0, 0.6);
 }
@@ -211,59 +257,260 @@ body {
 
 /* ------------------------------------------------------------------ accueil */
 
+/*
+ * Cartes des modes : effet « verre » et relief demandés pour l'accueil (exception assumée à
+ * l'aplat de la charte §9, pour ces seules cartes). Tout est compatible avec les tablettes :
+ * - verre = fond rgba teinté + liseré clair en haut + bande de reflet pleine (::before),
+ *   sans backdrop-filter, sans flou, sans dégradé ;
+ * - relief = arête inférieure pleine (box-shadow décalée sans flou) + ombre neutre ;
+ * - mouvement = transform seulement (enfoncement au toucher, soulèvement à la souris).
+ * Si un effet n'est pas rendu, il reste une carte teintée lisible avec sa tuile colorée.
+ */
 .grille-modes {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  grid-gap: 16px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: 1fr; /* deux rangées de même hauteur */
+  grid-gap: 18px;
 }
 
 .carte-mode {
-  display: block;
-  min-height: 130px;
-  padding: 20px;
-  border: none;
-  border-left: 8px solid var(--couleur-primaire);
-  border-radius: var(--rayon);
-  background: var(--couleur-carte);
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start; /* icônes alignées d'une carte à l'autre */
+  width: 100%;
+  min-width: 0;
+  min-height: 170px;
+  margin: 0;
+  padding: 16px 14px 18px;
+  border: 1px solid var(--couleur-bordure);
+  border-radius: 20px;
+  background-color: var(--couleur-carte);
   color: var(--couleur-texte);
-  box-shadow: var(--ombre-douce);
-  text-align: left;
+  box-shadow:
+    0 6px 0 var(--arete, var(--couleur-bordure)),
+    0 10px 14px var(--verre-ombre),
+    inset 0 1px 0 var(--verre-liseret-haut);
+  text-align: center;
   font-family: var(--police);
+  font-size: 1rem; /* sans cela, un bouton garde 13 px */
   cursor: pointer;
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  transition: transform 0.15s ease;
   text-decoration: none;
 }
 
-.carte-mode:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--ombre-forte);
+/* Reflet : bande claire pleine sur la moitié haute, bord inférieur arrondi. */
+.carte-mode::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  right: 2px;
+  height: 46%;
+  border-radius: 18px 18px 50% 50% / 18px 18px 16px 16px;
+  background-color: var(--verre-reflet);
+  pointer-events: none;
+}
+
+/* Contenu au-dessus du reflet. */
+.carte-mode > * {
+  position: relative;
+}
+
+.carte-mode-chrono {
+  --arete: var(--arete-chrono);
+  --tuile: var(--couleur-mode-chrono);
+  background-color: var(--verre-chrono);
+  border-color: var(--verre-bord-chrono);
+}
+.carte-mode-minuteur {
+  --arete: var(--arete-minuteur);
+  --tuile: var(--couleur-mode-minuteur);
+  background-color: var(--verre-minuteur);
+  border-color: var(--verre-bord-minuteur);
+}
+.carte-mode-tabata {
+  --arete: var(--arete-tabata);
+  --tuile: var(--couleur-mode-tabata);
+  background-color: var(--verre-tabata);
+  border-color: var(--verre-bord-tabata);
+}
+.carte-mode-fractionne {
+  --arete: var(--arete-fractionne);
+  --tuile: var(--couleur-mode-fractionne);
+  background-color: var(--verre-fractionne);
+  border-color: var(--verre-bord-fractionne);
+}
+.carte-mode-hiit {
+  --arete: var(--arete-hiit);
+  --tuile: var(--couleur-mode-hiit);
+  background-color: var(--verre-hiit);
+  border-color: var(--verre-bord-hiit);
+}
+.carte-mode-libre {
+  --arete: var(--arete-libre);
+  --tuile: var(--couleur-mode-libre);
+  background-color: var(--verre-libre);
+  border-color: var(--verre-bord-libre);
+}
+/* Mode sombre : bord supérieur éclairé (en mode clair, il disparaîtrait dans le fond). */
+body.mode-sombre .carte-mode {
+  border-top-color: var(--verre-liseret-haut);
+}
+
+/* Tuile d'icône en relief : aplat de la couleur du mode, arête plus sombre. */
+.carte-mode-tuile {
+  display: block;
+  width: 70px;
+  height: 70px;
+  margin: 0 auto 12px;
+  padding: 14px;
+  border-radius: 18px;
+  background-color: var(--tuile, var(--couleur-secondaire));
+  color: var(--couleur-blanc);
+  line-height: 0;
+  box-shadow:
+    0 4px 0 var(--arete, var(--couleur-secondaire)),
+    inset 0 2px 0 rgba(255, 255, 255, 0.35),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.18);
+}
+
+.icone-mode {
+  display: block;
+  width: 42px;
+  height: 42px;
 }
 
 .carte-mode strong {
   display: block;
-  font-size: 1.45em;
+  font-size: 1.5em;
   font-weight: 700;
-  margin-bottom: 6px;
+  line-height: 1.2;
+  margin-bottom: 4px;
+  overflow-wrap: break-word;
 }
 
-.carte-mode span {
+.carte-mode-texte {
   display: block;
   color: var(--couleur-texte-doux);
-  font-size: 1em;
+  font-size: 1.05em;
   line-height: 1.35;
 }
 
-.carte-mode:disabled {
-  cursor: not-allowed;
-  opacity: 0.55;
-  transform: none;
+/* Petite tablette en 3 colonnes : titres réduits pour ne pas couper les mots. */
+@media (min-width: 561px) and (max-width: 720px) {
+  .carte-mode strong {
+    font-size: 1.15em;
+  }
+  .carte-mode-texte {
+    font-size: 0.95em;
+  }
 }
 
-.carte-mode .bientot {
-  margin-top: 10px;
-  font-size: 0.85em;
-  font-weight: 600;
-  text-transform: uppercase;
+/* Toucher : la carte s'enfonce sur son arête. */
+.carte-mode:active {
+  transform: translateY(4px);
+  box-shadow:
+    0 2px 0 var(--arete, var(--couleur-bordure)),
+    0 4px 6px var(--verre-ombre),
+    inset 0 1px 0 var(--verre-liseret-haut);
+}
+
+/* Souris : léger soulèvement incliné (jamais au doigt, jamais si l'animation est réduite). */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .carte-mode:hover {
+    transform: perspective(800px) rotateX(5deg) translateY(-3px);
+    box-shadow:
+      0 9px 0 var(--arete, var(--couleur-bordure)),
+      0 16px 20px var(--verre-ombre),
+      inset 0 1px 0 var(--verre-liseret-haut);
+  }
+  .carte-mode:hover:active {
+    transform: translateY(4px);
+    box-shadow:
+      0 2px 0 var(--arete, var(--couleur-bordure)),
+      0 4px 6px var(--verre-ombre),
+      inset 0 1px 0 var(--verre-liseret-haut);
+  }
+}
+
+/* Focus clavier : contour épais de la couleur du texte (contraste maximal sur le fond). */
+.carte-mode:focus {
+  outline: none;
+}
+.carte-mode:focus-visible {
+  outline: 3px solid var(--couleur-texte);
+  outline-offset: 4px;
+}
+
+/* Téléphone en portrait : 2 colonnes x 3 rangées, cartes plus compactes. */
+@media (max-width: 560px) {
+  .grille-modes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-gap: 14px 12px;
+  }
+  .carte-mode {
+    min-height: 0;
+    padding: 12px 8px 12px;
+    border-radius: 16px;
+  }
+  .carte-mode::before {
+    border-radius: 14px 14px 50% 50% / 14px 14px 12px 12px;
+  }
+  .carte-mode-tuile {
+    width: 48px;
+    height: 48px;
+    padding: 10px;
+    margin-bottom: 8px;
+    border-radius: 13px;
+  }
+  .icone-mode {
+    width: 28px;
+    height: 28px;
+  }
+  .carte-mode strong {
+    font-size: 1.08em;
+  }
+  .carte-mode-texte {
+    font-size: 0.88em;
+    line-height: 1.3;
+  }
+}
+
+@media (max-width: 360px) {
+  .carte-mode {
+    padding-left: 5px;
+    padding-right: 5px;
+  }
+  .carte-mode strong {
+    font-size: 0.98em;
+  }
+}
+
+/* Écran bas en paysage (téléphone) : on garde 3 colonnes, tuile réduite. */
+@media (max-height: 520px) and (orientation: landscape) {
+  .carte-mode {
+    min-height: 0;
+    padding-top: 12px;
+    padding-bottom: 12px;
+  }
+  .carte-mode-tuile {
+    width: 46px;
+    height: 46px;
+    padding: 9px;
+    margin-bottom: 8px;
+    border-radius: 13px;
+  }
+  .icone-mode {
+    width: 28px;
+    height: 28px;
+  }
+  .carte-mode strong {
+    font-size: 1.15em;
+  }
+  .carte-mode-texte {
+    font-size: 0.85em;
+  }
 }
 
 .etat-hors-ligne {
@@ -302,12 +549,19 @@ body {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
   grid-gap: 12px;
-  margin-top: 20px;
+  margin-top: 26px;
 }
 
 .grille-acces .bouton {
   padding-left: 8px;
   padding-right: 8px;
+}
+
+/* Tablette en portrait : 3 + 2 boutons plutôt que 4 + 1 isolé. */
+@media (min-width: 561px) and (max-width: 960px) {
+  .grille-acces {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 /* ------------------------------------------------------------------ sections */

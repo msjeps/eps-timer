@@ -21,6 +21,7 @@
 - [ ] Relever la version de Chrome / WebView des tablettes pendant l'essai (décision D1).
 - [ ] Relire la bibliothèque avec Nathalie (durées et noms des 14 programmes types).
 - [x] Phase 6 : PWA hors ligne, mises à jour (30/11/2026).
+- [ ] Accueil 0.9 (rendu validé sur captures le 01/12/2026) : le contrôler sur une P22T (reflet, ombres, enfoncement au toucher, largeur en portrait).
 - [ ] Essai en mode avion sur une tablette (marche à suivre : docs/HORS-CONNEXION.md).
 - [ ] Autres applis de apps.outils-eps.fr : ne supprimer que leurs propres caches.
 - [x] Avant la phase 7 : Mac passé de Node 25 à Node 24 LTS (30/11/2026, Homebrew `node@24`).

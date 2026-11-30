@@ -2,6 +2,7 @@ import { useState, useSyncExternalStore } from 'react';
 import { getActiveSession, subscribeActiveSession } from '../../session/sessionController';
 import { Footer } from '../components/Footer';
 import { HelpModal } from '../components/HelpModal';
+import { ModeIcon, type ModeIconName } from '../components/ModeIcon';
 import { OfflinePanel } from '../components/OfflinePanel';
 import { navigate } from '../router';
 import { APP_VERSION } from '../version';
@@ -9,17 +10,18 @@ import { APP_VERSION } from '../version';
 interface ModeCard {
   title: string;
   text: string;
-  route?: string;
-  color: string;
+  route: string;
+  /** Icône et couleur du mode (classe `carte-mode-<id>` dans theme.css). */
+  id: ModeIconName;
 }
 
 const MODES: ModeCard[] = [
-  { title: 'Chronomètre', text: 'Temps écoulé, tours, meilleur tour.', route: '#/chrono', color: 'var(--couleur-mode-chrono)' },
-  { title: 'Minuteur', text: 'Compte à rebours, préparation, répétitions.', route: '#/minuteur', color: 'var(--couleur-mode-minuteur)' },
-  { title: 'Tabata', text: 'Effort / récupération, répétitions et séries.', route: '#/tabata', color: 'var(--couleur-mode-tabata)' },
-  { title: 'Fractionné', text: 'Cycles répétés ou cycles différents.', route: '#/fractionne', color: 'var(--couleur-mode-fractionne)' },
-  { title: 'HIIT / Circuit', text: 'Ateliers nommés, tours, récupérations.', route: '#/hiit', color: 'var(--couleur-mode-hiit)' },
-  { title: 'Enchaînement libre', text: 'Étapes libres : effort, repos, transition…', route: '#/libre', color: 'var(--couleur-mode-libre)' },
+  { title: 'Chronomètre', text: 'Temps écoulé, tours, meilleur tour.', route: '#/chrono', id: 'chrono' },
+  { title: 'Minuteur', text: 'Compte à rebours, préparation, répétitions.', route: '#/minuteur', id: 'minuteur' },
+  { title: 'Tabata', text: 'Effort / récupération, répétitions et séries.', route: '#/tabata', id: 'tabata' },
+  { title: 'Fractionné', text: 'Cycles répétés ou cycles différents.', route: '#/fractionne', id: 'fractionne' },
+  { title: 'HIIT / Circuit', text: 'Ateliers nommés, tours, récupérations.', route: '#/hiit', id: 'hiit' },
+  { title: 'Enchaînement libre', text: 'Étapes libres : effort, repos, transition…', route: '#/libre', id: 'libre' },
 ];
 
 interface HomeScreenProps {
@@ -53,13 +55,14 @@ export function HomeScreen({ theme, onToggleTheme }: HomeScreenProps) {
           <button
             key={m.title}
             type="button"
-            className="carte-mode"
-            style={{ borderLeftColor: m.color }}
-            disabled={!m.route}
-            onClick={() => m.route && navigate(m.route)}
+            className={`carte-mode carte-mode-${m.id}`}
+            onClick={() => navigate(m.route)}
           >
+            <span className="carte-mode-tuile">
+              <ModeIcon name={m.id} />
+            </span>
             <strong>{m.title}</strong>
-            <span>{m.text}</span>
+            <span className="carte-mode-texte">{m.text}</span>
           </button>
         ))}
       </div>
