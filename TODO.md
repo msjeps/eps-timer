@@ -15,7 +15,8 @@
 - [ ] Écouter le calage des annonces (« trois, deux, un, go ») sur une P22T.
 - [ ] Essai en gymnase : distinction des sons, volume, avance Bluetooth avec l'enceinte du collège.
 - [x] Phase 5 : mes programmes, bibliothèque, export/import JSON (30/11/2026).
-- [ ] Essai réel de transfert de programmes entre 2 tablettes (fichier par Drive ou Bluetooth).
+- [ ] Essai réel de transfert de programmes entre 2 tablettes (fichier par Drive ou Bluetooth), avec la version web de test https://apps.outils-eps.fr/eps-timer/.
+- [ ] Relever la version de Chrome / WebView des tablettes pendant l'essai (décision D1).
 - [ ] Relire la bibliothèque avec Nathalie (durées et noms des 14 programmes types).
 - [ ] Phase 6 : PWA hors ligne, mises à jour (mettre les clips public/voix/*.mp3 dans le cache hors ligne).
 - [ ] **Avant la phase 7 : passer le Mac de Node 25 (non LTS) à Node 24 LTS** avant toute construction d'APK (demandé par Nathalie le 24/11/2026).

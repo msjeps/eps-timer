@@ -5,7 +5,7 @@ Application de chronométrage sportif pour l'Éducation Physique et Sportive : r
 > **Statut : Phase 5 (mes programmes, bibliothèque, échange entre tablettes) terminée — version 0.5.** Prochaine étape : PWA hors ligne (phase 6). Programmes : [docs/PROGRAMMES.md](docs/PROGRAMMES.md) · Sons : [docs/SONS.md](docs/SONS.md) · Phrases à enregistrer : [docs/VOIX.md](docs/VOIX.md). Conception : [docs/CONCEPTION.md](docs/CONCEPTION.md) · Moteur : [docs/MOTEUR.md](docs/MOTEUR.md).
 
 ## Développement
-Le développement se fait en local (dépôt git sur le Mac). Ce dépôt GitHub sera mis à jour quand le projet sera bien avancé.
+Le développement se fait en local (dépôt git sur le Mac). Depuis le 30/11/2026, ce dépôt GitHub sert aussi de **version web de test** : chaque envoi sur `main` construit l'appli et la publie sur GitHub Pages (https://apps.outils-eps.fr/eps-timer/, workflow `.github/workflows/pages.yml`). Elle n'est pas encore utilisable hors connexion (phase 6).
 
 ## Fonctionnalités prévues
 - 6 modes : Chronomètre (tours), Minuteur, Tabata, Fractionné personnalisé (cycle répété ou cycles différents), HIIT / circuit, Enchaînement libre d'ateliers.

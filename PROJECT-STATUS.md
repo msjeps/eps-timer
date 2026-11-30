@@ -3,7 +3,8 @@
 **Dernière mise à jour : 30/11/2026 — version affichée 0.5**
 
 ## Organisation
-- Dépôt git local : `~/AndroidStudioProjects/EPS TIMER` (Mac). Pas de push GitHub avant que le projet soit bien avancé.
+- Dépôt git local : `~/AndroidStudioProjects/EPS TIMER` (Mac).
+- 30/11/2026 : premier envoi sur GitHub à la demande de Nathalie, pour tester la version web sur les tablettes avant l'APK. Version de test publiée par GitHub Pages à chaque envoi sur `main` : https://apps.outils-eps.fr/eps-timer/ (pas encore hors connexion : phase 6).
 
 ## État actuel
 Phase 5 terminée et testée (version 0.5). Prochaine étape : phase 6 (PWA hors ligne, mises à jour), après validation.
