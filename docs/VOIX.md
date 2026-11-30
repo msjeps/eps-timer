@@ -42,7 +42,7 @@ python3 scripts/convertir-voix.py sons public/voix /tmp/voix-travail
 
 Pour chaque fichier : filtre des graves (< 80 Hz), repérage de la parole (trames à moins de 24 dB
 du maximum, premier bloc seulement : un bruit isolé en fin d'enregistrement est ignoré), coupe
-30 ms avant et 80 ms après, fondus courts, crête à -1 dB, mono 44,1 kHz, MP3 128 kb/s.
+30 ms avant et 80 ms après, fondus courts, volume perçu identique pour toutes les phrases (-14 LUFS, mesure EBU R128, crêtes limitées à -1 dB : écart mesuré ≤ 0,2 LU), mono 44,1 kHz, MP3 128 kb/s.
 Le MP3 est lu partout (navigateurs, ancienne WebView des P22T). Le blanc de début est retiré
 parce que les annonces sont programmées à l'instant près : un blanc retarderait la voix.
 
