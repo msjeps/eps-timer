@@ -11,6 +11,7 @@ import { ChoiceGroup } from '../components/ChoiceGroup';
 import { DurationField } from '../components/DurationField';
 import { EditorFooter } from '../components/EditorFooter';
 import { ErrorList } from '../components/ErrorList';
+import { ProgramBar, useEditorProgram } from '../components/ProgramBar';
 import { ItemTools } from '../components/ItemTools';
 import { Stepper } from '../components/Stepper';
 import { TopBar } from '../components/TopBar';
@@ -39,6 +40,7 @@ function copyCycle(c: IntervalCycle): IntervalCycle {
 export function IntervalScreen() {
   const draft = useDraft(KEYS.draftInterval, isInterval, defaultInterval);
   const m = draft.model;
+  const prog = useEditorProgram('interval', m);
   const update = (patch: Partial<IntervalModel>) => draft.set({ ...m, ...patch });
   const repeat = m.layout === 'repeat';
   /** Cycles affichés : le premier seulement en mode A. */
@@ -46,7 +48,7 @@ export function IntervalScreen() {
   const cycleCount = repeat ? m.repeatCount : m.cycles.length;
 
   const errors = validateInterval(m);
-  const title = repeat ? `Fractionné, cycle × ${m.repeatCount}` : `Fractionné, ${m.cycles.length} cycles`;
+  const title = prog.link ? prog.link.name : repeat ? `Fractionné, cycle × ${m.repeatCount}` : `Fractionné, ${m.cycles.length} cycles`;
   const timeline = errors.length === 0 ? compileInterval(m, title) : null;
   const meta = { title, returnTo: ROUTE };
 
@@ -55,6 +57,7 @@ export function IntervalScreen() {
   return (
     <div className="page page-editeur">
       <TopBar title="Fractionné" />
+      <ProgramBar mode="interval" model={m} prog={prog} />
 
       <div className="section">
         <h2>Organisation</h2>
@@ -156,7 +159,10 @@ export function IntervalScreen() {
       </div>
 
       <ErrorList errors={errors} />
-      <ResetExample what="le fractionné" onReset={() => draft.set(defaultInterval())} />
+      <ResetExample what="le fractionné" onReset={() => {
+          prog.detach();
+          draft.set(defaultInterval());
+        }} />
       <EditorFooter
         totalMs={timeline ? totalDurationMs(timeline) : 0}
         errors={errors}

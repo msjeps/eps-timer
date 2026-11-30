@@ -8,6 +8,7 @@ import { LIMITS, withStyle, type FreeStep, type FreeflowModel } from '../../prog
 import { DurationField } from '../components/DurationField';
 import { EditorFooter } from '../components/EditorFooter';
 import { ErrorList } from '../components/ErrorList';
+import { ProgramBar, useEditorProgram } from '../components/ProgramBar';
 import { Stepper } from '../components/Stepper';
 import { TopBar } from '../components/TopBar';
 import { UndoBar } from '../components/UndoBar';
@@ -23,6 +24,7 @@ const ROUTE = '#/libre';
 export function FreeflowScreen() {
   const draft = useDraft(KEYS.draftFreeflow, isFreeflow, defaultFreeflow);
   const m = draft.model;
+  const prog = useEditorProgram('freeflow', m);
   const update = (patch: Partial<FreeflowModel>) => draft.set({ ...m, ...patch });
   const steps = m.steps;
   const setSteps = (next: FreeStep[]) => update({ steps: next });
@@ -32,13 +34,14 @@ export function FreeflowScreen() {
   };
 
   const errors = validateFreeflow(m);
-  const title = 'Enchaînement libre';
+  const title = prog.link ? prog.link.name : 'Enchaînement libre';
   const timeline = errors.length === 0 ? compileFreeflow(m, title) : null;
   const meta = { title, returnTo: ROUTE };
 
   return (
     <div className="page page-editeur">
       <TopBar title="Enchaînement libre" />
+      <ProgramBar mode="freeflow" model={m} prog={prog} />
 
       <div className="section section-effort">
         <h2>
@@ -118,7 +121,10 @@ export function FreeflowScreen() {
       </div>
 
       <ErrorList errors={errors} />
-      <ResetExample what="l'enchaînement" onReset={() => draft.set(defaultFreeflow())} />
+      <ResetExample what="l'enchaînement" onReset={() => {
+          prog.detach();
+          draft.set(defaultFreeflow());
+        }} />
       <EditorFooter
         totalMs={timeline ? totalDurationMs(timeline) : 0}
         errors={errors}

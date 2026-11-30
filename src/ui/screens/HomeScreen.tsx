@@ -62,10 +62,10 @@ export function HomeScreen({ theme, onToggleTheme }: HomeScreenProps) {
       </div>
 
       <div className="grille-acces">
-        <button type="button" className="bouton bouton-secondaire" disabled title="Arrive en phase 5">
+        <button type="button" className="bouton bouton-secondaire" onClick={() => navigate('#/programmes')}>
           Mes programmes
         </button>
-        <button type="button" className="bouton bouton-secondaire" disabled title="Arrive en phase 5">
+        <button type="button" className="bouton bouton-secondaire" onClick={() => navigate('#/bibliotheque')}>
           Bibliothèque
         </button>
         <button type="button" className="bouton bouton-secondaire" onClick={() => navigate('#/sons')}>
@@ -75,9 +75,6 @@ export function HomeScreen({ theme, onToggleTheme }: HomeScreenProps) {
           {theme === 'sombre' ? 'Passer en mode clair' : 'Passer en mode sombre'}
         </button>
       </div>
-      <p className="aide" style={{ textAlign: 'center' }}>
-        Mes programmes et Bibliothèque arrivent en phase 5.
-      </p>
 
       <Footer />
     </div>

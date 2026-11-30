@@ -1,7 +1,8 @@
 /**
  * Accès sûr à localStorage : ne lève jamais d'exception (navigation privée,
- * quota plein, WebView restreinte). Les programmes iront dans IndexedDB en
- * phase 5 ; ici on ne garde que de petits réglages et la séance en cours.
+ * quota plein, WebView restreinte). Les programmes enregistrés sont dans
+ * IndexedDB (src/storage) ; ici : petits réglages, brouillons, séance en cours
+ * et la copie de secours des programmes.
  */
 
 export const KEYS = {
@@ -14,6 +15,12 @@ export const KEYS = {
   draftInterval: 'epstimer_draft_interval',
   draftHiit: 'epstimer_draft_hiit',
   draftFreeflow: 'epstimer_draft_freeflow',
+  /** Copie de secours de « Mes programmes » (la base principale est IndexedDB). */
+  programsMirror: 'epstimer_programmes_secours',
+  /** Programmes abîmés écartés au chargement (gardés, jamais effacés). */
+  programsRejected: 'epstimer_programmes_rejetes',
+  /** Programme ouvert dans chaque éditeur : epstimer_lien_<mode>. */
+  editorLinkPrefix: 'epstimer_lien_',
 } as const;
 
 export function readJson<T>(key: string): T | null {

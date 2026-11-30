@@ -1,12 +1,12 @@
 # PROJECT STATUS — EPS TIMER
 
-**Dernière mise à jour : 30/11/2026 — version affichée 0.4**
+**Dernière mise à jour : 30/11/2026 — version affichée 0.5**
 
 ## Organisation
 - Dépôt git local : `~/AndroidStudioProjects/EPS TIMER` (Mac). Pas de push GitHub avant que le projet soit bien avancé.
 
 ## État actuel
-Phase 4 terminée et testée (version 0.4). Prochaine étape : phase 5 (mes programmes, bibliothèque, export/import JSON), après validation.
+Phase 5 terminée et testée (version 0.5). Prochaine étape : phase 6 (PWA hors ligne, mises à jour), après validation.
 
 ## Terminé
 - Phase 0 : conception validée le 24/11/2026 ([docs/CONCEPTION.md](docs/CONCEPTION.md)).
@@ -40,10 +40,18 @@ Phase 4 terminée et testée (version 0.4). Prochaine étape : phase 5 (mes prog
   - Annonces vocales : 12 phrases enregistrées par Nathalie et installées le 30/11/2026 (public/voix, docs/VOIX.md), « trois, deux, un, go » en fin de préparation, « Dernière série », « Fin de séance ». Voix de synthèse de secours sur ordinateur.
   - Éditeurs : bouton « Sons » sur chaque séquence / atelier / étape (son de début, son de fin, annonce).
   - Pendant la séance, le bouton de son affiche le profil (« Son : Gymnase ») ou « Son coupé ».
+- Phase 5 (docs/PROGRAMMES.md) :
+  - Bandeau « Enregistrer » dans les 5 éditeurs (nom + catégorie), état « Modifications non enregistrées », « Enregistrer une copie ».
+  - Mes programmes : Démarrer, Modifier, favoris, Aperçu, Renommer, Dupliquer, Exporter, Supprimer (confirmé), filtres par catégorie.
+  - Bibliothèque : 14 programmes types (athlétisme, Laser Run, Tabata, circuits, musculation, étirements).
+  - Export / import JSON entre tablettes : fichier daté avec l'heure, résumé avant import, jamais d'écrasement.
+  - Rangement : IndexedDB + copie de secours localStorage (la plus récente gagne au démarrage) ; programmes abîmés écartés mais gardés.
+  - Annonces vocales : volume perçu identique pour les 12 phrases (30/11/2026), nouveau « go ».
+- Tests phase 5 : 125 tests unitaires + 24 parcours e2e (dont transfert entre deux « tablettes » simulées et base IndexedDB vidée puis restaurée).
 - Tests : 103 tests unitaires (dont 25 sur la planification des sons) + 17 parcours e2e. Phase 3 : 78 tests unitaires (dont les exemples du cahier des charges, la saisie des durées, le contrôle des brouillons) + 17 parcours automatisés dans Chromium. Phase 2 : 64 tests unitaires + 8 parcours automatisés dans Chromium (`npm run e2e`) : accueil, thème, chronomètre, minuteur jusqu'à la fin, fond coloré par phase / pause / suivant / plein écran / arrêt, reprise après rechargement, tablette 1920×1200 et smartphone portrait, aucune erreur JavaScript.
 
 ## En cours
-- Rien (attente de validation pour la phase 5).
+- Rien (attente de validation pour la phase 6).
 
 ## Problèmes connus
 - Pas encore testé sur une tablette Lenovo P22T réelle (à faire, idéalement dès maintenant via la version web).
@@ -51,4 +59,4 @@ Phase 4 terminée et testée (version 0.4). Prochaine étape : phase 5 (mes prog
 - Voir FIXME.md.
 
 ## Dernière étape validée
-Phase 2 validée le 24/11/2026 (après retouches : boutons de séance agrandis, « Affichage élèves » renommé « Plein écran »). Phase 3 validée le 25/11/2026. Phase 4 livrée le 25/11/2026, en attente de validation.
+Phase 2 validée le 24/11/2026 (après retouches : boutons de séance agrandis, « Affichage élèves » renommé « Plein écran »). Phase 3 validée le 25/11/2026. Phase 4 validée le 30/11/2026. Phase 5 livrée le 30/11/2026, en attente de validation (essai de transfert entre 2 tablettes).

@@ -12,4 +12,6 @@ Aucun bug connu (phase 1 : 64 tests verts).
 - Plein écran : le retour des commandes par double toucher est testé à la souris dans Chromium, pas encore au doigt sur tablette.
 - Les noms d'étapes libres (« Gainage »…) ne sont pas lus à voix haute : des clips enregistrés ne peuvent dire que des phrases fixes (D2).
 - Sons testés dans Chromium (tests automatiques + programmation vérifiée par tests unitaires) ; pas encore écoutés en gymnase ni sur P22T.
-- Brouillons des éditeurs dans localStorage en attendant IndexedDB (phase 5).
+- Brouillons des éditeurs dans localStorage (volontaire : petits et relus à chaque ouverture) ; les programmes enregistrés sont dans IndexedDB + copie de secours.
+- Export JSON : téléchargement classique dans le navigateur, partage sur iPhone/iPad ; ne marchera pas tel quel dans l'APK (phase 7 : Filesystem + Share).
+- Import : sur certaines tablettes Android, le sélecteur de fichiers peut griser les .json venant de Drive (type inconnu) : aucun filtre de type n'est imposé pour l'éviter.

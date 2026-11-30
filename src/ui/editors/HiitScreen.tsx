@@ -8,6 +8,7 @@ import { LIMITS, withStyle, type HiitModel, type Station } from '../../programs/
 import { DurationField } from '../components/DurationField';
 import { EditorFooter } from '../components/EditorFooter';
 import { ErrorList } from '../components/ErrorList';
+import { ProgramBar, useEditorProgram } from '../components/ProgramBar';
 import { Stepper } from '../components/Stepper';
 import { TopBar } from '../components/TopBar';
 import { UndoBar } from '../components/UndoBar';
@@ -22,19 +23,21 @@ const ROUTE = '#/hiit';
 export function HiitScreen() {
   const draft = useDraft(KEYS.draftHiit, isHiit, defaultHiit);
   const m = draft.model;
+  const prog = useEditorProgram('hiit', m);
   const update = (patch: Partial<HiitModel>) => draft.set({ ...m, ...patch });
   const st = m.stations;
   const setStations = (stations: Station[]) => update({ stations });
   const setStation = (i: number, next: Station) => setStations(replaceItem(st, i, next));
 
   const errors = validateHiit(m);
-  const title = `HIIT, ${st.length} atelier${st.length > 1 ? 's' : ''}`;
+  const title = prog.link ? prog.link.name : `HIIT, ${st.length} atelier${st.length > 1 ? 's' : ''}`;
   const timeline = errors.length === 0 ? compileHiit(m, title) : null;
   const meta = { title, returnTo: ROUTE };
 
   return (
     <div className="page page-editeur">
       <TopBar title="HIIT / Circuit" />
+      <ProgramBar mode="hiit" model={m} prog={prog} />
 
       <div className="section section-effort">
         <h2>
@@ -134,7 +137,10 @@ export function HiitScreen() {
       </div>
 
       <ErrorList errors={errors} />
-      <ResetExample what="le circuit" onReset={() => draft.set(defaultHiit())} />
+      <ResetExample what="le circuit" onReset={() => {
+          prog.detach();
+          draft.set(defaultHiit());
+        }} />
       <EditorFooter
         totalMs={timeline ? totalDurationMs(timeline) : 0}
         errors={errors}

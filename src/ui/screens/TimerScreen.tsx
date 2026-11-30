@@ -7,6 +7,7 @@ import { compileTimer, validateTimer } from '../../programs/compile';
 import { LIMITS, type TimerModel } from '../../programs/types';
 import { SessionController, setActiveSession } from '../../session/sessionController';
 import { DurationField } from '../components/DurationField';
+import { ProgramBar, useEditorProgram } from '../components/ProgramBar';
 import { Stepper } from '../components/Stepper';
 import { TopBar } from '../components/TopBar';
 import { navigate } from '../router';
@@ -30,6 +31,7 @@ function loadSettings(): TimerModel {
 /** Mode 2 : réglage du minuteur (pré-rempli avec les derniers réglages). */
 export function TimerScreen() {
   const [m, setM] = useState<TimerModel>(loadSettings);
+  const prog = useEditorProgram('timer', m);
   const update = (patch: Partial<TimerModel>) => {
     const next = { ...m, ...patch };
     setM(next);
@@ -44,7 +46,8 @@ export function TimerScreen() {
   const start = () => {
     if (errors.length > 0) return;
     unlockAudio(); // geste de l'utilisateur : autorise le son
-    const title = m.repeatCount > 1 ? `Minuteur ${formatDurationLabel(durationSec * 1000)} × ${m.repeatCount}` : `Minuteur ${formatDurationLabel(durationSec * 1000)}`;
+    const auto = m.repeatCount > 1 ? `Minuteur ${formatDurationLabel(durationSec * 1000)} × ${m.repeatCount}` : `Minuteur ${formatDurationLabel(durationSec * 1000)}`;
+    const title = prog.link ? prog.link.name : auto;
     const session = new SessionController(compileTimer(m, title), { title, returnTo: '#/minuteur' });
     setActiveSession(session);
     session.start();
@@ -54,6 +57,7 @@ export function TimerScreen() {
   return (
     <div className="page">
       <TopBar title="Minuteur" />
+      <ProgramBar mode="timer" model={m} prog={prog} />
 
       <div className="section section-effort">
         <h2>Durée</h2>

@@ -7,6 +7,7 @@ import { LIMITS, type TabataModel } from '../../programs/types';
 import { DurationField } from '../components/DurationField';
 import { EditorFooter } from '../components/EditorFooter';
 import { ErrorList } from '../components/ErrorList';
+import { ProgramBar, useEditorProgram } from '../components/ProgramBar';
 import { Stepper } from '../components/Stepper';
 import { TopBar } from '../components/TopBar';
 import { openPreview, startProgram } from '../launch';
@@ -19,15 +20,17 @@ const ROUTE = '#/tabata';
 export function TabataScreen() {
   const draft = useDraft(KEYS.draftTabata, isTabata, defaultTabata);
   const m = draft.model;
+  const prog = useEditorProgram('tabata', m);
   const update = (patch: Partial<TabataModel>) => draft.set({ ...m, ...patch });
   const errors = validateTabata(m);
-  const title = `Tabata ${m.workSec}/${m.restSec}`;
+  const title = prog.link ? prog.link.name : `Tabata ${m.workSec}/${m.restSec}`;
   const timeline = errors.length === 0 ? compileTabata(m, title) : null;
   const meta = { title, returnTo: ROUTE };
 
   return (
     <div className="page page-editeur">
       <TopBar title="Tabata" />
+      <ProgramBar mode="tabata" model={m} prog={prog} />
 
       <div className="section section-effort">
         <h2>Effort et récupération</h2>
@@ -63,7 +66,10 @@ export function TabataScreen() {
       </div>
 
       <ErrorList errors={errors} />
-      <ResetExample what="le Tabata" onReset={() => draft.set(defaultTabata())} />
+      <ResetExample what="le Tabata" onReset={() => {
+          prog.detach();
+          draft.set(defaultTabata());
+        }} />
       <EditorFooter
         totalMs={timeline ? totalDurationMs(timeline) : 0}
         errors={errors}

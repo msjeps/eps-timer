@@ -2,7 +2,7 @@
 
 Application de chronométrage sportif pour l'Éducation Physique et Sportive : rapide, fiable, lisible à 15 mètres et **utilisable entièrement hors connexion**. Livrée en PWA (ordinateur, tablette, smartphone) et en APK Android (tablettes Lenovo de la flotte).
 
-> **Statut : Phase 4 (sons, voix, profils) terminée — version 0.4.** Prochaine étape : mes programmes, bibliothèque, export/import (phase 5). Sons : [docs/SONS.md](docs/SONS.md) · Phrases à enregistrer : [docs/VOIX.md](docs/VOIX.md). Conception : [docs/CONCEPTION.md](docs/CONCEPTION.md) · Moteur : [docs/MOTEUR.md](docs/MOTEUR.md).
+> **Statut : Phase 5 (mes programmes, bibliothèque, échange entre tablettes) terminée — version 0.5.** Prochaine étape : PWA hors ligne (phase 6). Programmes : [docs/PROGRAMMES.md](docs/PROGRAMMES.md) · Sons : [docs/SONS.md](docs/SONS.md) · Phrases à enregistrer : [docs/VOIX.md](docs/VOIX.md). Conception : [docs/CONCEPTION.md](docs/CONCEPTION.md) · Moteur : [docs/MOTEUR.md](docs/MOTEUR.md).
 
 ## Développement
 Le développement se fait en local (dépôt git sur le Mac). Ce dépôt GitHub sera mis à jour quand le projet sera bien avancé.
@@ -16,7 +16,7 @@ Le développement se fait en local (dépôt git sur le Mac). Ce dépôt GitHub s
 - Bibliothèque de programmes (athlétisme, Laser Run, Tabata, HIIT, musculation), sauvegarde locale, export/import JSON.
 
 ## Technologies
-React 19 · TypeScript 5.9 strict · Vite 7 · Vitest 4 (en place) — puis vite-plugin-pwa · IndexedDB (idb) · Web Audio API · Capacitor (Android) · Playwright (phases suivantes).
+React 19 · TypeScript 5.9 strict · Vite 7 · Vitest 4 (en place) — puis vite-plugin-pwa · IndexedDB (sans bibliothèque, avec copie de secours) · Web Audio API · Capacitor (Android) · Playwright (phases suivantes).
 
 ## Installation et lancement
 Prérequis : Node.js 20 ou plus récent.

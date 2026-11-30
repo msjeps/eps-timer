@@ -2,7 +2,7 @@
 // Prérequis : `npm run build` puis le script lance `vite preview` lui-même.
 import { spawn } from 'node:child_process';
 import { createRequire } from 'node:module';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -55,7 +55,7 @@ await check('accueil : 6 modes, version, pied de page', async () => {
   await page.goto(BASE);
   await page.waitForSelector('.carte-mode');
   assert((await page.locator('.carte-mode').count()) === 6, '6 cartes attendues');
-  assert(await page.getByText('Version 0.4').isVisible(), 'version absente');
+  assert(await page.getByText('Version 0.5').isVisible(), 'version absente');
   assert(await page.getByText('https://outils-eps.fr par Nathalie Prenois').isVisible(), 'pied de page absent');
   assert(await page.evaluate(() => document.body.classList.contains('mode-sombre')), 'thème sombre par défaut');
   await page.screenshot({ path: `${SHOTS}/accueil.png` });
@@ -344,16 +344,182 @@ await check('éditeur : son et annonce propres à une séquence, séance sonoris
   await stopSession();
 });
 
+// ------------------------------------------------------------------ phase 5 : mes programmes
+const programCards = () => page.locator('.liste-programmes .carte-programme');
+const card = (name) => page.locator('.carte-programme').filter({ has: page.locator('.carte-programme-nom', { hasText: new RegExp(`^${name.replace(/[()]/g, '\\$&')}$`) }) });
+const flash = () => page.locator('.message-flottant, .message-info').first().textContent();
+
+await check('Mes programmes : vide au départ, enregistrer depuis le Tabata', async () => {
+  await page.goto(BASE + '#/programmes');
+  await page.getByText('Aucun programme enregistré').waitFor();
+  await page.screenshot({ path: `${SHOTS}/programmes-vide.png` });
+  await page.goto(BASE + '#/tabata');
+  assert(await page.getByText('Réglage non enregistré dans Mes programmes').isVisible(), 'bandeau absent');
+  await page.locator('.bandeau-programme').getByRole('button', { name: 'Enregistrer', exact: true }).click();
+  const form = page.locator('form.modale');
+  assert((await form.locator('#nom-programme').inputValue()) === 'Tabata', 'nom proposé');
+  assert((await form.getByRole('radio', { name: 'Tabata' }).getAttribute('aria-checked')) === 'true', 'catégorie proposée');
+  await form.locator('#nom-programme').fill('Tabata 3e B');
+  await form.getByRole('radio', { name: 'HIIT / circuit' }).click();
+  await form.getByRole('button', { name: 'Enregistrer' }).click();
+  await page.locator('.bandeau-programme strong', { hasText: 'Tabata 3e B' }).waitFor();
+  assert(await page.locator('.etat-programme', { hasText: 'Enregistré' }).isVisible(), 'état enregistré');
+  await page.getByRole('button', { name: 'Augmenter le nombre de séries' }).click();
+  assert(await page.getByText('Modifications non enregistrées').isVisible(), 'modification non signalée');
+  await page.locator('.bandeau-programme').getByRole('button', { name: 'Enregistrer', exact: true }).click();
+  await page.locator('.etat-programme', { hasText: 'Enregistré' }).waitFor();
+  await page.screenshot({ path: `${SHOTS}/editeur-programme-enregistre.png` });
+});
+
+await check('Mes programmes : liste, démarrer, modifier (même programme), favori', async () => {
+  await page.goto(BASE + '#/programmes');
+  await card('Tabata 3e B').waitFor();
+  const info = await card('Tabata 3e B').locator('.carte-programme-info').textContent();
+  assert(info.includes('Tabata · HIIT / circuit · 23 min 20 s'), `résumé : ${info}`);
+  await card('Tabata 3e B').getByRole('button', { name: 'Démarrer' }).click();
+  await page.waitForSelector('.seance');
+  await stopSession();
+  assert(page.url().endsWith('#/programmes'), 'retour à Mes programmes après arrêt');
+  await card('Tabata 3e B').getByRole('button', { name: 'Modifier' }).click();
+  assert(page.url().endsWith('#/tabata'), 'éditeur non ouvert');
+  assert((await page.locator('#series').inputValue()) === '5', 'réglage du programme non chargé');
+  await page.getByRole('button', { name: 'Diminuer le nombre de séries' }).click();
+  await page.locator('.bandeau-programme').getByRole('button', { name: 'Enregistrer', exact: true }).click();
+  await page.goto(BASE + '#/programmes');
+  const after = await card('Tabata 3e B').locator('.carte-programme-info').textContent();
+  assert(after.includes('18 min 30 s'), `mise à jour non enregistrée : ${after}`);
+  assert((await programCards().count()) === 1, 'un doublon a été créé');
+  await card('Tabata 3e B').getByRole('button', { name: /Mettre .* en favori/ }).click();
+  await page.locator('.bouton-favori.actif').waitFor();
+});
+
+await check('Mes programmes : renommer, dupliquer, supprimer (confirmé)', async () => {
+  await card('Tabata 3e B').getByRole('button', { name: /Autres actions/ }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Renommer' }).click();
+  await page.locator('#nom-programme').fill('Tabata collège');
+  await page.getByRole('button', { name: 'Valider' }).click();
+  await card('Tabata collège').waitFor();
+  await card('Tabata collège').getByRole('button', { name: /Autres actions/ }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Dupliquer' }).click();
+  assert((await page.locator('#nom-programme').inputValue()) === 'Tabata collège (copie)', 'nom de copie');
+  await page.locator('form.modale').getByRole('button', { name: 'Dupliquer' }).click();
+  await card('Tabata collège (copie)').waitFor();
+  assert((await programCards().count()) === 2, 'copie absente');
+  await card('Tabata collège (copie)').getByRole('button', { name: /Autres actions/ }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Supprimer' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Annuler' }).click();
+  assert((await programCards().count()) === 2, 'supprimé sans confirmation');
+  await card('Tabata collège (copie)').getByRole('button', { name: /Autres actions/ }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Supprimer' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Supprimer' }).click();
+  await page.waitForFunction(() => document.querySelectorAll('.liste-programmes .carte-programme').length === 1);
+  // l'éditeur Tabata suit le renommage
+  await page.goto(BASE + '#/tabata');
+  await page.locator('.bandeau-programme strong', { hasText: 'Tabata collège' }).waitFor();
+});
+
+await check('Bibliothèque : 14 programmes, démarrer, copier, modifier avec confirmation', async () => {
+  await page.goto(BASE + '#/bibliotheque');
+  await page.waitForSelector('.carte-programme');
+  assert((await page.locator('.carte-programme').count()) === 14, `programmes : ${await page.locator('.carte-programme').count()}`);
+  await page.screenshot({ path: `${SHOTS}/bibliotheque.png`, fullPage: true });
+  await card('Tabata classique 4 min').getByRole('button', { name: 'Démarrer' }).click();
+  await page.waitForSelector('.seance');
+  await stopSession();
+  assert(page.url().endsWith('#/bibliotheque'), 'retour à la bibliothèque');
+  await card('VMA courte 30-30').getByRole('button', { name: /Copier/ }).click();
+  assert((await flash()).includes('copié'), 'message de copie absent');
+  // Le HIIT a un brouillon modifié (test « brouillon abîmé ») : confirmation demandée.
+  await page.evaluate(() => localStorage.setItem('epstimer_draft_hiit', JSON.stringify({ prepareSec: 5, stations: [{ id: 'x1', name: 'Mon atelier' }], workSec: 30, restSec: 10, rounds: 1, restBetweenRoundsSec: 0 })));
+  await card('Circuit cardio 5 ateliers').getByRole('button', { name: 'Modifier' }).click();
+  await page.getByText('Remplacer le réglage en cours ?').waitFor();
+  await page.getByRole('dialog').getByRole('button', { name: 'Remplacer' }).click();
+  assert(page.url().endsWith('#/hiit'), 'éditeur HIIT non ouvert');
+  await page.waitForSelector('.carte-etape');
+  assert((await page.locator('.carte-etape').count()) === 5, `ateliers chargés : ${await page.locator('.carte-etape').count()}`);
+  assert(await page.getByText('Réglage non enregistré dans Mes programmes').isVisible(), 'un modèle de bibliothèque ne doit pas être lié');
+  await page.goto(BASE + '#/programmes');
+  await card('VMA courte 30-30').waitFor();
+  assert((await programCards().count()) === 2, 'copie de bibliothèque absente');
+});
+
+await check('conservés après rechargement, et restaurés si IndexedDB est vidée', async () => {
+  await page.goto(BASE + '#/programmes');
+  await page.reload();
+  await card('Tabata collège').waitFor();
+  const deleted = await page.evaluate(
+    () =>
+      new Promise((resolve) => {
+        const r = indexedDB.deleteDatabase('eps-timer');
+        r.onsuccess = () => resolve(true);
+        r.onerror = () => resolve(false);
+        r.onblocked = () => setTimeout(() => resolve('bloquée'), 500);
+      }),
+  );
+  assert(deleted === true, `base non supprimée (${deleted})`);
+  await page.reload();
+  await card('Tabata collège').waitFor();
+  await card('VMA courte 30-30').waitFor();
+  await page.screenshot({ path: `${SHOTS}/programmes.png` });
+});
+
+let exportPath = null;
+await check('export : fichier nommé avec date et heure', async () => {
+  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Exporter tout' }).click()]);
+  const name = download.suggestedFilename();
+  assert(/^EPS-TIMER_programmes_\d\d-\d\d-\d{4}_\d\dh\d\d\.json$/.test(name), `nom : ${name}`);
+  exportPath = `${SHOTS}/${name}`;
+  await download.saveAs(exportPath);
+  const data = JSON.parse(readFileSync(exportPath, 'utf8'));
+  assert(data.type === 'EPS TIMER programmes' && data.programs.length === 2, 'contenu du fichier');
+  const [one] = await Promise.all([
+    page.waitForEvent('download'),
+    (async () => {
+      await card('VMA courte 30-30').getByRole('button', { name: /Autres actions/ }).click();
+      await page.getByRole('dialog').getByRole('button', { name: 'Exporter ce programme' }).click();
+    })(),
+  ]);
+  assert(/^EPS-TIMER_VMA-courte-30-30_\d\d-\d\d-\d{4}_\d\dh\d\d\.json$/.test(one.suggestedFilename()), `nom : ${one.suggestedFilename()}`);
+});
+
+await check('import sur une 2e tablette, réimport sans doublon, fichier invalide refusé', async () => {
+  assert(exportPath, 'pas de fichier exporté');
+  const other = await browser.newContext({ viewport: { width: 1920, height: 1200 }, deviceScaleFactor: 1 });
+  const q = await other.newPage();
+  q.on('pageerror', (e) => errors.push(e.message));
+  await q.goto(BASE + '#/programmes');
+  await q.getByText('Aucun programme enregistré').waitFor();
+  await q.locator('[data-testid=import-fichier]').setInputFiles(exportPath);
+  await q.getByText('Importer ces programmes ?').waitFor();
+  assert(await q.getByText('2 programmes seront ajoutés').isVisible(), 'résumé d’import');
+  await q.getByRole('dialog').getByRole('button', { name: 'Importer' }).click();
+  await q.waitForFunction(() => document.querySelectorAll('.liste-programmes .carte-programme').length === 2);
+  assert((await q.locator('.bouton-favori.actif').count()) === 1, 'favori non transmis');
+  await q.screenshot({ path: `${SHOTS}/tablette-programmes.png` });
+  await q.locator('[data-testid=import-fichier]').setInputFiles(exportPath);
+  await q.getByText('Rien à importer').waitFor();
+  assert(await q.getByText(/2 déjà présents à l’identique/).isVisible(), 'doublons non signalés');
+  await q.getByRole('dialog').getByRole('button', { name: 'OK' }).click();
+  await q.locator('[data-testid=import-fichier]').setInputFiles({ name: 'eleves.json', mimeType: 'application/json', buffer: Buffer.from('{"eleves":[]}') });
+  await q.getByText('Import impossible').waitFor();
+  await q.getByRole('dialog').getByRole('button', { name: 'OK' }).click();
+  assert((await q.locator('.liste-programmes .carte-programme').count()) === 2, 'liste modifiée par un fichier invalide');
+  await q.locator('.carte-programme').first().getByRole('button', { name: 'Démarrer' }).click();
+  await q.waitForSelector('.seance');
+  await other.close();
+});
+
 await check('éditeurs sur smartphone : rien ne dépasse', async () => {
   const phone = await browser.newContext({ viewport: { width: 360, height: 780 }, deviceScaleFactor: 1 });
   const q = await phone.newPage();
-  for (const route of ['#/tabata', '#/fractionne', '#/hiit', '#/libre', '#/sons']) {
+  for (const route of ['#/tabata', '#/fractionne', '#/hiit', '#/libre', '#/sons', '#/programmes', '#/bibliotheque']) {
     await q.goto(BASE + route);
     await q.waitForSelector('.barre-haut');
     const wide = await q.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     assert(!wide, `défilement horizontal sur ${route}`);
     if (route === '#/libre') await q.screenshot({ path: `${SHOTS}/smartphone-editeur.png` });
     if (route === '#/sons') await q.screenshot({ path: `${SHOTS}/smartphone-sons.png`, fullPage: true });
+    if (route === '#/bibliotheque') await q.screenshot({ path: `${SHOTS}/smartphone-bibliotheque.png` });
   }
   await phone.close();
 });

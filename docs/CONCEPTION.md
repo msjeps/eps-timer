@@ -243,7 +243,7 @@ L'état de la séance (programme, n° de phase, heure de fin prévue ou temps re
 | Paquet | Usage | Phase |
 |---|---|---|
 | react, react-dom | interface | 2 |
-| idb | IndexedDB lisible | 5 |
+| ~~idb~~ | IndexedDB lisible — **abandonné en phase 5** : 60 lignes suffisent (docs/PROGRAMMES.md) | 5 |
 | vite, @vitejs/plugin-react, typescript | construction | 1 |
 | vitest | tests moteur | 1 |
 | vite-plugin-pwa | PWA, hors ligne | 6 |

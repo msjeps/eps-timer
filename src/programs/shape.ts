@@ -1,4 +1,4 @@
-import type { FreeflowModel, HiitModel, IntervalCycle, IntervalModel, Sequence, StepStyle, TabataModel } from './types';
+import type { FreeflowModel, HiitModel, IntervalCycle, IntervalModel, Program, ProgramCategory, ProgramMode, Sequence, StepStyle, TabataModel, TimerModel } from './types';
 
 /**
  * Contrôle de FORME des brouillons relus au démarrage (localStorage).
@@ -74,5 +74,44 @@ export function isFreeflow(v: unknown): v is FreeflowModel {
     v.steps.every(
       (s) => isObj(s) && isId(s.id) && isStr(s.name) && STEP_KINDS.indexOf(s.kind as string) >= 0 && isNum(s.durationSec) && styleOk(s),
     )
+  );
+}
+
+export function isTimer(v: unknown): v is TimerModel {
+  return isObj(v) && nums(v, ['hours', 'minutes', 'seconds', 'prepareSec', 'repeatCount', 'restBetweenSec', 'countdownFrom']);
+}
+
+const MODES: Record<ProgramMode, (v: unknown) => boolean> = {
+  timer: isTimer,
+  tabata: isTabata,
+  interval: isInterval,
+  hiit: isHiit,
+  freeflow: isFreeflow,
+};
+
+export const CATEGORIES: ProgramCategory[] = ['athletisme', 'laser-run', 'tabata', 'hiit', 'musculation', 'autre'];
+
+/** Longueur maximale d'un nom de programme. */
+export const MAX_NAME = 60;
+
+/**
+ * Forme d'un programme enregistré ou importé : identifiant sûr (inséré dans
+ * l'interface), nom, catégorie et mode connus, données conformes au mode.
+ */
+export function isProgram(v: unknown): v is Program {
+  if (!isObj(v)) return false;
+  const check = isStr(v.mode) && Object.prototype.hasOwnProperty.call(MODES, v.mode) ? MODES[v.mode as ProgramMode] : undefined;
+  return (
+    isId(v.id) &&
+    v.schemaVersion === 1 &&
+    isStr(v.name) &&
+    v.name.trim().length > 0 &&
+    v.name.length <= MAX_NAME &&
+    CATEGORIES.indexOf(v.category as ProgramCategory) >= 0 &&
+    isStr(v.createdAt) &&
+    isStr(v.updatedAt) &&
+    (v.favorite === undefined || typeof v.favorite === 'boolean') &&
+    check !== undefined &&
+    check(v.data) === true
   );
 }

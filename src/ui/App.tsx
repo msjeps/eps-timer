@@ -11,6 +11,9 @@ import { HiitScreen } from './editors/HiitScreen';
 import { IntervalScreen } from './editors/IntervalScreen';
 import { TabataScreen } from './editors/TabataScreen';
 import { HomeScreen } from './screens/HomeScreen';
+import { LibraryScreen } from './screens/LibraryScreen';
+import { ProgramsScreen } from './screens/ProgramsScreen';
+import { loadPrograms } from './programs';
 import { PreviewScreen } from './screens/PreviewScreen';
 import { SessionScreen } from './screens/SessionScreen';
 import { SoundSettingsScreen } from './screens/SoundSettingsScreen';
@@ -24,6 +27,9 @@ export function App() {
 
   useEffect(() => applyTheme(theme), [theme]);
   useEffect(() => installWakeLock(), []);
+  useEffect(() => {
+    void loadPrograms();
+  }, []);
 
   const resumeInterrupted = () => {
     if (!interrupted) return;
@@ -81,6 +87,10 @@ export function App() {
       return <PreviewScreen />;
     case '#/sons':
       return <SoundSettingsScreen />;
+    case '#/programmes':
+      return <ProgramsScreen />;
+    case '#/bibliotheque':
+      return <LibraryScreen />;
     case '#/seance':
       return <SessionScreen />;
     default:
