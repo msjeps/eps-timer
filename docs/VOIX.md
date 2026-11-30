@@ -12,7 +12,7 @@ est installée hors connexion (ordinateur) ; sinon la phrase reste muette (table
 | `trois.mp3` | « Trois » | 3 s avant la fin de la préparation |
 | `deux.mp3` | « Deux » | 2 s avant |
 | `un.mp3` | « Un » | 1 s avant |
-| `go.mp3` | « Go ! » | fin de la préparation |
+| `go.mp3` | « Go ! » | plus annoncé en fin de préparation depuis le 30/11/2026 (le bip suffit) ; reste au choix dans « Sons » d'une étape |
 | `effort.mp3` | « Effort » | début d'un effort (et du 1er atelier d'un tour) |
 | `recuperation.mp3` | « Récupération » | début d'une récupération |
 | `repos.mp3` | « Repos » | pause entre séries / cycles / tours |

@@ -112,7 +112,8 @@ export function transitionCue(timeline: Timeline, from: number, to: number | nul
     } else if (isClipId(next.voice)) {
       voice = next.voice;
     } else if (prev?.kind === 'prepare' && settings.voiceCountdown && next.kind !== 'prepare') {
-      voice = 'go';
+      // « trois, deux, un » puis le bip de départ : pas de « Go » (demande de Nathalie, 30/11/2026).
+      voice = null;
     } else if (
       next.position.cycle > 1 &&
       next.position.cycle === next.position.cycleCount &&

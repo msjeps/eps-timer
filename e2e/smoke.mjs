@@ -335,7 +335,7 @@ await check('éditeur : son et annonce propres à une séquence, séance sonoris
   assert(await page.locator('.carte-etape').first().getByRole('button', { name: 'Sons (2)' }).isVisible(), 'sons conservés');
   await page.getByRole('button', { name: 'Démarrer', exact: true }).click();
   await page.waitForSelector('.seance');
-  assert((await page.getByRole('button', { name: /Son : Gymnase/ }).count()) === 1, 'profil affiché pendant la séance');
+  assert((await page.getByRole('button', { name: 'Son : actif' }).count()) === 1, 'état du son affiché pendant la séance');
   await page.waitForTimeout(1500);
   await page.getByRole('button', { name: 'Suivant' }).click();
   await page.waitForTimeout(500);

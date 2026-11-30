@@ -36,7 +36,7 @@ export interface SoundSettings {
   /** Avance donnée aux sons pour compenser une enceinte Bluetooth, en ms. */
   latencyMs: number;
   voiceEnabled: boolean;
-  /** « Trois, deux, un, go ! » à la fin de la préparation. */
+  /** « Trois, deux, un » à la fin de la préparation (puis le bip de départ). */
   voiceCountdown: boolean;
   events: Record<SoundEventId, EventConfig>;
 }

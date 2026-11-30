@@ -38,9 +38,9 @@ Phase 5 terminée et testée (version 0.5). Prochaine étape : phase 6 (PWA hors
   - Sons programmés à l'avance sur l'horloge audio (à l'instant exact même si l'écran rame), annulés à la pause / Suivant / Recommencer, jamais joués deux fois.
   - 8 événements du cahier des charges, chacun activable, avec son au choix, nombre de fois et bouton Tester ; un seul son par instant (ordre de priorité documenté).
   - Profils Gymnase / Extérieur / Silencieux, modifiables, rétablissables ; volume ; nombre de dernières secondes ; durée des bips ; avance Bluetooth.
-  - Annonces vocales : 12 phrases enregistrées par Nathalie et installées le 30/11/2026 (public/voix, docs/VOIX.md), « trois, deux, un, go » en fin de préparation, « Dernière série », « Fin de séance ». Voix de synthèse de secours sur ordinateur.
+  - Annonces vocales : 12 phrases enregistrées par Nathalie et installées le 30/11/2026 (public/voix, docs/VOIX.md), « trois, deux, un » puis le bip en fin de préparation (sans « Go » depuis le 30/11/2026), « Dernière série », « Fin de séance ». Voix de synthèse de secours sur ordinateur.
   - Éditeurs : bouton « Sons » sur chaque séquence / atelier / étape (son de début, son de fin, annonce).
-  - Pendant la séance, le bouton de son affiche le profil (« Son : Gymnase ») ou « Son coupé ».
+  - Pendant la séance, le bouton de son affiche « Son : actif » ou « Son : inactif » (30/11/2026).
 - Phase 5 (docs/PROGRAMMES.md) :
   - Bandeau « Enregistrer » dans les 5 éditeurs (nom + catégorie), état « Modifications non enregistrées », « Enregistrer une copie ».
   - Mes programmes : Démarrer, Modifier, favoris, Aperçu, Renommer, Dupliquer, Exporter, Supprimer (confirmé), filtres par catégorie.

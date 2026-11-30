@@ -53,13 +53,13 @@ beforeEach(() => {
 });
 
 describe('programmation des sons d’une séance', () => {
-  it('le départ annonce la préparation, puis « trois, deux, un, go » à l’avance', () => {
+  it('le départ annonce la préparation, puis « trois, deux, un » et le bip de départ, à l’avance', () => {
     const { engine, step } = setup();
     engine.start();
     expect(played.map((p) => p.what)).toEqual(['voix:preparation']);
     step(9000);
-    expect(played.map((p) => p.what)).toEqual(['voix:preparation', 'voix:trois', 'voix:deux', 'voix:un', 'double-bip', 'voix:go']);
-    // « Go » programmé avant l'échéance, pas joué en retard.
+    expect(played.map((p) => p.what)).toEqual(['voix:preparation', 'voix:trois', 'voix:deux', 'voix:un', 'double-bip']);
+    // Bip de départ programmé avant l'échéance, pas joué en retard.
     const go = played.find((p) => p.what === 'double-bip');
     expect(go?.when).toBeGreaterThan(ctx.currentTime);
   });

@@ -106,8 +106,8 @@ export function SoundSettingsScreen() {
           <Switch id="voix" label="Annonces vocales" checked={s.voiceEnabled} onChange={(v) => update({ voiceEnabled: v })} />
         </div>
         <div className="ligne-reglage">
-          <label htmlFor="voix-decompte">« Trois, deux, un, go ! » à la fin de la préparation</label>
-          <Switch id="voix-decompte" label="Trois, deux, un, go à la fin de la préparation" checked={s.voiceCountdown} onChange={(v) => update({ voiceCountdown: v })} />
+          <label htmlFor="voix-decompte">« Trois, deux, un » à la fin de la préparation (puis le bip de départ)</label>
+          <Switch id="voix-decompte" label="Trois, deux, un à la fin de la préparation" checked={s.voiceCountdown} onChange={(v) => update({ voiceCountdown: v })} />
         </div>
         <p className="aide">
           {clips.checked

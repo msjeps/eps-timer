@@ -14,11 +14,11 @@ describe('signaux de changement de phase', () => {
     expect(c.voice).toBe('preparation');
   });
 
-  it('fin de préparation : son de début d’effort et « Go ! »', () => {
+  it('fin de préparation : son de début d’effort, sans « Go » (le bip suffit)', () => {
     const c = transitionCue(tabata(), 0, 1, 10_000, gym());
     expect(c.sound?.event).toBe('workStart');
     expect(c.sound?.id).toBe('double-bip');
-    expect(c.voice).toBe('go');
+    expect(c.voice).toBeNull();
     expect(c.key).toBe('t:10000:1');
   });
 
