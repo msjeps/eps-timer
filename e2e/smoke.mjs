@@ -310,6 +310,7 @@ await check('réglages sonores : profils, événements, choix du son, conservati
   // Boutons d'essai : aucun ne doit provoquer d'erreur.
   for (const b of await page.getByRole('button', { name: '▶ Tester' }).all()) await b.click();
   await page.getByRole('button', { name: /▶ Effort/ }).click();
+  await page.waitForSelector('text=Phrases enregistrées installées : 12 sur 12.');
   await page.screenshot({ path: `${SHOTS}/reglages-sonores.png`, fullPage: true });
   await page.reload();
   assert((await page.getByRole('radio', { name: 'Extérieur / stade' }).getAttribute('aria-checked')) === 'true', 'profil conservé');

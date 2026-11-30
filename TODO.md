@@ -11,7 +11,8 @@
 - [ ] Essai sur une vraie tablette P22T : lisibilité à 15 m, double toucher du mode plein écran, fluidité.
 - [x] Phase 3 : éditeurs Tabata, Fractionné (A/B), HIIT, Enchaînement libre, aperçu du déroulé (24/11/2026).
 - [x] Phase 4 : sons, voix, profils, réglages, compensation Bluetooth (25/11/2026).
-- [ ] Recevoir les 12 clips de Nathalie (docs/VOIX.md), les convertir (ffmpeg) dans public/voix/, vérifier le calage sur tablette.
+- [x] 12 clips de Nathalie convertis et installés dans public/voix/ (30/11/2026).
+- [ ] Écouter le calage des annonces (« trois, deux, un, go ») sur une P22T.
 - [ ] Essai en gymnase : distinction des sons, volume, avance Bluetooth avec l'enceinte du collège.
 - [ ] Phase 5 : mes programmes, bibliothèque, export/import JSON.
 - [ ] Phase 6 : PWA hors ligne, mises à jour (mettre les clips public/voix/*.mp3 dans le cache hors ligne).

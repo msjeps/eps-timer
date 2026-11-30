@@ -33,10 +33,18 @@ Les noms tapés librement (« Gainage »…) ne sont pas lus : des clips enregis
 
 ## Conversion (faite par Claude)
 
+Les enregistrements bruts restent dans le dossier local `sons/` (non versionné). Le script
+`scripts/convertir-voix.py` produit `public/voix/<id>.mp3` :
+
 ```bash
-# blanc de début et de fin retiré, volume normalisé, mono 44,1 kHz, MP3 128 kb/s
-ffmpeg -i entree.m4a -af "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.02,areverse,silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.05,areverse,loudnorm=I=-14:TP=-1" -ac 1 -ar 44100 -b:a 128k public/voix/effort.mp3
+python3 scripts/convertir-voix.py sons public/voix /tmp/voix-travail
 ```
 
+Pour chaque fichier : filtre des graves (< 80 Hz), repérage de la parole (trames à moins de 24 dB
+du maximum, premier bloc seulement : un bruit isolé en fin d'enregistrement est ignoré), coupe
+30 ms avant et 80 ms après, fondus courts, crête à -1 dB, mono 44,1 kHz, MP3 128 kb/s.
 Le MP3 est lu partout (navigateurs, ancienne WebView des P22T). Le blanc de début est retiré
 parce que les annonces sont programmées à l'instant près : un blanc retarderait la voix.
+
+État au 30/11/2026 : les 12 phrases sont enregistrées et installées (0,4 à 1,1 s chacune).
+Pour en refaire une : la réenregistrer sous le même nom dans `sons/`, relancer le script.

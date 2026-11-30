@@ -11,6 +11,5 @@ Aucun bug connu (phase 1 : 64 tests verts).
 - Wake Lock absent avant Chrome 84 : si la WebView des tablettes est plus ancienne, la PWA ne peut pas empêcher la veille (l'APK le fera par `FLAG_KEEP_SCREEN_ON`).
 - Plein écran : le retour des commandes par double toucher est testé à la souris dans Chromium, pas encore au doigt sur tablette.
 - Les noms d'étapes libres (« Gainage »…) ne sont pas lus à voix haute : des clips enregistrés ne peuvent dire que des phrases fixes (D2).
-- Tant que les clips manquent, les tablettes Android restent sans voix (pas de synthèse vocale dans la WebView).
 - Sons testés dans Chromium (tests automatiques + programmation vérifiée par tests unitaires) ; pas encore écoutés en gymnase ni sur P22T.
 - Brouillons des éditeurs dans localStorage en attendant IndexedDB (phase 5).

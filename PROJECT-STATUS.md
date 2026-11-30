@@ -1,12 +1,12 @@
 # PROJECT STATUS — EPS TIMER
 
-**Dernière mise à jour : 25/11/2026 — version affichée 0.4**
+**Dernière mise à jour : 30/11/2026 — version affichée 0.4**
 
 ## Organisation
 - Dépôt git local : `~/AndroidStudioProjects/EPS TIMER` (Mac). Pas de push GitHub avant que le projet soit bien avancé.
 
 ## État actuel
-Phase 4 terminée et testée (version 0.4). Prochaine étape : phase 5 (mes programmes, bibliothèque, export/import JSON), après validation. En attente : les 12 clips de voix de Nathalie (docs/VOIX.md).
+Phase 4 terminée et testée (version 0.4). Prochaine étape : phase 5 (mes programmes, bibliothèque, export/import JSON), après validation.
 
 ## Terminé
 - Phase 0 : conception validée le 24/11/2026 ([docs/CONCEPTION.md](docs/CONCEPTION.md)).
@@ -37,7 +37,7 @@ Phase 4 terminée et testée (version 0.4). Prochaine étape : phase 5 (mes prog
   - Sons programmés à l'avance sur l'horloge audio (à l'instant exact même si l'écran rame), annulés à la pause / Suivant / Recommencer, jamais joués deux fois.
   - 8 événements du cahier des charges, chacun activable, avec son au choix, nombre de fois et bouton Tester ; un seul son par instant (ordre de priorité documenté).
   - Profils Gymnase / Extérieur / Silencieux, modifiables, rétablissables ; volume ; nombre de dernières secondes ; durée des bips ; avance Bluetooth.
-  - Annonces vocales : 12 phrases (clips enregistrés par Nathalie, docs/VOIX.md), « trois, deux, un, go » en fin de préparation, « Dernière série », « Fin de séance ». Voix de synthèse de secours sur ordinateur.
+  - Annonces vocales : 12 phrases enregistrées par Nathalie et installées le 30/11/2026 (public/voix, docs/VOIX.md), « trois, deux, un, go » en fin de préparation, « Dernière série », « Fin de séance ». Voix de synthèse de secours sur ordinateur.
   - Éditeurs : bouton « Sons » sur chaque séquence / atelier / étape (son de début, son de fin, annonce).
   - Pendant la séance, le bouton de son affiche le profil (« Son : Gymnase ») ou « Son coupé ».
 - Tests : 103 tests unitaires (dont 25 sur la planification des sons) + 17 parcours e2e. Phase 3 : 78 tests unitaires (dont les exemples du cahier des charges, la saisie des durées, le contrôle des brouillons) + 17 parcours automatisés dans Chromium. Phase 2 : 64 tests unitaires + 8 parcours automatisés dans Chromium (`npm run e2e`) : accueil, thème, chronomètre, minuteur jusqu'à la fin, fond coloré par phase / pause / suivant / plein écran / arrêt, reprise après rechargement, tablette 1920×1200 et smartphone portrait, aucune erreur JavaScript.
