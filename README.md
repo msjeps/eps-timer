@@ -19,7 +19,7 @@ Le développement se fait en local (dépôt git sur le Mac). Depuis le 30/11/202
 React 19 · TypeScript 5.9 strict · Vite 7 · Vitest 4 (en place) — puis vite-plugin-pwa · IndexedDB (sans bibliothèque, avec copie de secours) · Web Audio API · Capacitor (Android) · Playwright (phases suivantes).
 
 ## Installation et lancement
-Prérequis : Node.js 20 ou plus récent.
+Prérequis : Node.js 24 LTS (sur le Mac : `brew install node@24` puis `brew link --overwrite --force node@24` ; Capacitor 8, prévu en phase 7, demande Node 22 minimum).
 
 ```bash
 npm install          # installe les dépendances (.npmrc : legacy-peer-deps)
