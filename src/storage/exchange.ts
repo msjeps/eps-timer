@@ -15,6 +15,13 @@ export const EXPORT_VERSION = 1;
 /** Garde-fou : un fichier de programmes pèse quelques Ko. */
 export const MAX_IMPORT_BYTES = 2 * 1024 * 1024;
 
+/**
+ * Nombre maximal de programmes après un import : au-delà, « Mes programmes »
+ * deviendrait lent sur les tablettes. Largement au-dessus d'un usage réel.
+ */
+export const MAX_PROGRAMS = 300;
+const TOO_MANY = `Trop de programmes : ${MAX_PROGRAMS} au maximum par appareil. Rien n’a été importé.`;
+
 export interface ExportFile {
   type: typeof EXPORT_TYPE;
   version: typeof EXPORT_VERSION;
@@ -65,9 +72,11 @@ export class ImportError extends Error {
   }
 }
 
+export const TOO_BIG = 'Fichier trop gros : ce n’est pas un fichier de programmes EPS TIMER.';
+
 /** Lit le texte d'un fichier : export EPS TIMER, liste de programmes ou programme seul. */
 export function readImportText(text: string): unknown[] {
-  if (text.length > MAX_IMPORT_BYTES) throw new ImportError('Fichier trop gros : ce n’est pas un fichier de programmes EPS TIMER.');
+  if (text.length > MAX_IMPORT_BYTES) throw new ImportError(TOO_BIG);
   let data: unknown;
   try {
     data = JSON.parse(text.replace(/^﻿/, ''));
@@ -98,6 +107,7 @@ function copyName(name: string): string {
 
 /** Décide quoi ajouter, sans rien modifier (le résultat est montré avant d'être appliqué). */
 export function planImport(entries: unknown[], existing: Program[], now: Date): ImportPlan {
+  if (entries.length > MAX_PROGRAMS) throw new ImportError(TOO_MANY);
   const plan: ImportPlan = { toAdd: [], alreadyThere: [], invalid: 0 };
   const byId: Record<string, Program> = {};
   existing.forEach((p) => {
@@ -120,5 +130,6 @@ export function planImport(entries: unknown[], existing: Program[], now: Date): 
     byId[program.id] = program;
     plan.toAdd.push(program);
   }
+  if (plan.toAdd.length > 0 && existing.length + plan.toAdd.length > MAX_PROGRAMS) throw new ImportError(TOO_MANY);
   return plan;
 }

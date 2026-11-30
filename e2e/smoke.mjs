@@ -164,6 +164,9 @@ await check('reprise après fermeture brutale (rechargement)', async () => {
   await page.waitForTimeout(2200);
   await page.reload();
   await page.waitForSelector('text=Reprendre la séance interrompue ?');
+  await page.mouse.click(5, 5);
+  await page.keyboard.press('Escape');
+  assert(await page.getByText('Reprendre la séance interrompue ?').isVisible(), 'toucher à côté ou Échap n’abandonne pas');
   await page.getByRole('button', { name: 'Reprendre' }).click();
   await page.waitForSelector('.seance');
   const t = await page.locator('.seance-temps').textContent();

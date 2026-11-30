@@ -14,7 +14,7 @@
 2. Envoyer le fichier (Drive, mail, Bluetooth, clé USB).
 3. Tablette B : Mes programmes → **Importer un fichier**. Un résumé s'affiche avant d'importer.
 
-Règles d'import : un programme déjà présent à l'identique est ignoré ; un programme de même identifiant mais modifié est ajouté en copie « (importé) » ; **rien n'est jamais écrasé**. Les entrées illisibles sont ignorées et comptées ; un fichier qui n'est pas un fichier EPS TIMER est refusé avec un message clair. Un fichier d'une version plus récente de l'appli est refusé (« mettez l'appli à jour »).
+Règles d'import : un programme déjà présent à l'identique est ignoré ; un programme de même identifiant mais modifié est ajouté en copie « (importé) » ; **rien n'est jamais écrasé**. Les entrées illisibles sont ignorées et comptées ; un fichier qui n'est pas un fichier EPS TIMER est refusé avec un message clair. Un fichier d'une version plus récente de l'appli est refusé (« mettez l'appli à jour »). Limite : **300 programmes par appareil** (`MAX_PROGRAMS`) ; un import qui la dépasserait est refusé en entier, comme un fichier de plus de 2 Mo.
 
 ## Où sont rangés les programmes (décision technique)
 - Base principale : **IndexedDB** (`eps-timer` / `donnees` / clé `programmes`), la liste entière en un bloc avec un numéro de version.

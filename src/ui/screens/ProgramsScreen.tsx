@@ -6,7 +6,7 @@ import { compileProgram, validateProgram } from '../../programs/compile';
 import { CATEGORY_LABELS, MODE_LABELS } from '../../programs/labels';
 import { CATEGORIES } from '../../programs/shape';
 import type { Program, ProgramCategory } from '../../programs/types';
-import { buildExport, exportFileName, ImportError, planImport, readImportText, type ImportPlan } from '../../storage/exchange';
+import { buildExport, exportFileName, ImportError, MAX_IMPORT_BYTES, planImport, readImportText, TOO_BIG, type ImportPlan } from '../../storage/exchange';
 import { ChoiceGroup } from '../components/ChoiceGroup';
 import { ConfirmModal } from '../components/Modal';
 import { useOpenInEditor } from '../components/OpenInEditor';
@@ -20,8 +20,25 @@ const FAILED = 'Enregistrement impossible : la mémoire de l’appareil est plei
 
 type Filter = 'tous' | 'favoris' | ProgramCategory;
 
-/** Résumé d'une ligne : mode, catégorie, durée (ou « à corriger »). */
-export function programSummary(p: Program): { text: string; ok: boolean } {
+interface Summary {
+  text: string;
+  ok: boolean;
+}
+
+/** Un programme modifié est un nouvel objet : son résumé est alors recalculé. */
+const summaries = new WeakMap<Program, Summary>();
+
+/** Résumé d'une ligne : mode, catégorie, durée (ou « à corriger »). Calculé une seule fois. */
+export function programSummary(p: Program): Summary {
+  let s = summaries.get(p);
+  if (!s) {
+    s = summarize(p);
+    summaries.set(p, s);
+  }
+  return s;
+}
+
+function summarize(p: Program): Summary {
   const errors = validateProgram(p);
   const base = `${MODE_LABELS[p.mode]} · ${CATEGORY_LABELS[p.category]}`;
   if (errors.length > 0) return { text: `${base} · à corriger`, ok: false };
@@ -88,6 +105,10 @@ export function ProgramsScreen() {
     const file = e.target.files && e.target.files[0];
     e.target.value = ''; // pour pouvoir choisir deux fois le même fichier
     if (!file) return;
+    if (file.size > MAX_IMPORT_BYTES) {
+      setDialog({ kind: 'info', title: 'Import impossible', text: TOO_BIG });
+      return;
+    }
     try {
       const entries = readImportText(await readFileText(file));
       setDialog({ kind: 'import', plan: planImport(entries, programStore.list(), new Date()) });

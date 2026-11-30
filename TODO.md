@@ -5,6 +5,8 @@
 - [x] Phase 1 : squelette Vite/TS strict, moteur temporel, compilateurs de programmes, tests Vitest avec horloge simulée (24/11/2026).
 
 ## Priorité 2 (MVP)
+- [ ] Après audit (01/12/2026) : confirmer avant de remplacer une séance en cours par un nouveau programme ; empêcher un enregistrement avant la fin du chargement des programmes (à vérifier).
+- [ ] Après audit : mesurer sur P22T « Mes programmes » avec 300 programmes.
 - [x] Phase 2 : accueil, chronomètre, minuteur, écran de séance, plein écran, reprise après fermeture, écran allumé (validée le 24/11/2026).
 - [ ] Ajouter ESLint (reporté : TypeScript strict fait déjà l'essentiel).
 - [ ] Deux fenêtres ouvertes sur l'appli : détecter via l'événement `storage` et cesser d'écrire dans la 2ᵉ (convention LECONS-TECHNIQUES).

@@ -57,6 +57,7 @@ export function App() {
           title="Reprendre la séance interrompue ?"
           confirmLabel="Reprendre"
           cancelLabel="Abandonner"
+          mustChoose
           onConfirm={resumeInterrupted}
           onCancel={dropInterrupted}
         >

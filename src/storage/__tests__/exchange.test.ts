@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { isProgram } from '../../programs/shape';
 import type { Program } from '../../programs/types';
-import { buildExport, exportFileName, fileSafe, ImportError, planImport, readImportText } from '../exchange';
+import { buildExport, exportFileName, fileSafe, ImportError, MAX_PROGRAMS, planImport, readImportText } from '../exchange';
 
 function program(id: string, name = `Programme ${id}`, workSec = 20): Program {
   return {
@@ -76,5 +76,23 @@ describe('export puis import', () => {
       NOW,
     );
     expect(plan.invalid).toBe(3);
+  });
+});
+
+describe('nombre maximal de programmes', () => {
+  const many = (n: number, prefix = 'p') => Array.from({ length: n }, (_, i) => program(`${prefix}${i}`));
+
+  it('accepte un import qui atteint exactement la limite', () => {
+    expect(planImport(many(MAX_PROGRAMS), [], NOW).toAdd).toHaveLength(MAX_PROGRAMS);
+  });
+  it('refuse un fichier au-delà de la limite', () => {
+    expect(() => planImport(many(MAX_PROGRAMS + 1), [], NOW)).toThrow(/Trop de programmes/);
+  });
+  it('refuse un import qui ferait dépasser le total sur l’appareil', () => {
+    expect(() => planImport(many(2, 'n'), many(MAX_PROGRAMS - 1), NOW)).toThrow(ImportError);
+  });
+  it('réimporter des programmes déjà présents reste possible quand la liste est pleine', () => {
+    const full = many(MAX_PROGRAMS);
+    expect(planImport(full, full, NOW).alreadyThere).toHaveLength(MAX_PROGRAMS);
   });
 });

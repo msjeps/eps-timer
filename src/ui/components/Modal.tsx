@@ -8,24 +8,31 @@ interface ConfirmModalProps {
   danger?: boolean;
   /** Simple message : un seul bouton (confirmLabel). */
   single?: boolean;
+  /**
+   * Choix obligatoire : toucher le fond ou Échap ne fait rien, et le bouton
+   * pré-sélectionné est la confirmation. À utiliser quand « annuler » efface.
+   */
+  mustChoose?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
 }
 
 /** Modale maison (jamais de confirm() natif : bloque le plein écran et la WebView). */
-export function ConfirmModal({ title, children, confirmLabel, cancelLabel = 'Annuler', danger = false, single = false, onConfirm, onCancel }: ConfirmModalProps) {
+export function ConfirmModal({ title, children, confirmLabel, cancelLabel = 'Annuler', danger = false, single = false, mustChoose = false, onConfirm, onCancel }: ConfirmModalProps) {
   const cancelRef = useRef<HTMLButtonElement>(null);
+  const confirmRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    cancelRef.current?.focus();
+    (mustChoose ? confirmRef : cancelRef).current?.focus();
+    if (mustChoose) return undefined;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onCancel();
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, [onCancel]);
+  }, [onCancel, mustChoose]);
 
   return (
-    <div className="modale-fond" role="presentation" onClick={onCancel}>
+    <div className="modale-fond" role="presentation" onClick={mustChoose ? undefined : onCancel}>
       <div className="modale" role="dialog" aria-modal="true" aria-labelledby="modale-titre" onClick={(e) => e.stopPropagation()}>
         <h2 id="modale-titre">{title}</h2>
         <div>{children}</div>
@@ -35,7 +42,7 @@ export function ConfirmModal({ title, children, confirmLabel, cancelLabel = 'Ann
               {cancelLabel}
             </button>
           )}
-          <button type="button" className={`bouton ${danger ? 'bouton-danger' : 'bouton-primaire'}`} onClick={onConfirm}>
+          <button ref={confirmRef} type="button" className={`bouton ${danger ? 'bouton-danger' : 'bouton-primaire'}`} onClick={onConfirm}>
             {confirmLabel}
           </button>
         </div>
