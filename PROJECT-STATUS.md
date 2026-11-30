@@ -10,6 +10,7 @@
 Phase 5 terminée et testée (version 0.5). Prochaine étape : phase 6 (PWA hors ligne, mises à jour), après validation.
 
 ## Terminé
+- 30/11/2026 : logos de l'appli installés dans `public/` : `icon-512.png` et `icon-192.png` (avec texte), `favicon.ico` et `favicon.png` (version simplifiée, coins transparents).
 - Phase 0 : conception validée le 24/11/2026 ([docs/CONCEPTION.md](docs/CONCEPTION.md)).
 - Phase 1 : moteur de temps, chronomètre, compilateurs, 64 tests ([docs/MOTEUR.md](docs/MOTEUR.md)).
 - Phase 2 :
