@@ -1,6 +1,6 @@
 # PROJECT STATUS — EPS TIMER
 
-**Dernière mise à jour : 01/12/2026 — version affichée 0.9 (en local)**
+**Dernière mise à jour : 01/12/2026 — version affichée 0.9**
 
 ## Organisation
 - Dépôt git local : `~/AndroidStudioProjects/EPS TIMER` (Mac).
@@ -10,7 +10,7 @@
 Phase 6 terminée et testée sur le Mac (version 0.6), envoyée sur GitHub le 30/11/2026 et vérifiée en ligne (hors connexion compris, dans Chromium). Prochaine étape : essai en mode avion sur tablette, puis phase 7 (APK) après validation.
 
 ## Terminé
-- 01/12/2026 : version 0.9 (en local, rendu validé par Nathalie sur captures) : accueil refait à la demande de Nathalie. Une icône par mode, cartes en 3 × 2 (2 × 3 sur téléphone en portrait), effet « verre » imité sans flou ni dégradé, relief 3D. Exception assumée à la charte §5 et §9 pour ces seules cartes (le liseré gauche est remplacé par la teinte et la tuile d'icône). Couleur des favoris réparée (cassée depuis la 0.7). Rendu non vérifié sur tablette P22T.
+- 01/12/2026 : version 0.9 (rendu validé par Nathalie sur captures, envoyée sur GitHub à sa demande) : accueil refait à la demande de Nathalie. Une icône par mode, cartes en 3 × 2 (2 × 3 sur téléphone en portrait), effet « verre » imité sans flou ni dégradé, relief 3D. Exception assumée à la charte §5 et §9 pour ces seules cartes (le liseré gauche est remplacé par la teinte et la tuile d'icône). Couleur des favoris réparée (cassée depuis la 0.7). Rendu non vérifié sur tablette P22T.
 - 01/12/2026 : version 0.8 envoyée sur GitHub à la demande de Nathalie (mêmes fonctions que la 0.7 : seul le numéro change).
 - 01/12/2026 : correctifs après audit de sécurité (envoyés sur GitHub le 01/12/2026) : la fenêtre « Reprendre la séance interrompue ? » exige un choix (toucher à côté ou Échap n'efface plus la séance) ; import limité à 300 programmes par appareil, taille du fichier contrôlée avant lecture, résumés calculés une seule fois. 136 tests unitaires et parcours navigateur OK sur Mac.
 - 30/11/2026 : mise à la charte outils-eps (version 0.7, envoyée sur GitHub le 01/12/2026) : bouton « Aide » et fenêtre d'aide, filet sous l'en-tête, couleurs de l'interface en variables `:root`, primaire = orange / secondaire = marine, un liseré différent par mode (Tabata passe au rouge). Exceptions conservées : chiffres géants (D5), couleurs de phase enregistrées dans les programmes, pas d'accès prof (rien à protéger).

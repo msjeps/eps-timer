@@ -24,3 +24,4 @@ Faits à retenir entre les sessions de travail.
 - 01/12/2026 : audit de sécurité (rapport hors dépôt : ../security-audit-reports/EPS-TIMER/run-1) : aucune faille confirmée. Correctifs : `mustChoose` sur ConfirmModal pour la reprise de séance ; `MAX_PROGRAMS` = 300 à l'import.
 - 01/12/2026 : version 0.8 envoyée sur GitHub à la demande de Nathalie.
 - 01/12/2026 : version 0.9, accueil refait (src/ui/components/ModeIcon.tsx, section « accueil » de theme.css). Nathalie a demandé verre « liquide » et relief 3D : imités sans backdrop-filter ni dégradé (contrainte P22T). Chrome 83 ignore `:focus-visible`.
+- 01/12/2026 : version 0.9 envoyée sur GitHub à la demande de Nathalie.
