@@ -3,6 +3,8 @@
 Aucun bug connu (phase 1 : 64 tests verts).
 
 ## Points techniques à surveiller
+- Cache hors ligne effaçable par les autres applis de la même adresse (docs/HORS-CONNEXION.md) : réparé au retour du réseau seulement.
+- Hors connexion et installation testés dans Chromium sur Mac, pas encore sur P22T ni sur iPad.
 - WebView figée des Lenovo P22T : risque d'écran blanc si la cible JS est trop récente.
 - PowerVR GE8320 : `linear-gradient` + `border-radius` sur un même élément = invisible. Ne pas utiliser de dégradés.
 - `speechSynthesis` absent de la WebView Android : prévoir clips audio / plugin natif.

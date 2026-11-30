@@ -250,6 +250,36 @@ body.mode-sombre .bouton-secondaire {
   text-transform: uppercase;
 }
 
+.etat-hors-ligne {
+  margin-top: 20px;
+  text-align: center;
+}
+
+.etat-hors-ligne p {
+  margin: 0;
+  color: var(--couleur-texte-doux);
+}
+
+.etat-hors-ligne p.etat-incomplete {
+  color: var(--couleur-texte);
+  font-weight: 700;
+  border: 2px solid var(--couleur-secondaire);
+  border-radius: var(--rayon);
+  padding: 12px;
+}
+
+.etat-hors-ligne .grille-acces {
+  margin-top: 12px;
+}
+
+.bandeau-maj {
+  margin: 20px 0 0;
+}
+
+.bandeau-maj p {
+  margin-top: 0;
+}
+
 .grille-acces {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));

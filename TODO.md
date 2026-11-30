@@ -18,10 +18,13 @@
 - [ ] Essai réel de transfert de programmes entre 2 tablettes (fichier par Drive ou Bluetooth), avec la version web de test https://apps.outils-eps.fr/eps-timer/.
 - [ ] Relever la version de Chrome / WebView des tablettes pendant l'essai (décision D1).
 - [ ] Relire la bibliothèque avec Nathalie (durées et noms des 14 programmes types).
-- [ ] Phase 6 : PWA hors ligne, mises à jour (mettre les clips public/voix/*.mp3 dans le cache hors ligne ; déclarer `icon-192.png` et `icon-512.png` dans le manifeste).
+- [x] Phase 6 : PWA hors ligne, mises à jour (30/11/2026).
+- [ ] Essai en mode avion sur une tablette (marche à suivre : docs/HORS-CONNEXION.md).
+- [ ] Autres applis de apps.outils-eps.fr : ne supprimer que leurs propres caches.
 - [x] Avant la phase 7 : Mac passé de Node 25 à Node 24 LTS (30/11/2026, Homebrew `node@24`).
 - [ ] Phase 7 : APK Capacitor, écran allumé, cycle de vie ; export JSON par Filesystem + Share (src/platform/files.ts) et vérifier le choix de fichier à l'import.
-- [ ] Phases 6-7 : icônes « maskable » / Android : réduire le logo sur fond bleu nuit (il touche trop les bords pour être découpé en rond).
+- [x] Icône « maskable » (logo réduit sur fond bleu nuit, 30/11/2026).
+- [ ] Phase 7 : icônes Android à partir de `icon-maskable-512.png`.
 - [ ] Phase 8 : recette, version stable.
 
 ## Priorité 3 (après MVP)

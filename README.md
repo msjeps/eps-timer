@@ -2,10 +2,10 @@
 
 Application de chronométrage sportif pour l'Éducation Physique et Sportive : rapide, fiable, lisible à 15 mètres et **utilisable entièrement hors connexion**. Livrée en PWA (ordinateur, tablette, smartphone) et en APK Android (tablettes Lenovo de la flotte).
 
-> **Statut : Phase 5 (mes programmes, bibliothèque, échange entre tablettes) terminée — version 0.5.** Prochaine étape : PWA hors ligne (phase 6). Programmes : [docs/PROGRAMMES.md](docs/PROGRAMMES.md) · Sons : [docs/SONS.md](docs/SONS.md) · Phrases à enregistrer : [docs/VOIX.md](docs/VOIX.md). Conception : [docs/CONCEPTION.md](docs/CONCEPTION.md) · Moteur : [docs/MOTEUR.md](docs/MOTEUR.md).
+> **Statut : Phase 6 (installation, hors connexion, mises à jour) terminée — version 0.6.** Prochaine étape : APK Android (phase 7). Hors connexion : [docs/HORS-CONNEXION.md](docs/HORS-CONNEXION.md). Programmes : [docs/PROGRAMMES.md](docs/PROGRAMMES.md) · Sons : [docs/SONS.md](docs/SONS.md) · Phrases à enregistrer : [docs/VOIX.md](docs/VOIX.md). Conception : [docs/CONCEPTION.md](docs/CONCEPTION.md) · Moteur : [docs/MOTEUR.md](docs/MOTEUR.md).
 
 ## Développement
-Le développement se fait en local (dépôt git sur le Mac). Depuis le 30/11/2026, ce dépôt GitHub sert aussi de **version web de test** : chaque envoi sur `main` construit l'appli et la publie sur GitHub Pages (https://apps.outils-eps.fr/eps-timer/, workflow `.github/workflows/pages.yml`). Elle n'est pas encore utilisable hors connexion (phase 6).
+Le développement se fait en local (dépôt git sur le Mac). Depuis le 30/11/2026, ce dépôt GitHub sert aussi de **version web de test** : chaque envoi sur `main` construit l'appli et la publie sur GitHub Pages (https://apps.outils-eps.fr/eps-timer/, workflow `.github/workflows/pages.yml`). Elle s'installe et fonctionne hors connexion (à partir de la version 0.6).
 
 ## Fonctionnalités prévues
 - 6 modes : Chronomètre (tours), Minuteur, Tabata, Fractionné personnalisé (cycle répété ou cycles différents), HIIT / circuit, Enchaînement libre d'ateliers.
@@ -16,7 +16,7 @@ Le développement se fait en local (dépôt git sur le Mac). Depuis le 30/11/202
 - Bibliothèque de programmes (athlétisme, Laser Run, Tabata, HIIT, musculation), sauvegarde locale, export/import JSON.
 
 ## Technologies
-React 19 · TypeScript 5.9 strict · Vite 7 · Vitest 4 (en place) — puis vite-plugin-pwa · IndexedDB (sans bibliothèque, avec copie de secours) · Web Audio API · Capacitor (Android) · Playwright (phases suivantes).
+React 19 · TypeScript 5.9 strict · Vite 7 · Vitest 4 (en place) — service worker maison · IndexedDB (sans bibliothèque, avec copie de secours) · Web Audio API · Capacitor (Android) · Playwright (phases suivantes).
 
 ## Installation et lancement
 Prérequis : Node.js 24 LTS (sur le Mac : `brew install node@24` puis `brew link --overwrite --force node@24` ; Capacitor 8, prévu en phase 7, demande Node 22 minimum).
@@ -31,7 +31,7 @@ npm run e2e          # parcours complets dans Chromium (nécessite Playwright in
 ```
 
 ## Génération PWA / APK
-*(documentée en phases 6 et 7, voir docs/APK.md)*
+PWA : [docs/HORS-CONNEXION.md](docs/HORS-CONNEXION.md). APK : phase 7 (docs/APK.md à écrire).
 
 ## Architecture générale
 Résumé dans [docs/CONCEPTION.md](docs/CONCEPTION.md) §2 : un compilateur transforme chaque programme en « ligne du temps » de phases, lue par un moteur unique ; l'audio et l'interface ne font qu'écouter le moteur.

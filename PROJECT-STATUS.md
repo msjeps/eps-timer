@@ -1,13 +1,13 @@
 # PROJECT STATUS — EPS TIMER
 
-**Dernière mise à jour : 30/11/2026 — version affichée 0.5**
+**Dernière mise à jour : 30/11/2026 — version affichée 0.6**
 
 ## Organisation
 - Dépôt git local : `~/AndroidStudioProjects/EPS TIMER` (Mac).
-- 30/11/2026 : premier envoi sur GitHub à la demande de Nathalie, pour tester la version web sur les tablettes avant l'APK. Version de test publiée par GitHub Pages à chaque envoi sur `main` : https://apps.outils-eps.fr/eps-timer/ (pas encore hors connexion : phase 6).
+- 30/11/2026 : premier envoi sur GitHub à la demande de Nathalie, pour tester la version web sur les tablettes avant l'APK. Version de test publiée par GitHub Pages à chaque envoi sur `main` : https://apps.outils-eps.fr/eps-timer/ (utilisable hors connexion depuis la version 0.6, une fois celle-ci envoyée).
 
 ## État actuel
-Phase 5 terminée et testée (version 0.5). Prochaine étape : phase 6 (PWA hors ligne, mises à jour), après validation.
+Phase 6 terminée et testée sur le Mac (version 0.6), commit local, pas encore envoyée sur GitHub. Prochaine étape : essai en mode avion sur tablette, puis phase 7 (APK) après validation.
 
 ## Terminé
 - 30/11/2026 : logos de l'appli installés dans `public/` : `icon-512.png` et `icon-192.png` (avec texte), `favicon.ico` et `favicon.png` (version simplifiée, coins transparents).
@@ -49,16 +49,22 @@ Phase 5 terminée et testée (version 0.5). Prochaine étape : phase 6 (PWA hors
   - Export / import JSON entre tablettes : fichier daté avec l'heure, résumé avant import, jamais d'écrasement.
   - Rangement : IndexedDB + copie de secours localStorage (la plus récente gagne au démarrage) ; programmes abîmés écartés mais gardés.
   - Annonces vocales : volume perçu identique pour les 12 phrases (30/11/2026), nouveau « go ».
+- Phase 6 (docs/HORS-CONNEXION.md) :
+  - Installable (manifeste, icône « maskable », bouton « Installer l'application »).
+  - Entièrement utilisable hors connexion ; état affiché sur l'accueil, réparation si le cache a été vidé.
+  - Mise à jour proposée, jamais imposée, bloquée pendant une séance ; programmes et réglages conservés.
+  - Service worker maison (pas de dépendance PWA). 132 tests unitaires, 24 parcours e2e + 7 parcours hors connexion.
 - Tests phase 5 : 125 tests unitaires + 24 parcours e2e (dont transfert entre deux « tablettes » simulées et base IndexedDB vidée puis restaurée).
 - Tests : 103 tests unitaires (dont 25 sur la planification des sons) + 17 parcours e2e. Phase 3 : 78 tests unitaires (dont les exemples du cahier des charges, la saisie des durées, le contrôle des brouillons) + 17 parcours automatisés dans Chromium. Phase 2 : 64 tests unitaires + 8 parcours automatisés dans Chromium (`npm run e2e`) : accueil, thème, chronomètre, minuteur jusqu'à la fin, fond coloré par phase / pause / suivant / plein écran / arrêt, reprise après rechargement, tablette 1920×1200 et smartphone portrait, aucune erreur JavaScript.
 
 ## En cours
-- Rien (attente de validation pour la phase 6).
+- Rien (attente de validation de la phase 6).
 
 ## Problèmes connus
 - Pas encore testé sur une tablette Lenovo P22T réelle (à faire, idéalement dès maintenant via la version web).
 - Version exacte de la WebView des tablettes inconnue (D1, non bloquant : cible Chrome 83).
+- Les autres applis de apps.outils-eps.fr effacent le cache d'EPS TIMER quand elles se mettent à jour (docs/HORS-CONNEXION.md).
 - Voir FIXME.md.
 
 ## Dernière étape validée
-Phase 2 validée le 24/11/2026 (après retouches : boutons de séance agrandis, « Affichage élèves » renommé « Plein écran »). Phase 3 validée le 25/11/2026. Phase 4 validée le 30/11/2026. Phase 5 livrée le 30/11/2026, en attente de validation (essai de transfert entre 2 tablettes).
+Phase 2 validée le 24/11/2026 (après retouches : boutons de séance agrandis, « Affichage élèves » renommé « Plein écran »). Phase 3 validée le 25/11/2026. Phase 4 validée le 30/11/2026. Phase 5 validée le 30/11/2026. Phase 6 livrée le 30/11/2026, en attente de validation (essai en mode avion).

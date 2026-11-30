@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { getActiveSession, subscribeActiveSession } from '../../session/sessionController';
 import { Footer } from '../components/Footer';
+import { OfflinePanel } from '../components/OfflinePanel';
 import { navigate } from '../router';
 import { APP_VERSION } from '../version';
 
@@ -75,6 +76,8 @@ export function HomeScreen({ theme, onToggleTheme }: HomeScreenProps) {
           {theme === 'sombre' ? 'Passer en mode clair' : 'Passer en mode sombre'}
         </button>
       </div>
+
+      <OfflinePanel sessionLive={sessionLive} />
 
       <Footer />
     </div>

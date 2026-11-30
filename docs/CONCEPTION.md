@@ -1,6 +1,6 @@
 # EPS TIMER — Dossier de conception (Phase 0)
 
-Date : 24/11/2026 · Statut : **validée le 24/11/2026**. Suivi des phases : PROJECT-STATUS.md (phases 1 à 4 validées, phase 5 livrée le 30/11/2026, en attente de validation).
+Date : 24/11/2026 · Statut : **validée le 24/11/2026**. Suivi des phases : PROJECT-STATUS.md (phases 1 à 5 validées, phase 6 livrée le 30/11/2026, en attente de validation).
 
 ---
 
@@ -246,7 +246,7 @@ L'état de la séance (programme, n° de phase, heure de fin prévue ou temps re
 | ~~idb~~ | IndexedDB lisible — **abandonné en phase 5** : 60 lignes suffisent (docs/PROGRAMMES.md) | 5 |
 | vite, @vitejs/plugin-react, typescript | construction | 1 |
 | vitest | tests moteur | 1 |
-| vite-plugin-pwa | PWA, hors ligne | 6 |
+| ~~vite-plugin-pwa~~ | PWA, hors ligne — **abandonné en phase 6** : service worker maison (docs/HORS-CONNEXION.md) | 6 |
 | @playwright/test | tests de bout en bout, mode avion simulé | 2/6 |
 | @capacitor/core, /cli, /android, /app, /filesystem, /share | APK | 7 |
 | eslint (+ typescript-eslint) | qualité du code | 1 |
