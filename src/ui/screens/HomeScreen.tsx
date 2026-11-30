@@ -1,6 +1,7 @@
-import { useSyncExternalStore } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import { getActiveSession, subscribeActiveSession } from '../../session/sessionController';
 import { Footer } from '../components/Footer';
+import { HelpModal } from '../components/HelpModal';
 import { OfflinePanel } from '../components/OfflinePanel';
 import { navigate } from '../router';
 import { APP_VERSION } from '../version';
@@ -13,12 +14,12 @@ interface ModeCard {
 }
 
 const MODES: ModeCard[] = [
-  { title: 'Chronomètre', text: 'Temps écoulé, tours, meilleur tour.', route: '#/chrono', color: '#2D6CDF' },
-  { title: 'Minuteur', text: 'Compte à rebours, préparation, répétitions.', route: '#/minuteur', color: '#E8520A' },
-  { title: 'Tabata', text: 'Effort / récupération, répétitions et séries.', route: '#/tabata', color: '#E8520A' },
-  { title: 'Fractionné', text: 'Cycles répétés ou cycles différents.', route: '#/fractionne', color: '#1E9E5A' },
-  { title: 'HIIT / Circuit', text: 'Ateliers nommés, tours, récupérations.', route: '#/hiit', color: '#8E5BD0' },
-  { title: 'Enchaînement libre', text: 'Étapes libres : effort, repos, transition…', route: '#/libre', color: '#0E8F8F' },
+  { title: 'Chronomètre', text: 'Temps écoulé, tours, meilleur tour.', route: '#/chrono', color: 'var(--couleur-mode-chrono)' },
+  { title: 'Minuteur', text: 'Compte à rebours, préparation, répétitions.', route: '#/minuteur', color: 'var(--couleur-mode-minuteur)' },
+  { title: 'Tabata', text: 'Effort / récupération, répétitions et séries.', route: '#/tabata', color: 'var(--couleur-mode-tabata)' },
+  { title: 'Fractionné', text: 'Cycles répétés ou cycles différents.', route: '#/fractionne', color: 'var(--couleur-mode-fractionne)' },
+  { title: 'HIIT / Circuit', text: 'Ateliers nommés, tours, récupérations.', route: '#/hiit', color: 'var(--couleur-mode-hiit)' },
+  { title: 'Enchaînement libre', text: 'Étapes libres : effort, repos, transition…', route: '#/libre', color: 'var(--couleur-mode-libre)' },
 ];
 
 interface HomeScreenProps {
@@ -29,6 +30,7 @@ interface HomeScreenProps {
 export function HomeScreen({ theme, onToggleTheme }: HomeScreenProps) {
   const session = useSyncExternalStore(subscribeActiveSession, getActiveSession);
   const sessionLive = session !== null && session.engine.getStatus() !== 'idle';
+  const [help, setHelp] = useState(false);
 
   return (
     <div className="page">
@@ -72,6 +74,9 @@ export function HomeScreen({ theme, onToggleTheme }: HomeScreenProps) {
         <button type="button" className="bouton bouton-secondaire" onClick={() => navigate('#/sons')}>
           Réglages sonores
         </button>
+        <button type="button" className="bouton bouton-secondaire" onClick={() => setHelp(true)}>
+          Aide
+        </button>
         <button type="button" className="bouton bouton-secondaire" onClick={onToggleTheme}>
           {theme === 'sombre' ? 'Passer en mode clair' : 'Passer en mode sombre'}
         </button>
@@ -80,6 +85,7 @@ export function HomeScreen({ theme, onToggleTheme }: HomeScreenProps) {
       <OfflinePanel sessionLive={sessionLive} />
 
       <Footer />
+      {help && <HelpModal onClose={() => setHelp(false)} />}
     </div>
   );
 }

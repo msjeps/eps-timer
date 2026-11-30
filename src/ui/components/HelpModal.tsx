@@ -1,0 +1,40 @@
+import { useEffect, useRef } from 'react';
+
+/** Aide générale (charte §7) : accessible sans mot de passe, aucun lien cliquable. */
+export function HelpModal({ onClose }: { onClose: () => void }) {
+  const closeRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    closeRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [onClose]);
+
+  return (
+    <div className="modale-fond" role="presentation" onClick={onClose}>
+      <div className="modale modale-liste" role="dialog" aria-modal="true" aria-labelledby="aide-titre" onClick={(e) => e.stopPropagation()}>
+        <div className="modale-entete">
+          <h2 id="aide-titre">Aide</h2>
+          <button ref={closeRef} type="button" className="bouton bouton-discret bouton-icone" aria-label="Fermer" onClick={onClose}>
+            {'×'}
+          </button>
+        </div>
+        <div className="aide-contenu">
+          <h3>Lancer une séance</h3>
+          <p>Choisissez un mode sur l’accueil, réglez les durées, puis touchez « Démarrer ». « Aperçu du déroulé » montre toutes les phases avant de commencer.</p>
+          <h3>Pendant la séance</h3>
+          <p>« Plein écran » masque les boutons et agrandit le temps : touchez deux fois rapidement pour les faire revenir.</p>
+          <h3>Programmes</h3>
+          <p>« Enregistrer » garde un réglage dans « Mes programmes ». Pour le copier sur une autre tablette : « Exporter », puis importer le fichier. « Bibliothèque » propose des programmes types.</p>
+          <h3>Sons</h3>
+          <p>« Réglages sonores » : profils Gymnase, Extérieur et Silencieux, volume, annonces vocales. Avec une enceinte Bluetooth, réglez l’avance Bluetooth.</p>
+          <h3>Sans connexion</h3>
+          <p>Ouvrez l’appli en Wi-Fi avant le cours et attendez « Prête à fonctionner hors connexion » sur l’accueil.</p>
+          <p>Adresse de l’appli : apps.outils-eps.fr/eps-timer/</p>
+        </div>
+      </div>
+    </div>
+  );
+}

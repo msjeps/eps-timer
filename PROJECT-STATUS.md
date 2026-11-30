@@ -1,6 +1,6 @@
 # PROJECT STATUS — EPS TIMER
 
-**Dernière mise à jour : 30/11/2026 — version affichée 0.6**
+**Dernière mise à jour : 30/11/2026 — version affichée 0.7**
 
 ## Organisation
 - Dépôt git local : `~/AndroidStudioProjects/EPS TIMER` (Mac).
@@ -10,6 +10,7 @@
 Phase 6 terminée et testée sur le Mac (version 0.6), envoyée sur GitHub le 30/11/2026 et vérifiée en ligne (hors connexion compris, dans Chromium). Prochaine étape : essai en mode avion sur tablette, puis phase 7 (APK) après validation.
 
 ## Terminé
+- 30/11/2026 : mise à la charte outils-eps (version 0.7, en local, non publiée) : bouton « Aide » et fenêtre d'aide, filet sous l'en-tête, couleurs de l'interface en variables `:root`, primaire = orange / secondaire = marine, un liseré différent par mode (Tabata passe au rouge). Exceptions conservées : chiffres géants (D5), couleurs de phase enregistrées dans les programmes, pas d'accès prof (rien à protéger).
 - 30/11/2026 : logos de l'appli installés dans `public/` : `icon-512.png` et `icon-192.png` (avec texte), `favicon.ico` et `favicon.png` (version simplifiée, coins transparents).
 - Phase 0 : conception validée le 24/11/2026 ([docs/CONCEPTION.md](docs/CONCEPTION.md)).
 - Phase 1 : moteur de temps, chronomètre, compilateurs, 64 tests ([docs/MOTEUR.md](docs/MOTEUR.md)).

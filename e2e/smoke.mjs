@@ -55,10 +55,18 @@ await check('accueil : 6 modes, version, pied de page', async () => {
   await page.goto(BASE);
   await page.waitForSelector('.carte-mode');
   assert((await page.locator('.carte-mode').count()) === 6, '6 cartes attendues');
-  assert(await page.getByText('Version 0.6').isVisible(), 'version absente');
+  assert(await page.getByText('Version 0.7').isVisible(), 'version absente');
   assert(await page.getByText('https://outils-eps.fr par Nathalie Prenois').isVisible(), 'pied de page absent');
   assert(await page.evaluate(() => document.body.classList.contains('mode-sombre')), 'thème sombre par défaut');
   await page.screenshot({ path: `${SHOTS}/accueil.png` });
+});
+
+await check('aide : ouverture et fermeture', async () => {
+  await page.getByRole('button', { name: 'Aide' }).click();
+  assert(await page.getByRole('dialog', { name: 'Aide' }).isVisible(), 'aide absente');
+  await page.screenshot({ path: `${SHOTS}/aide.png` });
+  await page.getByRole('button', { name: 'Fermer' }).click();
+  assert((await page.getByRole('dialog').count()) === 0, 'aide non fermée');
 });
 
 await check('thème clair / sombre', async () => {

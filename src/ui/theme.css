@@ -6,9 +6,12 @@
  */
 
 :root {
-  --couleur-primaire: #1b3572; /* marine outils-eps */
-  --couleur-primaire-fonce: #0e2147;
-  --couleur-secondaire: #e8520a; /* orange outils-eps */
+  --couleur-primaire: #e8520a; /* orange outils-eps : action principale */
+  --couleur-secondaire: #1b3572; /* marine outils-eps : action secondaire, sections */
+  /* Variantes de la marine : remplacées en mode sombre (lisibilité). */
+  --couleur-liseret: #1b3572;
+  --couleur-bouton-secondaire: #1b3572;
+  --couleur-choix-bordure: #1b3572;
   --couleur-danger: #fc466b;
   --couleur-blanc: #ffffff;
   --couleur-texte: #14213d;
@@ -19,6 +22,17 @@
   --couleur-champ: #fafafa;
   --couleur-seance: #0b1426; /* fond de séance avant la première phase */
   --couleur-fin: #1b3572; /* écran « séance terminée » */
+  --couleur-bandeau: #14213d; /* bandeaux flottants */
+  --couleur-meilleur: #1e9e5a; /* meilleur tour */
+  --couleur-favori: var(--couleur-favori);
+  --couleur-inactif: #cccccc; /* interrupteur éteint */
+  /* Un liseré par mode (charte §5). */
+  --couleur-mode-chrono: #2d6cdf;
+  --couleur-mode-minuteur: #e8520a;
+  --couleur-mode-tabata: #c62828;
+  --couleur-mode-fractionne: #1e9e5a;
+  --couleur-mode-hiit: #8e5bd0;
+  --couleur-mode-libre: #0e8f8f;
   --ombre-douce: 0 1px 3px rgba(0, 0, 0, 0.12);
   --ombre-forte: 0 3px 8px rgba(0, 0, 0, 0.18);
   --rayon: 16px;
@@ -36,6 +50,10 @@ body.mode-sombre {
   --couleur-carte: #15213b;
   --couleur-bordure: #2c3a58;
   --couleur-champ: #1d2a47;
+  --couleur-liseret: #4a6fc4;
+  --couleur-bouton-secondaire: #2d4f9e;
+  --couleur-choix-bordure: #6f8fd8;
+  --couleur-meilleur: #5fd394;
   --ombre-douce: 0 1px 3px rgba(0, 0, 0, 0.5);
   --ombre-forte: 0 3px 8px rgba(0, 0, 0, 0.6);
 }
@@ -101,6 +119,8 @@ body {
 .en-tete {
   text-align: center;
   margin: 8px 0 20px;
+  padding-bottom: 14px;
+  border-bottom: 3px solid var(--couleur-primaire);
 }
 
 .en-tete h1 {
@@ -133,7 +153,7 @@ body {
   letter-spacing: 0.5px;
   width: 100%;
   color: var(--couleur-blanc);
-  background: var(--couleur-primaire);
+  background: var(--couleur-secondaire);
 }
 
 .bouton:hover {
@@ -152,15 +172,11 @@ body {
 }
 
 .bouton-primaire {
-  background: var(--couleur-secondaire);
-}
-
-.bouton-secondaire {
   background: var(--couleur-primaire);
 }
 
-body.mode-sombre .bouton-secondaire {
-  background: #2d4f9e;
+.bouton-secondaire {
+  background: var(--couleur-bouton-secondaire);
 }
 
 .bouton-danger {
@@ -206,7 +222,7 @@ body.mode-sombre .bouton-secondaire {
   min-height: 130px;
   padding: 20px;
   border: none;
-  border-left: 8px solid var(--couleur-secondaire);
+  border-left: 8px solid var(--couleur-primaire);
   border-radius: var(--rayon);
   background: var(--couleur-carte);
   color: var(--couleur-texte);
@@ -263,12 +279,14 @@ body.mode-sombre .bouton-secondaire {
 .etat-hors-ligne p.etat-incomplete {
   color: var(--couleur-texte);
   font-weight: 700;
-  border: 2px solid var(--couleur-secondaire);
+  border: 2px solid var(--couleur-primaire);
   border-radius: var(--rayon);
   padding: 12px;
 }
 
 .etat-hors-ligne .grille-acces {
+  grid-template-columns: minmax(0, 420px);
+  justify-content: center;
   margin-top: 12px;
 }
 
@@ -282,9 +300,14 @@ body.mode-sombre .bouton-secondaire {
 
 .grille-acces {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
   grid-gap: 12px;
   margin-top: 20px;
+}
+
+.grille-acces .bouton {
+  padding-left: 8px;
+  padding-right: 8px;
 }
 
 /* ------------------------------------------------------------------ sections */
@@ -295,11 +318,7 @@ body.mode-sombre .bouton-secondaire {
   padding: 20px;
   margin-bottom: 20px;
   box-shadow: var(--ombre-douce);
-  border-left: 5px solid var(--couleur-primaire);
-}
-
-body.mode-sombre .section {
-  border-left-color: #4a6fc4;
+  border-left: 5px solid var(--couleur-liseret);
 }
 
 .section h2 {
@@ -316,20 +335,16 @@ body.mode-sombre .section {
   content: '';
   width: 8px;
   height: 26px;
-  background: var(--couleur-primaire);
+  background: var(--couleur-liseret);
   border-radius: 4px;
 }
 
-body.mode-sombre .section h2::before {
-  background: #4a6fc4;
-}
-
 .section-effort {
-  border-left-color: var(--couleur-secondaire) !important;
+  border-left-color: var(--couleur-primaire) !important;
 }
 
 .section-effort h2::before {
-  background: var(--couleur-secondaire) !important;
+  background: var(--couleur-primaire) !important;
 }
 
 .champ {
@@ -386,9 +401,9 @@ body.mode-sombre .section h2::before {
 
 .stepper-btn:hover,
 .stepper-btn:active {
-  background: var(--couleur-primaire);
+  background: var(--couleur-secondaire);
   color: var(--couleur-blanc);
-  border-color: var(--couleur-primaire);
+  border-color: var(--couleur-secondaire);
 }
 
 .stepper-btn:disabled {
@@ -439,7 +454,7 @@ body.mode-sombre .section h2::before {
   grid-row-gap: 12px;
   padding: 14px;
   /* Bordure sur tout le contour et fond teinté, aux couleurs de l'étape (StepCard). */
-  border: 3px solid var(--couleur-secondaire);
+  border: 3px solid var(--couleur-primaire);
   border-radius: 14px;
   background: var(--couleur-champ);
 }
@@ -513,14 +528,9 @@ body.mode-sombre .section h2::before {
 }
 
 .choix-option.choisi {
-  background: var(--couleur-primaire);
-  border-color: var(--couleur-primaire);
+  background: var(--couleur-bouton-secondaire);
+  border-color: var(--couleur-choix-bordure);
   color: var(--couleur-blanc);
-}
-
-body.mode-sombre .choix-option.choisi {
-  background: #2d4f9e;
-  border-color: #6f8fd8;
 }
 
 .choix-option.choisi::before {
@@ -538,7 +548,7 @@ body.mode-sombre .choix-option.choisi {
   height: 52px;
   border: 3px solid transparent;
   border-radius: 12px;
-  color: #ffffff;
+  color: var(--couleur-blanc);
   font-size: 1.3em;
   font-weight: 700;
   cursor: pointer;
@@ -662,8 +672,8 @@ body.mode-sombre .choix-option.choisi {
   align-items: center;
   padding: 10px 12px 10px 16px;
   border-radius: 14px;
-  background: #14213d;
-  color: #ffffff;
+  background: var(--couleur-bandeau);
+  color: var(--couleur-blanc);
   box-shadow: var(--ombre-forte);
   z-index: 20;
 }
@@ -724,7 +734,7 @@ body.mode-sombre .choix-option.choisi {
 .apercu-type {
   padding: 3px 10px;
   border-radius: 8px;
-  color: #ffffff;
+  color: var(--couleur-blanc);
   font-size: 0.85em;
   font-weight: 700;
   text-transform: uppercase;
@@ -814,7 +824,7 @@ body.mode-sombre .choix-option.choisi {
   width: 60px;
   height: 34px;
   border-radius: 17px;
-  background: #cccccc;
+  background: var(--couleur-inactif);
   transition: background-color 0.2s ease;
 }
 
@@ -825,12 +835,12 @@ body.mode-sombre .choix-option.choisi {
   width: 26px;
   height: 26px;
   border-radius: 13px;
-  background: #ffffff;
+  background: var(--couleur-blanc);
   transition: transform 0.2s ease;
 }
 
 .interrupteur[aria-checked='true'] .interrupteur-piste {
-  background: var(--couleur-secondaire);
+  background: var(--couleur-primaire);
 }
 
 .interrupteur[aria-checked='true'] .interrupteur-curseur {
@@ -977,8 +987,8 @@ body.mode-sombre .choix-option.choisi {
 }
 
 .liste-sons li.choisi .liste-sons-choisir {
-  background: var(--couleur-primaire);
-  border-color: var(--couleur-primaire);
+  background: var(--couleur-secondaire);
+  border-color: var(--couleur-secondaire);
   color: var(--couleur-blanc);
 }
 
@@ -1127,12 +1137,9 @@ body.mode-sombre .choix-option.choisi {
 
 .liste-tours li.meilleur {
   font-weight: 700;
-  color: #1e9e5a;
+  color: var(--couleur-meilleur);
 }
 
-body.mode-sombre .liste-tours li.meilleur {
-  color: #5fd394;
-}
 
 /* ------------------------------------------------------------------ séance */
 
@@ -1144,7 +1151,7 @@ body.mode-sombre .liste-tours li.meilleur {
   left: 0;
   display: grid;
   grid-template-rows: auto 1fr auto auto;
-  color: #ffffff;
+  color: var(--couleur-blanc);
   background: var(--couleur-seance);
   transition: background-color 0.3s ease;
   overflow: hidden;
@@ -1162,7 +1169,7 @@ body.mode-sombre .liste-tours li.meilleur {
 .badge-phase {
   justify-self: start;
   padding: 6px 18px;
-  border: 3px solid #ffffff;
+  border: 3px solid var(--couleur-blanc);
   border-radius: 12px;
   font-size: min(5vw, 5vh);
   font-weight: 700;
@@ -1188,7 +1195,7 @@ body.mode-sombre .liste-tours li.meilleur {
 .seance-temps {
   font-size: min(30vw, 48vh);
   line-height: 0.95;
-  color: #ffffff;
+  color: var(--couleur-blanc);
   white-space: nowrap;
 }
 
@@ -1228,7 +1235,7 @@ body.mode-sombre .liste-tours li.meilleur {
 .barre-progression div {
   height: 100%;
   width: 100%;
-  background: #ffffff;
+  background: var(--couleur-blanc);
   transform-origin: left center;
   transition: transform 1s linear;
 }
@@ -1440,7 +1447,7 @@ body.mode-sombre .liste-tours li.meilleur {
 }
 
 .etat-programme.modifie {
-  color: var(--couleur-secondaire);
+  color: var(--couleur-primaire);
   font-weight: 700;
 }
 
@@ -1459,8 +1466,8 @@ body.mode-sombre .liste-tours li.meilleur {
   margin: 0;
   padding: 14px 16px;
   border-radius: 14px;
-  background: #14213d;
-  color: #ffffff;
+  background: var(--couleur-bandeau);
+  color: var(--couleur-blanc);
   box-shadow: var(--ombre-forte);
   text-align: center;
   font-weight: 600;
@@ -1469,7 +1476,7 @@ body.mode-sombre .liste-tours li.meilleur {
 }
 
 .section-alerte {
-  border-left-color: var(--couleur-secondaire) !important;
+  border-left-color: var(--couleur-primaire) !important;
 }
 
 .section-alerte p {
@@ -1549,8 +1556,8 @@ body.mode-sombre .liste-tours li.meilleur {
 }
 
 .bouton-favori.actif {
-  color: #c98a00;
-  border-color: #c98a00;
+  color: var(--couleur-favori);
+  border-color: var(--couleur-favori);
 }
 
 .liste-actions {
@@ -1594,4 +1601,27 @@ body.mode-sombre .liste-tours li.meilleur {
     padding: 10px 2px;
     font-size: 0.85em;
   }
+}
+
+/* ------------------------------------------------------------------ aide (charte §7) */
+
+.modale-entete {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-column-gap: 12px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.modale-entete h2 {
+  margin: 0;
+}
+
+.aide-contenu h3 {
+  margin: 0 0 6px;
+  font-size: 1.1em;
+}
+
+.modale .aide-contenu p {
+  margin-bottom: 16px;
 }

@@ -25,7 +25,8 @@
 - [ ] Phase 7 : APK Capacitor, écran allumé, cycle de vie ; export JSON par Filesystem + Share (src/platform/files.ts) et vérifier le choix de fichier à l'import.
 - [x] Icône « maskable » (logo réduit sur fond bleu nuit, 30/11/2026).
 - [ ] Phase 7 : icônes Android à partir de `icon-maskable-512.png`.
-- [ ] Phase 8 : recette, version stable.
+- [x] Mise à la charte outils-eps (30/11/2026, version 0.7).
+- [ ] Phase 8 : recette, version stable ; compléter l'aide (lien APK en texte brut, guide professeur).
 
 ## Priorité 3 (après MVP)
 - [ ] Second écran sur le même ordinateur (BroadcastChannel).
