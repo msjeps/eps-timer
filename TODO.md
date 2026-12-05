@@ -35,3 +35,11 @@
 - [ ] Second écran sur le même ordinateur (BroadcastChannel).
 - [ ] Sons garantis en arrière-plan (service Android natif) si besoin réel.
 - [ ] Option : verrouiller le mode plein écran par le mot de passe prof (ADMINPROF par défaut, charte §7).
+
+## Extension demandée le 05/12/2026 (à faire AVANT la phase 7, plan à valider)
+Décisions de Nathalie : tests en bande-son seule (aucune donnée élève) ; intensités en mots (pas de % VMA).
+- [ ] Lot A, fractionné : intensité par séquence (facile, modéré, intense, maximal) ; − / + à la seconde ; séries et répétitions plus lisibles.
+- [ ] Lot B, fitness : EMOM, AMRAP (Tabata et intervalles personnalisés existent déjà).
+- [ ] Lot C, tests à paliers : Luc Léger, VAMEVAL, Léger-Boucher, Gacon 45-15, 30-15 IFT, « 36/24 » (protocole à préciser).
+- [ ] Lot D, tests à durée fixe : demi-Cooper (6 min), Cooper (12 min).
+- [ ] Avant les lots C et D : fiche de chaque protocole (source, vitesses, paliers, plots, bips) validée par Nathalie.
