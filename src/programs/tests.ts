@@ -59,7 +59,7 @@ export function compileVameval(withConsigne: boolean): Timeline {
   return b.build();
 }
 
-// ---------------------------------------------------------------- Tests à paliers, bande de bips seuls
+// ---------------------------------------------------------------- Tests à paliers, bande avec la voix de Nathalie
 export type SteppedTestId = 'luc-leger' | 'leger-boucher';
 
 export interface SteppedTest {
@@ -78,7 +78,7 @@ export interface SteppedTest {
   rule: string;
 }
 
-/** Valeurs tirées de `TESTS VMA/INTERVALLES ENTRE BIPS SELON TESTS.xlsx` ; bandes : `TESTS VMA/generer-bandes-bips.py`. */
+/** Valeurs tirées de `TESTS VMA/INTERVALLES ENTRE BIPS SELON TESTS.xlsx` ; bandes : `TESTS VMA/generer-bandes-voix.py`. */
 export const STEPPED_TESTS: Record<SteppedTestId, SteppedTest> = {
   'luc-leger': {
     id: 'luc-leger',
@@ -110,7 +110,7 @@ export const STEPPED_TESTS: Record<SteppedTestId, SteppedTest> = {
 
 export function compileSteppedTest(t: SteppedTest): Timeline {
   const b = new TimelineBuilder(t.title, { group: 'Palier', item: 'Minute' }, undefined, [{ url: t.trackUrl, startMs: 0 }]);
-  b.add('prepare', 'Décompte', 7, { note: 'Départ au bip long, après 5 petits bips.' });
+  b.add('prepare', 'Décompte', 10, { note: 'Départ au bip long, après le décompte.' });
   for (let p = 1; p <= t.paliers; p++) {
     const v = t.v0 + t.pas * (p - 1);
     b.add('work', `Palier ${p} : ${formatKmh(v)}`, t.palierSec, {
@@ -118,7 +118,7 @@ export function compileSteppedTest(t: SteppedTest): Timeline {
       cycleCount: t.paliers,
       rep: 1,
       repCount: 1,
-      note: `Un bip tous les ${t.plotM} m. Bip aigu et long = palier suivant.`,
+      note: `Un bip tous les ${t.plotM} m. La voix annonce chaque palier validé.`,
     });
   }
   b.add('cooldown', 'Fin du test', 10);
@@ -129,7 +129,9 @@ export function compileSteppedTest(t: SteppedTest): Timeline {
 /** Cooper (12 min) et demi-Cooper (6 min) : courir la plus grande distance possible, sans bande-son. */
 export function compileCooper(minutes: 6 | 12): Timeline {
   const name = minutes === 12 ? 'Test de Cooper (12 min)' : 'Demi-Cooper (6 min)';
-  const b = new TimelineBuilder(name, { group: 'Test', item: 'Minute' });
+  // Bande-son : « Départ au signal long », décompte, puis la voix annonce les minutes écoulées (sans bip) ; 5 bips avant la fin.
+  const tracks: Track[] = [{ url: `./tests-vma/COOPER_${minutes}_test.m4a`, startMs: 0 }];
+  const b = new TimelineBuilder(name, { group: 'Test', item: 'Minute' }, undefined, tracks);
   b.add('prepare', 'Préparation', 10, { note: 'Place-toi sur la ligne de départ.' });
   b.add('work', 'Cours le plus loin possible', minutes * 60, {
     cycle: 1,
@@ -137,7 +139,8 @@ export function compileCooper(minutes: 6 | 12): Timeline {
     rep: 1,
     repCount: 1,
     countdownFrom: 5,
-    note: 'Relève la distance parcourue à la fin du temps.',
+    note: 'La voix annonce les minutes écoulées. Relève la distance parcourue à la fin du temps.',
   });
+  b.add('cooldown', 'Fin du test', 3);
   return b.build();
 }

@@ -248,20 +248,20 @@ await check('VAMEVAL : bande-son avec ou sans consigne, aucun bip de synthèse',
 await check('tests à paliers : Luc Léger, Léger-Boucher, Cooper', async () => {
   await page.goto(BASE + '#/luc-leger');
   await page.waitForSelector('.definition');
-  assert((await totalText()).includes('26 min 17 s'), `Luc Léger : ${await totalText()}`);
+  assert((await totalText()).includes('26 min 20 s'), `Luc Léger : ${await totalText()}`);
   await page.goto(BASE + '#/leger-boucher');
   await page.waitForSelector('.definition');
-  assert((await totalText()).includes('34 min 17 s'), `Léger-Boucher : ${await totalText()}`);
+  assert((await totalText()).includes('34 min 20 s'), `Léger-Boucher : ${await totalText()}`);
   await page.goto(BASE + '#/tests');
   await page.getByRole('button', { name: /Cooper \(12 min\)/ }).click();
   await page.waitForSelector('.liste-apercu li');
   const dur = await page.locator('.apercu-resume .chiffres').first().textContent();
-  assert(dur.includes('12 min 10 s'), `Cooper : ${dur}`);
+  assert(dur.includes('12 min 13 s'), `Cooper : ${dur}`);
   await page.goto(BASE + '#/tests');
   await page.getByRole('button', { name: /1\/2 Cooper/ }).click();
   await page.waitForSelector('.liste-apercu li');
   const d2 = await page.locator('.apercu-resume .chiffres').first().textContent();
-  assert(d2.includes('6 min 10 s'), `demi-Cooper : ${d2}`);
+  assert(d2.includes('6 min 13 s'), `demi-Cooper : ${d2}`);
 });
 
 await check('Tabata : exemple 20/10 × 8 × 3, aperçu, démarrage', async () => {

@@ -18,8 +18,8 @@ export function SteppedTestScreen({ test }: { test: SteppedTest }) {
         <h2>Déroulé</h2>
         <p>{test.rule}</p>
         <p className="aide">
-          Bande-son de bips seuls : 5 petits bips puis un bip long pour le départ, un bip à chaque plot, et un bip aigu et long à chaque changement de palier
-          (le palier est aussi écrit à l’écran). L’appli n’ajoute aucun autre son. Mets le volume de la tablette assez fort pour tout le groupe et évite
+          Bande-son avec la voix de Nathalie : « Départ au signal long », décompte, bip long de départ, un bip à chaque plot, et l’annonce de chaque palier
+          validé avec sa vitesse (le palier est aussi écrit à l’écran). L’appli n’ajoute aucun autre son. Mets le volume de la tablette assez fort pour tout le groupe et évite
           de mettre en pause pendant le test.
         </p>
       </div>
