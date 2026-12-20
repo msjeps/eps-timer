@@ -21,6 +21,11 @@ export const LIMITS = {
   maxItems: 30,
   /** Bips de décompte. */
   maxCountdown: 10,
+  /** EMOM : nombre d'intervalles et d'exercices qui tournent. */
+  maxEmomRounds: 99,
+  maxEmomExercises: 10,
+  /** AMRAP : longueur de la consigne. */
+  maxNoteLength: 300,
 } as const;
 
 /** Types de phase proposés pour une séquence de fractionné. */
@@ -114,6 +119,42 @@ export interface HiitModel {
   restBetweenRoundsSec: number;
 }
 
+// ----------------------------------------------------------------- EMOM
+export interface EmomExercise {
+  id: string;
+  name: string;
+}
+
+/** EMOM (« every minute on the minute ») : un intervalle de durée fixe, répété ; l'exercice change à chaque intervalle. */
+export interface EmomModel {
+  prepareSec: number;
+  /** Durée d'un intervalle (60 s = chaque minute). */
+  intervalSec: number;
+  /** Nombre d'intervalles. */
+  rounds: number;
+  /** Durée de travail dans l'intervalle ; 0 = tout l'intervalle est du travail. Le reste est du repos. */
+  workSec: number;
+  /** Exercices qui tournent d'un intervalle à l'autre (vide = « Minute 1 », « Minute 2 »…). */
+  exercises: EmomExercise[];
+  /** Bips des dernières secondes de chaque intervalle. */
+  countdownFrom: number;
+}
+
+// ----------------------------------------------------------------- AMRAP
+/** AMRAP (« as many rounds as possible ») : un temps limité, on compte les tours réalisés. */
+export interface AmrapModel {
+  prepareSec: number;
+  /** Durée d'un bloc AMRAP. */
+  durationSec: number;
+  /** Nombre de blocs (1 = un seul AMRAP). */
+  blocks: number;
+  restBetweenSec: number;
+  /** Consigne affichée pendant le bloc (exercices du tour). */
+  note: string;
+  /** Bips des dernières secondes de chaque bloc. */
+  countdownFrom: number;
+}
+
 // ----------------------------------------------------------------- Enchaînement libre
 export interface FreeStep extends StepStyle {
   id: string;
@@ -148,7 +189,9 @@ export type Program =
   | (ProgramBase & { mode: 'tabata'; data: TabataModel })
   | (ProgramBase & { mode: 'interval'; data: IntervalModel })
   | (ProgramBase & { mode: 'hiit'; data: HiitModel })
-  | (ProgramBase & { mode: 'freeflow'; data: FreeflowModel });
+  | (ProgramBase & { mode: 'freeflow'; data: FreeflowModel })
+  | (ProgramBase & { mode: 'emom'; data: EmomModel })
+  | (ProgramBase & { mode: 'amrap'; data: AmrapModel });
 
 export type ProgramMode = Program['mode'];
 

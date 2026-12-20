@@ -39,6 +39,7 @@ function SessionView({ session }: { session: SessionController }) {
   const [confirmStop, setConfirmStop] = useState(false);
   const [soundOn, setSoundOn] = useState(() => readJson<boolean>(KEYS.soundOn) !== false);
   const [banner, setBanner] = useState<string | null>(null);
+  const [, refreshCounter] = useState(0);
   const lastTap = useRef(0);
 
   // Si le navigateur quitte le plein écran (bouton retour, Échap), les commandes reviennent.
@@ -135,7 +136,16 @@ function SessionView({ session }: { session: SessionController }) {
   const background = completed ? 'var(--couleur-fin)' : (phase?.color ?? 'var(--couleur-seance)');
   const kindLabel = phase ? KIND_LABEL[phase.kind] : '';
   const paused = s.status === 'paused';
-  const labels = session.engine.getTimeline().labels ?? { group: 'Cycle', item: 'Répétition' };
+  const timeline = session.engine.getTimeline();
+  const labels = timeline.labels ?? { group: 'Cycle', item: 'Répétition' };
+  // Compteur (AMRAP) : un score par bloc, poussé pendant l'effort.
+  const counter = timeline.counter;
+  const block = phase?.position.cycle ?? 0;
+  const counting = counter !== undefined && phase !== null && phase.kind === 'work' && block > 0;
+  const addRound = (delta: number) => {
+    session.addToCounter(block, delta);
+    refreshCounter((n) => n + 1);
+  };
 
   return (
     <div className={`seance${bigScreen ? ' grand-ecran' : ''}`} style={{ backgroundColor: background }} onPointerUp={onPointerUp}>
@@ -147,6 +157,7 @@ function SessionView({ session }: { session: SessionController }) {
                 {paused ? `Pause · ${kindLabel}` : kindLabel}
               </div>
               {phase.label !== kindLabel && <div className="seance-nom-phase">{phase.label}</div>}
+              {phase.note && <div className="seance-note">{phase.note}</div>}
               {phase.intensity && <div className="seance-intensite">Intensité : {INTENSITY_LABELS[phase.intensity].toLowerCase()}</div>}
             </>
           )}
@@ -168,6 +179,16 @@ function SessionView({ session }: { session: SessionController }) {
         {completed ? (
           <div className="seance-fin">
             <h2>Séance terminée</h2>
+            {counter && session.counts.some((n) => n > 0) && (
+              <ul className="seance-scores" aria-label="Scores">
+                {session.counts.map((n, i) => (
+                  <li key={i}>
+                    {timeline.labels?.group ?? 'Bloc'} {i + 1} : <strong className="chiffres">{n}</strong> {counter.unit}
+                    {n > 1 ? 's' : ''}
+                  </li>
+                ))}
+              </ul>
+            )}
             <div className="rangee-boutons">
               <button type="button" className="bouton bouton-primaire" onClick={again}>
                 Recommencer
@@ -203,11 +224,27 @@ function SessionView({ session }: { session: SessionController }) {
                   </span>
                 </div>
               )}
+              {counting && (
+                <div>
+                  <small>{counter?.label}</small>
+                  <span className="chiffres">{session.getCount(block)}</span>
+                </div>
+              )}
               <div>
                 <small>Total restant</small>
                 <span className="chiffres">{formatCountdown(s.totalRemainingMs)}</span>
               </div>
             </div>
+            {counting && (
+              <div className="seance-compteur">
+                <button type="button" className="bouton bouton-ghost" aria-label={`Retirer un ${counter?.unit}`} onClick={() => addRound(-1)}>
+                  {'−1'}
+                </button>
+                <button type="button" className="bouton bouton-primaire seance-compteur-plus" onClick={() => addRound(1)}>
+                  {`+1 ${counter?.unit}`}
+                </button>
+              </div>
+            )}
             <div className="seance-suivante">
               {s.nextPhase ? `Ensuite : ${s.nextPhase.label} (${formatCountdown(s.nextPhase.durationMs)})` : 'Dernière phase'}
             </div>

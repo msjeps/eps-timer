@@ -2,6 +2,8 @@ import type { Timeline } from '../engine/timeline';
 import { TimelineBuilder } from './builder';
 import {
   LIMITS,
+  type AmrapModel,
+  type EmomModel,
   type FreeflowModel,
   type HiitModel,
   type IntervalCycle,
@@ -131,6 +133,29 @@ export function validateFreeflow(m: FreeflowModel): string[] {
   m.steps.forEach((s, i) => checkDuration(e, `Étape ${i + 1}`, s.durationSec, false));
   checkCount(e, 'Passages', m.rounds, LIMITS.minCycles, LIMITS.maxCycles);
   checkDuration(e, 'Pause entre passages', m.restBetweenRoundsSec, true);
+  return e;
+}
+
+export function validateEmom(m: EmomModel): string[] {
+  const e: string[] = [];
+  checkDuration(e, 'Préparation', m.prepareSec, true);
+  checkDuration(e, 'Durée d’un intervalle', m.intervalSec, false);
+  checkCount(e, 'Nombre d’intervalles', m.rounds, 1, LIMITS.maxEmomRounds);
+  if (!isInt(m.workSec) || m.workSec < 0) e.push('Temps de travail : durée invalide.');
+  else if (m.workSec > m.intervalSec) e.push('Temps de travail : au plus la durée de l’intervalle.');
+  if (m.exercises.length > LIMITS.maxEmomExercises) e.push(`Exercices : ${LIMITS.maxEmomExercises} au maximum.`);
+  checkCount(e, 'Bips de fin', m.countdownFrom, 0, LIMITS.maxCountdown);
+  return e;
+}
+
+export function validateAmrap(m: AmrapModel): string[] {
+  const e: string[] = [];
+  checkDuration(e, 'Préparation', m.prepareSec, true);
+  checkDuration(e, 'Durée du bloc', m.durationSec, false);
+  checkCount(e, 'Nombre de blocs', m.blocks, LIMITS.minCycles, LIMITS.maxCycles);
+  checkDuration(e, 'Repos entre les blocs', m.restBetweenSec, true);
+  if (typeof m.note !== 'string' || m.note.length > LIMITS.maxNoteLength) e.push(`Consigne : ${LIMITS.maxNoteLength} caractères au maximum.`);
+  checkCount(e, 'Bips de fin', m.countdownFrom, 0, LIMITS.maxCountdown);
   return e;
 }
 
@@ -267,6 +292,43 @@ export function compileFreeflow(m: FreeflowModel, name = 'Enchaînement libre'):
   return b.build();
 }
 
+export function compileEmom(m: EmomModel, name = 'EMOM'): Timeline {
+  ensureValid(validateEmom(m));
+  const b = new TimelineBuilder(name, { group: 'Série', item: m.intervalSec === 60 ? 'Minute' : 'Intervalle' });
+  b.add('prepare', undefined, m.prepareSec);
+  const names = m.exercises.map((x) => x.name.trim()).filter((n) => n !== '');
+  const unit = m.intervalSec === 60 ? 'Minute' : 'Intervalle';
+  const work = m.workSec > 0 && m.workSec < m.intervalSec ? m.workSec : m.intervalSec;
+  for (let i = 1; i <= m.rounds; i++) {
+    const start = b.nextIndex;
+    const label = names.length > 0 ? (names[(i - 1) % names.length] as string) : `${unit} ${i}`;
+    const pos = { cycle: 1, cycleCount: 1, rep: i, repCount: m.rounds, groupStart: start };
+    // Les bips des dernières secondes sonnent à la fin de CHAQUE intervalle : c'est le signal du suivant.
+    const lastOfInterval = work === m.intervalSec;
+    b.add('work', label, work, { ...pos, ...(lastOfInterval ? { countdownFrom: m.countdownFrom } : {}) });
+    if (!lastOfInterval) b.add('recover', 'Repos', m.intervalSec - work, { ...pos, countdownFrom: m.countdownFrom });
+  }
+  return b.build();
+}
+
+export function compileAmrap(m: AmrapModel, name = 'AMRAP'): Timeline {
+  ensureValid(validateAmrap(m));
+  const b = new TimelineBuilder(name, { group: 'Bloc', item: 'Tour' }, { label: 'Tours', unit: 'tour' });
+  b.add('prepare', undefined, m.prepareSec);
+  for (let k = 1; k <= m.blocks; k++) {
+    const start = b.nextIndex;
+    b.add('work', m.blocks > 1 ? `AMRAP, bloc ${k}` : 'AMRAP', m.durationSec, {
+      cycle: k,
+      cycleCount: m.blocks,
+      groupStart: start,
+      countdownFrom: m.countdownFrom,
+      note: m.note,
+    });
+    if (k < m.blocks) b.add('rest', 'Repos entre les blocs', m.restBetweenSec, { cycleCount: m.blocks, groupStart: start });
+  }
+  return b.build();
+}
+
 /** Compile n'importe quel programme enregistré. */
 export function compileProgram(p: Program): Timeline {
   switch (p.mode) {
@@ -280,6 +342,10 @@ export function compileProgram(p: Program): Timeline {
       return compileHiit(p.data, p.name);
     case 'freeflow':
       return compileFreeflow(p.data, p.name);
+    case 'emom':
+      return compileEmom(p.data, p.name);
+    case 'amrap':
+      return compileAmrap(p.data, p.name);
   }
 }
 
@@ -296,5 +362,9 @@ export function validateProgram(p: Program): string[] {
       return validateHiit(p.data);
     case 'freeflow':
       return validateFreeflow(p.data);
+    case 'emom':
+      return validateEmom(p.data);
+    case 'amrap':
+      return validateAmrap(p.data);
   }
 }

@@ -17,6 +17,8 @@ export const KEYS = {
   draftInterval: 'epstimer_draft_interval',
   draftHiit: 'epstimer_draft_hiit',
   draftFreeflow: 'epstimer_draft_freeflow',
+  draftEmom: 'epstimer_draft_emom',
+  draftAmrap: 'epstimer_draft_amrap',
   /** Copie de secours de « Mes programmes » (la base principale est IndexedDB). */
   programsMirror: 'epstimer_programmes_secours',
   /** Programmes abîmés écartés au chargement (gardés, jamais effacés). */

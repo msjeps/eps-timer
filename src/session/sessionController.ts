@@ -27,6 +27,8 @@ interface StoredSession {
   meta: SessionMeta;
   timeline: Timeline;
   engine: PersistedSession;
+  /** Score de chaque bloc (AMRAP : tours réalisés). */
+  counts?: number[];
 }
 
 const SAVE_EVERY_MS = 15_000;
@@ -49,6 +51,8 @@ export class SessionController {
   private readonly onPageHide = () => this.save();
   /** Nombre de phases franchies lors du dernier rattrapage (bandeau d'information). */
   lastCatchUp = 0;
+  /** Score de chaque bloc : counts[0] = bloc 1. Sauvegardé avec la séance. */
+  counts: number[] = [];
 
   constructor(timeline: Timeline, meta: SessionMeta, clock: Clock = systemClock) {
     this.timeline = timeline;
@@ -145,7 +149,22 @@ export class SessionController {
     this.pump();
   }
 
+  /** Ajoute (ou retire) des tours au bloc `block` (à partir de 1) ; jamais en dessous de zéro. */
+  addToCounter(block: number, delta: number): void {
+    if (!this.timeline.counter || block < 1) return;
+    while (this.counts.length < block) this.counts.push(0);
+    this.counts[block - 1] = Math.max(0, (this.counts[block - 1] ?? 0) + delta);
+    this.save();
+  }
+
+  getCount(block: number): number {
+    return this.counts[block - 1] ?? 0;
+  }
+
   restartGroup(): void {
+    // Recommencer le bloc : son score repart de zéro.
+    const block = this.engine.getSnapshot().phase?.position.cycle ?? 0;
+    if (this.timeline.counter && block > 0 && this.counts[block - 1]) this.counts[block - 1] = 0;
     this.engine.restartGroup();
     this.updateCues();
     this.pump();
@@ -166,7 +185,7 @@ export class SessionController {
       this.clearSaved();
       return;
     }
-    const stored: StoredSession = { v: 1, meta: this.meta, timeline: this.timeline, engine: this.engine.serialize() };
+    const stored: StoredSession = { v: 1, meta: this.meta, timeline: this.timeline, engine: this.engine.serialize(), counts: this.counts };
     writeJson(KEYS.session, stored);
   }
 
@@ -203,6 +222,7 @@ export class SessionController {
       remove(KEYS.session);
       return null;
     }
+    if (Array.isArray(stored.counts)) c.counts = stored.counts.filter((n) => typeof n === 'number' && n >= 0);
     c.engine.tick();
     c.pump();
     return c;

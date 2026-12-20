@@ -96,6 +96,8 @@ const DRAFT_KEYS: Record<ProgramMode, string> = {
   interval: KEYS.draftInterval,
   hiit: KEYS.draftHiit,
   freeflow: KEYS.draftFreeflow,
+  emom: KEYS.draftEmom,
+  amrap: KEYS.draftAmrap,
 };
 
 const linkKey = (mode: ProgramMode) => `${KEYS.editorLinkPrefix}${mode}`;

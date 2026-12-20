@@ -1,5 +1,7 @@
 import { isIntensity } from '../engine/timeline';
-import type { FreeflowModel, HiitModel, IntervalCycle, IntervalModel, Program, ProgramCategory, ProgramMode, Sequence, StepStyle, TabataModel, TimerModel } from './types';
+import type {
+  AmrapModel,
+  EmomModel, FreeflowModel, HiitModel, IntervalCycle, IntervalModel, Program, ProgramCategory, ProgramMode, Sequence, StepStyle, TabataModel, TimerModel } from './types';
 
 /**
  * Contrôle de FORME des brouillons relus au démarrage (localStorage).
@@ -82,12 +84,27 @@ export function isTimer(v: unknown): v is TimerModel {
   return isObj(v) && nums(v, ['hours', 'minutes', 'seconds', 'prepareSec', 'repeatCount', 'restBetweenSec', 'countdownFrom']);
 }
 
+export function isEmom(v: unknown): v is EmomModel {
+  return (
+    isObj(v) &&
+    nums(v, ['prepareSec', 'intervalSec', 'rounds', 'workSec', 'countdownFrom']) &&
+    Array.isArray(v.exercises) &&
+    v.exercises.every((e) => isObj(e) && isId(e.id) && isStr(e.name))
+  );
+}
+
+export function isAmrap(v: unknown): v is AmrapModel {
+  return isObj(v) && nums(v, ['prepareSec', 'durationSec', 'blocks', 'restBetweenSec', 'countdownFrom']) && isStr(v.note);
+}
+
 const MODES: Record<ProgramMode, (v: unknown) => boolean> = {
   timer: isTimer,
   tabata: isTabata,
   interval: isInterval,
   hiit: isHiit,
   freeflow: isFreeflow,
+  emom: isEmom,
+  amrap: isAmrap,
 };
 
 export const CATEGORIES: ProgramCategory[] = ['athletisme', 'laser-run', 'tabata', 'hiit', 'musculation', 'autre'];

@@ -69,6 +69,8 @@ export interface Phase {
   voice?: string;
   /** Intensité de l'effort (fractionné), affichée pendant la séance. */
   intensity?: Intensity;
+  /** Consigne libre affichée pendant la phase (ex. contenu d'un AMRAP). */
+  note?: string;
   position: PhasePosition;
 }
 
@@ -77,6 +79,8 @@ export interface Timeline {
   phases: Phase[];
   /** Vocabulaire du mode (absent : « Cycle » / « Répétition »). */
   labels?: PositionLabels;
+  /** Compteur à pousser pendant l'effort (AMRAP : tours réalisés), un score par groupe. */
+  counter?: { label: string; unit: string };
 }
 
 export function totalDurationMs(timeline: Timeline): number {

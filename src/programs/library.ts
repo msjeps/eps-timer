@@ -1,4 +1,4 @@
-import type { FreeflowModel, HiitModel, IntervalModel, Program, ProgramCategory, Sequence, StepKind } from './types';
+import type { AmrapModel, EmomModel, FreeflowModel, HiitModel, IntervalModel, Program, ProgramCategory, Sequence, StepKind } from './types';
 
 /**
  * Bibliothèque préchargée : programmes types pour l'EPS au collège et au lycée.
@@ -36,6 +36,18 @@ function repeatSeq(prefix: string, n: number, name: string, workSec: number, rec
   const list: Sequence[] = [];
   for (let i = 1; i <= n; i++) list.push(seq(`${prefix}${i}`, name, workSec, recoverSec));
   return list;
+}
+
+function emom(id: string, name: string, data: EmomModel, description: string): LibraryEntry {
+  return { program: { id, schemaVersion: 1, name, category: 'hiit', mode: 'emom', data, createdAt: STAMP, updatedAt: STAMP }, description };
+}
+
+function amrap(id: string, name: string, data: AmrapModel, description: string): LibraryEntry {
+  return { program: { id, schemaVersion: 1, name, category: 'hiit', mode: 'amrap', data, createdAt: STAMP, updatedAt: STAMP }, description };
+}
+
+function names(prefix: string, list: string[]) {
+  return list.map((name, i) => ({ id: `${prefix}${i + 1}`, name }));
 }
 
 function step(id: string, name: string, kind: StepKind, durationSec: number) {
@@ -198,6 +210,24 @@ export const LIBRARY: LibraryEntry[] = [
       restBetweenRoundsSec: 120,
     },
     '4 ateliers de 45 s (à renommer), 30 s pour tourner, 3 tours, 2 min entre les tours.',
+  ),
+  emom(
+    'lib-emom-10',
+    'EMOM 10 min : 2 exercices',
+    { prepareSec: 10, intervalSec: 60, rounds: 10, workSec: 0, exercises: names('x', ['10 burpees', '15 squats']), countdownFrom: 3 },
+    '10 minutes : une minute pour faire 10 burpees (le reste en repos), puis 15 squats, et on recommence.',
+  ),
+  emom(
+    'lib-emom-20',
+    'EMOM 20 min : 4 exercices',
+    { prepareSec: 10, intervalSec: 60, rounds: 20, workSec: 0, exercises: names('x', ['Pompes', 'Squats', 'Gainage', 'Corde à sauter']), countdownFrom: 3 },
+    '20 minutes : un exercice par minute, quatre exercices qui tournent (à adapter à la classe).',
+  ),
+  amrap(
+    'lib-amrap-12',
+    'AMRAP 12 min',
+    { prepareSec: 10, durationSec: 12 * 60, blocks: 1, restBetweenSec: 120, note: '5 pompes · 10 squats · 15 abdos', countdownFrom: 5 },
+    '12 minutes pour faire un maximum de tours de : 5 pompes, 10 squats, 15 abdos. Le compteur de tours est sur l’écran de séance.',
   ),
   // ------------------------------------------------------------ Autre
   freeflow(

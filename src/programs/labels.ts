@@ -16,6 +16,8 @@ export const MODE_LABELS: Record<ProgramMode, string> = {
   interval: 'Fractionné',
   hiit: 'HIIT / circuit',
   freeflow: 'Enchaînement libre',
+  emom: 'EMOM',
+  amrap: 'AMRAP',
 };
 
 /** Catégorie proposée par défaut quand on enregistre depuis un mode. */
@@ -25,6 +27,8 @@ export const DEFAULT_CATEGORY: Record<ProgramMode, ProgramCategory> = {
   interval: 'athletisme',
   hiit: 'hiit',
   freeflow: 'autre',
+  emom: 'hiit',
+  amrap: 'hiit',
 };
 
 /** Écran d'édition de chaque mode. */
@@ -34,4 +38,6 @@ export const MODE_ROUTES: Record<ProgramMode, string> = {
   interval: '#/fractionne',
   hiit: '#/hiit',
   freeflow: '#/libre',
+  emom: '#/emom',
+  amrap: '#/amrap',
 };

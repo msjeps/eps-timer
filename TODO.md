@@ -41,7 +41,8 @@ Décisions de Nathalie : tests en bande-son seule (aucune donnée élève) ; int
 - [x] − / + à la seconde et durées sur une ligne (20/12/2026, à valider sur P22T : appui long).
 - [x] Lot A, fractionné : intensités et vocabulaire série / répétition (20/12/2026).
 - [ ] Relire la bibliothèque avec Nathalie pour y ajouter des intensités (VMA courte, seuil…).
-- [ ] Lot B, fitness : EMOM, AMRAP (Tabata et intervalles personnalisés existent déjà).
+- [x] Lot B, fitness : EMOM, AMRAP (20/12/2026, en local ; Tabata et intervalles personnalisés existaient déjà).
+- [ ] Essayer EMOM et AMRAP sur un vrai TB-X606F (la Lenovo branchée au Mac est une TB125FU, trop récente pour juger la fluidité).
 - [ ] Lot C, tests à paliers : Luc Léger, VAMEVAL, Léger-Boucher, Gacon 45-15, 30-15 IFT, « 36/24 » (protocole à préciser).
 - [ ] Lot D, tests à durée fixe : demi-Cooper (6 min), Cooper (12 min).
 - [ ] Avant les lots C et D : fiche de chaque protocole (source, vitesses, paliers, plots, bips) validée par Nathalie.

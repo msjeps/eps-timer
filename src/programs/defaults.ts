@@ -1,4 +1,4 @@
-import type { FreeflowModel, HiitModel, IntervalCycle, IntervalModel, Sequence, TabataModel } from './types';
+import type { AmrapModel, EmomModel, FreeflowModel, HiitModel, IntervalCycle, IntervalModel, Sequence, TabataModel } from './types';
 
 /**
  * Programmes proposés à la première ouverture de chaque éditeur.
@@ -39,6 +39,26 @@ export function defaultInterval(): IntervalModel {
     betweenCyclesSec: 120,
     finalRecoverySec: 0,
   };
+}
+
+/** Exemple : 10 minutes, deux exercices qui alternent chaque minute. */
+export function defaultEmom(): EmomModel {
+  return {
+    prepareSec: 10,
+    intervalSec: 60,
+    rounds: 10,
+    workSec: 0,
+    exercises: [
+      { id: newId('x'), name: '10 burpees' },
+      { id: newId('x'), name: '15 squats' },
+    ],
+    countdownFrom: 3,
+  };
+}
+
+/** Exemple : 12 minutes, un seul bloc. */
+export function defaultAmrap(): AmrapModel {
+  return { prepareSec: 10, durationSec: 12 * 60, blocks: 1, restBetweenSec: 120, note: '5 pompes · 10 squats · 15 abdos', countdownFrom: 5 };
 }
 
 export function defaultHiit(): HiitModel {

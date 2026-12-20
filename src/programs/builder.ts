@@ -31,6 +31,7 @@ interface AddOptions extends StepStyle {
   groupStart?: number;
   countdownFrom?: number;
   intensity?: Intensity;
+  note?: string;
 }
 
 /**
@@ -43,6 +44,7 @@ export class TimelineBuilder {
   constructor(
     private readonly name: string,
     private readonly labels?: PositionLabels,
+    private readonly counter?: Timeline['counter'],
   ) {}
 
   /** Index qu'aura la prochaine phase ajoutée. */
@@ -74,10 +76,14 @@ export class TimelineBuilder {
     };
     if (options.voice !== undefined && options.voice.trim() !== '') phase.voice = options.voice.trim();
     if (options.intensity !== undefined) phase.intensity = options.intensity;
+    if (options.note !== undefined && options.note.trim() !== '') phase.note = options.note.trim();
     this.phases.push(phase);
   }
 
   build(): Timeline {
-    return this.labels ? { name: this.name, phases: this.phases, labels: this.labels } : { name: this.name, phases: this.phases };
+    const timeline: Timeline = { name: this.name, phases: this.phases };
+    if (this.labels) timeline.labels = this.labels;
+    if (this.counter) timeline.counter = this.counter;
+    return timeline;
   }
 }

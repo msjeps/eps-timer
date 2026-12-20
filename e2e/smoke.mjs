@@ -51,10 +51,10 @@ const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
 page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
 
-await check('accueil : 6 modes, version, pied de page', async () => {
+await check('accueil : 8 modes, version, pied de page', async () => {
   await page.goto(BASE);
   await page.waitForSelector('.carte-mode');
-  assert((await page.locator('.carte-mode').count()) === 6, '6 cartes attendues');
+  assert((await page.locator('.carte-mode').count()) === 8, '8 cartes attendues');
   assert(await page.getByText('Version 0.10').isVisible(), 'version absente');
   assert(await page.getByText('https://outils-eps.fr par Nathalie Prenois').isVisible(), 'pied de page absent');
   assert(await page.evaluate(() => document.body.classList.contains('mode-sombre')), 'thème sombre par défaut');
@@ -186,7 +186,7 @@ const valueIs = async (sel, v) => {
 };
 const totalText = () => page.locator('.pied-editeur-total').textContent();
 
-await check('accueil : les 6 modes sont ouverts', async () => {
+await check('accueil : les 8 modes sont ouverts', async () => {
   await page.goto(BASE);
   assert((await page.locator('.carte-mode:disabled').count()) === 0, 'une carte de mode est encore désactivée');
 });
@@ -488,10 +488,10 @@ await check('Mes programmes : renommer, dupliquer, supprimer (confirmé)', async
   await page.locator('.bandeau-programme strong', { hasText: 'Tabata collège' }).waitFor();
 });
 
-await check('Bibliothèque : 14 programmes, démarrer, copier, modifier avec confirmation', async () => {
+await check('Bibliothèque : 17 programmes, démarrer, copier, modifier avec confirmation', async () => {
   await page.goto(BASE + '#/bibliotheque');
   await page.waitForSelector('.carte-programme');
-  assert((await page.locator('.carte-programme').count()) === 14, `programmes : ${await page.locator('.carte-programme').count()}`);
+  assert((await page.locator('.carte-programme').count()) === 17, `programmes : ${await page.locator('.carte-programme').count()}`);
   await page.screenshot({ path: `${SHOTS}/bibliotheque.png`, fullPage: true });
   await card('Tabata classique 4 min').getByRole('button', { name: 'Démarrer' }).click();
   await page.waitForSelector('.seance');
@@ -579,10 +579,65 @@ await check('import sur une 2e tablette, réimport sans doublon, fichier invalid
   await other.close();
 });
 
+await check('EMOM : exemple, minute par minute, exercices qui tournent', async () => {
+  await page.evaluate(() => localStorage.clear());
+  await page.goto(BASE + '#/emom');
+  assert((await totalText()).includes('10 min 10 s'), `exemple EMOM : ${await totalText()}`);
+  await page.getByRole('button', { name: 'Aperçu du déroulé' }).click();
+  await page.waitForSelector('.liste-apercu li');
+  assert(await page.getByText('10 burpees').first().isVisible(), 'aperçu : 1er exercice');
+  assert(await page.getByText('15 squats').first().isVisible(), 'aperçu : 2e exercice');
+  await page.getByRole('button', { name: 'Démarrer', exact: true }).click();
+  await page.waitForSelector('.seance');
+  await page.getByRole('button', { name: 'Suivant' }).click();
+  assert((await page.locator('.seance-nom-phase').textContent()) === '10 burpees', 'séance : exercice de la 1re minute');
+  assert(await page.locator('.seance-infos small', { hasText: 'Minute' }).isVisible(), 'libellé « Minute » absent');
+  await page.getByRole('button', { name: 'Suivant' }).click();
+  assert((await page.locator('.seance-nom-phase').textContent()) === '15 squats', 'séance : exercice de la 2e minute');
+  await stopSession();
+  // Travail de 40 s dans l'intervalle : un repos de 20 s apparaît.
+  await page.goto(BASE + '#/emom');
+  const trav = page.locator('#travail');
+  await trav.fill('40');
+  await trav.press('Enter');
+  assert((await totalText()).includes('10 min 10 s'), `durée inchangée : ${await totalText()}`);
+  await page.getByRole('button', { name: 'Aperçu du déroulé' }).click();
+  await page.waitForSelector('.liste-apercu li');
+  assert((await page.locator('.apercu-type', { hasText: 'Récupération' }).count()) === 10, 'repos dans chaque intervalle');
+});
+
+await check('AMRAP : compteur de tours, score par bloc affiché à la fin', async () => {
+  await page.goto(BASE + '#/amrap');
+  assert((await totalText()).includes('12 min 10 s'), `exemple AMRAP : ${await totalText()}`);
+  await page.fill('#duree', '4');
+  await page.press('#duree', 'Enter');
+  await page.fill('#prepa', '1');
+  await page.press('#prepa', 'Enter');
+  await page.getByRole('button', { name: 'Démarrer', exact: true }).click();
+  await page.waitForSelector('.seance');
+  await page.getByRole('button', { name: 'Suivant' }).click();
+  assert(await page.getByText('5 pompes · 10 squats · 15 abdos').isVisible(), 'consigne absente');
+  const plus = page.getByRole('button', { name: '+1 tour' });
+  await plus.click();
+  await plus.click();
+  await plus.click();
+  await page.getByRole('button', { name: 'Retirer un tour' }).click();
+  assert(await page.locator('.seance-infos', { hasText: 'Tours' }).getByText('2', { exact: true }).isVisible(), 'compteur à 2');
+  // Rechargement : le score est conservé avec la séance.
+  await page.reload();
+  await page.getByRole('button', { name: 'Reprendre' }).click();
+  await page.waitForSelector('.seance');
+  assert(await page.locator('.seance-infos', { hasText: 'Tours' }).getByText('2', { exact: true }).isVisible(), 'score perdu au rechargement');
+  // Attendre la fin (4 s) : score affiché.
+  await page.waitForSelector('.seance-scores', { timeout: 15000 });
+  assert((await page.locator('.seance-scores').textContent()).includes('2'), 'score final absent');
+  await page.getByRole('button', { name: 'Terminer' }).click();
+});
+
 await check('éditeurs sur smartphone : rien ne dépasse', async () => {
   const phone = await browser.newContext({ viewport: { width: 360, height: 780 }, deviceScaleFactor: 1 });
   const q = await phone.newPage();
-  for (const route of ['#/tabata', '#/fractionne', '#/hiit', '#/libre', '#/sons', '#/programmes', '#/bibliotheque']) {
+  for (const route of ['#/tabata', '#/fractionne', '#/hiit', '#/libre', '#/emom', '#/amrap', '#/sons', '#/programmes', '#/bibliotheque']) {
     await q.goto(BASE + route);
     await q.waitForSelector('.barre-haut');
     const wide = await q.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);

@@ -21,6 +21,8 @@ const MODES: ModeCard[] = [
   { title: 'Tabata', text: 'Effort / récupération, répétitions et séries.', route: '#/tabata', id: 'tabata' },
   { title: 'Fractionné', text: 'Séries répétées ou séries différentes, avec intensités.', route: '#/fractionne', id: 'fractionne' },
   { title: 'HIIT / Circuit', text: 'Ateliers nommés, tours, récupérations.', route: '#/hiit', id: 'hiit' },
+  { title: 'EMOM', text: 'Un exercice à chaque minute, tout au long de la séance.', route: '#/emom', id: 'emom' },
+  { title: 'AMRAP', text: 'Un maximum de tours dans le temps, avec compteur.', route: '#/amrap', id: 'amrap' },
   { title: 'Enchaînement libre', text: 'Étapes libres : effort, repos, transition…', route: '#/libre', id: 'libre' },
 ];
 

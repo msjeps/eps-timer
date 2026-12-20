@@ -6,6 +6,8 @@ import { applyTheme, loadTheme, type Theme } from '../platform/theme';
 import { SessionController, setActiveSession, type StoredSession } from '../session/sessionController';
 import { ConfirmModal } from './components/Modal';
 import { navigate, useRoute } from './router';
+import { AmrapScreen } from './editors/AmrapScreen';
+import { EmomScreen } from './editors/EmomScreen';
 import { FreeflowScreen } from './editors/FreeflowScreen';
 import { HiitScreen } from './editors/HiitScreen';
 import { IntervalScreen } from './editors/IntervalScreen';
@@ -84,6 +86,10 @@ export function App() {
       return <HiitScreen />;
     case '#/libre':
       return <FreeflowScreen />;
+    case '#/emom':
+      return <EmomScreen />;
+    case '#/amrap':
+      return <AmrapScreen />;
     case '#/apercu':
       return <PreviewScreen />;
     case '#/sons':

@@ -26,6 +26,8 @@ export function HelpModal({ onClose }: { onClose: () => void }) {
           <p>Choisissez un mode sur l’accueil, réglez les durées, puis touchez « Démarrer ». « Aperçu du déroulé » montre toutes les phases avant de commencer.</p>
           <h3>Pendant la séance</h3>
           <p>« Plein écran » masque les boutons et agrandit le temps : touchez deux fois rapidement pour les faire revenir.</p>
+          <h3>EMOM et AMRAP</h3>
+          <p>EMOM : un exercice à chaque minute (ou intervalle), les exercices tournent. AMRAP : un maximum de tours dans le temps ; pendant la séance, « +1 tour » compte les tours et le score s’affiche à la fin.</p>
           <h3>Programmes</h3>
           <p>« Enregistrer » garde un réglage dans « Mes programmes ». Pour le copier sur une autre tablette : « Exporter », puis importer le fichier. « Bibliothèque » propose des programmes types.</p>
           <h3>Sons</h3>

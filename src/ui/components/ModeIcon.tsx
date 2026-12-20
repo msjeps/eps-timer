@@ -7,9 +7,11 @@
  * - tabata : barres hautes (effort) et basses (récupération) en alternance ;
  * - fractionne : flèches de cycle (cycles répétés) ;
  * - hiit : haltère (ateliers d'un circuit) ;
- * - libre : étapes de formes différentes reliées les unes aux autres.
+ * - libre : étapes de formes différentes reliées les unes aux autres ;
+ * - emom : règle graduée (intervalles réguliers) ;
+ * - amrap : flèche de boucle avec un « + » (tours à compter).
  */
-export type ModeIconName = 'chrono' | 'minuteur' | 'tabata' | 'fractionne' | 'hiit' | 'libre';
+export type ModeIconName = 'chrono' | 'minuteur' | 'tabata' | 'fractionne' | 'hiit' | 'libre' | 'emom' | 'amrap';
 
 const TRAIT = {
   fill: 'none',
@@ -59,6 +61,22 @@ function Dessin({ name }: { name: ModeIconName }) {
           <path d="M8 12h8M1.8 12h1.4M20.8 12h1.4" {...TRAIT} />
           <rect x="3.6" y="7" width="4.4" height="10" rx="1.4" {...TRAIT} />
           <rect x="16" y="7" width="4.4" height="10" rx="1.4" {...TRAIT} />
+        </>
+      );
+    case 'emom':
+      return (
+        <>
+          <path d="M2.5 17h19" {...TRAIT} />
+          <path d="M2.5 11.5v5.5M8.7 11.5v5.5M14.9 11.5v5.5M21.1 11.5v5.5" {...TRAIT} />
+          <path d="M5.6 6.2h12.8M15.4 3.4l3 2.8-3 2.8" {...TRAIT} />
+        </>
+      );
+    case 'amrap':
+      return (
+        <>
+          <path d="M20 12a8 8 0 1 1-2.6-5.9" {...TRAIT} />
+          <path d="M20.2 3.6v4.6h-4.6" {...TRAIT} />
+          <path d="M12 8.6v6.8M8.6 12h6.8" {...TRAIT} />
         </>
       );
     case 'libre':

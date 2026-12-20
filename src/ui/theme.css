@@ -33,6 +33,8 @@
   --couleur-mode-fractionne: #1e9e5a;
   --couleur-mode-hiit: #8e5bd0;
   --couleur-mode-libre: #0e8f8f;
+  --couleur-mode-emom: #b36b00;
+  --couleur-mode-amrap: #c2185b;
   /*
    * Cartes « verre » de l'accueil : teinte translucide du mode (pas de color-mix ni de
    * dégradé : rgba écrites en clair), bord teinté, arête inférieure pleine (effet 3D).
@@ -43,18 +45,24 @@
   --verre-fractionne: rgba(30, 158, 90, 0.16);
   --verre-hiit: rgba(142, 91, 208, 0.16);
   --verre-libre: rgba(14, 143, 143, 0.16);
+  --verre-emom: rgba(179, 107, 0, 0.17);
+  --verre-amrap: rgba(194, 24, 91, 0.14);
   --verre-bord-chrono: rgba(45, 108, 223, 0.45);
   --verre-bord-minuteur: rgba(232, 82, 10, 0.45);
   --verre-bord-tabata: rgba(198, 40, 40, 0.45);
   --verre-bord-fractionne: rgba(30, 158, 90, 0.45);
   --verre-bord-hiit: rgba(142, 91, 208, 0.45);
   --verre-bord-libre: rgba(14, 143, 143, 0.45);
+  --verre-bord-emom: rgba(179, 107, 0, 0.45);
+  --verre-bord-amrap: rgba(194, 24, 91, 0.45);
   --arete-chrono: #2253a8;
   --arete-minuteur: #a83c08;
   --arete-tabata: #921d1d;
   --arete-fractionne: #167244;
   --arete-hiit: #66419a;
   --arete-libre: #0a6767;
+  --arete-emom: #7a4900;
+  --arete-amrap: #82103c;
   --verre-reflet: rgba(255, 255, 255, 0.5); /* bande brillante en haut de carte */
   --verre-liseret-haut: rgba(255, 255, 255, 0.95); /* lumière sur le bord supérieur */
   --verre-ombre: rgba(20, 33, 61, 0.18); /* ombre neutre portée */
@@ -85,18 +93,24 @@ body.mode-sombre {
   --verre-fractionne: rgba(30, 158, 90, 0.4);
   --verre-hiit: rgba(142, 91, 208, 0.42);
   --verre-libre: rgba(14, 143, 143, 0.42);
+  --verre-emom: rgba(214, 140, 20, 0.4);
+  --verre-amrap: rgba(220, 60, 120, 0.4);
   --verre-bord-chrono: rgba(140, 180, 255, 0.45);
   --verre-bord-minuteur: rgba(255, 170, 120, 0.45);
   --verre-bord-tabata: rgba(255, 140, 140, 0.45);
   --verre-bord-fractionne: rgba(120, 225, 165, 0.45);
   --verre-bord-hiit: rgba(200, 170, 255, 0.45);
   --verre-bord-libre: rgba(110, 220, 220, 0.45);
+  --verre-bord-emom: rgba(255, 200, 110, 0.45);
+  --verre-bord-amrap: rgba(255, 150, 190, 0.45);
   --arete-chrono: #183c7c;
   --arete-minuteur: #7a2c06;
   --arete-tabata: #6c1616;
   --arete-fractionne: #0f5432;
   --arete-hiit: #4b3072;
   --arete-libre: #074c4c;
+  --arete-emom: #5a3500;
+  --arete-amrap: #5e0b2b;
   --verre-reflet: rgba(255, 255, 255, 0.09);
   --verre-liseret-haut: rgba(255, 255, 255, 0.5);
   --verre-ombre: rgba(0, 0, 0, 0.45);
@@ -268,7 +282,7 @@ body {
  */
 .grille-modes {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   grid-auto-rows: 1fr; /* deux rangées de même hauteur */
   grid-gap: 18px;
 }
@@ -353,6 +367,18 @@ body {
   background-color: var(--verre-libre);
   border-color: var(--verre-bord-libre);
 }
+.carte-mode-emom {
+  --arete: var(--arete-emom);
+  --tuile: var(--couleur-mode-emom);
+  background-color: var(--verre-emom);
+  border-color: var(--verre-bord-emom);
+}
+.carte-mode-amrap {
+  --arete: var(--arete-amrap);
+  --tuile: var(--couleur-mode-amrap);
+  background-color: var(--verre-amrap);
+  border-color: var(--verre-bord-amrap);
+}
 /* Mode sombre : bord supérieur éclairé (en mode clair, il disparaîtrait dans le fond). */
 body.mode-sombre .carte-mode {
   border-top-color: var(--verre-liseret-haut);
@@ -397,8 +423,8 @@ body.mode-sombre .carte-mode {
   line-height: 1.35;
 }
 
-/* Petite tablette en 3 colonnes : titres réduits pour ne pas couper les mots. */
-@media (min-width: 561px) and (max-width: 720px) {
+/* Tablette étroite : titres réduits pour ne pas couper les mots. */
+@media (min-width: 760px) and (max-width: 960px), (min-width: 561px) and (max-width: 720px) {
   .carte-mode strong {
     font-size: 1.15em;
   }
@@ -443,12 +469,16 @@ body.mode-sombre .carte-mode {
   outline-offset: 4px;
 }
 
-/* Téléphone en portrait : 2 colonnes x 3 rangées, cartes plus compactes. */
-@media (max-width: 560px) {
+/* Écrans moyens et téléphone : 2 colonnes x 4 rangées. */
+@media (max-width: 759px) {
   .grille-modes {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-gap: 14px 12px;
   }
+}
+
+/* Téléphone en portrait : cartes plus compactes. */
+@media (max-width: 560px) {
   .carte-mode {
     min-height: 0;
     padding: 12px 8px 12px;
@@ -1517,6 +1547,51 @@ body.mode-sombre .carte-mode {
   text-transform: uppercase;
 }
 
+.seance-note {
+  font-size: min(3.6vw, 3.6vh);
+  font-weight: 600;
+  margin-top: 4px;
+  white-space: pre-line;
+}
+
+.seance-compteur {
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  margin-top: 2vh;
+}
+
+.seance-compteur > * + * {
+  margin-left: 12px;
+}
+
+.seance-compteur .bouton {
+  min-height: 72px;
+  font-size: 1.3em;
+}
+
+.seance-compteur-plus {
+  min-width: 220px;
+  background: #ffffff;
+  color: #7a2c06;
+  border-color: #ffffff;
+}
+
+.seance.grand-ecran .seance-compteur {
+  display: none;
+}
+
+.seance-scores {
+  list-style: none;
+  margin: 0 0 16px;
+  padding: 0;
+  font-size: 1.3em;
+}
+
+.seance-scores li {
+  margin: 6px 0;
+}
+
 .seance-suivante {
   margin-top: 1.2vh;
   font-size: min(3.6vw, 3.6vh);
@@ -1923,4 +1998,17 @@ body.mode-sombre .carte-mode {
 
 .modale .aide-contenu p {
   margin-bottom: 16px;
+}
+
+.champ-texte {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  font-family: var(--police);
+  font-size: 1.1em;
+  border: 2px solid var(--couleur-bordure);
+  border-radius: 10px;
+  background: var(--couleur-champ);
+  color: var(--couleur-texte);
+  resize: vertical;
 }
