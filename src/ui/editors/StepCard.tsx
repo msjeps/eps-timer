@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { ChoiceGroup } from '../components/ChoiceGroup';
 import { ColorChoice } from '../components/ColorChoice';
 import { StepSoundPicker, VoicePicker } from '../components/SoundPicker';
+import { INTENSITY_LABELS, isIntensity, type Intensity } from '../../engine/timeline';
 import type { StepStyle } from '../../programs/types';
 import { DurationInput } from '../components/DurationInput';
 import { ItemTools } from '../components/ItemTools';
@@ -27,6 +28,8 @@ interface StepCardProps<K extends string> {
   namePlaceholder: string;
   onName: (name: string) => void;
   kind?: { value: K; options: { value: K; label: string; color: string }[]; onChange: (k: K) => void };
+  /** Intensité facultative (fractionné). */
+  intensity?: { value: Intensity | undefined; onChange: (v: Intensity | undefined) => void };
   durations: DurationSpec[];
   /** Contenu supplémentaire sous les durées (ex. « durée commune »). */
   after?: ReactNode;
@@ -43,6 +46,14 @@ interface StepCardProps<K extends string> {
   onDuplicate: () => void;
   onDelete: () => void;
 }
+
+const INTENSITY_CHOICES: { value: Intensity | ''; label: string; color?: string }[] = [
+  { value: '', label: 'Non précisée' },
+  { value: 'facile', label: INTENSITY_LABELS.facile, color: '#1E9E5A' },
+  { value: 'modere', label: INTENSITY_LABELS.modere, color: '#D99A00' },
+  { value: 'intense', label: INTENSITY_LABELS.intense, color: '#E8520A' },
+  { value: 'maximal', label: INTENSITY_LABELS.maximal, color: '#C62828' },
+];
 
 /** Couleur #RRGGBB → rgba transparente (fond teinté de la carte). */
 function tint(hex: string, alpha: number): string {
@@ -71,6 +82,17 @@ export function StepCard<K extends string>(p: StepCardProps<K>) {
         />
       </div>
       {p.kind && <ChoiceGroup label={`Type : ${p.what}`} value={p.kind.value} options={p.kind.options} onChange={p.kind.onChange} />}
+      {p.intensity && (
+        <>
+          <div className="etiquette-mini">Intensité</div>
+          <ChoiceGroup
+            label={`Intensité : ${p.what}`}
+            value={p.intensity.value ?? ''}
+            options={INTENSITY_CHOICES}
+            onChange={(v) => p.intensity?.onChange(isIntensity(v) ? v : undefined)}
+          />
+        </>
+      )}
       <div className="carte-etape-durees">
         {p.durations.map((d) => (
           <DurationInput

@@ -11,9 +11,9 @@ export const SOUND_EVENTS = [
   { id: 'lastSeconds', label: 'Dernières secondes', help: 'Bips courts avant la fin de chaque phase.' },
   { id: 'workStart', label: "Début de l'effort", help: 'Effort et atelier.' },
   { id: 'recoverStart', label: 'Début de récupération', help: 'Récupération, repos, transition.' },
-  { id: 'sequenceEnd', label: "Fin d'une séquence", help: "Fin d'un effort, si aucun autre son n'est prévu à cet instant." },
-  { id: 'cycleEnd', label: "Fin d'un cycle", help: "Fin du dernier effort d'un cycle, d'une série ou d'un tour." },
-  { id: 'newSet', label: "Début d'une nouvelle série", help: 'Nouveau cycle, nouvelle série ou nouveau tour.' },
+  { id: 'sequenceEnd', label: "Fin d'une répétition", help: "Fin d'un effort, si aucun autre son n'est prévu à cet instant." },
+  { id: 'cycleEnd', label: "Fin d'une série", help: "Fin du dernier effort d'une série, d'un tour ou d'un passage." },
+  { id: 'newSet', label: "Début d'une nouvelle série", help: 'Nouvelle série, nouveau tour ou nouveau passage.' },
   { id: 'programEnd', label: 'Fin de programme', help: 'Fin de la séance.' },
 ] as const;
 

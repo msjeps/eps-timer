@@ -27,6 +27,26 @@ export interface PhaseSounds {
   countdownFrom?: number;
 }
 
+/** Intensité d'un effort, en mots (jamais la couleur seule). */
+export type Intensity = 'facile' | 'modere' | 'intense' | 'maximal';
+
+export const INTENSITY_LABELS: Record<Intensity, string> = {
+  facile: 'Facile',
+  modere: 'Modéré',
+  intense: 'Intense',
+  maximal: 'Maximal',
+};
+
+export function isIntensity(v: unknown): v is Intensity {
+  return v === 'facile' || v === 'modere' || v === 'intense' || v === 'maximal';
+}
+
+/** Noms donnés au groupe (série, tour, passage…) et à l'élément (répétition, atelier, étape…) affichés pendant la séance. */
+export interface PositionLabels {
+  group: string;
+  item: string;
+}
+
 export interface PhasePosition {
   /** Numéro du cycle / de la série / du tour (à partir de 1). */
   cycle: number;
@@ -47,12 +67,16 @@ export interface Phase {
   sounds: PhaseSounds;
   /** Annonce vocale facultative au début de la phase. */
   voice?: string;
+  /** Intensité de l'effort (fractionné), affichée pendant la séance. */
+  intensity?: Intensity;
   position: PhasePosition;
 }
 
 export interface Timeline {
   name: string;
   phases: Phase[];
+  /** Vocabulaire du mode (absent : « Cycle » / « Répétition »). */
+  labels?: PositionLabels;
 }
 
 export function totalDurationMs(timeline: Timeline): number {

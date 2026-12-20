@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { formatDurationLabel, formatDurationShort } from '../../engine/format';
-import { totalDurationMs, type Phase } from '../../engine/timeline';
+import { INTENSITY_LABELS, totalDurationMs, type Phase } from '../../engine/timeline';
 import { DEFAULT_LABELS } from '../../programs/builder';
 import { TopBar } from '../components/TopBar';
 import { getPendingProgram, startProgram } from '../launch';
@@ -24,6 +24,7 @@ export function PreviewScreen() {
   if (!pending) return null;
 
   const { timeline, meta } = pending;
+  const groupLabel = timeline.labels?.group ?? 'Cycle';
   const total = totalDurationMs(timeline);
   const effort = timeline.phases.filter((p) => EFFORT_KINDS.indexOf(p.kind) >= 0).reduce((t, p) => t + p.durationMs, 0);
 
@@ -32,7 +33,7 @@ export function PreviewScreen() {
   const rows: { phase: Phase; startMs: number; header: string | null }[] = timeline.phases.map((phase) => {
     const { cycle, cycleCount } = phase.position;
     let header: string | null = null;
-    if (cycle > 0 && cycle !== lastCycle && cycleCount > 1) header = `Cycle ${cycle} / ${cycleCount}`;
+    if (cycle > 0 && cycle !== lastCycle && cycleCount > 1) header = `${groupLabel} ${cycle} / ${cycleCount}`;
     if (cycle > 0) lastCycle = cycle;
     const row = { phase, startMs: start, header };
     start += phase.durationMs;
@@ -71,7 +72,9 @@ export function PreviewScreen() {
               <span className="apercu-type" style={{ backgroundColor: phase.color }}>
                 {DEFAULT_LABELS[phase.kind]}
               </span>
-              <span className="apercu-nom">{phase.label !== DEFAULT_LABELS[phase.kind] ? phase.label : ''}</span>
+              <span className="apercu-nom">
+                {[phase.label !== DEFAULT_LABELS[phase.kind] ? phase.label : '', phase.intensity ? INTENSITY_LABELS[phase.intensity].toLowerCase() : ''].filter((t) => t !== '').join(' · ')}
+              </span>
               <span className="apercu-duree chiffres">{formatDurationShort(phase.durationMs / 1000)}</span>
             </div>
           </li>

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { getSoundStore } from '../../audio/settings';
 import { unlockAudio } from '../../audio/player';
 import { formatCountdown, formatElapsed } from '../../engine/format';
-import type { Phase, PhaseKind } from '../../engine/timeline';
+import { INTENSITY_LABELS, type Phase, type PhaseKind } from '../../engine/timeline';
 import { fullscreenSupported, isFullscreen, onFullscreenChange, toggleFullscreen } from '../../platform/fullscreen';
 import { FullscreenIcon } from '../components/FullscreenIcon';
 import { KEYS, readJson, writeJson } from '../../platform/storage';
@@ -135,6 +135,7 @@ function SessionView({ session }: { session: SessionController }) {
   const background = completed ? 'var(--couleur-fin)' : (phase?.color ?? 'var(--couleur-seance)');
   const kindLabel = phase ? KIND_LABEL[phase.kind] : '';
   const paused = s.status === 'paused';
+  const labels = session.engine.getTimeline().labels ?? { group: 'Cycle', item: 'Répétition' };
 
   return (
     <div className={`seance${bigScreen ? ' grand-ecran' : ''}`} style={{ backgroundColor: background }} onPointerUp={onPointerUp}>
@@ -146,6 +147,7 @@ function SessionView({ session }: { session: SessionController }) {
                 {paused ? `Pause · ${kindLabel}` : kindLabel}
               </div>
               {phase.label !== kindLabel && <div className="seance-nom-phase">{phase.label}</div>}
+              {phase.intensity && <div className="seance-intensite">Intensité : {INTENSITY_LABELS[phase.intensity].toLowerCase()}</div>}
             </>
           )}
           {completed && <div className="badge-phase">Fin de séance</div>}
@@ -187,7 +189,7 @@ function SessionView({ session }: { session: SessionController }) {
               </div>
               {phase && phase.position.cycle > 0 && phase.position.cycleCount > 1 && (
                 <div>
-                  <small>Cycle</small>
+                  <small>{labels.group}</small>
                   <span className="chiffres">
                     {phase.position.cycle} / {phase.position.cycleCount}
                   </span>
@@ -195,7 +197,7 @@ function SessionView({ session }: { session: SessionController }) {
               )}
               {phase && phase.position.rep > 0 && phase.position.repCount > 1 && (
                 <div>
-                  <small>{phase.kind === 'station' ? 'Atelier' : 'Répétition'}</small>
+                  <small>{labels.item}</small>
                   <span className="chiffres">
                     {phase.position.rep} / {phase.position.repCount}
                   </span>

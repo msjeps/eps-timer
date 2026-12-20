@@ -1,4 +1,4 @@
-import type { PhaseKind, SoundId } from '../engine/timeline';
+import type { Intensity, PhaseKind, SoundId } from '../engine/timeline';
 
 /**
  * Modèles des programmes, tels que les éditeurs les manipulent et tels qu'ils
@@ -69,6 +69,8 @@ export interface Sequence extends StepStyle {
   id: string;
   name: string;
   kind: SequenceKind;
+  /** Intensité facultative (facile, modéré, intense, maximal). */
+  intensity?: Intensity;
   workSec: number;
   /** Récupération après la séquence (0 = aucune). */
   recoverSec: number;

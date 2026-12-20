@@ -19,7 +19,7 @@ const MODES: ModeCard[] = [
   { title: 'Chronomètre', text: 'Temps écoulé, tours, meilleur tour.', route: '#/chrono', id: 'chrono' },
   { title: 'Minuteur', text: 'Compte à rebours, préparation, répétitions.', route: '#/minuteur', id: 'minuteur' },
   { title: 'Tabata', text: 'Effort / récupération, répétitions et séries.', route: '#/tabata', id: 'tabata' },
-  { title: 'Fractionné', text: 'Cycles répétés ou cycles différents.', route: '#/fractionne', id: 'fractionne' },
+  { title: 'Fractionné', text: 'Séries répétées ou séries différentes, avec intensités.', route: '#/fractionne', id: 'fractionne' },
   { title: 'HIIT / Circuit', text: 'Ateliers nommés, tours, récupérations.', route: '#/hiit', id: 'hiit' },
   { title: 'Enchaînement libre', text: 'Étapes libres : effort, repos, transition…', route: '#/libre', id: 'libre' },
 ];

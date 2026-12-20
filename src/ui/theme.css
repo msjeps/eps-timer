@@ -1471,6 +1471,18 @@ body.mode-sombre .carte-mode {
   margin-top: 6px;
 }
 
+.seance-intensite {
+  font-size: min(3.6vw, 3.6vh);
+  font-weight: 600;
+  margin-top: 4px;
+}
+
+.etiquette-mini {
+  font-weight: 600;
+  font-size: 0.9em;
+  margin: 4px 0;
+}
+
 .seance-centre {
   display: grid;
   align-content: center;

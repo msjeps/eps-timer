@@ -49,7 +49,7 @@ export function IntervalScreen() {
   const cycleCount = repeat ? m.repeatCount : m.cycles.length;
 
   const errors = validateInterval(m);
-  const title = prog.link ? prog.link.name : repeat ? `Fractionné, cycle × ${m.repeatCount}` : `Fractionné, ${m.cycles.length} cycles`;
+  const title = prog.link ? prog.link.name : repeat ? `Fractionné, ${m.repeatCount} séries` : `Fractionné, ${m.cycles.length} séries`;
   const timeline = errors.length === 0 ? compileInterval(m, title) : null;
   const meta = { title, returnTo: ROUTE };
 
@@ -64,29 +64,29 @@ export function IntervalScreen() {
       <div className="section">
         <h2>Organisation</h2>
         <ChoiceGroup
-          label="Organisation des cycles"
+          label="Organisation des séries"
           value={m.layout}
           options={[
-            { value: 'repeat', label: 'Un cycle répété' },
-            { value: 'distinct', label: 'Cycles différents' },
+            { value: 'repeat', label: 'Une série répétée' },
+            { value: 'distinct', label: 'Séries différentes' },
           ]}
           onChange={(layout) => update({ layout })}
         />
         <p className="aide">
           {repeat
-            ? 'Tu construis un cycle de séquences, puis tu choisis combien de fois il se répète.'
-            : 'Chaque cycle a ses propres séquences, durées et récupérations.'}
-          {repeat && m.cycles.length > 1 && ` Tes ${m.cycles.length - 1} autres cycles sont gardés pour « Cycles différents ».`}
+            ? 'Tu construis une série de répétitions (effort + récupération), puis tu choisis combien de fois elle se répète.'
+            : 'Chaque série a ses propres répétitions, durées et récupérations.'}
+          {repeat && m.cycles.length > 1 && ` Tes ${m.cycles.length - 1} autres séries sont gardées pour « Séries différentes ».`}
         </p>
         {repeat && (
           <div className="champ">
-            <label htmlFor="repetitions">Nombre de répétitions du cycle</label>
+            <label htmlFor="repetitions">Nombre de séries</label>
             <Stepper
               id="repetitions"
               value={m.repeatCount}
               min={LIMITS.minCycles}
               max={LIMITS.maxCycles}
-              label="le nombre de répétitions du cycle"
+              label="le nombre de séries"
               onChange={(v) => update({ repeatCount: v })}
             />
           </div>
@@ -97,12 +97,12 @@ export function IntervalScreen() {
         <CycleEditor
           key={cycle.id}
           cycle={cycle}
-          heading={repeat ? 'Le cycle' : `Cycle ${ci + 1}`}
-          what={repeat ? 'le cycle' : `le cycle ${ci + 1}`}
+          heading={repeat ? 'La série' : `Série ${ci + 1}`}
+          what={repeat ? 'la série' : `la série ${ci + 1}`}
           tools={
             repeat ? null : (
               <ItemTools
-                what={`le cycle ${ci + 1}`}
+                what={`la série ${ci + 1}`}
                 canUp={ci > 0}
                 canDown={ci < m.cycles.length - 1}
                 canDuplicate={m.cycles.length < LIMITS.maxCycles}
@@ -110,7 +110,7 @@ export function IntervalScreen() {
                 onUp={() => update({ cycles: moveItem(m.cycles, ci, ci - 1) })}
                 onDown={() => update({ cycles: moveItem(m.cycles, ci, ci + 1) })}
                 onDuplicate={() => update({ cycles: insertAfter(m.cycles, ci, copyCycle(cycle)) })}
-                onDelete={() => draft.setUndoable({ ...m, cycles: removeItem(m.cycles, ci) }, `Cycle ${ci + 1} supprimé.`)}
+                onDelete={() => draft.setUndoable({ ...m, cycles: removeItem(m.cycles, ci) }, `Série ${ci + 1} supprimée.`)}
               />
             )
           }
@@ -118,7 +118,7 @@ export function IntervalScreen() {
           onDeleteSequence={(si) =>
             draft.setUndoable(
               { ...m, cycles: replaceItem(m.cycles, ci, { ...cycle, sequences: removeItem(cycle.sequences, si) }) },
-              `Séquence ${si + 1} supprimée.`,
+              `Répétition ${si + 1} supprimée.`,
             )
           }
         />
@@ -131,7 +131,7 @@ export function IntervalScreen() {
           disabled={m.cycles.length >= LIMITS.maxCycles}
           onClick={() => update({ cycles: [...m.cycles, newCycle()] })}
         >
-          + Ajouter un cycle
+          + Ajouter une série
         </button>
       )}
 
@@ -140,7 +140,7 @@ export function IntervalScreen() {
         {cycleCount > 1 && (
           <DurationField
             id="entre-cycles"
-            label="Pause entre les cycles"
+            label="Pause entre les séries"
             seconds={m.betweenCyclesSec}
             maxSeconds={LIMITS.maxPhaseSec}
             onChange={(v) => update({ betweenCyclesSec: v })}
@@ -199,20 +199,29 @@ function CycleEditor({ cycle, heading, what, tools, onChange, onDeleteSequence }
       <h2>
         {heading}
         <span className="sous-titre">
-          {n} séquence{n > 1 ? 's' : ''} · {formatDurationLabel(cycleSeconds(cycle) * 1000)}
+          {n} répétition{n > 1 ? 's' : ''} · {formatDurationLabel(cycleSeconds(cycle) * 1000)}
         </span>
       </h2>
       {tools}
-      <ol className="liste-etapes" aria-label={`Séquences : ${what}`}>
+      <ol className="liste-etapes" aria-label={`Répétitions : ${what}`}>
         {seqs.map((s, i) => (
           <StepCard
             key={s.id}
             id={s.id}
-            heading={`Séquence ${i + 1}`}
-            what={`la séquence ${i + 1}`}
+            heading={`Répétition ${i + 1}`}
+            what={`la répétition ${i + 1}`}
             name={s.name}
             namePlaceholder="Nom (ex. course rapide)"
             onName={(name) => setSeq(i, { name })}
+            intensity={{
+              value: s.intensity,
+              onChange: (intensity) => {
+                const next: Sequence = { ...s };
+                if (intensity === undefined) delete next.intensity;
+                else next.intensity = intensity;
+                setSeqs(replaceItem(seqs, i, next));
+              },
+            }}
             kind={{ value: s.kind, options: SEQUENCE_KINDS, onChange: (kind) => setSeq(i, { kind }) }}
             durations={[
               { key: 'duree', label: 'Durée', seconds: s.workSec, min: LIMITS.minPhaseSec, max: LIMITS.maxPhaseSec, onChange: (workSec) => setSeq(i, { workSec }) },
@@ -254,7 +263,7 @@ function CycleEditor({ cycle, heading, what, tools, onChange, onDeleteSequence }
           setSeqs([...seqs, last ? { ...copySequence(last) } : newSequence()]);
         }}
       >
-        + Ajouter une séquence
+        + Ajouter une répétition
       </button>
     </div>
   );

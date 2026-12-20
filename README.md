@@ -8,7 +8,7 @@ Application de chronométrage sportif pour l'Éducation Physique et Sportive : r
 Le développement se fait en local (dépôt git sur le Mac). Depuis le 30/11/2026, ce dépôt GitHub sert aussi de **version web de test** : chaque envoi sur `main` construit l'appli et la publie sur GitHub Pages (https://apps.outils-eps.fr/eps-timer/, workflow `.github/workflows/pages.yml`). Elle s'installe et fonctionne hors connexion (à partir de la version 0.6).
 
 ## Fonctionnalités prévues
-- 6 modes : Chronomètre (tours), Minuteur, Tabata, Fractionné personnalisé (cycle répété ou cycles différents), HIIT / circuit, Enchaînement libre d'ateliers.
+- 6 modes : Chronomètre (tours), Minuteur, Tabata, Fractionné personnalisé (série répétée ou séries différentes, avec intensités), HIIT / circuit, Enchaînement libre d'ateliers.
 - Moteur temporel indépendant de l'interface, sans dérive (horloge monotone, échéances absolues).
 - 15 sons générés localement (Web Audio), programmés à l'avance sur l'horloge audio ; annonces vocales enregistrées ; profils Gymnase / Extérieur / Silencieux modifiables ; son et annonce par séquence.
 - Fond de séance aux couleurs de la phase, pour la reconnaître de loin : bleu = préparation, orange = effort, vert = récupération, gris = repos, violet = transition, bleu-vert = récupération finale.

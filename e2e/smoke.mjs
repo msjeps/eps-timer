@@ -202,7 +202,7 @@ await check('Tabata : exemple 20/10 × 8 × 3, aperçu, démarrage', async () =>
   assert(page.url().endsWith('#/apercu'), 'aperçu non ouvert');
   // 1 préparation + 3 × (8 efforts + 7 récup) + 2 pauses = 48 phases, + la ligne « Fin ».
   assert((await page.locator('.liste-apercu > li').count()) === 49, `lignes d'aperçu : ${await page.locator('.liste-apercu > li').count()}`);
-  assert(await page.getByText('Cycle 3 / 3').isVisible(), 'en-tête de série absent');
+  assert(await page.getByText('Série 3 / 3').isVisible(), 'en-tête de série absent');
   await page.getByRole('button', { name: 'Modifier' }).click();
   assert(page.url().endsWith('#/tabata'), 'retour à l’éditeur');
   await page.getByRole('button', { name: 'Augmenter le nombre de séries' }).click();
@@ -219,7 +219,7 @@ await check('Tabata : exemple 20/10 × 8 × 3, aperçu, démarrage', async () =>
 await check('Fractionné : cycles différents (exemple), séquences, annulation', async () => {
   await page.goto(BASE + '#/fractionne');
   assert((await totalText()).includes('16 min 30 s'), `cycle répété × 3 : ${await totalText()}`);
-  await page.getByRole('radio', { name: 'Cycles différents' }).click();
+  await page.getByRole('radio', { name: 'Séries différentes' }).click();
   assert((await page.locator('.section-cycle').count()) === 3, '3 cycles attendus');
   assert((await totalText()).includes('13 min 35 s'), `exemple du cahier des charges : ${await totalText()}`);
   // Saisie directe : 1re séquence du cycle 3 à « 130 » = 1:30.
@@ -230,9 +230,9 @@ await check('Fractionné : cycles différents (exemple), séquences, annulation'
   assert((await field.inputValue()) === '01:30', `saisie directe : ${await field.inputValue()}`);
   assert((await totalText()).includes('14 min 5 s'), `après saisie : ${await totalText()}`);
   // Ajouter, supprimer puis annuler une séquence.
-  await c3.getByRole('button', { name: '+ Ajouter une séquence' }).click();
+  await c3.getByRole('button', { name: '+ Ajouter une répétition' }).click();
   assert((await c3.locator('.carte-etape').count()) === 2, 'séquence non ajoutée');
-  await c3.getByRole('button', { name: 'Supprimer la séquence 1' }).click();
+  await c3.getByRole('button', { name: 'Supprimer la répétition 1' }).click();
   assert((await c3.locator('.carte-etape').count()) === 1, 'séquence non supprimée');
   await page.getByRole('button', { name: 'Annuler' }).click();
   assert((await c3.locator('.carte-etape').count()) === 2, 'annulation sans effet');
@@ -240,21 +240,46 @@ await check('Fractionné : cycles différents (exemple), séquences, annulation'
   await c3.getByRole('radio', { name: 'Transition' }).nth(1).click();
   await c3.getByRole('button', { name: 'Couleur' }).nth(1).click();
   await c3.getByRole('radio', { name: 'violet' }).click();
-  await c3.getByRole('button', { name: 'Monter la séquence 2' }).click();
+  await c3.getByRole('button', { name: 'Monter la répétition 2' }).click();
   assert((await c3.locator('.carte-etape').first().getByRole('radio', { name: 'Transition' }).getAttribute('aria-checked')) === 'true', 'déplacement');
-  // Dupliquer le cycle 1 : 4 cycles.
-  await page.getByRole('button', { name: 'Dupliquer le cycle 1' }).click();
+  // Dupliquer la série 1 : 4 cycles.
+  await page.getByRole('button', { name: 'Dupliquer la série 1' }).click();
   assert((await page.locator('.section-cycle').count()) === 4, 'cycle non dupliqué');
   await page.screenshot({ path: `${SHOTS}/editeur-fractionne.png`, fullPage: true });
   await page.getByRole('button', { name: 'Aperçu du déroulé' }).click();
   await page.waitForSelector('.liste-apercu li');
-  assert(await page.getByText('Cycle 4 / 4').isVisible(), 'aperçu : cycle 4 absent');
+  assert(await page.getByText('Série 4 / 4').isVisible(), 'aperçu : cycle 4 absent');
   await page.screenshot({ path: `${SHOTS}/apercu.png`, fullPage: true });
   await page.getByRole('button', { name: 'Démarrer', exact: true }).click();
   await page.waitForSelector('.seance');
   await page.getByRole('button', { name: 'Suivant' }).click();
   assert((await page.locator('.badge-phase').textContent()) === 'Effort', 'première séquence');
   assert(await page.getByText('1 / 4').first().isVisible(), 'cycle 1 / 4 affiché');
+  await stopSession();
+});
+
+await check('fractionné : intensité d’une répétition, affichée à l’aperçu et pendant la séance', async () => {
+  await page.goto(BASE + '#/fractionne');
+  const first = page.locator('.carte-etape').first();
+  await first.getByRole('radio', { name: 'Intense' }).click();
+  assert((await first.getByRole('radio', { name: 'Intense' }).getAttribute('aria-checked')) === 'true', 'intensité choisie');
+  await page.getByRole('button', { name: 'Aperçu du déroulé' }).click();
+  await page.waitForSelector('.liste-apercu li');
+  assert(await page.getByText('intense').first().isVisible(), 'aperçu : intensité absente');
+  await page.getByRole('button', { name: 'Démarrer', exact: true }).click();
+  await page.waitForSelector('.seance');
+  await page.getByRole('button', { name: 'Suivant' }).click();
+  assert((await page.locator('.seance-intensite').textContent()) === 'Intensité : intense', 'séance : intensité absente');
+  assert(await page.locator('.seance-infos small', { hasText: 'Série' }).isVisible(), 'libellé « Série » absent');
+  assert(await page.locator('.seance-infos small', { hasText: 'Répétition' }).isVisible(), 'libellé « Répétition » absent');
+  await stopSession();
+  // Programme sans intensité : rien d'affiché.
+  await page.goto(BASE + '#/hiit');
+  await page.getByRole('button', { name: 'Démarrer', exact: true }).click();
+  await page.waitForSelector('.seance');
+  await page.getByRole('button', { name: 'Suivant' }).click();
+  assert((await page.locator('.seance-intensite').count()) === 0, 'intensité affichée sans réglage');
+  assert(await page.locator('.seance-infos small', { hasText: 'Tour' }).isVisible(), 'libellé « Tour » absent en HIIT');
   await stopSession();
 });
 
@@ -350,8 +375,8 @@ await check('réglages sonores : profils, événements, choix du son, conservati
   await page.locator('#son-workStart').click();
   await page.getByRole('dialog').getByRole('button', { name: 'Gong' }).first().click();
   assert((await page.locator('#son-workStart').textContent()).includes('Gong'), 'son choisi');
-  await page.getByRole('switch', { name: "Fin d'une séquence" }).click();
-  assert((await page.getByRole('switch', { name: "Fin d'une séquence" }).getAttribute('aria-checked')) === 'false', 'événement coupé');
+  await page.getByRole('switch', { name: "Fin d'une répétition" }).click();
+  assert((await page.getByRole('switch', { name: "Fin d'une répétition" }).getAttribute('aria-checked')) === 'false', 'événement coupé');
   // Boutons d'essai : aucun ne doit provoquer d'erreur.
   for (const b of await page.getByRole('button', { name: '▶ Tester' }).all()) await b.click();
   await page.getByRole('button', { name: /▶ Effort/ }).click();

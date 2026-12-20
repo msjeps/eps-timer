@@ -124,7 +124,7 @@ describe('Fractionné – cycles différents (exemple du cahier des charges)', (
     expect(totalDurationMs(t)).toBe((15 + 245 + 120 + 195 + 120 + 120) * 1000);
     const cyclesOfWork = t.phases.filter((p) => p.kind === 'work').map((p) => `${p.position.cycle}.${p.position.rep}/${p.position.repCount}`);
     expect(cyclesOfWork).toEqual(['1.1/3', '1.2/3', '1.3/3', '2.1/2', '2.2/2', '3.1/1']);
-    expect(t.phases.filter((p) => p.label === 'Pause entre cycles')).toHaveLength(2);
+    expect(t.phases.filter((p) => p.label === 'Pause entre les séries')).toHaveLength(2);
   });
 
   it('déroulé : fin de cycle à la fin du dernier effort/récup, pas après la pause', () => {

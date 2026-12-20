@@ -84,9 +84,9 @@ export function validateTabata(m: TabataModel): string[] {
 }
 
 function validateCycle(e: string[], cycle: IntervalCycle, label: string): void {
-  checkItems(e, `${label} – séquences`, cycle.sequences.length);
+  checkItems(e, `${label} – répétitions`, cycle.sequences.length);
   cycle.sequences.forEach((s, i) => {
-    const name = `${label}, séquence ${i + 1}`;
+    const name = `${label}, répétition ${i + 1}`;
     checkDuration(e, `${name} (effort)`, s.workSec, false);
     checkDuration(e, `${name} (récupération)`, s.recoverSec, true);
   });
@@ -96,15 +96,15 @@ export function validateInterval(m: IntervalModel): string[] {
   const e: string[] = [];
   checkDuration(e, 'Préparation', m.prepareSec, true);
   if (m.layout === 'repeat') {
-    checkCount(e, 'Répétitions du cycle', m.repeatCount, LIMITS.minCycles, LIMITS.maxCycles);
+    checkCount(e, 'Nombre de séries', m.repeatCount, LIMITS.minCycles, LIMITS.maxCycles);
     const first = m.cycles[0];
-    if (!first) e.push('Il faut un cycle.');
-    else validateCycle(e, first, 'Cycle');
+    if (!first) e.push('Il faut une série.');
+    else validateCycle(e, first, 'Série');
   } else {
-    checkCount(e, 'Nombre de cycles', m.cycles.length, LIMITS.minCycles, LIMITS.maxCycles);
-    m.cycles.forEach((c, i) => validateCycle(e, c, `Cycle ${i + 1}`));
+    checkCount(e, 'Nombre de séries', m.cycles.length, LIMITS.minCycles, LIMITS.maxCycles);
+    m.cycles.forEach((c, i) => validateCycle(e, c, `Série ${i + 1}`));
   }
-  checkDuration(e, 'Pause entre cycles', m.betweenCyclesSec, true);
+  checkDuration(e, 'Pause entre les séries', m.betweenCyclesSec, true);
   checkDuration(e, 'Récupération finale', m.finalRecoverySec, true);
   return e;
 }
@@ -142,7 +142,7 @@ function ensureValid(errors: string[]): void {
 
 export function compileTimer(m: TimerModel, name = 'Minuteur'): Timeline {
   ensureValid(validateTimer(m));
-  const b = new TimelineBuilder(name);
+  const b = new TimelineBuilder(name, { group: 'Série', item: 'Répétition' });
   b.add('prepare', undefined, m.prepareSec);
   const duration = m.hours * 3600 + m.minutes * 60 + m.seconds;
   let lastStart = 0;
@@ -157,7 +157,7 @@ export function compileTimer(m: TimerModel, name = 'Minuteur'): Timeline {
 
 export function compileTabata(m: TabataModel, name = 'Tabata'): Timeline {
   ensureValid(validateTabata(m));
-  const b = new TimelineBuilder(name);
+  const b = new TimelineBuilder(name, { group: 'Série', item: 'Répétition' });
   b.add('prepare', undefined, m.prepareSec);
   for (let s = 1; s <= m.sets; s++) {
     const setStart = b.nextIndex;
@@ -182,7 +182,7 @@ export function compileInterval(m: IntervalModel, name = 'Fractionné'): Timelin
   const first = m.cycles[0];
   const cycles: IntervalCycle[] =
     m.layout === 'repeat' && first ? Array.from({ length: m.repeatCount }, () => first) : m.cycles;
-  const b = new TimelineBuilder(name);
+  const b = new TimelineBuilder(name, { group: 'Série', item: 'Répétition' });
   b.add('prepare', undefined, m.prepareSec);
   cycles.forEach((cycle, ci) => {
     const c = ci + 1;
@@ -195,12 +195,13 @@ export function compileInterval(m: IntervalModel, name = 'Fractionné'): Timelin
         ...(seq.startSound !== undefined ? { startSound: seq.startSound } : {}),
         ...(seq.endSound !== undefined ? { endSound: seq.endSound } : {}),
         ...(seq.voice !== undefined ? { voice: seq.voice } : {}),
+        ...(seq.intensity !== undefined ? { intensity: seq.intensity } : {}),
       };
       b.add(seq.kind, seq.name, seq.workSec, { ...pos, ...style });
       b.add('recover', 'Récupération', seq.recoverSec, pos);
     });
     if (c < cycles.length) {
-      b.add('rest', 'Pause entre cycles', m.betweenCyclesSec, { cycleCount: cycles.length, groupStart: cycleStart });
+      b.add('rest', 'Pause entre les séries', m.betweenCyclesSec, { cycleCount: cycles.length, groupStart: cycleStart });
     }
   });
   b.add('cooldown', undefined, m.finalRecoverySec);
@@ -209,7 +210,7 @@ export function compileInterval(m: IntervalModel, name = 'Fractionné'): Timelin
 
 export function compileHiit(m: HiitModel, name = 'HIIT'): Timeline {
   ensureValid(validateHiit(m));
-  const b = new TimelineBuilder(name);
+  const b = new TimelineBuilder(name, { group: 'Tour', item: 'Atelier' });
   b.add('prepare', undefined, m.prepareSec);
   const n = m.stations.length;
   for (let r = 1; r <= m.rounds; r++) {
@@ -238,7 +239,7 @@ export function compileHiit(m: HiitModel, name = 'HIIT'): Timeline {
 
 export function compileFreeflow(m: FreeflowModel, name = 'Enchaînement libre'): Timeline {
   ensureValid(validateFreeflow(m));
-  const b = new TimelineBuilder(name);
+  const b = new TimelineBuilder(name, { group: 'Passage', item: 'Étape' });
   b.add('prepare', undefined, m.prepareSec);
   const n = m.steps.length;
   for (let r = 1; r <= m.rounds; r++) {

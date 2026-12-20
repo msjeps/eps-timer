@@ -1,4 +1,4 @@
-import type { Phase, PhaseKind, PhaseSounds, Timeline } from '../engine/timeline';
+import type { Intensity, Phase, PhaseKind, PhaseSounds, PositionLabels, Timeline } from '../engine/timeline';
 import type { StepStyle } from './types';
 
 /** Couleurs par défaut des types de phase (personnalisables par étape). */
@@ -30,6 +30,7 @@ interface AddOptions extends StepStyle {
   /** Index de début de série ; par défaut l'index de la phase elle-même. */
   groupStart?: number;
   countdownFrom?: number;
+  intensity?: Intensity;
 }
 
 /**
@@ -39,7 +40,10 @@ interface AddOptions extends StepStyle {
 export class TimelineBuilder {
   private phases: Phase[] = [];
 
-  constructor(private readonly name: string) {}
+  constructor(
+    private readonly name: string,
+    private readonly labels?: PositionLabels,
+  ) {}
 
   /** Index qu'aura la prochaine phase ajoutée. */
   get nextIndex(): number {
@@ -69,10 +73,11 @@ export class TimelineBuilder {
       },
     };
     if (options.voice !== undefined && options.voice.trim() !== '') phase.voice = options.voice.trim();
+    if (options.intensity !== undefined) phase.intensity = options.intensity;
     this.phases.push(phase);
   }
 
   build(): Timeline {
-    return { name: this.name, phases: this.phases };
+    return this.labels ? { name: this.name, phases: this.phases, labels: this.labels } : { name: this.name, phases: this.phases };
   }
 }
