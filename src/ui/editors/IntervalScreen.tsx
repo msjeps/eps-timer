@@ -12,6 +12,7 @@ import { DurationField } from '../components/DurationField';
 import { EditorFooter } from '../components/EditorFooter';
 import { ErrorList } from '../components/ErrorList';
 import { ProgramBar, useEditorProgram } from '../components/ProgramBar';
+import { StepChooser } from '../components/StepChooser';
 import { ItemTools } from '../components/ItemTools';
 import { Stepper } from '../components/Stepper';
 import { TopBar } from '../components/TopBar';
@@ -58,6 +59,7 @@ export function IntervalScreen() {
     <div className="page page-editeur">
       <TopBar title="Fractionné" />
       <ProgramBar mode="interval" model={m} prog={prog} />
+      <StepChooser />
 
       <div className="section">
         <h2>Organisation</h2>

@@ -37,14 +37,14 @@ async function check(name, fn) {
     results.push(`OK   ${name}`);
   } catch (e) {
     failures++;
-    results.push(`ÉCHEC ${name} : ${e.message.split('\n')[0]}`);
+    results.push(`ÉCHEC ${name} : ${e.message.split("\n").slice(0,3).join(" | ")} @ ${(e.stack||"").split("\n").find((l)=>l.includes("smoke.mjs"))}`);
   }
 }
 function assert(cond, msg) {
   if (!cond) throw new Error(msg);
 }
 
-const browser = await chromium.launch();
+const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
 const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 });
 const page = await ctx.newPage();
 const errors = [];
@@ -98,17 +98,11 @@ await check('chronomètre : départ, tours, pause, réinitialisation', async () 
 
 async function setTimer(sec, prep) {
   await page.evaluate(() => (window.location.hash = '#/minuteur'));
-  await page.waitForSelector('#duree-h');
-  await page.fill('#duree-h', '0');
-  await page.press('#duree-h', 'Enter');
-  await page.fill('#duree-m', '0');
-  await page.press('#duree-m', 'Enter');
-  await page.fill('#duree-s', String(sec));
-  await page.press('#duree-s', 'Enter');
-  await page.fill('#prepa-m', '0');
-  await page.press('#prepa-m', 'Enter');
-  await page.fill('#prepa-s', String(prep));
-  await page.press('#prepa-s', 'Enter');
+  await page.waitForSelector('#duree');
+  await page.fill('#duree', String(sec));
+  await page.press('#duree', 'Enter');
+  await page.fill('#prepa', String(prep));
+  await page.press('#prepa', 'Enter');
 }
 
 await check('minuteur : préparation → effort → fin de séance', async () => {
@@ -230,10 +224,10 @@ await check('Fractionné : cycles différents (exemple), séquences, annulation'
   assert((await totalText()).includes('13 min 35 s'), `exemple du cahier des charges : ${await totalText()}`);
   // Saisie directe : 1re séquence du cycle 3 à « 130 » = 1:30.
   const c3 = page.locator('.section-cycle').nth(2);
-  const field = c3.locator('.duree-compacte input').first();
+  const field = c3.locator('.duree-valeur').first();
   await field.fill('130');
   await field.press('Enter');
-  assert((await field.inputValue()) === '1:30', `saisie directe : ${await field.inputValue()}`);
+  assert((await field.inputValue()) === '01:30', `saisie directe : ${await field.inputValue()}`);
   assert((await totalText()).includes('14 min 5 s'), `après saisie : ${await totalText()}`);
   // Ajouter, supprimer puis annuler une séquence.
   await c3.getByRole('button', { name: '+ Ajouter une séquence' }).click();
@@ -264,6 +258,46 @@ await check('Fractionné : cycles différents (exemple), séquences, annulation'
   await stopSession();
 });
 
+await check('durées : pas de 1 s, 36 s / 24 s, appui long, heures sans débordement', async () => {
+  await page.goto(BASE + '#/fractionne');
+  const first = page.locator('.carte-etape').first();
+  const dur = first.locator('.duree-valeur').first();
+  const rec = first.locator('.duree-valeur').nth(1);
+  await dur.fill('36');
+  await dur.press('Enter');
+  await rec.fill('24');
+  await rec.press('Enter');
+  assert((await dur.inputValue()) === '00:36' && (await rec.inputValue()) === '00:24', 'saisie 36 / 24');
+  await first.getByRole('button', { name: 'Augmenter : Durée' }).click();
+  await page.waitForTimeout(200);
+  assert((await dur.inputValue()) === '00:37', `pas de 1 s : ${await dur.inputValue()}`);
+  await page.getByRole('radio', { name: '5 s', exact: true }).click();
+  await first.getByRole('button', { name: 'Augmenter : Durée' }).click();
+  await page.waitForTimeout(200);
+  assert((await dur.inputValue()) === '00:40', `pas de 5 s arrondi : ${await dur.inputValue()}`);
+  await page.getByRole('radio', { name: '1 s', exact: true }).click();
+  // Appui long : accélère.
+  const plus = first.getByRole('button', { name: 'Augmenter : Durée' });
+  await plus.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  const box = await plus.boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.waitForTimeout(1800);
+  await page.mouse.up();
+  const held = await dur.inputValue();
+  const sec = Number(held.split(':')[0]) * 60 + Number(held.split(':')[1]);
+  assert(sec > 40 + 8, `appui long : ${held}`);
+  // Minuteur à plus d'une heure : tient dans l'écran d'un smartphone.
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto(BASE + '#/minuteur');
+  await page.fill('#duree', '23:59:59');
+  await page.press('#duree', 'Enter');
+  assert((await page.locator('#duree').inputValue()) === '23:59:59', 'heures saisies');
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+  assert(!overflow, 'le minuteur déborde de l’écran');
+  await page.setViewportSize({ width: 1280, height: 800 });
+});
+
 await check('HIIT : ateliers nommés, durée propre, démarrage', async () => {
   await page.goto(BASE + '#/hiit');
   assert((await totalText()).includes('12 min 25 s'), `exemple HIIT : ${await totalText()}`);
@@ -285,7 +319,7 @@ await check('Enchaînement libre : étapes de tous types', async () => {
   assert((await totalText()).includes('10 min 10 s'), `exemple libre : ${await totalText()}`);
   await page.locator('.carte-etape').first().getByRole('radio', { name: 'Repos' }).click();
   await page.getByRole('button', { name: 'Augmenter le nombre de passages' }).click();
-  assert(await page.locator('#entre-passages-m').isHidden() === false, 'pause entre passages visible');
+  assert(await page.locator('#entre-passages').isHidden() === false, 'pause entre passages visible');
   await page.getByRole('button', { name: 'Aperçu du déroulé' }).click();
   await page.waitForSelector('.liste-apercu li');
   assert((await page.locator('.apercu-type', { hasText: 'Repos' }).count()) >= 4, 'étape repos dans l’aperçu');

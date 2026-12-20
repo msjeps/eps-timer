@@ -8,6 +8,7 @@ import { LIMITS, type TimerModel } from '../../programs/types';
 import { SessionController, setActiveSession } from '../../session/sessionController';
 import { DurationField } from '../components/DurationField';
 import { ProgramBar, useEditorProgram } from '../components/ProgramBar';
+import { StepChooser } from '../components/StepChooser';
 import { Stepper } from '../components/Stepper';
 import { TopBar } from '../components/TopBar';
 import { navigate } from '../router';
@@ -58,10 +59,11 @@ export function TimerScreen() {
     <div className="page">
       <TopBar title="Minuteur" />
       <ProgramBar mode="timer" model={m} prog={prog} />
+      <StepChooser />
 
       <div className="section section-effort">
         <h2>Durée</h2>
-        <DurationField id="duree" label="Temps du minuteur" seconds={durationSec} withHours maxSeconds={LIMITS.maxTimerSec} onChange={setDuration} />
+        <DurationField id="duree" label="Temps du minuteur" seconds={durationSec} maxSeconds={LIMITS.maxTimerSec} onChange={setDuration} />
       </div>
 
       <div className="section">

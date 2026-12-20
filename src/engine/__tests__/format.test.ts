@@ -45,6 +45,9 @@ describe('saisie directe des durées', () => {
     expect(p('130')).toBe(90);
     expect(p('1000')).toBe(600);
     expect(p(' 0:05 ')).toBe(5);
+    expect(p('1:05:00')).toBe(3900);
+    expect(p('10500')).toBe(3900);
+    expect(p('12345')).toBe(5025);
   });
 
   it('refuse ce qui est illisible ou ambigu', async () => {
@@ -54,7 +57,18 @@ describe('saisie directe des durées', () => {
     expect(p('1:75')).toBeNull();
     expect(p('175')).toBeNull();
     expect(p('-5')).toBeNull();
-    expect(p('12345')).toBeNull();
+    expect(p('1234567')).toBeNull();
+    expect(p('16000')).toBeNull();
+    expect(p('1:75:00')).toBeNull();
+  });
+
+  it('affiche les durées des champs de réglage', async () => {
+    const { formatDurationField: f } = await import('../format');
+    expect(f(0)).toBe('00:00');
+    expect(f(36)).toBe('00:36');
+    expect(f(300)).toBe('05:00');
+    expect(f(3900)).toBe('1:05:00');
+    expect(f(86399)).toBe('23:59:59');
   });
 
   it('affiche les durées courtes', async () => {

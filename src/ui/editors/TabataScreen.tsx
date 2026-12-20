@@ -8,6 +8,7 @@ import { DurationField } from '../components/DurationField';
 import { EditorFooter } from '../components/EditorFooter';
 import { ErrorList } from '../components/ErrorList';
 import { ProgramBar, useEditorProgram } from '../components/ProgramBar';
+import { StepChooser } from '../components/StepChooser';
 import { Stepper } from '../components/Stepper';
 import { TopBar } from '../components/TopBar';
 import { openPreview, startProgram } from '../launch';
@@ -31,6 +32,7 @@ export function TabataScreen() {
     <div className="page page-editeur">
       <TopBar title="Tabata" />
       <ProgramBar mode="tabata" model={m} prog={prog} />
+      <StepChooser />
 
       <div className="section section-effort">
         <h2>Effort et récupération</h2>

@@ -9,6 +9,8 @@ export const KEYS = {
   theme: 'epstimer_theme',
   session: 'epstimer_session',
   timerSettings: 'epstimer_timer_settings',
+  /** Pas des boutons − / + des durées : 1, 5 ou 15 secondes. */
+  durationStep: 'epstimer_duration_step',
   soundOn: 'epstimer_sound_on',
   soundSettings: 'epstimer_sound_settings',
   draftTabata: 'epstimer_draft_tabata',

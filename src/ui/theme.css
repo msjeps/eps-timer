@@ -664,22 +664,71 @@ body.mode-sombre .carte-mode {
   opacity: 0.4;
 }
 
-.duree {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  grid-column-gap: 10px;
+/* Durée sur une ligne : nom à gauche, − / valeur / + à droite. */
+.duree-ligne {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  grid-column-gap: 12px;
+  grid-row-gap: 6px;
+  margin-bottom: 12px;
 }
 
-.duree .unite {
-  text-align: center;
-  font-size: 0.85em;
-  color: var(--couleur-texte-doux);
-  margin-top: 4px;
-}
-
-.resume-duree {
-  margin-top: 6px;
+.duree-ligne-etiquette {
+  flex: 1 1 9rem;
+  min-width: 0;
   font-weight: 600;
+}
+
+.duree-ligne-controle {
+  display: flex;
+  align-items: stretch;
+  flex: 0 0 auto;
+}
+
+.duree-ligne-controle > * + * {
+  margin-left: 8px;
+}
+
+.duree-btn {
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.duree-valeur {
+  width: 8.5rem;
+  min-width: 0;
+  text-align: center;
+  font-size: 1.4em;
+  font-family: var(--police-chiffres);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  border: 2px solid var(--couleur-bordure);
+  border-radius: 10px;
+  background: var(--couleur-champ);
+  color: var(--couleur-texte);
+  padding: 8px 4px;
+}
+
+.pas-boutons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.pas-boutons-titre {
+  margin-right: 12px;
+  font-weight: 600;
+  color: var(--couleur-texte-doux);
+}
+
+.pas-bouton {
+  min-width: 64px;
+  margin: 0 8px 0 0;
 }
 
 /* ------------------------------------------------------------------ éditeurs (phase 3) */
@@ -739,23 +788,7 @@ body.mode-sombre .carte-mode {
 }
 
 .carte-etape-durees {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  grid-gap: 12px;
-}
-
-.duree-compacte {
-  display: grid;
-  grid-row-gap: 4px;
-}
-
-.duree-compacte label {
-  font-weight: 600;
-  font-size: 0.95em;
-}
-
-.duree-compacte input {
-  width: 100%;
+  display: block;
 }
 
 /* Boutons de choix (type de phase, organisation) : remplacent le <select> natif. */

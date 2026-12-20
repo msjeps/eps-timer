@@ -9,6 +9,7 @@ import { DurationField } from '../components/DurationField';
 import { EditorFooter } from '../components/EditorFooter';
 import { ErrorList } from '../components/ErrorList';
 import { ProgramBar, useEditorProgram } from '../components/ProgramBar';
+import { StepChooser } from '../components/StepChooser';
 import { Stepper } from '../components/Stepper';
 import { TopBar } from '../components/TopBar';
 import { UndoBar } from '../components/UndoBar';
@@ -42,6 +43,7 @@ export function FreeflowScreen() {
     <div className="page page-editeur">
       <TopBar title="Enchaînement libre" />
       <ProgramBar mode="freeflow" model={m} prog={prog} />
+      <StepChooser />
 
       <div className="section section-effort">
         <h2>

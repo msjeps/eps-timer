@@ -38,7 +38,8 @@
 
 ## Extension demandée le 05/12/2026 (à faire AVANT la phase 7, plan à valider)
 Décisions de Nathalie : tests en bande-son seule (aucune donnée élève) ; intensités en mots (pas de % VMA).
-- [ ] Lot A, fractionné : intensité par séquence (facile, modéré, intense, maximal) ; − / + à la seconde ; séries et répétitions plus lisibles.
+- [x] − / + à la seconde et durées sur une ligne (20/12/2026, à valider sur P22T : appui long).
+- [ ] Lot A, fractionné : intensité par séquence (facile, modéré, intense, maximal) ; séries et répétitions plus lisibles.
 - [ ] Lot B, fitness : EMOM, AMRAP (Tabata et intervalles personnalisés existent déjà).
 - [ ] Lot C, tests à paliers : Luc Léger, VAMEVAL, Léger-Boucher, Gacon 45-15, 30-15 IFT, « 36/24 » (protocole à préciser).
 - [ ] Lot D, tests à durée fixe : demi-Cooper (6 min), Cooper (12 min).

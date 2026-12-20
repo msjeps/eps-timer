@@ -58,6 +58,13 @@ export function formatDurationLabel(ms: number): string {
 export function parseDurationInput(raw: string): number | null {
   const t = raw.trim().toLowerCase().replace(/s$/, '');
   if (t === '') return null;
+  const hms = /^(\d{1,2})\s*[:.,\s]\s*(\d{1,2})\s*[:.,\s]\s*(\d{1,2})$/.exec(t);
+  if (hms) {
+    const m = parseInt(hms[2] ?? '0', 10);
+    const s = parseInt(hms[3] ?? '0', 10);
+    if (m > 59 || s > 59) return null;
+    return parseInt(hms[1] ?? '0', 10) * 3600 + m * 60 + s;
+  }
   const sep = /^(\d{1,3})\s*(?::|\.|,|\s|m|min)\s*(\d{1,2})?$/.exec(t);
   if (sep) {
     const m = parseInt(sep[1] ?? '0', 10);
@@ -65,12 +72,27 @@ export function parseDurationInput(raw: string): number | null {
     if (s > 59) return null;
     return m * 60 + s;
   }
-  if (!/^\d{1,4}$/.test(t)) return null;
+  if (!/^\d{1,6}$/.test(t)) return null;
   if (t.length <= 2) return parseInt(t, 10);
-  const m = parseInt(t.slice(0, -2), 10);
   const s = parseInt(t.slice(-2), 10);
+  const rest = t.slice(0, -2);
   if (s > 59) return null;
-  return m * 60 + s;
+  if (rest.length <= 2) return parseInt(rest, 10) * 60 + s;
+  // 5 ou 6 chiffres : h mm ss (« 10500 » = 1:05:00)
+  const m = parseInt(rest.slice(-2), 10);
+  if (m > 59) return null;
+  return parseInt(rest.slice(0, -2), 10) * 3600 + m * 60 + s;
+}
+
+/** Durée d'un champ de réglage : « 00:36 », « 05:00 », « 1:05:00 » (minutes toujours sur 2 chiffres). */
+export function formatDurationField(sec: number): string {
+  const total = Math.max(0, Math.round(sec));
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = total % 60;
+  const mm = m < 10 ? `0${m}` : String(m);
+  const ss = s < 10 ? `0${s}` : String(s);
+  return h > 0 ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
 }
 
 /** Durée courte pour un champ : « 0:30 », « 2:05 », « 1:00:00 ». */
