@@ -1,0 +1,86 @@
+PHRASES À ENREGISTRER POUR LA BANDE VAMEVAL
+============================================
+
+Conseils :
+- Un seul enregistrement (Dictaphone du téléphone), dans une pièce calme, le micro à 15-20 cm.
+- Lisez les phrases DANS L'ORDRE, d'une voix forte, nette, un peu plus lente qu'à l'habitude.
+- Entre deux phrases, silence COMPLET d'au moins 2 secondes : c'est ce qui permet de découper.
+- Dans une phrase, pas de pause longue (virgules et points : pause courte).
+- Si vous ratez une phrase, continuez : on la refera à part (voir la dernière section).
+- Ne parlez pas pendant les silences (pas de « euh », pas de toux).
+- Il y a 61 phrases (environ 5 minutes).
+
+-- Consigne : 5 parties, 2 s de silence entre chaque (pauses courtes à l'intérieur) --
+ 1. Test Vameval. Votre but est de tenir le plus longtemps possible, en allant à la limite de vos possibilités physiques.
+ 2. L'échauffement est de 2 minutes à 8 km/h, puis l'allure augmente de 0,5 km/h toutes les minutes.
+ 3. À chaque bip, vous devez être au plot suivant. Les plots sont placés tous les 20 m.
+ 4. Veillez à trouver le bon rythme. Si vous êtes en retard de plus de 3 m sur 2 plots d'affilée, l'observateur notera le dernier palier réellement validé.
+ 5. Le palier est validé lorsque la voix l'annonce. 
+ 6. Placez-vous à un plot. 
+ 7. Départ au signal long après le décompte.
+
+-- Décompte : un mot à la fois, chacun suivi de 2 s de silence --
+ 6. Cinq.
+ 7. Quatre.
+ 8. Trois.
+ 9. Deux.
+10. Un.
+
+-- Annonces des paliers : deux phrases par palier --
+11. Palier 1 validé.
+12. à 8 km/h.
+13. Palier 2 validé.
+14. à 8,5 km/h.
+15. Palier 3 validé.
+16. à 9 km/h.
+17. Palier 4 validé.
+18. à 9,5 km/h.
+19. Palier 5 validé.
+20. à 10 km/h.
+21. Palier 6 validé.
+22. à 10,5 km/h.
+23. Palier 7 validé.
+24. à 11 km/h.
+25. Palier 8 validé.
+26. à 11,5 km/h.
+27. Palier 9 validé.
+28. à 12 km/h.
+29. Palier 10 validé.
+30. à 12,5 km/h.
+31. Palier 11 validé.
+32. à 13 km/h.
+33. Palier 12 validé.
+34. à 13,5 km/h.
+35. Palier 13 validé.
+36. à 14 km/h.
+37. Palier 14 validé.
+38. à 14,5 km/h.
+39. Palier 15 validé.
+40. à 15 km/h.
+41. Palier 16 validé.
+42. à 15,5 km/h.
+43. Palier 17 validé.
+44. à 16 km/h.
+45. Palier 18 validé.
+46. à 16,5 km/h.
+47. Palier 19 validé.
+48. à 17 km/h.
+49. Palier 20 validé.
+50. à 17,5 km/h.
+51. Palier 21 validé.
+52. à 18 km/h.
+53. Palier 22 validé.
+54. à 18,5 km/h.
+55. Palier 23 validé.
+56. à 19 km/h.
+57. Palier 24 validé.
+58. à 19,5 km/h.
+59. Palier 25 validé.
+60. à 20 km/h.
+
+-- Fin --
+61. Fin de la bande.
+
+Refaire une phrase : enregistrez-la seule, mettez le fichier dans un dossier « corrections »
+à côté de l'enregistrement principal, et nommez-le avec son numéro (07.m4a, 12.m4a...).
+La prise de ce dossier remplace celle de l'enregistrement principal.
