@@ -34,6 +34,11 @@ export function AmrapScreen() {
       <ProgramBar mode="amrap" model={m} prog={prog} />
       <StepChooser />
 
+      <p className="definition">
+        <strong>AMRAP : As Many Reps (ou Rounds) As Possible</strong> (« autant de répétitions ou de tours que possible »). Technique de CrossFit :
+        enchaîner un cycle d'exercices le plus de fois possible dans un temps donné.
+      </p>
+
       <div className="section section-effort">
         <h2>Le temps</h2>
         <DurationField id="duree" label="Durée du bloc" seconds={m.durationSec} maxSeconds={LIMITS.maxPhaseSec} onChange={(v) => update({ durationSec: v })} />

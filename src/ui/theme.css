@@ -2012,3 +2012,21 @@ body.mode-sombre .carte-mode {
   color: var(--couleur-texte);
   resize: vertical;
 }
+
+.carte-bientot {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.rubrique-intro {
+  margin: 0 0 12px;
+}
+
+.definition {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border: 2px solid var(--couleur-bordure);
+  border-radius: 10px;
+  background: var(--couleur-champ);
+  line-height: 1.4;
+}

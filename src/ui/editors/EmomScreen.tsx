@@ -38,6 +38,11 @@ export function EmomScreen() {
       <ProgramBar mode="emom" model={m} prog={prog} />
       <StepChooser />
 
+      <p className="definition">
+        <strong>EMOM : Every Minute On the Minute</strong> (« chaque minute, à la minute »). Technique de CrossFit et de cross-training : un nombre
+        défini de répétitions à faire dans un temps donné ; le temps qui reste est dédié au repos. Plus tu vas vite, plus tu récupères.
+      </p>
+
       <div className="section section-effort">
         <h2>Intervalles</h2>
         <DurationField

@@ -12,6 +12,7 @@ import { FreeflowScreen } from './editors/FreeflowScreen';
 import { HiitScreen } from './editors/HiitScreen';
 import { IntervalScreen } from './editors/IntervalScreen';
 import { TabataScreen } from './editors/TabataScreen';
+import { RubriqueScreen } from './screens/RubriqueScreen';
 import { HomeScreen } from './screens/HomeScreen';
 import { LibraryScreen } from './screens/LibraryScreen';
 import { ProgramsScreen } from './screens/ProgramsScreen';
@@ -98,6 +99,12 @@ export function App() {
       return <ProgramsScreen />;
     case '#/bibliotheque':
       return <LibraryScreen />;
+    case '#/chronometrage':
+    case '#/fitness':
+    case '#/collectifs':
+    case '#/tests':
+    case '#/calculateur':
+      return <RubriqueScreen route={route} />;
     case '#/seance':
       return <SessionScreen />;
     default:

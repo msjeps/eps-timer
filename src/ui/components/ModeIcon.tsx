@@ -11,7 +11,7 @@
  * - emom : règle graduée (intervalles réguliers) ;
  * - amrap : flèche de boucle avec un « + » (tours à compter).
  */
-export type ModeIconName = 'chrono' | 'minuteur' | 'tabata' | 'fractionne' | 'hiit' | 'libre' | 'emom' | 'amrap';
+export type ModeIconName = 'chrono' | 'minuteur' | 'tabata' | 'fractionne' | 'hiit' | 'libre' | 'emom' | 'amrap' | 'collectif' | 'tests' | 'calcul';
 
 const TRAIT = {
   fill: 'none',
@@ -77,6 +77,28 @@ function Dessin({ name }: { name: ModeIconName }) {
           <path d="M20 12a8 8 0 1 1-2.6-5.9" {...TRAIT} />
           <path d="M20.2 3.6v4.6h-4.6" {...TRAIT} />
           <path d="M12 8.6v6.8M8.6 12h6.8" {...TRAIT} />
+        </>
+      );
+    case 'collectif':
+      return (
+        <>
+          <circle cx="7" cy="8" r="3.2" {...TRAIT} />
+          <circle cx="17" cy="8" r="3.2" {...TRAIT} />
+          <path d="M2.5 20c0-3.4 2.2-5.6 4.5-5.6s4.5 2.2 4.5 5.6M12.5 20c0-3.4 2.2-5.6 4.5-5.6s4.5 2.2 4.5 5.6" {...TRAIT} />
+        </>
+      );
+    case 'tests':
+      return (
+        <>
+          <path d="M4 21V3.5" {...TRAIT} />
+          <path d="M4 4.5h13l-2.6 4 2.6 4H4" {...TRAIT} />
+        </>
+      );
+    case 'calcul':
+      return (
+        <>
+          <rect x="4.5" y="2.8" width="15" height="18.4" rx="2.5" {...TRAIT} />
+          <path d="M8 7.8h8M8.5 12.5h1.5M14 12.5h1.5M8.5 16.5h1.5M14 16.5h1.5" {...TRAIT} />
         </>
       );
     case 'libre':
