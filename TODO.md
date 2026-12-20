@@ -43,7 +43,8 @@ Décisions de Nathalie : tests en bande-son seule (aucune donnée élève) ; int
 - [ ] Relire la bibliothèque avec Nathalie pour y ajouter des intensités (VMA courte, seuil…).
 - [x] Lot B, fitness : EMOM, AMRAP (20/12/2026, en local ; Tabata et intervalles personnalisés existaient déjà).
 - [x] VAMEVAL : bande-son intégrée dans la 0.12 (à essayer sur tablette : calage son / chrono, pause).
-- [ ] Tests VMA : fiches de protocole à valider pour Luc Léger, Léger-Boucher, Gacon 45-15, 30-15 IFT, 1/2 Cooper, Cooper (tableaux d'intervalles dans `TESTS VMA/INTERVALLES ENTRE BIPS SELON TESTS.xlsx`).
+- [x] Luc Léger, Léger-Boucher (bandes de bips), Cooper, demi-Cooper faits le 20/12/2026 (à envoyer, à essayer sur tablette, textes de règle à valider).
+- [ ] Tests VMA restants : Gacon 45-15 et 30-15 IFT (protocole à fournir) ; fiches de protocole à valider pour Luc Léger, Léger-Boucher, Gacon 45-15, 30-15 IFT, 1/2 Cooper, Cooper (tableaux d'intervalles dans `TESTS VMA/INTERVALLES ENTRE BIPS SELON TESTS.xlsx`).
 - [ ] Test 36/24 : tableau de comparaison avec le VAMEVAL (`TESTS VMA/Comparatif_VMA_36-24_VAMEVAL.xlsx`, coefficient 0,87 en multiplication) ; compteur de plots saisis à l'écran ? (décision à prendre).
 - [ ] Sports collectifs : construire les modèles (temps de jeu, temps morts, rotations, attaque/défense) ; Calculateur de VMA avec chrono.
 - [ ] Essayer EMOM et AMRAP sur un vrai TB-X606F (la Lenovo branchée au Mac est une TB125FU, trop récente pour juger la fluidité).

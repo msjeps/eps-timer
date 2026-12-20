@@ -1,6 +1,6 @@
 import { ModeIcon } from '../components/ModeIcon';
 import { TopBar } from '../components/TopBar';
-import { compileTest3624 } from '../../programs/tests';
+import { compileCooper, compileTest3624 } from '../../programs/tests';
 import { openPreview } from '../launch';
 import { navigate } from '../router';
 import { RUBRIQUES, type Entree } from '../rubriques';
@@ -12,6 +12,8 @@ export function RubriqueScreen({ route }: { route: string }) {
 
   const open = (e: Entree) => {
     if (e.action === 'test3624') openPreview(compileTest3624(), { title: 'Test VMA 36/24', returnTo: '#/tests' });
+    else if (e.action === 'cooper6') openPreview(compileCooper(6), { title: 'Demi-Cooper (6 min)', returnTo: '#/tests' });
+    else if (e.action === 'cooper12') openPreview(compileCooper(12), { title: 'Test de Cooper (12 min)', returnTo: '#/tests' });
     else if (e.route) navigate(e.route);
   };
 

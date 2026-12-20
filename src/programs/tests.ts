@@ -58,3 +58,86 @@ export function compileVameval(withConsigne: boolean): Timeline {
   b.add('cooldown', 'Fin du test', v.finSec);
   return b.build();
 }
+
+// ---------------------------------------------------------------- Tests à paliers, bande de bips seuls
+export type SteppedTestId = 'luc-leger' | 'leger-boucher';
+
+export interface SteppedTest {
+  id: SteppedTestId;
+  title: string;
+  /** Vitesse du palier 1, pas entre deux paliers (km/h), nombre de paliers, durée d'un palier (s). */
+  v0: number;
+  pas: number;
+  paliers: number;
+  palierSec: number;
+  /** Distance entre deux bips (m). */
+  plotM: number;
+  trackUrl: string;
+  route: string;
+  description: string;
+  rule: string;
+}
+
+/** Valeurs tirées de `TESTS VMA/INTERVALLES ENTRE BIPS SELON TESTS.xlsx` ; bandes : `TESTS VMA/generer-bandes-bips.py`. */
+export const STEPPED_TESTS: Record<SteppedTestId, SteppedTest> = {
+  'luc-leger': {
+    id: 'luc-leger',
+    title: 'Luc Léger',
+    v0: 8,
+    pas: 0.5,
+    paliers: 26,
+    palierSec: 60,
+    plotM: 20,
+    trackUrl: './tests-vma/LUCLEGER_test.m4a',
+    route: '#/luc-leger',
+    description: 'Navette de 20 m : 8 km/h au palier 1, puis +0,5 km/h chaque minute, jusqu’à 20,5 km/h (26 paliers).',
+    rule: 'À chaque bip, l’élève doit être à l’une des deux lignes. Le test s’arrête quand il ne peut plus suivre le rythme ; on note son dernier palier validé (VMA = vitesse de ce palier).',
+  },
+  'leger-boucher': {
+    id: 'leger-boucher',
+    title: 'Léger-Boucher',
+    v0: 8,
+    pas: 1,
+    paliers: 17,
+    palierSec: 120,
+    plotM: 50,
+    trackUrl: './tests-vma/LEGERBOUCHER_test.m4a',
+    route: '#/leger-boucher',
+    description: 'Piste avec des plots tous les 50 m : 8 km/h au palier 1, puis +1 km/h toutes les 2 minutes, jusqu’à 24 km/h (17 paliers).',
+    rule: 'À chaque bip, l’élève doit être à un plot. Le test s’arrête quand il ne peut plus suivre le rythme ; on note son dernier palier atteint.',
+  },
+};
+
+export function compileSteppedTest(t: SteppedTest): Timeline {
+  const b = new TimelineBuilder(t.title, { group: 'Palier', item: 'Minute' }, undefined, [{ url: t.trackUrl, startMs: 0 }]);
+  b.add('prepare', 'Décompte', 7, { note: 'Départ au bip long, après 5 petits bips.' });
+  for (let p = 1; p <= t.paliers; p++) {
+    const v = t.v0 + t.pas * (p - 1);
+    b.add('work', `Palier ${p} : ${formatKmh(v)}`, t.palierSec, {
+      cycle: p,
+      cycleCount: t.paliers,
+      rep: 1,
+      repCount: 1,
+      note: `Un bip tous les ${t.plotM} m. Bip aigu et long = palier suivant.`,
+    });
+  }
+  b.add('cooldown', 'Fin du test', 10);
+  return b.build();
+}
+
+// ---------------------------------------------------------------- Cooper et demi-Cooper
+/** Cooper (12 min) et demi-Cooper (6 min) : courir la plus grande distance possible, sans bande-son. */
+export function compileCooper(minutes: 6 | 12): Timeline {
+  const name = minutes === 12 ? 'Test de Cooper (12 min)' : 'Demi-Cooper (6 min)';
+  const b = new TimelineBuilder(name, { group: 'Test', item: 'Minute' });
+  b.add('prepare', 'Préparation', 10, { note: 'Place-toi sur la ligne de départ.' });
+  b.add('work', 'Cours le plus loin possible', minutes * 60, {
+    cycle: 1,
+    cycleCount: 1,
+    rep: 1,
+    repCount: 1,
+    countdownFrom: 5,
+    note: 'Relève la distance parcourue à la fin du temps.',
+  });
+  return b.build();
+}

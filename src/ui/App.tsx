@@ -12,6 +12,8 @@ import { FreeflowScreen } from './editors/FreeflowScreen';
 import { HiitScreen } from './editors/HiitScreen';
 import { IntervalScreen } from './editors/IntervalScreen';
 import { TabataScreen } from './editors/TabataScreen';
+import { STEPPED_TESTS } from '../programs/tests';
+import { SteppedTestScreen } from './screens/SteppedTestScreen';
 import { VamevalScreen } from './screens/VamevalScreen';
 import { RubriqueScreen } from './screens/RubriqueScreen';
 import { HomeScreen } from './screens/HomeScreen';
@@ -100,6 +102,10 @@ export function App() {
       return <ProgramsScreen />;
     case '#/bibliotheque':
       return <LibraryScreen />;
+    case '#/luc-leger':
+      return <SteppedTestScreen test={STEPPED_TESTS['luc-leger']} />;
+    case '#/leger-boucher':
+      return <SteppedTestScreen test={STEPPED_TESTS['leger-boucher']} />;
     case '#/vameval':
       return <VamevalScreen />;
     case '#/chronometrage':

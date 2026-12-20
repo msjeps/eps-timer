@@ -9,7 +9,7 @@ export interface Entree {
   couleur: ModeIconName;
   route?: string;
   /** Action spéciale (test lançable directement). */
-  action?: 'test3624';
+  action?: 'test3624' | 'cooper6' | 'cooper12';
   soon?: boolean;
 }
 
@@ -93,11 +93,11 @@ export const RUBRIQUES: Rubrique[] = [
     entrees: [
       { title: 'Test 36/24 (Pradet)', text: '10 courses de 36 s, 24 s de marche. VMA ≈ plots ÷ 10.', action: 'test3624', icone: 'tests', couleur: 'minuteur' },
       { title: 'VAMEVAL', text: 'Bande-son : paliers de 1 min, 8 km/h + 0,5 km/h.', route: '#/vameval', icone: 'tests', couleur: 'minuteur' },
-      { title: 'Luc Léger', text: 'Navette de 20 m, paliers de 1 min.', icone: 'tests', couleur: 'minuteur', soon: true },
-      { title: 'Léger-Boucher', text: 'Paliers de 2 min, 8 km/h + 1 km/h.', icone: 'tests', couleur: 'minuteur', soon: true },
+      { title: 'Luc Léger', text: 'Bande de bips : navette de 20 m, paliers de 1 min.', route: '#/luc-leger', icone: 'tests', couleur: 'minuteur' },
+      { title: 'Léger-Boucher', text: 'Bande de bips : paliers de 2 min, 8 km/h + 1 km/h.', route: '#/leger-boucher', icone: 'tests', couleur: 'minuteur' },
       { title: 'Gacon 45-15', text: 'Courses de 45 s, 15 s de récupération.', icone: 'tests', couleur: 'minuteur', soon: true },
-      { title: '1/2 Cooper (6 min)', text: 'Distance maximale en 6 minutes.', icone: 'tests', couleur: 'minuteur', soon: true },
-      { title: 'Cooper (12 min)', text: 'Distance maximale en 12 minutes.', icone: 'tests', couleur: 'minuteur', soon: true },
+      { title: '1/2 Cooper (6 min)', text: 'Distance maximale en 6 minutes.', action: 'cooper6', icone: 'tests', couleur: 'minuteur' },
+      { title: 'Cooper (12 min)', text: 'Distance maximale en 12 minutes.', action: 'cooper12', icone: 'tests', couleur: 'minuteur' },
     ],
   },
   {
@@ -128,4 +128,6 @@ export const BACK_OF: Record<string, string> = {
   '#/emom': '#/fitness',
   '#/amrap': '#/fitness',
   '#/vameval': '#/tests',
+  '#/luc-leger': '#/tests',
+  '#/leger-boucher': '#/tests',
 };

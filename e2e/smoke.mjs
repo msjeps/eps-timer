@@ -215,7 +215,7 @@ await check('rubriques : ordre, fitness, tests VMA, test 36/24, retour', async (
   await page.waitForSelector('.definition');
   assert(await page.getByText('As Many Reps (ou Rounds) As Possible').isVisible(), 'définition AMRAP absente');
   await page.goto(BASE + '#/tests');
-  assert((await page.locator('.carte-mode:disabled').count()) === 5, 'tests annoncés grisés');
+  assert((await page.locator('.carte-mode:disabled').count()) === 1, 'seul Gacon reste annoncé');
   await page.getByRole('button', { name: /Test 36\/24/ }).click();
   await page.waitForSelector('.liste-apercu li');
   const dur = await page.locator('.apercu-resume .chiffres').first().textContent();
@@ -243,6 +243,25 @@ await check('VAMEVAL : bande-son avec ou sans consigne, aucun bip de synthèse',
   const audios = await page.evaluate(() => document.querySelectorAll('audio').length);
   assert(audios >= 0, 'lecteur');
   await stopSession();
+});
+
+await check('tests à paliers : Luc Léger, Léger-Boucher, Cooper', async () => {
+  await page.goto(BASE + '#/luc-leger');
+  await page.waitForSelector('.definition');
+  assert((await totalText()).includes('26 min 17 s'), `Luc Léger : ${await totalText()}`);
+  await page.goto(BASE + '#/leger-boucher');
+  await page.waitForSelector('.definition');
+  assert((await totalText()).includes('34 min 17 s'), `Léger-Boucher : ${await totalText()}`);
+  await page.goto(BASE + '#/tests');
+  await page.getByRole('button', { name: /Cooper \(12 min\)/ }).click();
+  await page.waitForSelector('.liste-apercu li');
+  const dur = await page.locator('.apercu-resume .chiffres').first().textContent();
+  assert(dur.includes('12 min 10 s'), `Cooper : ${dur}`);
+  await page.goto(BASE + '#/tests');
+  await page.getByRole('button', { name: /1\/2 Cooper/ }).click();
+  await page.waitForSelector('.liste-apercu li');
+  const d2 = await page.locator('.apercu-resume .chiffres').first().textContent();
+  assert(d2.includes('6 min 10 s'), `demi-Cooper : ${d2}`);
 });
 
 await check('Tabata : exemple 20/10 × 8 × 3, aperçu, démarrage', async () => {
