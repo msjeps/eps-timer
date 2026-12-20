@@ -1,3 +1,4 @@
+import { TrackPlayer } from '../audio/trackPlayer';
 import { CueScheduler } from '../audio/cueScheduler';
 import { getActiveSettings } from '../audio/settings';
 import { systemClock, type Clock } from '../engine/clock';
@@ -44,6 +45,7 @@ export class SessionController {
   private soundEnabled = true;
   private readonly offEvents: () => void;
   private readonly cues: CueScheduler;
+  private readonly trackPlayer: TrackPlayer | null;
   private readonly onVisibility = () => {
     this.save();
     if (document.visibilityState === 'visible') this.pump();
@@ -58,7 +60,9 @@ export class SessionController {
     this.timeline = timeline;
     this.meta = meta;
     this.engine = new SequenceEngine(timeline, clock);
-    this.cues = new CueScheduler(timeline, getActiveSettings, () => this.soundEnabled, () => clock.now());
+    this.trackPlayer = timeline.tracks && timeline.tracks.length > 0 ? new TrackPlayer(timeline.tracks) : null;
+    // Avec une bande-son enregistrée, les bips sont dans le fichier : aucun son de synthèse en plus.
+    this.cues = new CueScheduler(timeline, getActiveSettings, () => this.soundEnabled && !this.trackPlayer, () => clock.now());
     this.offEvents = this.engine.onEvents((events) => this.handleEvents(events));
     document.addEventListener('visibilitychange', this.onVisibility);
     window.addEventListener('pagehide', this.onPageHide);
@@ -74,6 +78,7 @@ export class SessionController {
   private updateCues(): void {
     if (this.disposed) return;
     this.cues.update({ status: this.engine.getStatus(), index: this.engine.getSnapshot().index, phaseEndsAt: this.engine.phaseEndsAt() });
+    this.trackPlayer?.sync(this.engine.getStatus(), this.engine.getSnapshot().totalElapsedMs, !this.soundEnabled);
   }
 
   /** Relance la boucle d'animation (après start, resume, restauration…). */
@@ -174,6 +179,7 @@ export class SessionController {
   stop(): void {
     this.engine.stop();
     this.cues.dispose();
+    this.trackPlayer?.dispose();
     this.clearSaved();
   }
 
@@ -196,6 +202,7 @@ export class SessionController {
   dispose(): void {
     this.disposed = true;
     this.cues.dispose();
+    this.trackPlayer?.dispose();
     if (this.raf) cancelAnimationFrame(this.raf);
     if (this.timer) clearTimeout(this.timer);
     if (this.saveTimer) clearInterval(this.saveTimer);

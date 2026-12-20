@@ -45,6 +45,7 @@ export class TimelineBuilder {
     private readonly name: string,
     private readonly labels?: PositionLabels,
     private readonly counter?: Timeline['counter'],
+    private readonly tracks?: Timeline['tracks'],
   ) {}
 
   /** Index qu'aura la prochaine phase ajoutée. */
@@ -84,6 +85,7 @@ export class TimelineBuilder {
     const timeline: Timeline = { name: this.name, phases: this.phases };
     if (this.labels) timeline.labels = this.labels;
     if (this.counter) timeline.counter = this.counter;
+    if (this.tracks) timeline.tracks = this.tracks;
     return timeline;
   }
 }

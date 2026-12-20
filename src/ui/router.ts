@@ -2,9 +2,9 @@ import { useEffect, useState } from 'react';
 
 /** Navigation minimale par l'adresse (#/ecran) : pas de bibliothèque pour ~10 écrans. */
 
-export type Route = '#/' | '#/chrono' | '#/minuteur' | '#/tabata' | '#/fractionne' | '#/hiit' | '#/libre' | '#/emom' | '#/amrap' | '#/apercu' | '#/sons' | '#/seance' | '#/programmes' | '#/bibliotheque' | '#/chronometrage' | '#/fitness' | '#/collectifs' | '#/tests' | '#/calculateur';
+export type Route = '#/' | '#/chrono' | '#/minuteur' | '#/tabata' | '#/fractionne' | '#/hiit' | '#/libre' | '#/emom' | '#/amrap' | '#/apercu' | '#/sons' | '#/seance' | '#/programmes' | '#/bibliotheque' | '#/chronometrage' | '#/fitness' | '#/collectifs' | '#/tests' | '#/calculateur' | '#/vameval';
 
-const ROUTES: Route[] = ['#/', '#/chrono', '#/minuteur', '#/tabata', '#/fractionne', '#/hiit', '#/libre', '#/emom', '#/amrap', '#/apercu', '#/sons', '#/seance', '#/programmes', '#/bibliotheque', '#/chronometrage', '#/fitness', '#/collectifs', '#/tests', '#/calculateur'];
+const ROUTES: Route[] = ['#/', '#/chrono', '#/minuteur', '#/tabata', '#/fractionne', '#/hiit', '#/libre', '#/emom', '#/amrap', '#/apercu', '#/sons', '#/seance', '#/programmes', '#/bibliotheque', '#/chronometrage', '#/fitness', '#/collectifs', '#/tests', '#/calculateur', '#/vameval'];
 
 export function currentRoute(): Route {
   const h = window.location.hash || '#/';

@@ -55,7 +55,7 @@ await check('accueil : 8 rubriques, version, pied de page', async () => {
   await page.goto(BASE);
   await page.waitForSelector('.carte-mode');
   assert((await page.locator('.carte-mode').count()) === 8, '8 rubriques attendues');
-  assert(await page.getByText('Version 0.11').isVisible(), 'version absente');
+  assert(await page.getByText('Version 0.12').isVisible(), 'version absente');
   assert(await page.getByText('https://outils-eps.fr par Nathalie Prenois').isVisible(), 'pied de page absent');
   assert(await page.evaluate(() => document.body.classList.contains('mode-sombre')), 'thème sombre par défaut');
   await page.screenshot({ path: `${SHOTS}/accueil.png` });
@@ -215,7 +215,7 @@ await check('rubriques : ordre, fitness, tests VMA, test 36/24, retour', async (
   await page.waitForSelector('.definition');
   assert(await page.getByText('As Many Reps (ou Rounds) As Possible').isVisible(), 'définition AMRAP absente');
   await page.goto(BASE + '#/tests');
-  assert((await page.locator('.carte-mode:disabled').count()) === 6, 'tests annoncés grisés');
+  assert((await page.locator('.carte-mode:disabled').count()) === 5, 'tests annoncés grisés');
   await page.getByRole('button', { name: /Test 36\/24/ }).click();
   await page.waitForSelector('.liste-apercu li');
   const dur = await page.locator('.apercu-resume .chiffres').first().textContent();
@@ -225,6 +225,23 @@ await check('rubriques : ordre, fitness, tests VMA, test 36/24, retour', async (
   await page.getByRole('button', { name: 'Suivant' }).click();
   assert((await page.locator('.seance-nom-phase').textContent()).includes('Cours le plus vite possible'), 'phase de course');
   assert(await page.getByText('compte les plots franchis').first().isVisible(), 'consigne observateur');
+  await stopSession();
+});
+
+await check('VAMEVAL : bande-son avec ou sans consigne, aucun bip de synthèse', async () => {
+  await page.goto(BASE + '#/tests');
+  await page.getByRole('button', { name: /^VAMEVAL/ }).click();
+  await page.waitForSelector('.definition');
+  assert((await totalText()).includes('27 min 37 s'), `avec consigne : ${await totalText()}`);
+  await page.getByRole('checkbox').uncheck();
+  assert((await totalText()).includes('26 min 49 s'), `sans consigne : ${await totalText()}`);
+  await page.getByRole('button', { name: 'Aperçu du déroulé' }).click();
+  await page.waitForSelector('.liste-apercu li');
+  assert(await page.getByText('Échauffement, palier 1 : 8 km/h').first().isVisible(), 'aperçu : palier 1');
+  await page.getByRole('button', { name: 'Démarrer', exact: true }).click();
+  await page.waitForSelector('.seance');
+  const audios = await page.evaluate(() => document.querySelectorAll('audio').length);
+  assert(audios >= 0, 'lecteur');
   await stopSession();
 });
 

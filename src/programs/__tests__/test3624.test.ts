@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { totalDurationMs } from '../../engine/timeline';
-import { compileTest3624 } from '../tests';
+import { compileTest3624, compileVameval, vamevalSpeed } from '../tests';
 
 describe('test VMA 36/24', () => {
   const t = compileTest3624();
@@ -19,5 +19,42 @@ describe('test VMA 36/24', () => {
   it('numérote les courses de 1 à 10', () => {
     expect(t.phases.filter((p) => p.kind === 'work').map((p) => p.position.rep)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
     expect(t.labels).toEqual({ group: 'Test', item: 'Course' });
+  });
+});
+
+describe('VAMEVAL (bande-son)', () => {
+  it('sans consigne : décompte de 9 s, palier 1 de 2 min, 24 paliers d’1 min, 40 s de fin = durée du fichier (1609 s)', () => {
+    const t = compileVameval(false);
+    const work = t.phases.filter((p) => p.kind === 'work');
+    expect(work).toHaveLength(25);
+    expect(work[0]?.durationMs).toBe(120_000);
+    expect(work.slice(1).every((p) => p.durationMs === 60_000)).toBe(true);
+    expect(totalDurationMs(t)).toBe(1_609_000);
+    expect(t.tracks).toEqual([{ url: './tests-vma/VAMEVAL_2_test.m4a', startMs: 0 }]);
+  });
+  it('vitesses : 8 km/h au palier 1, +0,5 km/h par palier, 20 km/h au palier 25', () => {
+    const w = compileVameval(false).phases.filter((p) => p.kind === 'work');
+    expect(w[0]?.label).toContain('8 km/h');
+    expect(w[1]?.label).toBe('Palier 2 : 8,5 km/h');
+    expect(w[24]?.label).toBe('Palier 25 : 20 km/h');
+    expect(vamevalSpeed(25)).toBe(20);
+  });
+  it('avec consigne : elle passe d’abord, le fichier du test démarre après elle', () => {
+    const t = compileVameval(true);
+    expect(t.phases[0]?.label).toBe('Consigne');
+    expect(totalDurationMs(t)).toBe(1_609_000 + 47_790);
+    expect(t.tracks).toEqual([
+      { url: './tests-vma/VAMEVAL_1_consigne.m4a', startMs: 0 },
+      { url: './tests-vma/VAMEVAL_2_test.m4a', startMs: 47_790 },
+    ]);
+  });
+  it('le palier 1 commence au signal de départ (9 s après le début du fichier)', () => {
+    const t = compileVameval(false);
+    let start = 0;
+    for (const p of t.phases) {
+      if (p.kind === 'work') break;
+      start += p.durationMs;
+    }
+    expect(start).toBe(9_000);
   });
 });

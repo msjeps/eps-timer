@@ -92,7 +92,7 @@ export const RUBRIQUES: Rubrique[] = [
     intro: 'Bande-son et chronométrage des tests. Aucune donnée d’élève n’est saisie ici : les résultats se notent sur la fiche.',
     entrees: [
       { title: 'Test 36/24 (Pradet)', text: '10 courses de 36 s, 24 s de marche. VMA ≈ plots ÷ 10.', action: 'test3624', icone: 'tests', couleur: 'minuteur' },
-      { title: 'VAMEVAL', text: 'Paliers de 1 min, 8 km/h + 0,5 km/h.', icone: 'tests', couleur: 'minuteur', soon: true },
+      { title: 'VAMEVAL', text: 'Bande-son : paliers de 1 min, 8 km/h + 0,5 km/h.', route: '#/vameval', icone: 'tests', couleur: 'minuteur' },
       { title: 'Luc Léger', text: 'Navette de 20 m, paliers de 1 min.', icone: 'tests', couleur: 'minuteur', soon: true },
       { title: 'Léger-Boucher', text: 'Paliers de 2 min, 8 km/h + 1 km/h.', icone: 'tests', couleur: 'minuteur', soon: true },
       { title: 'Gacon 45-15', text: 'Courses de 45 s, 15 s de récupération.', icone: 'tests', couleur: 'minuteur', soon: true },
@@ -127,4 +127,5 @@ export const BACK_OF: Record<string, string> = {
   '#/tabata': '#/fitness',
   '#/emom': '#/fitness',
   '#/amrap': '#/fitness',
+  '#/vameval': '#/tests',
 };

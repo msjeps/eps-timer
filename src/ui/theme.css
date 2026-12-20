@@ -2030,3 +2030,17 @@ body.mode-sombre .carte-mode {
   background: var(--couleur-champ);
   line-height: 1.4;
 }
+
+.ligne-case {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  font-size: 1.05em;
+}
+
+.ligne-case input {
+  width: 28px;
+  height: 28px;
+  margin-right: 12px;
+  flex: none;
+}

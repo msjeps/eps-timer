@@ -74,6 +74,12 @@ export interface Phase {
   position: PhasePosition;
 }
 
+/** Bande-son enregistrée jouée pendant la séance (tests VMA) : fichier et instant de départ dans la séance. */
+export interface Track {
+  url: string;
+  startMs: number;
+}
+
 export interface Timeline {
   name: string;
   phases: Phase[];
@@ -81,6 +87,8 @@ export interface Timeline {
   labels?: PositionLabels;
   /** Compteur à pousser pendant l'effort (AMRAP : tours réalisés), un score par groupe. */
   counter?: { label: string; unit: string };
+  /** Bandes-son enregistrées : les bips et annonces sont dans les fichiers, l'appli ne joue alors aucun son de synthèse. */
+  tracks?: Track[];
 }
 
 export function totalDurationMs(timeline: Timeline): number {

@@ -12,6 +12,7 @@ import { FreeflowScreen } from './editors/FreeflowScreen';
 import { HiitScreen } from './editors/HiitScreen';
 import { IntervalScreen } from './editors/IntervalScreen';
 import { TabataScreen } from './editors/TabataScreen';
+import { VamevalScreen } from './screens/VamevalScreen';
 import { RubriqueScreen } from './screens/RubriqueScreen';
 import { HomeScreen } from './screens/HomeScreen';
 import { LibraryScreen } from './screens/LibraryScreen';
@@ -99,6 +100,8 @@ export function App() {
       return <ProgramsScreen />;
     case '#/bibliotheque':
       return <LibraryScreen />;
+    case '#/vameval':
+      return <VamevalScreen />;
     case '#/chronometrage':
     case '#/fitness':
     case '#/collectifs':
