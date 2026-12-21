@@ -45,6 +45,8 @@ export function isIntensity(v: unknown): v is Intensity {
 export interface PositionLabels {
   group: string;
   item: string;
+  /** Complément du bouton « Recommencer … » (absent : « la série »). */
+  restart?: string;
 }
 
 export interface PhasePosition {
@@ -61,6 +63,8 @@ export interface PhasePosition {
 export interface Phase {
   id: string;
   kind: PhaseKind;
+  /** Nom du type de temps affiché à la place du nom habituel (« Temps de match » au lieu d'« Effort »). */
+  kindLabel?: string;
   label: string;
   durationMs: number;
   color: string;
@@ -89,6 +93,8 @@ export interface Timeline {
   counter?: { label: string; unit: string };
   /** Bandes-son enregistrées : les bips et annonces sont dans les fichiers, l'appli ne joue alors aucun son de synthèse. */
   tracks?: Track[];
+  /** Aucune annonce vocale pendant la séance : les bips seulement (sports collectifs). */
+  noVoice?: boolean;
 }
 
 export function totalDurationMs(timeline: Timeline): number {

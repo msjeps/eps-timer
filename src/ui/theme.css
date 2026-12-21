@@ -2160,3 +2160,9 @@ body.mode-sombre .carte-mode {
 .tableau-indicateurs th[scope='row'] {
   text-align: left;
 }
+
+/* Interrupteur dans un champ : collé à son libellé, sans s'étirer sur toute la ligne. */
+.champ .interrupteur {
+  align-self: flex-start;
+  justify-self: start;
+}

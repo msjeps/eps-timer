@@ -1,19 +1,27 @@
 import { describe, expect, it } from 'vitest';
+import { phaseCues, transitionCue } from '../../audio/cues';
+import { defaultProfile } from '../../audio/settings';
 import { totalDurationMs } from '../../engine/timeline';
 import { compileCollectif, compileProgram, validateCollectif, validateProgram } from '../compile';
 import { defaultCollectif } from '../defaults';
 import { isCollectif, isProgram } from '../shape';
 
-const base = () => ({ ...defaultCollectif(), roleA: '', roleB: '', rotation: [] });
+/** Ancien format (sans les réglages d'activation), sans rôles ni rotations. */
+const base = () => {
+  const m = { ...defaultCollectif(), roleA: '', roleB: '', rotation: [] };
+  delete m.rotationOn;
+  delete m.rolesOn;
+  return m;
+};
 
 describe('séance collective', () => {
-  it('exemple : 4 périodes de 5 min, un temps mort d’1 min, 2 min de récupération', () => {
+  it('exemple : 4 périodes de 5 min, un temps mort d’1 min, 2 min de pause', () => {
     const t = compileCollectif(defaultCollectif());
     expect(totalDurationMs(t)).toBe((10 + 4 * (300 + 60) + 3 * 120) * 1000);
     expect(t.phases.filter((p) => p.kind === 'work')).toHaveLength(8);
     expect(t.phases.filter((p) => p.kind === 'recover')).toHaveLength(3);
     expect(t.phases.filter((p) => p.label === 'Temps mort')).toHaveLength(4);
-    expect(t.labels).toEqual({ group: 'Série', item: 'Période' });
+    expect(t.labels).toEqual({ group: 'Série', item: 'Période', restart: 'la période' });
   });
 
   it('le temps de jeu est partagé autour des temps morts, sans rien perdre', () => {
@@ -38,12 +46,13 @@ describe('séance collective', () => {
     expect(work.map((p) => p.label)).toEqual(['A', 'B', 'A']);
     expect(work[0]?.note).toContain('Ensuite : B');
     const change = t.phases.find((p) => p.kind === 'transition');
-    expect(change?.note).toContain('Prochaine : B');
+    expect(change?.note).toContain('Ensuite : B');
   });
 
-  it('sans nom, les périodes sont numérotées', () => {
+  it('sans nom, l’écran affiche le type de temps, jamais « Effort »', () => {
     const t = compileCollectif({ ...base(), periods: 2, timeouts: 0 });
-    expect(t.phases.filter((p) => p.kind === 'work').map((p) => p.label)).toEqual(['Période 1', 'Période 2']);
+    expect(t.phases.filter((p) => p.kind === 'work').map((p) => p.label)).toEqual(['Temps de match', 'Temps de match']);
+    expect(t.phases.filter((p) => p.kind !== 'prepare').map((p) => p.kindLabel)).toEqual(['Temps de match', 'Pause', 'Temps de match']);
   });
 
   it('les rôles s’inversent à chaque période', () => {
@@ -57,6 +66,30 @@ describe('séance collective', () => {
   it('un seul rôle renseigné : pas de rôles affichés', () => {
     const t = compileCollectif({ ...base(), periods: 1, timeouts: 0, roleA: 'Attaque', roleB: '' });
     expect(t.phases.find((p) => p.kind === 'work')?.note ?? '').toBe('');
+  });
+
+  it('situation : vocabulaire adapté et aucune voix', () => {
+    const t = compileCollectif({ ...base(), activity: 'situation', periods: 1, timeouts: 0 });
+    expect(t.phases.find((p) => p.kind === 'work')?.kindLabel).toBe('Temps de situation');
+    expect(t.labels?.item).toBe('Situation');
+    expect(t.noVoice).toBe(true);
+  });
+
+  it('options désactivées : ni rotations ni rôles, même remplis', () => {
+    const rotation = [{ id: 'x0', name: 'A' }];
+    const t = compileCollectif({ ...base(), rotationOn: false, rolesOn: false, roleA: 'Attaque', roleB: 'Défense', rotation, timeouts: 0 });
+    for (const p of t.phases) expect(`${p.label} ${p.note ?? ''}`).not.toMatch(/Attaque|Défense|Ensuite| A /);
+  });
+
+  it('aucune annonce vocale, seulement des bips', () => {
+    const t = compileCollectif(defaultCollectif());
+    const settings = { ...defaultProfile('gymnase'), voiceEnabled: true, voiceCountdown: true };
+    for (let i = 0; i < t.phases.length; i++) {
+      const cues = phaseCues(t, i, 100_000 * (i + 1), settings);
+      expect(cues.every((c) => c.voice === null)).toBe(true);
+      expect(cues.some((c) => c.sound !== null)).toBe(true);
+    }
+    expect(transitionCue(t, -1, 0, 0, settings).voice).toBeNull();
   });
 
   it('validation', () => {

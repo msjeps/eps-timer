@@ -69,13 +69,13 @@ export const RUBRIQUES: Rubrique[] = [
   },
   {
     title: 'Sports collectifs',
-    text: 'Temps de jeu, récupération, temps morts, rotations.',
+    text: 'Temps de match ou de situation, pauses, rotations.',
     icone: 'collectif',
     couleur: 'emom',
     route: '#/collectifs',
-    intro: 'Un seul éditeur pour les quatre besoins : temps de jeu et récupération, temps morts, rotations, alternance attaque / défense. Laisse vide ce dont tu n’as pas besoin.',
+    intro: 'Temps de match ou de situation, pauses et temps morts. Rotations et alternance attaque / défense en option.',
     entrees: [
-      { title: 'Séance collective', text: 'Périodes de jeu, temps morts, récupération, rotations, rôles attaque / défense.', route: '#/collectif', icone: 'collectif', couleur: 'emom' },
+      { title: 'Séance collective', text: 'Temps de match ou de situation, pauses, temps morts ; rotations et rôles en option.', route: '#/collectif', icone: 'collectif', couleur: 'emom' },
       { title: 'Séquence de travail tactique', text: 'Enchaînement de séquences de travail.', route: '#/libre', icone: 'libre', couleur: 'libre' },
     ],
   },

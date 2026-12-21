@@ -104,7 +104,7 @@ export function transitionCue(timeline: Timeline, from: number, to: number | nul
 
   // ---- voix
   let voice: ClipId | null = null;
-  if (settings.voiceEnabled) {
+  if (settings.voiceEnabled && !timeline.noVoice) {
     if (!next) {
       voice = 'fin-de-seance';
     } else if (next.voice === VOICE_NONE) {
@@ -137,7 +137,7 @@ export function countdownCues(timeline: Timeline, index: number, endAt: number, 
   const event: SoundEventId = prep ? 'prepCountdown' : 'lastSeconds';
   const durationSec = phase.durationMs / 1000;
   // « Trois, deux, un » remplace les 3 derniers bips de la préparation ; les secondes d'avant restent en bips.
-  const spoken = prep && settings.voiceEnabled && settings.voiceCountdown;
+  const spoken = prep && !timeline.noVoice && settings.voiceEnabled && settings.voiceCountdown;
   const from = Math.max(phase.sounds.countdownFrom ?? settings.countdownSeconds, spoken ? 3 : 0);
   const out: Cue[] = [];
   for (let k = Math.min(from, Math.ceil(durationSec) - 1); k >= 1; k--) {

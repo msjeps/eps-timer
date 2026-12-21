@@ -97,6 +97,9 @@ export function isCollectif(v: unknown): v is CollectifModel {
   return (
     isObj(v) &&
     nums(v, ['prepareSec', 'periods', 'playSec', 'timeouts', 'timeoutSec', 'recoverSec', 'changeSec', 'countdownFrom']) &&
+    (v.activity === undefined || v.activity === 'match' || v.activity === 'situation') &&
+    (v.rotationOn === undefined || typeof v.rotationOn === 'boolean') &&
+    (v.rolesOn === undefined || typeof v.rolesOn === 'boolean') &&
     isStr(v.roleA) &&
     isStr(v.roleB) &&
     Array.isArray(v.rotation) &&

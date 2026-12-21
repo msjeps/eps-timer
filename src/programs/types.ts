@@ -179,6 +179,11 @@ export interface CollectifModel {
   recoverSec: number;
   /** Temps de changement de poste / d'atelier / de terrain entre deux périodes (0 = aucun). */
   changeSec: number;
+  /** Ce que l'on chronomètre (absent : match). */
+  activity?: 'match' | 'situation';
+  /** Rotations et rôles : affichés seulement si activés (absent, anciens programmes : activés s'ils sont remplis). */
+  rotationOn?: boolean;
+  rolesOn?: boolean;
   /** Noms qui défilent d'une période à l'autre (vide = « Période 1 », « Période 2 »…). */
   rotation: EmomExercise[];
   /** Deux rôles qui s'inversent à chaque période (« Attaque » / « Défense ») ; vides = pas de rôles. */

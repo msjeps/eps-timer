@@ -28,6 +28,9 @@ export function PreviewScreen() {
   const total = totalDurationMs(timeline);
   const effort = timeline.phases.filter((p) => EFFORT_KINDS.indexOf(p.kind) >= 0).reduce((t, p) => t + p.durationMs, 0);
 
+  // Sports collectifs : « Temps de match » ou « Temps de situation » plutôt que « Temps d'effort ».
+  const effortLabel = timeline.phases.find((p) => p.kind === 'work')?.kindLabel ?? "Temps d'effort";
+
   let start = 0;
   let lastCycle = -1;
   const rows: { phase: Phase; startMs: number; header: string | null }[] = timeline.phases.map((phase) => {
@@ -52,7 +55,7 @@ export function PreviewScreen() {
             <strong className="chiffres">{formatDurationLabel(total)}</strong>
           </div>
           <div>
-            <small>Temps d'effort</small>
+            <small>{effortLabel}</small>
             <strong className="chiffres">{formatDurationLabel(effort)}</strong>
           </div>
           <div>
@@ -70,10 +73,10 @@ export function PreviewScreen() {
             <div className="apercu-ligne" style={{ borderLeftColor: phase.color }}>
               <span className="apercu-debut chiffres">{formatDurationShort(startMs / 1000)}</span>
               <span className="apercu-type" style={{ backgroundColor: phase.color }}>
-                {DEFAULT_LABELS[phase.kind]}
+                {phase.kindLabel ?? DEFAULT_LABELS[phase.kind]}
               </span>
               <span className="apercu-nom">
-                {[phase.label !== DEFAULT_LABELS[phase.kind] ? phase.label : '', phase.intensity ? INTENSITY_LABELS[phase.intensity].toLowerCase() : ''].filter((t) => t !== '').join(' · ')}
+                {[phase.label !== (phase.kindLabel ?? DEFAULT_LABELS[phase.kind]) ? phase.label : '', phase.intensity ? INTENSITY_LABELS[phase.intensity].toLowerCase() : ''].filter((t) => t !== '').join(' · ')}
               </span>
               <span className="apercu-duree chiffres">{formatDurationShort(phase.durationMs / 1000)}</span>
             </div>

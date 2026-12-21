@@ -157,7 +157,7 @@ export function validateCollectif(m: CollectifModel): string[] {
   checkCount(e, 'Temps morts par période', m.timeouts, 0, LIMITS.maxTimeouts);
   checkDuration(e, 'Temps mort', m.timeoutSec, m.timeouts === 0);
   if (isInt(m.timeouts) && isInt(m.playSec) && m.timeouts >= 0 && m.playSec < m.timeouts + 1) e.push('Temps de jeu trop court pour ces temps morts.');
-  checkDuration(e, 'Récupération entre les périodes', m.recoverSec, true);
+  checkDuration(e, 'Pause entre les périodes', m.recoverSec, true);
   checkDuration(e, 'Changement entre les périodes', m.changeSec, true);
   if (m.rotation.length > LIMITS.maxRotation) e.push(`Noms qui défilent : ${LIMITS.maxRotation} au maximum.`);
   if (m.roleA.length > LIMITS.maxRoleLength || m.roleB.length > LIMITS.maxRoleLength) e.push(`Rôles : ${LIMITS.maxRoleLength} caractères au maximum.`);
@@ -328,35 +328,51 @@ export function compileEmom(m: EmomModel, name = 'EMOM'): Timeline {
   return b.build();
 }
 
+/** Rotations activées ? Les anciens programmes (sans le réglage) les activent s'ils ont des noms. */
+export function rotationEnabled(m: CollectifModel): boolean {
+  return m.rotationOn ?? m.rotation.some((x) => x.name.trim() !== '');
+}
+
+/** Rôles activés ? Les anciens programmes (sans le réglage) les activent si les deux sont remplis. */
+export function rolesEnabled(m: CollectifModel): boolean {
+  return m.rolesOn ?? (m.roleA.trim() !== '' && m.roleB.trim() !== '');
+}
+
 export function compileCollectif(m: CollectifModel, name = 'Séance collective'): Timeline {
   ensureValid(validateCollectif(m));
-  const b = new TimelineBuilder(name, { group: 'Série', item: 'Période' });
+  const situation = m.activity === 'situation';
+  const item = situation ? 'Situation' : 'Période';
+  const playLabel = situation ? 'Temps de situation' : 'Temps de match';
+  const b = new TimelineBuilder(name, { group: 'Série', item, restart: situation ? 'la situation' : 'la période' });
   b.add('prepare', undefined, m.prepareSec);
-  const rot = m.rotation.map((x) => x.name.trim()).filter((n) => n !== '');
+  const rot = rotationEnabled(m) ? m.rotation.map((x) => x.name.trim()).filter((n) => n !== '') : [];
   const a = m.roleA.trim();
   const c = m.roleB.trim();
-  const roles = a !== '' && c !== '';
-  const who = (p: number) => (rot.length > 0 ? (rot[(p - 1) % rot.length] as string) : `Période ${p}`);
+  const roles = rolesEnabled(m) && a !== '' && c !== '';
+  const nameOf = (p: number) => (rot.length > 0 ? (rot[(p - 1) % rot.length] as string) : '');
   /** Rôles de la période p : ils s'inversent à chaque période. */
   const roleNote = (p: number) => (!roles ? '' : p % 2 === 1 ? `Équipe 1 : ${a} · Équipe 2 : ${c}` : `Équipe 1 : ${c} · Équipe 2 : ${a}`);
   const join = (...parts: string[]) => parts.filter((s) => s !== '').join(' — ');
   const seg = Math.floor(m.playSec / (m.timeouts + 1));
+  const countdownFrom = m.countdownFrom;
   for (let p = 1; p <= m.periods; p++) {
     const start = b.nextIndex;
     const pos = { cycle: 1, cycleCount: 1, rep: p, repCount: m.periods, groupStart: start };
-    const note = join(roleNote(p), rot.length > 0 && p < m.periods ? `Ensuite : ${who(p + 1)}` : '');
+    const nextName = p < m.periods ? nameOf(p + 1) : '';
+    const note = join(roleNote(p), nextName !== '' ? `Ensuite : ${nextName}` : '');
     for (let s = 0; s <= m.timeouts; s++) {
       const dur = s === m.timeouts ? m.playSec - seg * m.timeouts : seg;
-      b.add('work', who(p), dur, { ...pos, countdownFrom: m.countdownFrom, note });
-      if (s < m.timeouts) b.add('rest', 'Temps mort', m.timeoutSec, { ...pos, note: 'Pause tactique.' });
+      b.add('work', nameOf(p) || playLabel, dur, { ...pos, countdownFrom, note, kindLabel: playLabel });
+      if (s < m.timeouts) b.add('rest', 'Temps mort', m.timeoutSec, { ...pos, countdownFrom, kindLabel: 'Temps mort' });
     }
     if (p < m.periods) {
-      const prochain = join(`Prochaine : ${who(p + 1)}`, roleNote(p + 1));
-      if (m.recoverSec > 0) b.add('recover', 'Récupération', m.recoverSec, { cycleCount: 1, groupStart: start, note: prochain });
-      if (m.changeSec > 0) b.add('transition', 'Changement', m.changeSec, { cycleCount: 1, groupStart: start, note: prochain });
+      const upcoming = join(nameOf(p + 1) !== '' ? `Ensuite : ${nameOf(p + 1)}` : '', roleNote(p + 1));
+      const between = { cycleCount: 1, groupStart: start, countdownFrom, note: upcoming };
+      b.add('recover', 'Pause', m.recoverSec, { ...between, kindLabel: 'Pause' });
+      b.add('transition', 'Changement', m.changeSec, { ...between, kindLabel: 'Changement' });
     }
   }
-  return b.build();
+  return { ...b.build(), noVoice: true };
 }
 
 export function compileAmrap(m: AmrapModel, name = 'AMRAP'): Timeline {

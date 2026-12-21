@@ -237,8 +237,8 @@ export const LIBRARY: LibraryEntry[] = [
   collectif(
     'lib-collectif-match',
     'Match 4 × 5 min avec temps mort',
-    { prepareSec: 10, periods: 4, playSec: 300, timeouts: 1, timeoutSec: 60, recoverSec: 120, changeSec: 0, rotation: [], roleA: '', roleB: '', countdownFrom: 3 },
-    '4 périodes de 5 min de jeu, un temps mort d’1 min au milieu de chaque période, 2 min de récupération entre les périodes.',
+    { prepareSec: 10, periods: 4, playSec: 300, timeouts: 1, timeoutSec: 60, recoverSec: 120, changeSec: 0, rotationOn: false, rolesOn: false, rotation: [], roleA: '', roleB: '', countdownFrom: 3 },
+    '4 périodes de 5 min de jeu, un temps mort d’1 min au milieu de chaque période, 2 min de pause entre les périodes.',
   ),
   collectif(
     'lib-collectif-rotation',
@@ -251,6 +251,8 @@ export const LIBRARY: LibraryEntry[] = [
       timeoutSec: 0,
       recoverSec: 0,
       changeSec: 30,
+      rotationOn: true,
+      rolesOn: false,
       rotation: names('x', ['Terrain A', 'Terrain B', 'Terrain C', 'Terrain D']),
       roleA: '',
       roleB: '',
@@ -261,8 +263,8 @@ export const LIBRARY: LibraryEntry[] = [
   collectif(
     'lib-collectif-attaque-defense',
     'Attaque / défense 6 × 3 min',
-    { prepareSec: 10, periods: 6, playSec: 180, timeouts: 0, timeoutSec: 0, recoverSec: 45, changeSec: 0, rotation: [], roleA: 'Attaque', roleB: 'Défense', countdownFrom: 3 },
-    '6 périodes de 3 min, 45 s de pause ; les équipes inversent leur rôle (attaque / défense) à chaque période.',
+    { activity: 'situation', prepareSec: 10, periods: 6, playSec: 180, timeouts: 0, timeoutSec: 0, recoverSec: 45, changeSec: 0, rotationOn: false, rolesOn: true, rotation: [], roleA: 'Attaque', roleB: 'Défense', countdownFrom: 3 },
+    '6 situations de 3 min, 45 s de pause ; les équipes inversent leur rôle (attaque / défense) à chaque situation.',
   ),
   freeflow(
     'lib-retour-calme',

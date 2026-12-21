@@ -27,7 +27,7 @@ export function HelpModal({ onClose }: { onClose: () => void }) {
           <h3>Pendant la séance</h3>
           <p>« Plein écran » masque les boutons et agrandit le temps : touchez deux fois rapidement pour les faire revenir.</p>
           <h3>Sports collectifs</h3>
-          <p>Séance collective : des périodes de jeu avec des temps morts, une récupération et un changement entre deux périodes. Les noms (ateliers, terrains, équipes) défilent à chaque période et deux rôles (attaque / défense) s’inversent.</p>
+          <p>Séance collective : un temps de match ou de situation, des pauses et des temps morts. Les rotations et les rôles (attaque / défense) s’activent au besoin. Des bips seulement, sans voix.</p>
           <h3>EMOM et AMRAP</h3>
           <p>EMOM : un exercice à chaque minute (ou intervalle), les exercices tournent. AMRAP : un maximum de tours dans le temps ; pendant la séance, « +1 tour » compte les tours et le score s’affiche à la fin.</p>
           <h3>Programmes</h3>

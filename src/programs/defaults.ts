@@ -56,7 +56,7 @@ export function defaultEmom(): EmomModel {
   };
 }
 
-/** Exemple : 4 périodes de 5 min avec un temps mort d'1 min, 2 min de récupération, rôles qui s'inversent. */
+/** Exemple : match en 4 périodes de 5 min avec un temps mort d'1 min et 2 min de pause. Sans rotations ni rôles. */
 export function defaultCollectif(): CollectifModel {
   return {
     prepareSec: 10,
@@ -66,6 +66,9 @@ export function defaultCollectif(): CollectifModel {
     timeoutSec: 60,
     recoverSec: 120,
     changeSec: 0,
+    activity: 'match',
+    rotationOn: false,
+    rolesOn: false,
     rotation: [],
     roleA: 'Attaque',
     roleB: 'Défense',

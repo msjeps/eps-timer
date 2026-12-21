@@ -32,6 +32,7 @@ interface AddOptions extends StepStyle {
   countdownFrom?: number;
   intensity?: Intensity;
   note?: string;
+  kindLabel?: string;
 }
 
 /**
@@ -78,6 +79,7 @@ export class TimelineBuilder {
     if (options.voice !== undefined && options.voice.trim() !== '') phase.voice = options.voice.trim();
     if (options.intensity !== undefined) phase.intensity = options.intensity;
     if (options.note !== undefined && options.note.trim() !== '') phase.note = options.note.trim();
+    if (options.kindLabel !== undefined) phase.kindLabel = options.kindLabel;
     this.phases.push(phase);
   }
 

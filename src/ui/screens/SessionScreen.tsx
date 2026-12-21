@@ -134,7 +134,7 @@ function SessionView({ session }: { session: SessionController }) {
   const phase: Phase | null = s.phase;
   // Le fond prend la couleur de la phase (bleu préparation, orange effort, vert récupération…) : lisible de loin.
   const background = completed ? 'var(--couleur-fin)' : (phase?.color ?? 'var(--couleur-seance)');
-  const kindLabel = phase ? KIND_LABEL[phase.kind] : '';
+  const kindLabel = phase ? (phase.kindLabel ?? KIND_LABEL[phase.kind]) : '';
   const paused = s.status === 'paused';
   const timeline = session.engine.getTimeline();
   const labels = timeline.labels ?? { group: 'Cycle', item: 'Répétition' };
@@ -276,7 +276,7 @@ function SessionView({ session }: { session: SessionController }) {
             Suivant
           </button>
           <button type="button" className="bouton bouton-ghost" onClick={restart}>
-            Recommencer la série
+            Recommencer {labels.restart ?? 'la série'}
           </button>
           <button type="button" className="bouton bouton-danger" onClick={() => setConfirmStop(true)}>
             Arrêter
