@@ -73,9 +73,9 @@ export const RUBRIQUES: Rubrique[] = [
     icone: 'collectif',
     couleur: 'emom',
     route: '#/collectifs',
-    intro: 'Temps de match ou de situation, pauses et temps morts. Rotations et alternance attaque / défense en option.',
+    intro: 'Temps de match ou de situation, pauses et changements. Rotations et alternance attaque / défense en option.',
     entrees: [
-      { title: 'Séance collective', text: 'Temps de match ou de situation, pauses, temps morts ; rotations et rôles en option.', route: '#/collectif', icone: 'collectif', couleur: 'emom' },
+      { title: 'Séance collective', text: 'Temps de match ou de situation, pauses ; rotations et rôles en option.', route: '#/collectif', icone: 'collectif', couleur: 'emom' },
       { title: 'Séquence de travail tactique', text: 'Enchaînement de séquences de travail.', route: '#/libre', icone: 'libre', couleur: 'libre' },
     ],
   },

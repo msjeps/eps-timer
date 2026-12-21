@@ -96,7 +96,7 @@ export function isEmom(v: unknown): v is EmomModel {
 export function isCollectif(v: unknown): v is CollectifModel {
   return (
     isObj(v) &&
-    nums(v, ['prepareSec', 'periods', 'playSec', 'timeouts', 'timeoutSec', 'recoverSec', 'changeSec', 'countdownFrom']) &&
+    nums(v, ['prepareSec', 'periods', 'playSec', 'recoverSec', 'changeSec', 'countdownFrom']) &&
     (v.activity === undefined || v.activity === 'match' || v.activity === 'situation') &&
     (v.rotationOn === undefined || typeof v.rotationOn === 'boolean') &&
     (v.rolesOn === undefined || typeof v.rolesOn === 'boolean') &&

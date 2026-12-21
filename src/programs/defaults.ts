@@ -62,8 +62,6 @@ export function defaultCollectif(): CollectifModel {
     prepareSec: 0,
     periods: 1,
     playSec: 0,
-    timeouts: 0,
-    timeoutSec: 0,
     recoverSec: 0,
     changeSec: 0,
     activity: 'match',

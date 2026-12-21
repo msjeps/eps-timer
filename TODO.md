@@ -44,7 +44,7 @@ Décisions de Nathalie : tests en bande-son seule (aucune donnée élève) ; int
 - [x] Lot B, fitness : EMOM, AMRAP (20/12/2026, en local ; Tabata et intervalles personnalisés existaient déjà).
 - [x] VAMEVAL : bande-son intégrée dans la 0.12 (à essayer sur tablette : calage son / chrono, pause).
 - [x] Luc Léger, Léger-Boucher, Cooper, demi-Cooper faits le 20/12/2026, avec la voix de Nathalie (à envoyer, à essayer sur tablette, textes de règle à valider).
-- [x] Sports collectifs : séance collective (périodes, temps morts, récupération, changement, rotations, rôles) faite le 21/12/2026 (à envoyer, à essayer sur tablette).
+- [x] Sports collectifs : séance collective (périodes, pauses, changement, rotations, rôles ; temps morts retirés en 0.18) faite le 21/12/2026 (à envoyer, à essayer sur tablette).
 - [x] Calculateur de VMA (calcul depuis un test, allures, distance à x %, temps à x %) fait le 21/12/2026 (à envoyer, à essayer sur tablette, formules à valider).
 - [ ] Notes de fiabilité / facilité à fournir pour 36/24 et 30-15 IFT ; relire les fiches de tous les tests (`src/programs/fiches.ts`). Essai sur tablette des bandes Gacon et 30-15 IFT (rythme des bips à écouter).
 - [ ] Test 36/24 : tableau de comparaison avec le VAMEVAL (`TESTS VMA/Comparatif_VMA_36-24_VAMEVAL.xlsx`, coefficient 0,87 en multiplication) ; compteur de plots saisis à l'écran ? (décision à prendre).

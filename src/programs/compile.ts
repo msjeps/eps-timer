@@ -155,9 +155,6 @@ export function validateCollectif(m: CollectifModel): string[] {
   checkCount(e, 'Nombre de périodes', m.periods, 1, LIMITS.maxCollectifPeriods);
   if (m.playSec === 0) e.push('Règle la durée de jeu pour démarrer.');
   else checkDuration(e, 'Durée de jeu d’une période', m.playSec, false);
-  checkCount(e, 'Temps morts par période', m.timeouts, 0, LIMITS.maxTimeouts);
-  checkDuration(e, 'Temps mort', m.timeoutSec, m.timeouts === 0);
-  if (isInt(m.timeouts) && isInt(m.playSec) && m.timeouts > 0 && m.playSec > 0 && m.playSec < m.timeouts + 1) e.push('Temps de jeu trop court pour ces temps morts.');
   checkDuration(e, 'Pause entre les périodes', m.recoverSec, true);
   checkDuration(e, 'Changement entre les périodes', m.changeSec, true);
   if (m.rotation.length > LIMITS.maxRotation) e.push(`Noms qui défilent : ${LIMITS.maxRotation} au maximum.`);
@@ -354,18 +351,13 @@ export function compileCollectif(m: CollectifModel, name = 'Séance collective')
   /** Rôles de la période p : ils s'inversent à chaque période. */
   const roleNote = (p: number) => (!roles ? '' : p % 2 === 1 ? `Équipe 1 : ${a} · Équipe 2 : ${c}` : `Équipe 1 : ${c} · Équipe 2 : ${a}`);
   const join = (...parts: string[]) => parts.filter((s) => s !== '').join(' — ');
-  const seg = Math.floor(m.playSec / (m.timeouts + 1));
   const countdownFrom = m.countdownFrom;
   for (let p = 1; p <= m.periods; p++) {
     const start = b.nextIndex;
     const pos = { cycle: 1, cycleCount: 1, rep: p, repCount: m.periods, groupStart: start };
     const nextName = p < m.periods ? nameOf(p + 1) : '';
     const note = join(roleNote(p), nextName !== '' ? `Ensuite : ${nextName}` : '');
-    for (let s = 0; s <= m.timeouts; s++) {
-      const dur = s === m.timeouts ? m.playSec - seg * m.timeouts : seg;
-      b.add('work', nameOf(p) || playLabel, dur, { ...pos, countdownFrom, note, kindLabel: playLabel });
-      if (s < m.timeouts) b.add('rest', 'Temps mort', m.timeoutSec, { ...pos, countdownFrom, kindLabel: 'Temps mort' });
-    }
+    b.add('work', nameOf(p) || playLabel, m.playSec, { ...pos, countdownFrom, note, kindLabel: playLabel });
     if (p < m.periods) {
       const upcoming = join(nameOf(p + 1) !== '' ? `Ensuite : ${nameOf(p + 1)}` : '', roleNote(p + 1));
       const between = { cycleCount: 1, groupStart: start, countdownFrom, note: upcoming };

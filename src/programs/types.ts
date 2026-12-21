@@ -26,10 +26,9 @@ export const LIMITS = {
   maxEmomExercises: 10,
   /** AMRAP : longueur de la consigne. */
   maxNoteLength: 300,
-  /** Séance collective : périodes, noms qui défilent, temps morts par période, longueur d'un rôle. */
+  /** Séance collective : périodes, noms qui défilent, longueur d'un rôle. */
   maxCollectifPeriods: 30,
   maxRotation: 12,
-  maxTimeouts: 3,
   maxRoleLength: 30,
 } as const;
 
@@ -162,19 +161,15 @@ export interface AmrapModel {
 
 // ----------------------------------------------------------------- Séance collective
 /**
- * Sport collectif : des périodes de jeu, avec temps morts au milieu, récupération et changement entre deux
+ * Sport collectif : des périodes de jeu, avec pause et changement entre deux
  * périodes, des noms qui défilent (ateliers, postes, équipes, terrains) et deux rôles qui s'inversent.
  */
 export interface CollectifModel {
   prepareSec: number;
   /** Nombre de périodes de jeu. */
   periods: number;
-  /** Durée de jeu d'une période (hors temps morts). */
+  /** Durée de jeu d'une période. */
   playSec: number;
-  /** Temps morts par période (0 à 3), répartis régulièrement dans le temps de jeu. */
-  timeouts: number;
-  /** Durée d'un temps mort. */
-  timeoutSec: number;
   /** Récupération entre deux périodes (0 = aucune). */
   recoverSec: number;
   /** Temps de changement de poste / d'atelier / de terrain entre deux périodes (0 = aucun). */

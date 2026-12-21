@@ -753,7 +753,7 @@ await check('Calculateur 36/24 : 10 distances, total, coefficients', async () =>
   assert((await page.locator('.tableau-indicateurs').textContent()).includes('14,0 km/h'), 'distance totale seule');
 });
 
-await check('Sports collectifs : séance collective, temps morts, rôles, retour', async () => {
+await check('Sports collectifs : séance collective, pauses, rôles, retour', async () => {
   await page.evaluate(() => localStorage.clear());
   await page.goto(BASE);
   await page.getByRole('button', { name: /^Sports collectifs/ }).click();
@@ -768,13 +768,11 @@ await check('Sports collectifs : séance collective, temps morts, rôles, retour
   await regler('#jeu', '5:00');
   await regler('#recup', '2:00');
   await regler('#prepa', '10');
-  await page.getByRole('button', { name: 'Augmenter le nombre de temps morts' }).click();
-  await regler('#dtm', '1:00');
-  assert((await totalText()).includes('30 min 10 s'), `séance collective : ${await totalText()}`);
+  assert((await totalText()).includes('26 min 10 s'), `séance collective : ${await totalText()}`);
   await page.getByRole('button', { name: 'Aperçu du déroulé' }).click();
   await page.waitForSelector('.liste-apercu li');
   const lignes = await page.locator('.liste-apercu li').allTextContents();
-  assert(lignes.some((l) => l.includes('Temps mort')), 'temps mort absent de l’aperçu');
+  assert(!lignes.some((l) => l.includes('Temps mort')), 'temps mort encore présent');
   assert(lignes.some((l) => l.includes('Pause')), 'pause absente de l’aperçu');
   assert(!lignes.some((l) => /Effort|Récupération|Repos|Attaque/.test(l)), 'vocabulaire ou rôles non voulus dans l’aperçu');
   await page.goto(BASE + '#/collectif');

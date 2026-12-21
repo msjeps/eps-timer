@@ -70,14 +70,6 @@ export function CollectifScreen() {
         <DurationField id="recup" label={`Pause entre deux ${un}s`} seconds={m.recoverSec} maxSeconds={LIMITS.maxPhaseSec} onChange={(v) => update({ recoverSec: v })} />
         <DurationField id="chgt" label="Changement (poste, terrain)" seconds={m.changeSec} maxSeconds={LIMITS.maxPhaseSec} onChange={(v) => update({ changeSec: v })} />
         <p className="aide">00:00 = pas de pause, ou pas de changement.</p>
-        <div className="champ">
-          <label htmlFor="tm">Temps morts par {un}</label>
-          <Stepper id="tm" value={m.timeouts} min={0} max={LIMITS.maxTimeouts} label="le nombre de temps morts" onChange={(v) => update({ timeouts: v })} />
-          {m.timeouts > 0 && <span className="aide">Répartis régulièrement ; le temps de jeu s'arrête pendant le temps mort.</span>}
-        </div>
-        {m.timeouts > 0 && (
-          <DurationField id="dtm" label="Durée d'un temps mort" seconds={m.timeoutSec} maxSeconds={LIMITS.maxPhaseSec} onChange={(v) => update({ timeoutSec: v })} />
-        )}
       </div>
 
       <div className="section">
