@@ -5,6 +5,7 @@ import { EditorFooter } from '../components/EditorFooter';
 import { TestFiche } from '../components/TestFiche';
 import { TopBar } from '../components/TopBar';
 import { openPreview, startProgram } from '../launch';
+import { navigate } from '../router';
 
 export type TestId = 'test3624' | 'cooper5' | 'cooper6' | 'cooper12' | 'gacon' | 'ift';
 
@@ -91,6 +92,13 @@ export function TestScreen({ id }: { id: TestId }) {
             Les bips et la voix sont dans la bande-son : l’appli n’ajoute aucun autre son. Mets le volume de la tablette assez fort pour tout le groupe et évite de
             mettre en pause pendant le test.
           </p>
+        </div>
+      )}
+      {id === 'test3624' && (
+        <div className="rangee-boutons fiche-bloc">
+          <button type="button" className="bouton bouton-secondaire" onClick={() => navigate('#/vma-3624')}>
+            Ouvrir le calculateur 36/24
+          </button>
         </div>
       )}
       <EditorFooter

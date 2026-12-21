@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { allures, brute3624, distancePour, ecartDistance, ecartTemps, fmt, fmtTemps, signe, tempsPour, vitesseVisee, vma3624, vitesseMoyenne5, vmaCooper12, vmaCooper6, vmaPalier } from '../vma';
+import { allures, brute3624, distancePour, ecartDistance, ecartTemps, fmt, fmtTemps, signe, tempsPour, vitesseVisee, vma3624, analyse3624, vitesse3624, vmaDepuis3624, vitesseMoyenne5, vmaCooper12, vmaCooper6, vmaPalier } from '../vma';
 
 describe('VMA à partir d’un test', () => {
   it('Cooper 12 min : 2400 m ≈ 12,1 km/h, proche de distance ÷ 200', () => {
@@ -76,5 +76,26 @@ describe('test de 5 min, Gacon, IFT', () => {
     expect(vmaPalier('gacon', 1)).toBe(8);
     expect(vmaPalier('gacon', 29)).toBe(22);
     expect(vmaPalier('ift', 99)).toBe(22);
+  });
+});
+
+describe('calculateur 36/24', () => {
+  it('10 courses : total, écart, vitesse moyenne active', () => {
+    const a = analyse3624([150, 148, 152, 149, 151, 150, 147, 150, 153, 150]);
+    expect(a?.n).toBe(10);
+    expect(a?.totalM).toBe(1500);
+    expect(a?.ecartM).toBe(6);
+    expect(a?.ecartPct).toBeCloseTo((6 / 153) * 100, 6);
+    expect(a?.vitesse).toBeCloseTo(15, 6);
+  });
+  it('une seule course : pas d’écart ; aucune course : rien', () => {
+    expect(analyse3624([150])?.ecartM).toBeNull();
+    expect(analyse3624([])).toBeNull();
+  });
+  it('distance totale ÷ 100 = vitesse en km/h, coefficients 100 / 110 / 115 %', () => {
+    expect(vitesse3624(1500)).toBeCloseTo(15, 6);
+    expect(vmaDepuis3624(15, 100)).toBe(15);
+    expect(vmaDepuis3624(15, 115)).toBeCloseTo(13.043, 3);
+    expect(vmaDepuis3624(15, 110)).toBeCloseTo(13.636, 3);
   });
 });

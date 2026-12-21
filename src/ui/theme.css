@@ -2138,3 +2138,25 @@ body.mode-sombre .carte-mode {
   margin: 20px 0 8px;
   font-size: 1.1rem;
 }
+
+/* ---- Calculateur 36/24 ---- */
+.grille-distances {
+  display: flex;
+  flex-wrap: wrap;
+}
+.grille-distances .champ {
+  width: 50%;
+  box-sizing: border-box;
+  padding-right: 8px;
+}
+.rangee-cases {
+  display: flex;
+  flex-wrap: wrap;
+}
+.rangee-cases .ligne-case {
+  margin-right: 16px;
+  min-height: 44px;
+}
+.tableau-indicateurs th[scope='row'] {
+  text-align: left;
+}

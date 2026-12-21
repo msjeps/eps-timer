@@ -217,6 +217,7 @@ await check('rubriques : ordre, fitness, tests VMA, test 36/24, retour', async (
   await page.goto(BASE + '#/tests');
   assert((await page.locator('.carte-mode:disabled').count()) === 0, 'plus aucun test annoncé « bientôt »');
   assert((await page.locator('.titre-groupe').allTextContents()).join('|') === 'Tests VMA|Tests intermittents', 'groupes VMA / intermittents');
+  assert((await page.locator('.titre-groupe').nth(1).locator('xpath=following-sibling::div[1]//strong').first().textContent()) === 'Test 36/24 (Pradet)', '36/24 classé en intermittent');
   await page.getByRole('button', { name: /Test 36\/24/ }).click();
   await page.waitForSelector('.definition');
   assert(await page.getByRole('heading', { name: 'Avantages' }).isVisible(), 'fiche : avantages');
@@ -731,6 +732,23 @@ await check('Calculateur de VMA : test, allures, distance à x %, temps à x %',
   await stopSession();
 });
 
+await check('Calculateur 36/24 : 10 distances, total, coefficients', async () => {
+  await page.evaluate(() => localStorage.clear());
+  await page.goto(BASE + '#/vma-3624');
+  await page.waitForSelector('.definition');
+  const d = [150, 148, 152, 149, 151, 150, 147, 150, 153, 150];
+  for (let i = 0; i < 10; i++) await page.locator(`#d3624-${i + 1}`).fill(String(d[i]));
+  const t = await page.locator('.tableau-indicateurs').textContent();
+  assert(t.includes('1500 m') && t.includes('6 m') && t.includes('15,0 km/h'), `indicateurs : ${t}`);
+  assert(t.includes('13,0 km/h'), `vitesse estimée à 115 % : ${t}`);
+  await page.getByRole('checkbox', { name: '100 %' }).check();
+  assert((await page.locator('.tableau-indicateurs').textContent()).includes('coefficient 100 %'), 'coefficient 100 % coché');
+  assert(await page.getByText('paramètre expérimental').first().isVisible(), 'mention du paramètre expérimental');
+  await page.getByRole('radio', { name: 'Distance totale' }).click();
+  await page.locator('#d3624-total').fill('1400');
+  assert((await page.locator('.tableau-indicateurs').textContent()).includes('14,0 km/h'), 'distance totale seule');
+});
+
 await check('Sports collectifs : séance collective, temps morts, rôles, retour', async () => {
   await page.evaluate(() => localStorage.clear());
   await page.goto(BASE);
@@ -809,7 +827,7 @@ await check('AMRAP : compteur de tours, score par bloc affiché à la fin', asyn
 await check('éditeurs sur smartphone : rien ne dépasse', async () => {
   const phone = await browser.newContext({ viewport: { width: 360, height: 780 }, deviceScaleFactor: 1 });
   const q = await phone.newPage();
-  for (const route of ['#/tabata', '#/fractionne', '#/hiit', '#/libre', '#/emom', '#/amrap', '#/collectif', '#/calculateur', '#/vma-calcul', '#/vma-distance', '#/vma-temps', '#/tests', '#/test-gacon', '#/test-ift', '#/test-cooper5', '#/luc-leger', '#/vameval', '#/sons', '#/programmes', '#/bibliotheque']) {
+  for (const route of ['#/tabata', '#/fractionne', '#/hiit', '#/libre', '#/emom', '#/amrap', '#/collectif', '#/calculateur', '#/vma-calcul', '#/vma-distance', '#/vma-temps', '#/vma-3624', '#/tests', '#/test-gacon', '#/test-ift', '#/test-cooper5', '#/luc-leger', '#/vameval', '#/sons', '#/programmes', '#/bibliotheque']) {
     await q.goto(BASE + route);
     await q.waitForSelector('.barre-haut');
     const wide = await q.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);

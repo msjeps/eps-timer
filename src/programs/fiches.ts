@@ -189,16 +189,16 @@ export const FICHES: Record<string, FicheTest> = {
   test3624: {
     id: 'test3624',
     title: 'Test 36/24 (Pradet)',
-    famille: 'vma',
-    genre: 'Test de courses répétées',
+    famille: 'intermittent',
+    genre: 'Test intermittent : courses répétées',
     principe: ['10 courses de 36 s, chacune suivie de 24 s de marche pour se replacer à un plot.', 'Plots tous les 10 m ; un observateur compte les plots franchis.'],
     deroulement: [
       'Préparation de 10 s, puis 10 fois : course de 36 s à fond, marche de 24 s pour se replacer à un plot.',
       'L’observateur ne compte pas le plot de départ et note le nombre de plots franchis à chaque course.',
     ],
-    resultat: 'Vitesse brute = total de plots ÷ 10, multipliée par 0,87 pour estimer la VMA (comme dans le tableau comparatif avec le VAMEVAL).',
+    resultat: 'On additionne les distances des 10 courses de 36 s. Vitesse moyenne active = distance totale ÷ 360 s (en km/h : distance ÷ 100). Vitesse estimée = vitesse moyenne active ÷ coefficient (environ 115 % de la VMA). Ce coefficient est un paramètre expérimental, pas une validation physiologique. Le calculateur 36/24 donne les indicateurs tout de suite.',
     avantages: ['Courses courtes, avec récupération active.', 'Plots posés une seule fois.'],
-    inconvenients: ['Il faut un observateur par coureur.', 'Le coefficient 0,87 est une estimation.'],
+    inconvenients: ['Il faut un observateur par coureur.', 'Le coefficient (100, 110 ou 115 %) est une estimation expérimentale.'],
     materiel: ['Plots tous les 10 m', 'Fiche pour noter les plots'],
   },
   gacon: {

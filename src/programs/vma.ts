@@ -139,3 +139,45 @@ export function signe(n: number, decimals: number, unit: string): string {
   const v = Math.abs(n) < 0.05 * 10 ** (1 - decimals) ? 0 : n;
   return `${v > 0 ? '+' : v < 0 ? '−' : ''}${fmt(Math.abs(v), decimals)} ${unit}`;
 }
+
+// ---------------------------------------------------------------- Calculateur dédié au 36/24
+/** Coefficients proposés : la vitesse moyenne active représenterait environ 115 % de la VMA (paramètre expérimental). */
+export const COEFFS_3624 = [100, 110, 115] as const;
+export const SEC_COURSE_3624 = 36;
+
+export interface Analyse3624 {
+  /** Nombre de courses prises en compte. */
+  n: number;
+  totalM: number;
+  /** Écart entre la meilleure et la moins bonne course (m) et en % de la meilleure ; null si moins de 2 courses. */
+  ecartM: number | null;
+  ecartPct: number | null;
+  /** Vitesse moyenne active (km/h), sur les secondes de course seulement. */
+  vitesse: number;
+}
+
+/** Analyse de courses de 36 s, distances en mètres. */
+export function analyse3624(distances: number[]): Analyse3624 | null {
+  if (distances.length === 0) return null;
+  const totalM = distances.reduce((a, b) => a + b, 0);
+  const best = Math.max(...distances);
+  const worst = Math.min(...distances);
+  const avecEcart = distances.length >= 2;
+  return {
+    n: distances.length,
+    totalM,
+    ecartM: avecEcart ? best - worst : null,
+    ecartPct: avecEcart && best > 0 ? ((best - worst) / best) * 100 : null,
+    vitesse: totalM > 0 ? (totalM / (distances.length * SEC_COURSE_3624)) * 3.6 : 0,
+  };
+}
+
+/** Vitesse moyenne active d'une distance totale sur `n` courses de 36 s. */
+export function vitesse3624(totalM: number, n = 10): number {
+  return totalM > 0 ? (totalM / (n * SEC_COURSE_3624)) * 3.6 : 0;
+}
+
+/** Estimation de la VMA : vitesse moyenne active ÷ (coefficient / 100). */
+export function vmaDepuis3624(vitesse: number, coefPct: number): number {
+  return coefPct > 0 ? vitesse / (coefPct / 100) : 0;
+}

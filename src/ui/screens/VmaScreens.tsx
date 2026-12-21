@@ -17,7 +17,11 @@ import {
   tempsPour,
   vitesseVisee,
   vma3624,
+  COEFFS_3624,
+  analyse3624,
+  vitesse3624,
   vitesseMoyenne5,
+  vmaDepuis3624,
   vmaCooper12,
   vmaCooper6,
   vmaPalier,
@@ -160,7 +164,7 @@ const FORMULES: Record<VmaTest, string> = {
   cooper12: 'Formule de Cooper : VMA = (distance − 504,9) ÷ 44,73 ÷ 3,5.',
   cooper6: 'VMA = distance en 6 min ÷ 100.',
   cooper5: 'Vitesse moyenne = distance en 5 min × 0,012 (vitesse de référence, pas une VMA rigoureuse).',
-  test3624: 'Vitesse brute = plots ÷ 10, multipliée par 0,87 (comme dans le tableau comparatif avec le VAMEVAL).',
+  test3624: 'Vitesse brute = plots ÷ 10, multipliée par 0,87 (comme dans le tableau comparatif avec le VAMEVAL). Pour les 10 distances et d’autres coefficients : « Calculateur 36/24 ».',
   'luc-leger': 'VMA = vitesse du dernier palier validé.',
   vameval: 'VMA = vitesse du dernier palier validé.',
   'leger-boucher': 'VMA = vitesse du dernier palier atteint.',
@@ -395,6 +399,159 @@ export function VmaTempsScreen() {
         )}
       </div>
       {ok && <TableauAllures vma={vma} pctVise={s.pct} />}
+    </div>
+  );
+}
+
+// ------------------------------------------------------------------ 4. Calculateur dédié au 36/24
+interface State3624 {
+  mode: 'detail' | 'total';
+  /** Les 10 distances (m), en texte. */
+  d: string[];
+  total: string;
+  coefs: number[];
+}
+
+const DEFAUT_3624: State3624 = { mode: 'detail', d: Array.from({ length: 10 }, () => ''), total: '', coefs: [115] };
+
+function lire3624(): State3624 {
+  const s = readJson<Partial<State3624>>(KEYS.vma3624) ?? {};
+  return {
+    mode: s.mode === 'total' ? 'total' : 'detail',
+    d: Array.from({ length: 10 }, (_, i) => (Array.isArray(s.d) && typeof s.d[i] === 'string' ? (s.d[i] as string).slice(0, 8) : '')),
+    total: typeof s.total === 'string' ? s.total.slice(0, 8) : '',
+    coefs: Array.isArray(s.coefs) ? (COEFFS_3624 as readonly number[]).filter((c) => (s.coefs as number[]).indexOf(c) >= 0) : DEFAUT_3624.coefs,
+  };
+}
+
+export function Vma3624Screen() {
+  const [s, setState] = useState<State3624>(lire3624);
+  const set = (patch: Partial<State3624>) =>
+    setState((prev) => {
+      const next = { ...prev, ...patch };
+      writeJson(KEYS.vma3624, next);
+      return next;
+    });
+  const remplies = s.d.map(nombre).filter((x): x is number => x !== null);
+  const totalSaisi = nombre(s.total);
+  let totalM = 0;
+  let ecartM: number | null = null;
+  let ecartPct: number | null = null;
+  let n = 10;
+  let vitesse = 0;
+  if (s.mode === 'detail') {
+    const a = analyse3624(remplies);
+    if (a) {
+      totalM = a.totalM;
+      ecartM = a.ecartM;
+      ecartPct = a.ecartPct;
+      n = a.n;
+      vitesse = a.vitesse;
+    }
+  } else if (totalSaisi !== null) {
+    totalM = totalSaisi;
+    vitesse = vitesse3624(totalSaisi);
+  }
+  const ok = totalM > 0;
+  const coefs = (COEFFS_3624 as readonly number[]).filter((c) => s.coefs.indexOf(c) >= 0);
+  const bascule = (c: number) => set({ coefs: s.coefs.indexOf(c) >= 0 ? s.coefs.filter((x) => x !== c) : [...s.coefs, c] });
+  const utiliser = () => {
+    const c = coefs[0];
+    if (c === undefined) return;
+    const prev = readJson<Partial<VmaState>>(KEYS.vmaCalc) ?? {};
+    writeJson(KEYS.vmaCalc, { ...prev, vma: fmt(vmaDepuis3624(vitesse, c), 1), test: 'vma', valeur: fmt(vmaDepuis3624(vitesse, c), 1) });
+    navigate('#/vma-calcul');
+  };
+
+  return (
+    <div className="page page-editeur">
+      <TopBar title="Calculateur 36/24" />
+      <p className="definition">
+        Saisis les distances des 10 courses de 36 s (en mètres), ou seulement la distance totale : les indicateurs s’affichent tout de suite. Rien n’est enregistré avec un nom d’élève.
+      </p>
+      <div className="section section-effort">
+        <h2>Saisie</h2>
+        <ChoiceGroup
+          label="Saisie"
+          value={s.mode}
+          options={[
+            { value: 'detail', label: 'Les 10 distances' },
+            { value: 'total', label: 'Distance totale' },
+          ]}
+          onChange={(m) => set({ mode: m })}
+        />
+        {s.mode === 'detail' ? (
+          <div className="grille-distances">
+            {s.d.map((v, i) => (
+              <ChampNombre
+                key={i}
+                id={`d3624-${i + 1}`}
+                label={`Course ${i + 1}`}
+                value={v}
+                unit="m"
+                placeholder="150"
+                onChange={(t) => set({ d: s.d.map((x, j) => (j === i ? t : x)) })}
+              />
+            ))}
+          </div>
+        ) : (
+          <ChampNombre id="d3624-total" label="Distance totale des 10 courses" value={s.total} unit="m" placeholder="1500" onChange={(t) => set({ total: t })} />
+        )}
+        <div className="champ">
+          <span className="champ-titre">Coefficient (à cocher)</span>
+          <div className="rangee-cases">
+            {COEFFS_3624.map((c) => (
+              <label key={c} className="ligne-case">
+                <input type="checkbox" checked={s.coefs.indexOf(c) >= 0} onChange={() => bascule(c)} />
+                <span>{c} %</span>
+              </label>
+            ))}
+          </div>
+          <span className="aide">
+            On estime que la vitesse moyenne active du 36/24 représente environ 115 % de la VMA. Ce coefficient est un paramètre expérimental, pas une validation physiologique.
+          </span>
+        </div>
+      </div>
+
+      {ok ? (
+        <div className="section" role="status">
+          <h2>Indicateurs</h2>
+          <table className="tableau-allures tableau-indicateurs">
+            <tbody>
+              <tr>
+                <th scope="row">Distance totale{s.mode === 'detail' ? ` (${n} course${n > 1 ? 's' : ''})` : ''}</th>
+                <td>{fmt(totalM, 0)} m</td>
+              </tr>
+              <tr>
+                <th scope="row">Écart meilleure / moins bonne course</th>
+                <td>{ecartM !== null ? `${fmt(ecartM, 0)} m${ecartPct !== null ? ` (${fmt(ecartPct, 1)} %)` : ''}` : s.mode === 'total' ? 'saisie détaillée nécessaire' : 'au moins 2 courses'}</td>
+              </tr>
+              <tr>
+                <th scope="row">Vitesse moyenne active</th>
+                <td>{fmt(vitesse, 1)} km/h</td>
+              </tr>
+              {coefs.map((c) => (
+                <tr key={c}>
+                  <th scope="row">Vitesse estimée (coefficient {c} %)</th>
+                  <td>{fmt(vmaDepuis3624(vitesse, c), 1)} km/h</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {s.mode === 'detail' && n < 10 && <p className="aide">{n} course{n > 1 ? 's' : ''} saisie{n > 1 ? 's' : ''} sur 10 : la vitesse est calculée sur ces courses seulement.</p>}
+          {coefs.length === 0 && <p className="aide">Coche un coefficient pour voir la vitesse estimée.</p>}
+          <p className="aide">La vitesse moyenne active ne compte que les secondes de course (36 s), pas la marche de récupération.</p>
+          {coefs.length > 0 && (
+            <div className="rangee-boutons">
+              <button type="button" className="bouton bouton-secondaire" onClick={utiliser}>
+                Voir les allures avec {fmt(vmaDepuis3624(vitesse, coefs[0] as number), 1)} km/h
+              </button>
+            </div>
+          )}
+        </div>
+      ) : (
+        <p className="aide">Saisis au moins une distance pour voir les indicateurs.</p>
+      )}
     </div>
   );
 }

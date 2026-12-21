@@ -8,7 +8,7 @@ import { ConfirmModal } from './components/Modal';
 import { navigate, useRoute } from './router';
 import { AmrapScreen } from './editors/AmrapScreen';
 import { CollectifScreen } from './editors/CollectifScreen';
-import { VmaCalculScreen, VmaDistanceScreen, VmaTempsScreen } from './screens/VmaScreens';
+import { Vma3624Screen, VmaCalculScreen, VmaDistanceScreen, VmaTempsScreen } from './screens/VmaScreens';
 import { EmomScreen } from './editors/EmomScreen';
 import { FreeflowScreen } from './editors/FreeflowScreen';
 import { HiitScreen } from './editors/HiitScreen';
@@ -125,6 +125,8 @@ export function App() {
       return <TestScreen id="gacon" />;
     case '#/test-ift':
       return <TestScreen id="ift" />;
+    case '#/vma-3624':
+      return <Vma3624Screen />;
     case '#/vma-calcul':
       return <VmaCalculScreen />;
     case '#/vma-distance':
