@@ -55,7 +55,7 @@ await check('accueil : 8 rubriques, version, pied de page', async () => {
   await page.goto(BASE);
   await page.waitForSelector('.carte-mode');
   assert((await page.locator('.carte-mode').count()) === 8, '8 rubriques attendues');
-  assert(await page.getByText('Version 0.25').isVisible(), 'version absente');
+  assert(await page.getByText('Version 0.26').isVisible(), 'version absente');
   assert(await page.getByText('https://outils-eps.fr par Nathalie Prenois').isVisible(), 'pied de page absent');
   assert(await page.evaluate(() => document.body.classList.contains('mode-sombre')), 'thème sombre par défaut');
   await page.screenshot({ path: `${SHOTS}/accueil.png` });
@@ -94,6 +94,7 @@ await check('chronomètre : départ, tours, pause, réinitialisation', async () 
   const b = await page.locator('.chrono-temps').textContent();
   assert(a === b, `le temps bouge en pause (${a} / ${b})`);
   assert(a >= '00:01.70' && a <= '00:02.50', `temps inattendu ${a}`);
+  await page.screenshot({ path: `${SHOTS}/chrono-en-marche.png` });
   await page.getByRole('button', { name: 'Stop', exact: true }).click();
   assert((await page.locator('.liste-tours li').count()) === 2, 'pas de tour parasite à l’arrêt');
   assert(await page.getByRole('button', { name: 'Démarrer' }).isDisabled(), 'pas de redémarrage après Stop');

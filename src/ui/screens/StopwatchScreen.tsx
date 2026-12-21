@@ -101,7 +101,7 @@ export function StopwatchScreen() {
           </button>
           <button
             type="button"
-            className="bouton bouton-secondaire"
+            className="bouton bouton-danger"
             style={{ minHeight: 72, fontSize: '1.3em' }}
             disabled={!active}
             onClick={() => stopwatch.stop()}
@@ -110,7 +110,7 @@ export function StopwatchScreen() {
           </button>
           <button
             type="button"
-            className="bouton bouton-danger"
+            className="bouton bouton-discret"
             style={{ minHeight: 72, fontSize: '1.3em' }}
             disabled={snap.status === 'idle'}
             onClick={() => {
