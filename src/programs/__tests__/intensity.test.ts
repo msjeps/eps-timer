@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { compileHiit, compileInterval, compileTabata } from '../compile';
-import { defaultHiit, defaultInterval, defaultTabata } from '../defaults';
+import { defaultHiit, defaultTabata } from '../defaults';
 import { isInterval } from '../shape';
 import type { IntervalModel } from '../types';
+import { exampleInterval } from './fixtures';
 
 function withIntensity(): IntervalModel {
-  const m = defaultInterval();
+  const m = exampleInterval();
   const first = m.cycles[0];
   if (!first || !first.sequences[0]) throw new Error('exemple vide');
   first.sequences[0] = { ...first.sequences[0], intensity: 'intense' };
@@ -29,7 +30,7 @@ describe('intensité et vocabulaire', () => {
   });
 
   it('chaque mode annonce son propre vocabulaire', () => {
-    expect(compileInterval(defaultInterval()).labels).toEqual({ group: 'Série', item: 'Répétition' });
+    expect(compileInterval(exampleInterval()).labels).toEqual({ group: 'Série', item: 'Répétition' });
     expect(compileTabata(defaultTabata()).labels).toEqual({ group: 'Série', item: 'Répétition' });
     expect(compileHiit(defaultHiit()).labels).toEqual({ group: 'Tour', item: 'Atelier' });
   });

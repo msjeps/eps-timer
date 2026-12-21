@@ -1,15 +1,16 @@
 # PROJECT STATUS — EPS TIMER
 
-**Dernière mise à jour : 21/12/2026 — version affichée 0.23**
+**Dernière mise à jour : 21/12/2026 — version affichée 0.24**
 
 ## Organisation
 - Dépôt git local : `~/AndroidStudioProjects/EPS TIMER` (Mac).
 - 30/11/2026 : premier envoi sur GitHub à la demande de Nathalie, pour tester la version web sur les tablettes avant l'APK. Version de test publiée par GitHub Pages à chaque envoi sur `main` : https://apps.outils-eps.fr/eps-timer/ (utilisable hors connexion depuis la version 0.6).
 
 ## État actuel
-Phase 6 terminée. Version 0.23 en ligne (21/12/2026). À faire : essais sur tablette (dont le mode avion), puis phase 7 (APK) après validation.
+Phase 6 terminée. Version 0.23 en ligne (21/12/2026) ; 0.24 commitée en local, pas envoyée. À faire : essais sur tablette (dont le mode avion), puis phase 7 (APK) après validation.
 
 ## Terminé
+- 21/12/2026 (version 0.24, locale) : Fractionné sans exemple (1 série, 1 répétition, durées à 00:00), réglage « Nombre de répétitions » qui ajoute ou retire les cartes, résumé « x séries de y répétitions », choix du type retiré (gardé pour les anciens programmes qui en ont un autre), intensité derrière un bouton, « Tout effacer ». Ancien brouillon du fractionné abandonné (nouvelle clé) ; les programmes enregistrés ne changent pas.
 - 21/12/2026 (version 0.23, envoyée le 21/12/2026) : réglage « Volume de l’appli » et profil « Silencieux » retirés. Les sons partent à 100 %, le volume se règle avec les boutons de l’appareil. Qui avait choisi « Silencieux » repasse en Gymnase.
 - 21/12/2026 (version 0.22, envoyée le 21/12/2026) : avance Bluetooth affichée en secondes (0 ; 0,1 ; 0,2… jusqu’à 0,5) au lieu de millisecondes.
 - 21/12/2026 (version 0.21, envoyée le 21/12/2026) : réglages sonores, la ligne « Phrases enregistrées installées » et les boutons d’écoute des phrases sont retirés. Les annonces vocales ne changent pas.

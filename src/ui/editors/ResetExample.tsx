@@ -1,18 +1,19 @@
 import { useState } from 'react';
 import { ConfirmModal } from '../components/Modal';
 
-/** « Revenir à l'exemple » : remet l'éditeur à son programme de départ (confirmé). */
-export function ResetExample({ what, onReset }: { what: string; onReset: () => void }) {
+/** « Revenir à l'exemple » (ou « Tout effacer » si l'éditeur démarre vierge) : remet au programme de départ, après confirmation. */
+export function ResetExample({ what, onReset, blank = false }: { what: string; onReset: () => void; blank?: boolean }) {
+  const action = blank ? 'Tout effacer' : "Revenir à l'exemple";
   const [ask, setAsk] = useState(false);
   return (
     <>
       <button type="button" className="bouton bouton-discret bouton-reinit" onClick={() => setAsk(true)}>
-        Revenir à l'exemple
+        {action}
       </button>
       {ask && (
         <ConfirmModal
-          title="Revenir à l'exemple ?"
-          confirmLabel="Revenir à l'exemple"
+          title={`${action} ?`}
+          confirmLabel={action}
           danger
           onCancel={() => setAsk(false)}
           onConfirm={() => {
@@ -21,7 +22,7 @@ export function ResetExample({ what, onReset }: { what: string; onReset: () => v
             window.scrollTo(0, 0);
           }}
         >
-          <p>Tes réglages actuels pour {what} seront remplacés par l'exemple de départ.</p>
+          <p>{blank ? `Tes réglages actuels pour ${what} seront effacés.` : `Tes réglages actuels pour ${what} seront remplacés par l'exemple de départ.`}</p>
         </ConfirmModal>
       )}
     </>

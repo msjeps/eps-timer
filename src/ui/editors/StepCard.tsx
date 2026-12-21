@@ -30,6 +30,8 @@ interface StepCardProps<K extends string> {
   kind?: { value: K; options: { value: K; label: string; color: string }[]; onChange: (k: K) => void };
   /** Intensité facultative (fractionné). */
   intensity?: { value: Intensity | undefined; onChange: (v: Intensity | undefined) => void };
+  /** Intensité rangée derrière un bouton, comme « Couleur » et « Sons ». */
+  intensityOnDemand?: boolean;
   durations: DurationSpec[];
   /** Contenu supplémentaire sous les durées (ex. « durée commune »). */
   after?: ReactNode;
@@ -65,6 +67,7 @@ function tint(hex: string, alpha: number): string {
 export function StepCard<K extends string>(p: StepCardProps<K>) {
   const [showColors, setShowColors] = useState(false);
   const [showSounds, setShowSounds] = useState(false);
+  const [showIntensity, setShowIntensity] = useState(false);
   const customSounds = [p.sounds.startSound, p.sounds.endSound, p.sounds.voice].filter((v) => v !== undefined).length;
   const shownColor = p.color ?? p.autoColor;
   return (
@@ -82,7 +85,7 @@ export function StepCard<K extends string>(p: StepCardProps<K>) {
         />
       </div>
       {p.kind && <ChoiceGroup label={`Type : ${p.what}`} value={p.kind.value} options={p.kind.options} onChange={p.kind.onChange} />}
-      {p.intensity && (
+      {p.intensity && (!p.intensityOnDemand || showIntensity) && (
         <>
           <div className="etiquette-mini">Intensité</div>
           <ChoiceGroup
@@ -127,10 +130,17 @@ export function StepCard<K extends string>(p: StepCardProps<K>) {
         onDuplicate={p.onDuplicate}
         onDelete={p.onDelete}
         extra={
+          <>
+            {p.intensity && p.intensityOnDemand && (
+              <button type="button" className="bouton-outil" aria-expanded={showIntensity} onClick={() => setShowIntensity(!showIntensity)}>
+                Intensité{p.intensity.value ? ` : ${INTENSITY_LABELS[p.intensity.value].toLowerCase()}` : ''}
+              </button>
+            )}
           <button type="button" className="bouton-outil" aria-expanded={showColors} onClick={() => setShowColors(!showColors)}>
             <span className="pastille-mini" style={{ backgroundColor: shownColor }} aria-hidden="true" />
             Couleur
           </button>
+          </>
         }
         extra2={
           <button type="button" className="bouton-outil" aria-expanded={showSounds} onClick={() => setShowSounds(!showSounds)}>

@@ -49,7 +49,7 @@ export function IntervalScreen() {
   const cycleCount = repeat ? m.repeatCount : m.cycles.length;
 
   const errors = validateInterval(m);
-  const title = prog.link ? prog.link.name : repeat ? `Fractionné, ${m.repeatCount} séries` : `Fractionné, ${m.cycles.length} séries`;
+  const title = prog.link ? prog.link.name : repeat ? `Fractionné, ${m.repeatCount} série${m.repeatCount > 1 ? 's' : ''}` : `Fractionné, ${m.cycles.length} série${m.cycles.length > 1 ? 's' : ''}`;
   const timeline = errors.length === 0 ? compileInterval(m, title) : null;
   const meta = { title, returnTo: ROUTE };
 
@@ -74,9 +74,8 @@ export function IntervalScreen() {
         />
         <p className="aide">
           {repeat
-            ? 'Tu construis une série de répétitions (effort + récupération), puis tu choisis combien de fois elle se répète.'
+            ? 'Tu construis une série, puis tu choisis combien de fois elle se répète.'
             : 'Chaque série a ses propres répétitions, durées et récupérations.'}
-          {repeat && m.cycles.length > 1 && ` Tes ${m.cycles.length - 1} autres séries sont gardées pour « Séries différentes ».`}
         </p>
         {repeat && (
           <div className="champ">
@@ -92,6 +91,12 @@ export function IntervalScreen() {
           </div>
         )}
       </div>
+
+      {repeat && m.cycles[0] && (
+        <p className="resume-series" aria-live="polite">
+          {m.repeatCount} série{m.repeatCount > 1 ? 's' : ''} de {m.cycles[0].sequences.length} répétition{m.cycles[0].sequences.length > 1 ? 's' : ''}
+        </p>
+      )}
 
       {shown.map((cycle, ci) => (
         <CycleEditor
@@ -115,6 +120,12 @@ export function IntervalScreen() {
             )
           }
           onChange={(c) => setCycle(ci, c)}
+          onRemoveLast={(count) =>
+            draft.setUndoable(
+              { ...m, cycles: replaceItem(m.cycles, ci, { ...cycle, sequences: cycle.sequences.slice(0, count) }) },
+              'Répétitions retirées.',
+            )
+          }
           onDeleteSequence={(si) =>
             draft.setUndoable(
               { ...m, cycles: replaceItem(m.cycles, ci, { ...cycle, sequences: removeItem(cycle.sequences, si) }) },
@@ -161,7 +172,7 @@ export function IntervalScreen() {
       </div>
 
       <ErrorList errors={errors} />
-      <ResetExample what="le fractionné" onReset={() => {
+      <ResetExample blank what="le fractionné" onReset={() => {
           prog.detach();
           draft.set(defaultInterval());
         }} />
@@ -183,9 +194,11 @@ interface CycleEditorProps {
   tools: ReactNode;
   onChange: (c: IntervalCycle) => void;
   onDeleteSequence: (index: number) => void;
+  /** Ne garde que les `count` premières répétitions (annulable). */
+  onRemoveLast: (count: number) => void;
 }
 
-function CycleEditor({ cycle, heading, what, tools, onChange, onDeleteSequence }: CycleEditorProps) {
+function CycleEditor({ cycle, heading, what, tools, onChange, onDeleteSequence, onRemoveLast }: CycleEditorProps) {
   const seqs = cycle.sequences;
   const setSeqs = (sequences: Sequence[]) => onChange({ ...cycle, sequences });
   const setSeq = (i: number, patch: Partial<Sequence>) => {
@@ -193,6 +206,12 @@ function CycleEditor({ cycle, heading, what, tools, onChange, onDeleteSequence }
     if (s) setSeqs(replaceItem(seqs, i, { ...s, ...patch }));
   };
   const n = seqs.length;
+  /** Ajoute des cartes (copies de la dernière) ou retire les dernières. */
+  const setCount = (count: number) => {
+    const last = seqs[n - 1];
+    if (count < n) onRemoveLast(count);
+    else setSeqs([...seqs, ...Array.from({ length: count - n }, () => (last ? copySequence(last) : newSequence()))]);
+  };
 
   return (
     <div className="section section-effort section-cycle">
@@ -203,6 +222,11 @@ function CycleEditor({ cycle, heading, what, tools, onChange, onDeleteSequence }
         </span>
       </h2>
       {tools}
+      <div className="champ">
+        <label htmlFor={`${cycle.id}-nb`}>Nombre de répétitions</label>
+        <Stepper id={`${cycle.id}-nb`} value={n} min={1} max={LIMITS.maxItems} label={`le nombre de répétitions : ${what}`} onChange={setCount} />
+        <p className="aide">Règle d’abord la répétition 1 : les cartes ajoutées la recopient.</p>
+      </div>
       <ol className="liste-etapes" aria-label={`Répétitions : ${what}`}>
         {seqs.map((s, i) => (
           <StepCard
@@ -212,6 +236,7 @@ function CycleEditor({ cycle, heading, what, tools, onChange, onDeleteSequence }
             what={`la répétition ${i + 1}`}
             name={s.name}
             namePlaceholder="Nom (ex. course rapide)"
+            intensityOnDemand
             onName={(name) => setSeq(i, { name })}
             intensity={{
               value: s.intensity,
@@ -222,9 +247,10 @@ function CycleEditor({ cycle, heading, what, tools, onChange, onDeleteSequence }
                 setSeqs(replaceItem(seqs, i, next));
               },
             }}
-            kind={{ value: s.kind, options: SEQUENCE_KINDS, onChange: (kind) => setSeq(i, { kind }) }}
+            // Une répétition est un effort. Le choix du type ne reste que pour les anciens programmes qui en ont un autre.
+            {...(s.kind !== 'work' ? { kind: { value: s.kind, options: SEQUENCE_KINDS, onChange: (kind: Sequence['kind']) => setSeq(i, { kind }) } } : {})}
             durations={[
-              { key: 'duree', label: 'Durée', seconds: s.workSec, min: LIMITS.minPhaseSec, max: LIMITS.maxPhaseSec, onChange: (workSec) => setSeq(i, { workSec }) },
+              { key: 'duree', label: 'Durée', seconds: s.workSec, min: 0, max: LIMITS.maxPhaseSec, onChange: (workSec) => setSeq(i, { workSec }) },
               {
                 key: 'recup',
                 label: 'Récupération après',
@@ -254,17 +280,6 @@ function CycleEditor({ cycle, heading, what, tools, onChange, onDeleteSequence }
           />
         ))}
       </ol>
-      <button
-        type="button"
-        className="bouton bouton-discret bouton-ajout"
-        disabled={n >= LIMITS.maxItems}
-        onClick={() => {
-          const last = seqs[n - 1];
-          setSeqs([...seqs, last ? { ...copySequence(last) } : newSequence()]);
-        }}
-      >
-        + Ajouter une répétition
-      </button>
     </div>
   );
 }

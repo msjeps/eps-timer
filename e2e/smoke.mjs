@@ -55,7 +55,7 @@ await check('accueil : 8 rubriques, version, pied de page', async () => {
   await page.goto(BASE);
   await page.waitForSelector('.carte-mode');
   assert((await page.locator('.carte-mode').count()) === 8, '8 rubriques attendues');
-  assert(await page.getByText('Version 0.23').isVisible(), 'version absente');
+  assert(await page.getByText('Version 0.24').isVisible(), 'version absente');
   assert(await page.getByText('https://outils-eps.fr par Nathalie Prenois').isVisible(), 'pied de page absent');
   assert(await page.evaluate(() => document.body.classList.contains('mode-sombre')), 'thème sombre par défaut');
   await page.screenshot({ path: `${SHOTS}/accueil.png` });
@@ -325,8 +325,37 @@ await check('Tabata : exemple 20/10 × 8 × 3, aperçu, démarrage', async () =>
   assert(page.url().endsWith('#/tabata'), 'retour au Tabata après arrêt');
 });
 
-await check('Fractionné : cycles différents (exemple), séquences, annulation', async () => {
+/** Pose l'ancien exemple comme brouillon (l'éditeur, lui, démarre vierge). */
+async function seedInterval() {
   await page.goto(BASE + '#/fractionne');
+  await page.evaluate(() => {
+    let n = 0;
+    const run = (workSec, recoverSec) => ({ id: `s${++n}`, name: 'Course', kind: 'work', workSec, recoverSec });
+    const cycles = [[run(30, 30), run(45, 20), run(60, 60)], [run(45, 30), run(60, 60)], [run(60, 60)]].map((sequences, i) => ({ id: `c${i}`, sequences }));
+    localStorage.setItem('epstimer_draft_interval2', JSON.stringify({ prepareSec: 15, layout: 'repeat', repeatCount: 3, cycles, betweenCyclesSec: 120, finalRecoverySec: 0 }));
+  });
+  await page.reload();
+}
+
+await check('Fractionné : départ vierge, nombre de répétitions, résumé', async () => {
+  await page.goto(BASE + '#/fractionne');
+  assert((await page.locator('.carte-etape').count()) === 1, 'une seule carte au départ');
+  assert(await page.getByRole('button', { name: 'Démarrer', exact: true }).isDisabled(), 'démarrage sans durée');
+  assert(await page.getByText('1 série de 1 répétition', { exact: true }).isVisible(), 'résumé absent');
+  assert((await page.getByRole('radio', { name: 'Transition' }).count()) === 0, 'types encore affichés');
+  const nb = page.getByRole('spinbutton', { name: 'Nombre de répétitions' });
+  await nb.fill('6');
+  await nb.press('Enter');
+  assert((await page.locator('.carte-etape').count()) === 6, '6 cartes attendues');
+  await page.getByRole('button', { name: 'Diminuer le nombre de répétitions : la série' }).click();
+  assert((await page.locator('.carte-etape').count()) === 5, 'carte non retirée');
+  await page.getByRole('button', { name: 'Annuler' }).click();
+  assert((await page.locator('.carte-etape').count()) === 6, 'annulation sans effet');
+  await page.screenshot({ path: `${SHOTS}/fractionne-vierge.png`, fullPage: true });
+});
+
+await check('Fractionné : cycles différents (exemple), séquences, annulation', async () => {
+  await seedInterval();
   assert((await totalText()).includes('16 min 30 s'), `cycle répété × 3 : ${await totalText()}`);
   await page.getByRole('radio', { name: 'Séries différentes' }).click();
   assert((await page.locator('.section-cycle').count()) === 3, '3 cycles attendus');
@@ -339,18 +368,18 @@ await check('Fractionné : cycles différents (exemple), séquences, annulation'
   assert((await field.inputValue()) === '01:30', `saisie directe : ${await field.inputValue()}`);
   assert((await totalText()).includes('14 min 5 s'), `après saisie : ${await totalText()}`);
   // Ajouter, supprimer puis annuler une séquence.
-  await c3.getByRole('button', { name: '+ Ajouter une répétition' }).click();
+  await c3.getByRole('button', { name: 'Augmenter le nombre de répétitions : la série 3' }).click();
   assert((await c3.locator('.carte-etape').count()) === 2, 'séquence non ajoutée');
   await c3.getByRole('button', { name: 'Supprimer la répétition 1' }).click();
   assert((await c3.locator('.carte-etape').count()) === 1, 'séquence non supprimée');
   await page.getByRole('button', { name: 'Annuler' }).click();
   assert((await c3.locator('.carte-etape').count()) === 2, 'annulation sans effet');
-  // Type, couleur, déplacement.
-  await c3.getByRole('radio', { name: 'Transition' }).nth(1).click();
+  // Nom, couleur, déplacement.
+  await c3.getByRole('textbox', { name: 'Nom : la répétition 2' }).fill('Sprint');
   await c3.getByRole('button', { name: 'Couleur' }).nth(1).click();
   await c3.getByRole('radio', { name: 'violet' }).click();
   await c3.getByRole('button', { name: 'Monter la répétition 2' }).click();
-  assert((await c3.locator('.carte-etape').first().getByRole('radio', { name: 'Transition' }).getAttribute('aria-checked')) === 'true', 'déplacement');
+  assert((await c3.getByRole('textbox', { name: 'Nom : la répétition 1' }).inputValue()) === 'Sprint', 'déplacement');
   // Dupliquer la série 1 : 4 cycles.
   await page.getByRole('button', { name: 'Dupliquer la série 1' }).click();
   assert((await page.locator('.section-cycle').count()) === 4, 'cycle non dupliqué');
@@ -370,6 +399,7 @@ await check('Fractionné : cycles différents (exemple), séquences, annulation'
 await check('fractionné : intensité d’une répétition, affichée à l’aperçu et pendant la séance', async () => {
   await page.goto(BASE + '#/fractionne');
   const first = page.locator('.carte-etape').first();
+  await first.getByRole('button', { name: /^Intensité/ }).click();
   await first.getByRole('radio', { name: 'Intense' }).click();
   assert((await first.getByRole('radio', { name: 'Intense' }).getAttribute('aria-checked')) === 'true', 'intensité choisie');
   await page.getByRole('button', { name: 'Aperçu du déroulé' }).click();

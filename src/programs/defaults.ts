@@ -17,28 +17,16 @@ export function defaultTabata(): TabataModel {
 }
 
 export function newSequence(partial: Partial<Sequence> = {}): Sequence {
-  return { id: newId('s'), name: 'Course', kind: 'work', workSec: 30, recoverSec: 30, ...partial };
+  return { id: newId('s'), name: '', kind: 'work', workSec: 0, recoverSec: 0, ...partial };
 }
 
 export function newCycle(sequences?: Sequence[]): IntervalCycle {
   return { id: newId('c'), sequences: sequences ?? [newSequence()] };
 }
 
-/** Exemple du cahier des charges (cycles différents), présenté d'abord en « cycle répété ». */
+/** Fractionné vierge : une série d'une répétition, durées à 00:00, à régler par l'enseignante (pas d'exemple). */
 export function defaultInterval(): IntervalModel {
-  const run = (workSec: number, recoverSec: number) => newSequence({ workSec, recoverSec });
-  return {
-    prepareSec: 15,
-    layout: 'repeat',
-    repeatCount: 3,
-    cycles: [
-      newCycle([run(30, 30), run(45, 20), run(60, 60)]),
-      newCycle([run(45, 30), run(60, 60)]),
-      newCycle([run(60, 60)]),
-    ],
-    betweenCyclesSec: 120,
-    finalRecoverySec: 0,
-  };
+  return { prepareSec: 15, layout: 'repeat', repeatCount: 1, cycles: [newCycle()], betweenCyclesSec: 0, finalRecoverySec: 0 };
 }
 
 /** Exemple : 10 minutes, deux exercices qui alternent chaque minute. */

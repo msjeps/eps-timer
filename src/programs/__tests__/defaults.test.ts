@@ -3,6 +3,7 @@ import { totalDurationMs } from '../../engine/timeline';
 import { compileFreeflow, compileHiit, compileInterval, compileTabata, validateFreeflow, validateHiit, validateInterval, validateTabata } from '../compile';
 import { defaultFreeflow, defaultHiit, defaultInterval, defaultTabata, newId } from '../defaults';
 import { isFreeflow, isHiit, isInterval, isTabata } from '../shape';
+import { exampleInterval } from './fixtures';
 
 /** Exemples du cahier des charges, tels que les éditeurs les proposent. */
 describe('exemples de départ des éditeurs', () => {
@@ -13,7 +14,7 @@ describe('exemples de départ des éditeurs', () => {
   });
 
   it('Fractionné, cycles différents (exemple du cahier des charges) : 13 min 35 s', () => {
-    const m = { ...defaultInterval(), layout: 'distinct' as const };
+    const m = { ...exampleInterval(), layout: 'distinct' as const };
     expect(validateInterval(m)).toEqual([]);
     const t = compileInterval(m);
     expect(totalDurationMs(t) / 1000).toBe(15 + 245 + 195 + 120 + 2 * 120);
@@ -28,7 +29,7 @@ describe('exemples de départ des éditeurs', () => {
   });
 
   it('Fractionné, cycle répété : seul le premier cycle est utilisé', () => {
-    const m = defaultInterval();
+    const m = exampleInterval();
     const t = compileInterval(m);
     expect(t.phases.filter((p) => p.kind === 'work')).toHaveLength(3 * m.repeatCount);
     expect(totalDurationMs(t) / 1000).toBe(15 + 3 * 245 + 2 * 120);
@@ -55,11 +56,22 @@ describe('exemples de départ des éditeurs', () => {
   });
 });
 
+describe('fractionné au départ', () => {
+  it('une série d’une répétition, sans durée : rien à démarrer', () => {
+    const m = defaultInterval();
+    expect(m.repeatCount).toBe(1);
+    expect(m.cycles).toHaveLength(1);
+    expect(m.cycles[0]!.sequences).toHaveLength(1);
+    expect(isInterval(m)).toBe(true);
+    expect(validateInterval(m)).not.toEqual([]);
+  });
+});
+
 describe('contrôle de forme des brouillons relus', () => {
   it('accepte les exemples de départ (même passés par JSON)', () => {
     const json = <T,>(v: T) => JSON.parse(JSON.stringify(v)) as unknown;
     expect(isTabata(json(defaultTabata()))).toBe(true);
-    expect(isInterval(json(defaultInterval()))).toBe(true);
+    expect(isInterval(json(exampleInterval()))).toBe(true);
     expect(isHiit(json(defaultHiit()))).toBe(true);
     expect(isFreeflow(json(defaultFreeflow()))).toBe(true);
   });
@@ -68,9 +80,9 @@ describe('contrôle de forme des brouillons relus', () => {
     expect(isTabata(null)).toBe(false);
     expect(isTabata({ ...defaultTabata(), workSec: 'vingt' })).toBe(false);
     expect(isTabata({ ...defaultTabata(), reps: NaN })).toBe(false);
-    expect(isInterval({ ...defaultInterval(), cycles: [] })).toBe(false);
-    expect(isInterval({ ...defaultInterval(), layout: 'autre' })).toBe(false);
-    const bad = defaultInterval();
+    expect(isInterval({ ...exampleInterval(), cycles: [] })).toBe(false);
+    expect(isInterval({ ...exampleInterval(), layout: 'autre' })).toBe(false);
+    const bad = exampleInterval();
     (bad.cycles[0]!.sequences[0] as unknown as Record<string, unknown>).kind = 'sprint';
     expect(isInterval(bad)).toBe(false);
     expect(isHiit({ ...defaultHiit(), stations: [{ id: '<img>', name: 'x' }] })).toBe(false);

@@ -30,3 +30,4 @@ Faits à retenir entre les sessions de travail.
 - 21/12/2026 : 0.20 = les boutons sous les cartes de l’accueil passent dans un menu « Réglages » (roue crantée en haut à droite), comme les autres applis (demande de Nathalie). L’état hors connexion reste visible sur l’accueil.
 - 21/12/2026 : 0.21 = Nathalie ne veut pas de la liste des phrases enregistrées dans les réglages sonores (information technique, sans utilité en cours).
 - 21/12/2026 : 0.23 = plus de « Volume de l’appli » ni de profil « Silencieux » (redondants avec les boutons de volume de l’appareil ; les tests à bande les ignoraient). Décision de Nathalie.
+- 21/12/2026 : 0.24 = fractionné vierge (pas de série d'exemple, demande de Nathalie), nombre de répétitions qui crée les cartes, plus de choix Effort/Récupération/Repos/Transition. L'exemple du cahier des charges ne sert plus qu'aux tests (src/programs/__tests__/fixtures.ts).

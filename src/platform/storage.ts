@@ -14,7 +14,7 @@ export const KEYS = {
   soundOn: 'epstimer_sound_on',
   soundSettings: 'epstimer_sound_settings',
   draftTabata: 'epstimer_draft_tabata',
-  draftInterval: 'epstimer_draft_interval',
+  draftInterval: 'epstimer_draft_interval2',
   draftHiit: 'epstimer_draft_hiit',
   draftFreeflow: 'epstimer_draft_freeflow',
   draftEmom: 'epstimer_draft_emom',

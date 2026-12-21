@@ -1,8 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 import { compileHiit, compileInterval, compileTabata, compileTimer } from '../../programs/compile';
-import { defaultHiit, defaultInterval, defaultTabata } from '../../programs/defaults';
+import { defaultHiit, defaultTabata } from '../../programs/defaults';
 import { countdownCues, transitionCue } from '../cues';
 import { defaultProfile, isSoundStore, defaultStore, getSoundStore, resetSoundStoreCache, type SoundSettings } from '../settings';
+import { exampleInterval } from '../../programs/__tests__/fixtures';
 
 const gym = (): SoundSettings => defaultProfile('gymnase');
 const tabata = () => compileTabata(defaultTabata()); // 0 prépa, 1 effort, 2 récup, … 15 effort, 16 pause séries, 17 effort (série 2)…
@@ -74,7 +75,7 @@ describe('signaux de changement de phase', () => {
   });
 
   it('son et annonce choisis pour une séquence', () => {
-    const m = defaultInterval();
+    const m = exampleInterval();
     m.cycles[0]!.sequences[0] = { ...m.cycles[0]!.sequences[0]!, startSound: 'sifflet', voice: 'transition' };
     const t = compileInterval(m);
     const c = transitionCue(t, 0, 1, 0, { ...gym(), voiceCountdown: false });

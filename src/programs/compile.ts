@@ -90,7 +90,8 @@ function validateCycle(e: string[], cycle: IntervalCycle, label: string): void {
   checkItems(e, `${label} – répétitions`, cycle.sequences.length);
   cycle.sequences.forEach((s, i) => {
     const name = `${label}, répétition ${i + 1}`;
-    checkDuration(e, `${name} (effort)`, s.workSec, false);
+    if (s.workSec === 0) e.push(`${name} : règle la durée de l’effort pour démarrer.`);
+    else checkDuration(e, `${name} (effort)`, s.workSec, false);
     checkDuration(e, `${name} (récupération)`, s.recoverSec, true);
   });
 }
