@@ -7,11 +7,11 @@
 - 30/11/2026 : premier envoi sur GitHub à la demande de Nathalie, pour tester la version web sur les tablettes avant l'APK. Version de test publiée par GitHub Pages à chaque envoi sur `main` : https://apps.outils-eps.fr/eps-timer/ (utilisable hors connexion depuis la version 0.6).
 
 ## État actuel
-Phase 6 terminée. Version 0.25 envoyée le 21/12/2026 (avec la 0.24). À faire : essais sur tablette (dont le mode avion), puis phase 7 (APK) après validation.
+Phase 6 terminée. Version 0.28 envoyée le 21/12/2026. À faire : essais sur tablette (dont le mode avion), puis phase 7 (APK) après validation.
 
 ## Terminé
-- 21/12/2026 (version 0.28, locale) : menu « Réglages » en lignes alignées à gauche, une icône dessinée devant chaque titre, plus de boutons bleus (demande de Nathalie).
-- 21/12/2026 (version 0.27, locale, pas encore envoyée) : écarts à la charte corrigés. « Effacer les tours » demande confirmation ; plus de graisse 800 ; boutons − / + sur tous les champs chiffrés du calculateur VMA (la saisie au clavier reste possible ; premier appui sur un champ vide = valeur de départ) ; sur smartphone, les 10 courses du 36/24 passent sur une colonne. 203 tests unitaires, parcours navigateur et hors connexion OK sur Mac ; à essayer sur tablette.
+- 21/12/2026 (version 0.28, envoyée le 21/12/2026 et vérifiée en ligne) : menu « Réglages » en lignes alignées à gauche, une icône dessinée devant chaque titre, plus de boutons bleus (demande de Nathalie).
+- 21/12/2026 (version 0.27, envoyée le 21/12/2026 avec la 0.28) : écarts à la charte corrigés. « Effacer les tours » demande confirmation ; plus de graisse 800 ; boutons − / + sur tous les champs chiffrés du calculateur VMA (la saisie au clavier reste possible ; premier appui sur un champ vide = valeur de départ) ; sur smartphone, les 10 courses du 36/24 passent sur une colonne. 203 tests unitaires, parcours navigateur et hors connexion OK sur Mac ; à essayer sur tablette.
 - 21/12/2026 (version 0.26, locale, pas encore envoyée) : chronomètre, « Stop » en rouge et « Réinitialiser » en contour (un seul bouton rouge).
 - 21/12/2026 (version 0.25) : fractionné, la pause entre les séries remplace la dernière récupération (à 00:00, la récupération s’applique) ; aucune récupération après le tout dernier effort. Les programmes fractionnés existants sont un peu plus courts.
 - 21/12/2026 (version 0.24, locale) : Fractionné sans exemple (1 série, 1 répétition, durées à 00:00), réglage « Nombre de répétitions » qui ajoute ou retire les cartes, résumé « x séries de y répétitions », choix du type retiré (gardé pour les anciens programmes qui en ont un autre), intensité derrière un bouton, « Tout effacer ». Ancien brouillon du fractionné abandonné (nouvelle clé) ; les programmes enregistrés ne changent pas.
