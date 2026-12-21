@@ -1,8 +1,9 @@
 # FIXME — EPS TIMER
 
-Aucun bug connu (phase 1 : 64 tests verts).
+Aucun bug connu (voir les limites ci-dessous).
 
 ## Points techniques à surveiller
+- Chronomètre : les tours sont perdus si la page est rechargée (pas de sauvegarde continue).
 - Cache hors ligne effaçable par les autres applis de la même adresse (docs/HORS-CONNEXION.md) : réparé au retour du réseau seulement.
 - Hors connexion et installation testés dans Chromium sur Mac, pas encore sur P22T ni sur iPad.
 - WebView figée des Lenovo P22T : risque d'écran blanc si la cible JS est trop récente.

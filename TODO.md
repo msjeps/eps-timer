@@ -43,14 +43,13 @@ Décisions de Nathalie : tests en bande-son seule (aucune donnée élève) ; int
 - [ ] Relire la bibliothèque avec Nathalie pour y ajouter des intensités (VMA courte, seuil…).
 - [x] Lot B, fitness : EMOM, AMRAP (20/12/2026, en local ; Tabata et intervalles personnalisés existaient déjà).
 - [x] VAMEVAL : bande-son intégrée dans la 0.12 (à essayer sur tablette : calage son / chrono, pause).
-- [x] Luc Léger, Léger-Boucher, Cooper, demi-Cooper faits le 20/12/2026, avec la voix de Nathalie (à envoyer, à essayer sur tablette, textes de règle à valider).
+- [x] Luc Léger, Léger-Boucher, Cooper, demi-Cooper faits le 20/12/2026, avec la voix de Nathalie (en ligne, à essayer sur tablette, textes de règle à valider).
 - [ ] Essayer sur tablette la 0.19 (Stop et export CSV du chronomètre, fin du minuteur).
 - [ ] Chronomètre : les tours sont perdus si la page est rechargée (pas de sauvegarde continue).
-- [x] Sports collectifs : séance collective (périodes, pauses, changement, rotations, rôles ; temps morts retirés en 0.18) faite le 21/12/2026 (à envoyer, à essayer sur tablette).
-- [x] Calculateur de VMA (calcul depuis un test, allures, distance à x %, temps à x %) fait le 21/12/2026 (à envoyer, à essayer sur tablette, formules à valider).
+- [x] Sports collectifs : séance collective (périodes, pauses, changement, rotations, rôles ; temps morts retirés en 0.18) faite le 21/12/2026 (en ligne en 0.18, à essayer sur tablette).
+- [x] Calculateur de VMA (calcul depuis un test, allures, distance à x %, temps à x %) fait le 21/12/2026 (en ligne, à essayer sur tablette, formules à valider).
 - [ ] Notes de fiabilité / facilité à fournir pour 36/24 et 30-15 IFT ; relire les fiches de tous les tests (`src/programs/fiches.ts`). Essai sur tablette des bandes Gacon et 30-15 IFT (rythme des bips à écouter).
 - [ ] Test 36/24 : tableau de comparaison avec le VAMEVAL (`TESTS VMA/Comparatif_VMA_36-24_VAMEVAL.xlsx`, coefficient 0,87 en multiplication) ; compteur de plots saisis à l'écran ? (décision à prendre).
-- [ ] Sports collectifs : construire les modèles (temps de jeu, temps morts, rotations, attaque/défense) ; Calculateur de VMA avec chrono.
 - [ ] Essayer EMOM et AMRAP sur un vrai TB-X606F (la Lenovo branchée au Mac est une TB125FU, trop récente pour juger la fluidité).
 - [ ] Lot C, tests à paliers : Luc Léger, VAMEVAL, Léger-Boucher, Gacon 45-15, 30-15 IFT, « 36/24 » (protocole à préciser).
 - [ ] Lot D, tests à durée fixe : demi-Cooper (6 min), Cooper (12 min).

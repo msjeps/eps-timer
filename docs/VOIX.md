@@ -22,6 +22,7 @@ est installée hors connexion (ordinateur) ; sinon la phrase reste muette (table
 | `fin-de-seance.mp3` | « Fin de séance » | fin du programme |
 
 Dans les éditeurs, chaque séquence / atelier / étape peut aussi choisir une de ces phrases, ou aucune.
+La séance collective n’utilise aucune de ces phrases, et le minuteur n’annonce pas « Fin de séance » (docs/SONS.md).
 Les noms tapés librement (« Gainage »…) ne sont pas lus : des clips enregistrés ne peuvent dire que des phrases fixes.
 
 ## Comment enregistrer

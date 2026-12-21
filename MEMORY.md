@@ -26,3 +26,4 @@ Faits à retenir entre les sessions de travail.
 - 01/12/2026 : version 0.9, accueil refait (src/ui/components/ModeIcon.tsx, section « accueil » de theme.css). Nathalie a demandé verre « liquide » et relief 3D : imités sans backdrop-filter ni dégradé (contrainte P22T). Chrome 83 ignore `:focus-visible`.
 - 01/12/2026 : version 0.9 envoyée sur GitHub à la demande de Nathalie.
 - 21/12/2026 : sports collectifs = bips sans voix (`Timeline.noVoice`), « Temps de match / de situation » (`Phase.kindLabel`), rotations et rôles sur interrupteurs (version 0.17). Demandes de Nathalie. Parcours navigateur sur le Mac : `CHROMIUM_PATH` vers le chrome-headless-shell déjà en cache si la version de Playwright ne correspond pas.
+- 21/12/2026 : 0.18 = séance collective à 00:00 au départ, temps morts supprimés (ils s'ajoutaient à la durée totale). 0.19 = chronomètre « Stop » + export CSV, minuteur sans « Fin de séance ».

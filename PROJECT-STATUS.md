@@ -7,7 +7,7 @@
 - 30/11/2026 : premier envoi sur GitHub à la demande de Nathalie, pour tester la version web sur les tablettes avant l'APK. Version de test publiée par GitHub Pages à chaque envoi sur `main` : https://apps.outils-eps.fr/eps-timer/ (utilisable hors connexion depuis la version 0.6).
 
 ## État actuel
-Phase 6 terminée et testée sur le Mac (version 0.6), envoyée sur GitHub le 30/11/2026 et vérifiée en ligne (hors connexion compris, dans Chromium). Prochaine étape : essai en mode avion sur tablette, puis phase 7 (APK) après validation.
+Phase 6 terminée. Version 0.19 en ligne (21/12/2026). À faire : essais sur tablette (dont le mode avion), puis phase 7 (APK) après validation.
 
 ## Terminé
 - 21/12/2026 (version 0.19, envoyée le 21/12/2026 et vérifiée en ligne) : minuteur sans « Fin de séance » (ni voix ni texte, le signal de fin suffit). Chronomètre : bouton « Stop » (temps figé, dernier tour enregistré, pas de reprise ; « Pause » reste pour interrompre) et export CSV des temps intermédiaires (`src/engine/lapsCsv.ts`, `EPS-TIMER_Chronometre_jj-mm-aaaa_HHhMM.csv`). À essayer sur tablette.

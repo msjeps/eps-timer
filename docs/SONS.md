@@ -27,6 +27,10 @@ Un signal en retard de plus de 300 ms (retour d'arrière-plan) est ignoré : pas
 son de début choisi pour l'étape > son de fin choisi pour l'étape > début d'effort / de récupération >
 fin de séquence. L'annonce vocale suit le son.
 
+## Exceptions
+- **Séance collective** : aucune annonce vocale, des bips seulement (`Timeline.noVoice`, depuis la 0.17).
+- **Minuteur** : pas d'annonce « Fin de séance », le signal de fin suffit (depuis la 0.19).
+
 ## Réglages
 Profil (Gymnase, Extérieur / stade, Silencieux — tous modifiables et rétablissables), volume (0-100 %,
 jamais au-delà du volume de l'appareil), nombre de dernières secondes (0-10 ; le minuteur garde son
