@@ -1,6 +1,5 @@
-import { useEffect, useState, useSyncExternalStore } from 'react';
-import { CLIPS, type ClipId } from '../../audio/clips';
-import { clipStatus, loadClips, previewClip, previewSound, setVolume, speechAvailable, subscribeClips, unlockAudio } from '../../audio/player';
+import { useState, useSyncExternalStore } from 'react';
+import { previewSound, setVolume, unlockAudio } from '../../audio/player';
 import {
   defaultProfile,
   getSoundStore,
@@ -27,12 +26,6 @@ export function SoundSettingsScreen() {
   const store = useSyncExternalStore(subscribeSoundStore, getSoundStore);
   const s = store.profiles[store.active];
   const [askReset, setAskReset] = useState(false);
-  const [clips, setClips] = useState(clipStatus);
-  useEffect(() => {
-    const off = subscribeClips(() => setClips(clipStatus()));
-    void loadClips().then(() => setClips(clipStatus()));
-    return off;
-  }, []);
 
   const update = (patch: Partial<SoundSettings>) => {
     const next = { ...s, ...patch };
@@ -109,34 +102,6 @@ export function SoundSettingsScreen() {
           <label htmlFor="voix-decompte">« Trois, deux, un » à la fin de la préparation (puis le bip de départ)</label>
           <Switch id="voix-decompte" label="Trois, deux, un à la fin de la préparation" checked={s.voiceCountdown} onChange={(v) => update({ voiceCountdown: v })} />
         </div>
-        <p className="aide">
-          {clips.checked
-            ? `Phrases enregistrées installées : ${clips.installed.length} sur ${CLIPS.length}.`
-            : 'Recherche des phrases enregistrées…'}{' '}
-          {clips.installed.length < CLIPS.length &&
-            (speechAvailable()
-              ? 'Les phrases manquantes sont dites par la voix de synthèse de cet appareil.'
-              : 'Les phrases manquantes restent muettes sur cet appareil (pas de voix de synthèse française hors connexion).')}
-        </p>
-        <div className="grille-phrases">
-          {CLIPS.map((c) => (
-            <button
-              key={c.id}
-              type="button"
-              className="bouton-outil"
-              onClick={() => {
-                unlockAudio();
-                setVolume(s.volume);
-                previewClip(c.id as ClipId);
-              }}
-            >
-              {'▶ '}
-              {c.text}
-              {clips.installed.indexOf(c.id) < 0 && clips.checked ? ' *' : ''}
-            </button>
-          ))}
-        </div>
-        {clips.checked && clips.installed.length < CLIPS.length && <p className="aide">* phrase pas encore enregistrée.</p>}
       </div>
 
       <div className="section">

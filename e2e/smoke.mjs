@@ -55,7 +55,7 @@ await check('accueil : 8 rubriques, version, pied de page', async () => {
   await page.goto(BASE);
   await page.waitForSelector('.carte-mode');
   assert((await page.locator('.carte-mode').count()) === 8, '8 rubriques attendues');
-  assert(await page.getByText('Version 0.20').isVisible(), 'version absente');
+  assert(await page.getByText('Version 0.21').isVisible(), 'version absente');
   assert(await page.getByText('https://outils-eps.fr par Nathalie Prenois').isVisible(), 'pied de page absent');
   assert(await page.evaluate(() => document.body.classList.contains('mode-sombre')), 'thème sombre par défaut');
   await page.screenshot({ path: `${SHOTS}/accueil.png` });
@@ -489,8 +489,7 @@ await check('réglages sonores : profils, événements, choix du son, conservati
   assert((await page.getByRole('switch', { name: "Fin d'une répétition" }).getAttribute('aria-checked')) === 'false', 'événement coupé');
   // Boutons d'essai : aucun ne doit provoquer d'erreur.
   for (const b of await page.getByRole('button', { name: '▶ Tester' }).all()) await b.click();
-  await page.getByRole('button', { name: /▶ Effort/ }).click();
-  await page.waitForSelector('text=Phrases enregistrées installées : 12 sur 12.');
+  assert((await page.getByText('Phrases enregistrées').count()) === 0, 'liste des phrases encore affichée');
   await page.screenshot({ path: `${SHOTS}/reglages-sonores.png`, fullPage: true });
   await page.reload();
   assert((await page.getByRole('radio', { name: 'Extérieur / stade' }).getAttribute('aria-checked')) === 'true', 'profil conservé');

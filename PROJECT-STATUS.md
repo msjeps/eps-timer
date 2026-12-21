@@ -1,6 +1,6 @@
 # PROJECT STATUS — EPS TIMER
 
-**Dernière mise à jour : 21/12/2026 — version affichée 0.20**
+**Dernière mise à jour : 21/12/2026 — version affichée 0.21**
 
 ## Organisation
 - Dépôt git local : `~/AndroidStudioProjects/EPS TIMER` (Mac).
@@ -10,6 +10,7 @@
 Phase 6 terminée. Version 0.20 en ligne (21/12/2026). À faire : essais sur tablette (dont le mode avion), puis phase 7 (APK) après validation.
 
 ## Terminé
+- 21/12/2026 (version 0.21, en local) : réglages sonores, la ligne « Phrases enregistrées installées » et les boutons d’écoute des phrases sont retirés. Les annonces vocales ne changent pas.
 - 21/12/2026 (version 0.20, envoyée le 21/12/2026 et vérifiée en ligne) : accueil allégé. Roue crantée en haut à droite ouvrant « Réglages » : Mes programmes, Bibliothèque, Réglages sonores, Aide, mode clair/sombre, recherche de mise à jour, installation. L’état hors connexion et le bandeau « Nouvelle version prête » restent sur l’accueil. 197 tests unitaires, parcours navigateur et hors connexion OK sur Mac ; à essayer sur tablette.
 - 21/12/2026 (version 0.19, envoyée le 21/12/2026 et vérifiée en ligne) : minuteur sans « Fin de séance » (ni voix ni texte, le signal de fin suffit). Chronomètre : bouton « Stop » (temps figé, dernier tour enregistré, pas de reprise ; « Pause » reste pour interrompre) et export CSV des temps intermédiaires (`src/engine/lapsCsv.ts`, `EPS-TIMER_Chronometre_jj-mm-aaaa_HHhMM.csv`). À essayer sur tablette.
 - 21/12/2026 (version 0.18, envoyée le 21/12/2026) : séance collective, toutes les durées à 00:00 au départ (1 période, « Démarrer » grisé tant que la durée de jeu n'est pas réglée), phrase sur la voix retirée de l'éditeur et de l'aide. Ancien brouillon abandonné (nouvelle clé). Réglage des temps morts supprimé (il s'ajoutait à la durée totale) : bouton « Pause » si besoin.
