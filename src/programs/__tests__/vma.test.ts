@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { allures, brute3624, distancePour, ecartDistance, ecartTemps, fmt, fmtTemps, signe, tempsPour, vitesseVisee, vma3624, analyse3624, vitesse3624, vmaDepuis3624, vitesseMoyenne5, vmaCooper12, vmaCooper6, vmaPalier } from '../vma';
+import { ajusterSaisie, allures, brute3624, distancePour, ecartDistance, ecartTemps, fmt, fmtTemps, signe, tempsPour, vitesseVisee, vma3624, analyse3624, vitesse3624, vmaDepuis3624, vitesseMoyenne5, vmaCooper12, vmaCooper6, vmaPalier } from '../vma';
 
 describe('VMA à partir d’un test', () => {
   it('Cooper 12 min : 2400 m ≈ 12,1 km/h, proche de distance ÷ 200', () => {
@@ -99,5 +99,22 @@ describe('calculateur 36/24', () => {
     expect(vmaDepuis3624(15, 100)).toBe(15);
     expect(vmaDepuis3624(15, 115)).toBeCloseTo(13.043, 3);
     expect(vmaDepuis3624(15, 110)).toBeCloseTo(13.636, 3);
+  });
+});
+
+describe('ajusterSaisie (boutons − / +)', () => {
+  it('ajoute ou retire le pas, à la française, sans erreur d’arrondi', () => {
+    expect(ajusterSaisie('14,2', 1, 0.1, 14)).toBe('14,3');
+    expect(ajusterSaisie('14.5', -1, 0.1, 14)).toBe('14,4');
+    expect(ajusterSaisie('2400', 1, 10, 1000)).toBe('2410');
+  });
+
+  it('champ vide ou illisible : pose la valeur de départ', () => {
+    expect(ajusterSaisie('', 1, 10, 2400)).toBe('2400');
+    expect(ajusterSaisie('abc', -1, 1, 150)).toBe('150');
+  });
+
+  it('ne descend jamais sous zéro', () => {
+    expect(ajusterSaisie('5', -1, 10, 100)).toBe('0');
   });
 });

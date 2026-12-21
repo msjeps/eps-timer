@@ -6,6 +6,7 @@ import { KEYS, readJson, writeJson } from '../../platform/storage';
 import { compileTempsVma } from '../../programs/tests';
 import {
   PALIER_TESTS,
+  ajusterSaisie,
   allures,
   brute3624,
   distancePour,
@@ -90,25 +91,37 @@ interface ChampNombreProps {
   value: string;
   unit: string;
   placeholder?: string;
+  /** Ce que les boutons − / + ajoutent ou retirent. */
+  pas: number;
+  /** Valeur posée par un premier appui sur un champ vide. */
+  depart: number;
   onChange: (v: string) => void;
 }
 
-function ChampNombre({ id, label, value, unit, placeholder, onChange }: ChampNombreProps) {
+/** Saisie libre au clavier, plus les boutons − / + de la charte (§6). */
+function ChampNombre({ id, label, value, unit, placeholder, pas, depart, onChange }: ChampNombreProps) {
   return (
     <div className="champ">
       <label htmlFor={id}>{label}</label>
       <div className="champ-nombre">
-        <input
-          id={id}
-          type="text"
-          inputMode="decimal"
-          autoComplete="off"
-          className="champ-nom"
-          maxLength={8}
-          value={value}
-          placeholder={placeholder}
-          onChange={(e) => onChange(e.target.value)}
-        />
+        <div className="stepper-nombre">
+          <button type="button" className="stepper-btn" aria-label={`Diminuer : ${label}`} onClick={() => onChange(ajusterSaisie(value, -1, pas, depart))}>
+            {'−'}
+          </button>
+          <input
+            id={id}
+            type="text"
+            inputMode="decimal"
+            autoComplete="off"
+            maxLength={8}
+            value={value}
+            placeholder={placeholder}
+            onChange={(e) => onChange(e.target.value)}
+          />
+          <button type="button" className="stepper-btn" aria-label={`Augmenter : ${label}`} onClick={() => onChange(ajusterSaisie(value, 1, pas, depart))}>
+            +
+          </button>
+        </div>
         <span className="champ-nombre-unite">{unit}</span>
       </div>
     </div>
@@ -197,12 +210,12 @@ export function VmaCalculScreen() {
         <h2>VMA ou test passé</h2>
         <ChoiceGroup label="Test passé" value={s.test} options={TESTS.map((t) => ({ value: t, label: LIBELLES[t] }))} onChange={(t) => set({ test: t, valeur: '' })} />
         {s.test === 'vma' ? (
-          <ChampNombre id="vma-directe" label="VMA de l'élève" value={s.valeur} unit="km/h" placeholder="14,1" onChange={(v) => set({ valeur: v })} />
+          <ChampNombre id="vma-directe" label="VMA de l'élève" value={s.valeur} unit="km/h" placeholder="14,1" pas={0.1} depart={14} onChange={(v) => set({ valeur: v })} />
         ) : s.test === 'cooper12' || s.test === 'cooper6' || s.test === 'cooper5' ? (
-          <ChampNombre id="dist" label={`Distance parcourue en ${s.test === 'cooper12' ? 12 : s.test === 'cooper5' ? 5 : 6} min`} value={s.valeur} unit="m" placeholder="2400" onChange={(v) => set({ valeur: v })} />
+          <ChampNombre id="dist" label={`Distance parcourue en ${s.test === 'cooper12' ? 12 : s.test === 'cooper5' ? 5 : 6} min`} value={s.valeur} unit="m" placeholder="2400" pas={10} depart={s.test === 'cooper12' ? 2400 : s.test === 'cooper5' ? 1000 : 1200} onChange={(v) => set({ valeur: v })} />
         ) : s.test === 'test3624' ? (
           <>
-            <ChampNombre id="plots" label="Nombre total de plots (de 10 m, sur les 10 courses)" value={s.valeur} unit="plots" placeholder="150" onChange={(v) => set({ valeur: v })} />
+            <ChampNombre id="plots" label="Nombre total de plots (de 10 m, sur les 10 courses)" value={s.valeur} unit="plots" placeholder="150" pas={1} depart={150} onChange={(v) => set({ valeur: v })} />
             <ChoiceGroup
               label="Correction appliquée"
               value={String(s.coef3624)}
@@ -260,7 +273,7 @@ function Reglages({ s, set }: { s: VmaState; set: (p: Partial<VmaState>) => void
   const vma = nombre(s.vma);
   return (
     <>
-      <ChampNombre id="vma" label="VMA de l'élève" value={s.vma} unit="km/h" placeholder="14,5" onChange={(v) => set({ vma: v })} />
+      <ChampNombre id="vma" label="VMA de l'élève" value={s.vma} unit="km/h" placeholder="14,5" pas={0.1} depart={14} onChange={(v) => set({ vma: v })} />
       <div className="champ">
         <label htmlFor="pct">Allure visée</label>
         <Stepper id="pct" value={s.pct} min={30} max={130} label="le pourcentage de VMA" onChange={(v) => set({ pct: v })} />
@@ -403,7 +416,7 @@ export function VmaTempsScreen() {
 
       <div className="section">
         <h2>Après la course</h2>
-        <ChampNombre id="reelle" label="Distance réellement parcourue" value={s.reelleM} unit="m" placeholder={ok ? String(Math.round(cible)) : ''} onChange={(v) => set({ reelleM: v })} />
+        <ChampNombre id="reelle" label="Distance réellement parcourue" value={s.reelleM} unit="m" placeholder={ok ? String(Math.round(cible)) : ''} pas={10} depart={ok ? Math.round(cible) : 1000} onChange={(v) => set({ reelleM: v })} />
         {e && (
           <div className="resultat-vma" role="status">
             <div>Distance visée : {Math.round(e.cibleM)} m</div>
@@ -507,12 +520,14 @@ export function Vma3624Screen() {
                 value={v}
                 unit="m"
                 placeholder="150"
+                pas={10}
+                depart={150}
                 onChange={(t) => set({ d: s.d.map((x, j) => (j === i ? t : x)) })}
               />
             ))}
           </div>
         ) : (
-          <ChampNombre id="d3624-total" label="Distance totale des 10 courses" value={s.total} unit="m" placeholder="1500" onChange={(t) => set({ total: t })} />
+          <ChampNombre id="d3624-total" label="Distance totale des 10 courses" value={s.total} unit="m" placeholder="1500" pas={10} depart={1500} onChange={(t) => set({ total: t })} />
         )}
         <div className="champ">
           <span className="champ-titre">Coefficient (à cocher)</span>

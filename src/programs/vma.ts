@@ -180,3 +180,16 @@ export function vitesse3624(totalM: number, n = 10): number {
 export function vmaDepuis3624(vitesse: number, coefPct: number): number {
   return coefPct > 0 ? vitesse / (coefPct / 100) : 0;
 }
+
+// ---------------------------------------------------------------- Saisie avec boutons − / +
+/**
+ * Valeur d'un champ après un appui sur − (sens = -1) ou + (sens = 1).
+ * Champ vide ou illisible : on part de `depart`, sans ajouter le pas.
+ */
+export function ajusterSaisie(texte: string, sens: 1 | -1, pas: number, depart: number): string {
+  const n = Number(texte.trim().replace(',', '.'));
+  const lisible = texte.trim() !== '' && Number.isFinite(n) && n >= 0;
+  const decimales = pas < 1 ? 1 : 0;
+  const valeur = Math.max(0, lisible ? n + sens * pas : depart);
+  return String(Number(valeur.toFixed(decimales))).replace('.', ',');
+}

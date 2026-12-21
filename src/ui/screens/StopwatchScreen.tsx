@@ -18,6 +18,7 @@ export function StopwatchScreen() {
   const timeRef = useRef<HTMLDivElement>(null);
   const lapRef = useRef<HTMLDivElement>(null);
   const [confirmReset, setConfirmReset] = useState(false);
+  const [confirmClear, setConfirmClear] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const stopped = snap.status === 'stopped';
   const active = snap.status === 'running' || snap.status === 'paused';
@@ -160,12 +161,27 @@ export function StopwatchScreen() {
                 </li>
               ))}
             </ol>
-            <button type="button" className="bouton bouton-discret" style={{ marginTop: 12 }} onClick={() => stopwatch.clearLaps()}>
+            <button type="button" className="bouton bouton-discret" style={{ marginTop: 12 }} onClick={() => setConfirmClear(true)}>
               Effacer les tours
             </button>
           </>
         )}
       </div>
+      {confirmClear && (
+        <ConfirmModal
+          title="Effacer les tours ?"
+          confirmLabel="Effacer"
+          danger
+          onCancel={() => setConfirmClear(false)}
+          onConfirm={() => {
+            stopwatch.clearLaps();
+            setMessage(null);
+            setConfirmClear(false);
+          }}
+        >
+          <p>Les {snap.laps.length} tours enregistrés seront effacés. Le temps total est conservé.</p>
+        </ConfirmModal>
+      )}
       {confirmReset && (
         <ConfirmModal
           title="Réinitialiser le chronomètre ?"

@@ -2055,8 +2055,10 @@ body.mode-sombre .carte-mode {
   align-items: center;
 }
 
-.champ-nombre .champ-nom {
-  width: 8em;
+.champ-nombre .stepper-nombre {
+  width: 15em;
+  max-width: 100%;
+  min-width: 0;
   margin-right: 10px;
 }
 
@@ -2074,7 +2076,7 @@ body.mode-sombre .carte-mode {
 
 .resultat-vma .gros {
   font-size: 2.2em;
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.2;
 }
 
@@ -2100,7 +2102,7 @@ body.mode-sombre .carte-mode {
 }
 
 .tableau-allures .ligne-visee {
-  font-weight: 800;
+  font-weight: 700;
   background: var(--couleur-champ);
 }
 
@@ -2152,6 +2154,12 @@ body.mode-sombre .carte-mode {
   width: 50%;
   box-sizing: border-box;
   padding-right: 8px;
+}
+/* Smartphone : une course par ligne, les boutons − / + ne tiennent pas sur deux colonnes. */
+@media (max-width: 560px) {
+  .grille-distances .champ {
+    width: 100%;
+  }
 }
 .rangee-cases {
   display: flex;
