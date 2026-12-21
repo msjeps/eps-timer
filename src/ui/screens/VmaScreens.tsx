@@ -46,10 +46,12 @@ interface VmaState {
   valeur: string;
   /** Distance réellement parcourue saisie après une course sur temps. */
   reelleM: string;
+  /** Coefficient du 36/24 : 100 (brut), 110 ou 115. */
+  coef3624: number;
 }
 
 const TESTS: VmaTest[] = ['vma', 'cooper12', 'cooper6', 'cooper5', 'test3624', 'luc-leger', 'vameval', 'leger-boucher', 'gacon', 'ift'];
-const DEFAUT: VmaState = { vma: '', pct: 90, distanceM: 1000, durationSec: 360, test: 'cooper12', valeur: '', reelleM: '' };
+const DEFAUT: VmaState = { vma: '', pct: 90, distanceM: 1000, durationSec: 360, test: 'cooper12', valeur: '', reelleM: '', coef3624: 115 };
 
 function lire(): VmaState {
   const s = readJson<Partial<VmaState>>(KEYS.vmaCalc) ?? {};
@@ -61,6 +63,7 @@ function lire(): VmaState {
     test: TESTS.indexOf(s.test as VmaTest) >= 0 ? (s.test as VmaTest) : DEFAUT.test,
     valeur: typeof s.valeur === 'string' ? s.valeur.slice(0, 8) : DEFAUT.valeur,
     reelleM: typeof s.reelleM === 'string' ? s.reelleM.slice(0, 8) : DEFAUT.reelleM,
+    coef3624: (COEFFS_3624 as readonly number[]).indexOf(s.coef3624 as number) >= 0 ? (s.coef3624 as number) : DEFAUT.coef3624,
   };
 }
 
@@ -164,7 +167,7 @@ const FORMULES: Record<VmaTest, string> = {
   cooper12: 'Formule de Cooper : VMA = (distance − 504,9) ÷ 44,73 ÷ 3,5.',
   cooper6: 'VMA = distance en 6 min ÷ 100.',
   cooper5: 'Vitesse moyenne = distance en 5 min × 0,012 (vitesse de référence, pas une VMA rigoureuse).',
-  test3624: 'Vitesse brute = plots ÷ 10, multipliée par 0,87 (comme dans le tableau comparatif avec le VAMEVAL). Pour les 10 distances et d’autres coefficients : « Calculateur 36/24 ».',
+  test3624: 'Vitesse brute = plots ÷ 10 (= vitesse moyenne active), puis divisée par le coefficient choisi. Pour saisir les 10 distances : « Calculateur 36/24 ».',
   'luc-leger': 'VMA = vitesse du dernier palier validé.',
   vameval: 'VMA = vitesse du dernier palier validé.',
   'leger-boucher': 'VMA = vitesse du dernier palier atteint.',
@@ -178,7 +181,7 @@ export function VmaCalculScreen() {
   const n = nombre(s.valeur);
   let vma: number | null = null;
   if (palier) vma = vmaPalier(palier, Math.max(1, parseInt(s.valeur, 10) || 1));
-  else if (n !== null && n > 0) vma = s.test === 'vma' ? n : s.test === 'cooper12' ? vmaCooper12(n) : s.test === 'cooper6' ? vmaCooper6(n) : s.test === 'cooper5' ? vitesseMoyenne5(n) : vma3624(n);
+  else if (n !== null && n > 0) vma = s.test === 'vma' ? n : s.test === 'cooper12' ? vmaCooper12(n) : s.test === 'cooper6' ? vmaCooper6(n) : s.test === 'cooper5' ? vitesseMoyenne5(n) : vma3624(n, s.coef3624);
   const utiliser = (route: '#/vma-distance' | '#/vma-temps') => {
     if (vma !== null) set({ vma: fmt(vma, 1) });
     navigate(route);
@@ -200,7 +203,21 @@ export function VmaCalculScreen() {
         ) : s.test === 'test3624' ? (
           <>
             <ChampNombre id="plots" label="Nombre total de plots (de 10 m, sur les 10 courses)" value={s.valeur} unit="plots" placeholder="150" onChange={(v) => set({ valeur: v })} />
-            {n !== null && n > 0 && <p className="aide">Vitesse brute : {fmt(brute3624(n), 1)} km/h, avant le coefficient 0,87.</p>}
+            <ChoiceGroup
+              label="Correction appliquée"
+              value={String(s.coef3624)}
+              options={[
+                { value: '100', label: '100 % (brut)' },
+                { value: '110', label: '110 %' },
+                { value: '115', label: '115 %' },
+              ]}
+              onChange={(c) => set({ coef3624: Number(c) })}
+            />
+            <p className="aide">
+              100 % : résultat brut, sans correction. C’est la vitesse moyenne réellement tenue pendant les courses, utile pour comparer d’une séance à l’autre.
+              110 % ou 115 % : on suppose que cette vitesse représente environ 110 ou 115 % de la VMA, car des courses de 36 s avec récupération permettent d’aller plus vite que la VMA tenue en continu ; la VMA estimée est donc la vitesse divisée par le coefficient. Ce coefficient est un paramètre expérimental, pas une validation physiologique.
+            </p>
+            {n !== null && n > 0 && <p className="aide">Vitesse brute : {fmt(brute3624(n), 1)} km/h.</p>}
           </>
         ) : palier ? (
           <div className="champ">

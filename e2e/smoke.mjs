@@ -700,7 +700,11 @@ await check('Calculateur de VMA : test, allures, distance à x %, temps à x %',
   await page.getByRole('radio', { name: 'Demi-Cooper 6 min' }).click();
   await page.getByRole('radio', { name: 'Test 36/24' }).click();
   await page.getByLabel(/Nombre total de plots/).fill('150');
-  assert((await page.locator('.resultat-vma').first().textContent()).includes('13,1 km/h'), '36/24 : 150 plots');
+  assert((await page.locator('.resultat-vma').first().textContent()).includes('13,0 km/h'), '36/24 : 150 plots, 115 %');
+  await page.getByRole('radio', { name: '100 % (brut)' }).click();
+  assert((await page.locator('.resultat-vma').first().textContent()).includes('15,0 km/h'), '36/24 : résultat brut');
+  await page.getByRole('radio', { name: '110 %' }).click();
+  assert((await page.locator('.resultat-vma').first().textContent()).includes('13,6 km/h'), '36/24 : 110 %');
   await page.getByRole('radio', { name: 'VAMEVAL' }).click();
   assert((await page.locator('.resultat-vma').first().textContent()).includes('8,0 km/h'), 'VAMEVAL palier 1');
   await page.getByRole('radio', { name: 'Test de 5 min' }).click();

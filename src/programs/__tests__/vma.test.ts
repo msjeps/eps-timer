@@ -9,9 +9,11 @@ describe('VMA à partir d’un test', () => {
   it('demi-Cooper : distance ÷ 100', () => {
     expect(vmaCooper6(1500)).toBe(15);
   });
-  it('36/24 : plots ÷ 10 puis × 0,87', () => {
+  it('36/24 : plots ÷ 10 puis ÷ coefficient (115 % par défaut)', () => {
     expect(brute3624(150)).toBe(15);
-    expect(vma3624(150)).toBeCloseTo(13.05, 5);
+    expect(vma3624(150)).toBeCloseTo(13.043, 3);
+    expect(vma3624(150, 100)).toBe(15);
+    expect(vma3624(150, 110)).toBeCloseTo(13.636, 3);
   });
   it('paliers : vitesse du dernier palier validé, bornée', () => {
     expect(vmaPalier('vameval', 1)).toBe(8);

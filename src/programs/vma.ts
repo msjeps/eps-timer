@@ -4,13 +4,11 @@
  * Formules (à valider par l'enseignante) :
  * - Cooper 12 min : VO2max = (distance − 504,9) / 44,73 ; VMA = VO2max / 3,5 ;
  * - demi-Cooper 6 min : VMA = distance / 100 (distance en m, VMA en km/h) ;
- * - test 36/24 : vitesse brute = nombre total de plots (de 10 m) ÷ 10, multipliée par 0,87 (tableau comparatif) ;
+ * - test 36/24 : vitesse brute = nombre total de plots (de 10 m) ÷ 10, puis ÷ coefficient au choix (100, 110 ou 115 %, paramètre expérimental) ;
  * - test de 5 min : distance × 0,012 ;
  * - paliers : VMA = vitesse du dernier palier validé ;
  * - VMA connue : saisie directement (ex. 14,1), sans test.
  */
-
-export const COEFF_3624 = 0.87;
 
 export type VmaTest = 'vma' | 'cooper12' | 'cooper6' | 'cooper5' | 'test3624' | 'luc-leger' | 'vameval' | 'leger-boucher' | 'gacon' | 'ift';
 
@@ -41,8 +39,9 @@ export function brute3624(plots: number): number {
   return Math.max(0, plots / 10);
 }
 
-export function vma3624(plots: number): number {
-  return brute3624(plots) * COEFF_3624;
+/** VMA estimée du 36/24 : vitesse brute ÷ (coefficient / 100). 100 % = résultat brut, sans correction. */
+export function vma3624(plots: number, coefPct = 115): number {
+  return coefPct > 0 ? brute3624(plots) / (coefPct / 100) : 0;
 }
 
 export function vmaPalier(test: keyof typeof PALIER_TESTS, palier: number): number {
