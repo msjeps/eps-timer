@@ -1,9 +1,11 @@
 import { useState, useSyncExternalStore } from 'react';
 import { getActiveSession, subscribeActiveSession } from '../../session/sessionController';
 import { Footer } from '../components/Footer';
+import { GearIcon } from '../components/GearIcon';
 import { HelpModal } from '../components/HelpModal';
 import { ModeIcon } from '../components/ModeIcon';
 import { OfflinePanel } from '../components/OfflinePanel';
+import { SettingsModal } from '../components/SettingsModal';
 import { navigate } from '../router';
 import { RUBRIQUES } from '../rubriques';
 import { APP_VERSION } from '../version';
@@ -17,12 +19,16 @@ export function HomeScreen({ theme, onToggleTheme }: HomeScreenProps) {
   const session = useSyncExternalStore(subscribeActiveSession, getActiveSession);
   const sessionLive = session !== null && session.engine.getStatus() !== 'idle';
   const [help, setHelp] = useState(false);
+  const [settings, setSettings] = useState(false);
 
   return (
     <div className="page">
       <div className="en-tete">
         <h1>EPS TIMER</h1>
         <p>Version {APP_VERSION}</p>
+        <button type="button" className="bouton bouton-discret bouton-icone bouton-reglages" aria-label="Réglages" onClick={() => setSettings(true)}>
+          <GearIcon />
+        </button>
       </div>
 
       {sessionLive && session && (
@@ -51,27 +57,20 @@ export function HomeScreen({ theme, onToggleTheme }: HomeScreenProps) {
         ))}
       </div>
 
-      <div className="grille-acces">
-        <button type="button" className="bouton bouton-secondaire" onClick={() => navigate('#/programmes')}>
-          Mes programmes
-        </button>
-        <button type="button" className="bouton bouton-secondaire" onClick={() => navigate('#/bibliotheque')}>
-          Bibliothèque
-        </button>
-        <button type="button" className="bouton bouton-secondaire" onClick={() => navigate('#/sons')}>
-          Réglages sonores
-        </button>
-        <button type="button" className="bouton bouton-secondaire" onClick={() => setHelp(true)}>
-          Aide
-        </button>
-        <button type="button" className="bouton bouton-secondaire" onClick={onToggleTheme}>
-          {theme === 'sombre' ? 'Passer en mode clair' : 'Passer en mode sombre'}
-        </button>
-      </div>
-
       <OfflinePanel sessionLive={sessionLive} />
 
       <Footer />
+      {settings && (
+        <SettingsModal
+          theme={theme}
+          onToggleTheme={onToggleTheme}
+          onHelp={() => {
+            setSettings(false);
+            setHelp(true);
+          }}
+          onClose={() => setSettings(false)}
+        />
+      )}
       {help && <HelpModal onClose={() => setHelp(false)} />}
     </div>
   );

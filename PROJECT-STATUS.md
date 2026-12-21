@@ -1,15 +1,16 @@
 # PROJECT STATUS — EPS TIMER
 
-**Dernière mise à jour : 21/12/2026 — version affichée 0.19**
+**Dernière mise à jour : 21/12/2026 — version affichée 0.20**
 
 ## Organisation
 - Dépôt git local : `~/AndroidStudioProjects/EPS TIMER` (Mac).
 - 30/11/2026 : premier envoi sur GitHub à la demande de Nathalie, pour tester la version web sur les tablettes avant l'APK. Version de test publiée par GitHub Pages à chaque envoi sur `main` : https://apps.outils-eps.fr/eps-timer/ (utilisable hors connexion depuis la version 0.6).
 
 ## État actuel
-Phase 6 terminée. Version 0.19 en ligne (21/12/2026). À faire : essais sur tablette (dont le mode avion), puis phase 7 (APK) après validation.
+Phase 6 terminée. Version 0.19 en ligne (21/12/2026) ; 0.20 en local, pas encore envoyée. À faire : essais sur tablette (dont le mode avion), puis phase 7 (APK) après validation.
 
 ## Terminé
+- 21/12/2026 (version 0.20, en local) : accueil allégé. Roue crantée en haut à droite ouvrant « Réglages » : Mes programmes, Bibliothèque, Réglages sonores, Aide, mode clair/sombre, recherche de mise à jour, installation. L’état hors connexion et le bandeau « Nouvelle version prête » restent sur l’accueil. 197 tests unitaires, parcours navigateur et hors connexion OK sur Mac ; à essayer sur tablette.
 - 21/12/2026 (version 0.19, envoyée le 21/12/2026 et vérifiée en ligne) : minuteur sans « Fin de séance » (ni voix ni texte, le signal de fin suffit). Chronomètre : bouton « Stop » (temps figé, dernier tour enregistré, pas de reprise ; « Pause » reste pour interrompre) et export CSV des temps intermédiaires (`src/engine/lapsCsv.ts`, `EPS-TIMER_Chronometre_jj-mm-aaaa_HHhMM.csv`). À essayer sur tablette.
 - 21/12/2026 (version 0.18, envoyée le 21/12/2026) : séance collective, toutes les durées à 00:00 au départ (1 période, « Démarrer » grisé tant que la durée de jeu n'est pas réglée), phrase sur la voix retirée de l'éditeur et de l'aide. Ancien brouillon abandonné (nouvelle clé). Réglage des temps morts supprimé (il s'ajoutait à la durée totale) : bouton « Pause » si besoin.
 - 21/12/2026 (version 0.17, envoyée le 21/12/2026 et vérifiée en ligne) : Sports collectifs revus à la demande de Nathalie. Plus de voix (bips seulement), choix « Temps de match » ou « Temps de situation » (plus d'« Effort », « Récupération » ni « Repos »), rotations et rôles activables (désactivés par défaut), éditeur réorganisé : 1. Temps de jeu, 2. Pauses, 3. Options, 4. Signaux. Un ancien réglage sans ces interrupteurs garde ses rôles s'ils étaient remplis (mettre « Non » une fois). 192 tests unitaires, parcours navigateur et hors connexion OK sur Mac ; à essayer sur tablette.

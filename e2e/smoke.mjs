@@ -55,13 +55,15 @@ await check('accueil : 8 rubriques, version, pied de page', async () => {
   await page.goto(BASE);
   await page.waitForSelector('.carte-mode');
   assert((await page.locator('.carte-mode').count()) === 8, '8 rubriques attendues');
-  assert(await page.getByText('Version 0.19').isVisible(), 'version absente');
+  assert(await page.getByText('Version 0.20').isVisible(), 'version absente');
   assert(await page.getByText('https://outils-eps.fr par Nathalie Prenois').isVisible(), 'pied de page absent');
   assert(await page.evaluate(() => document.body.classList.contains('mode-sombre')), 'thème sombre par défaut');
   await page.screenshot({ path: `${SHOTS}/accueil.png` });
 });
 
 await check('aide : ouverture et fermeture', async () => {
+  await page.getByRole('button', { name: 'Réglages', exact: true }).click();
+  await page.screenshot({ path: `${SHOTS}/menu-reglages.png` });
   await page.getByRole('button', { name: 'Aide' }).click();
   assert(await page.getByRole('dialog', { name: 'Aide' }).isVisible(), 'aide absente');
   await page.screenshot({ path: `${SHOTS}/aide.png` });
@@ -70,9 +72,11 @@ await check('aide : ouverture et fermeture', async () => {
 });
 
 await check('thème clair / sombre', async () => {
+  await page.getByRole('button', { name: 'Réglages', exact: true }).click();
   await page.getByRole('button', { name: 'Passer en mode clair' }).click();
   assert(!(await page.evaluate(() => document.body.classList.contains('mode-sombre'))), 'mode clair non appliqué');
   await page.getByRole('button', { name: 'Passer en mode sombre' }).click();
+  await page.getByRole('button', { name: 'Fermer' }).click();
 });
 
 await check('chronomètre : départ, tours, pause, réinitialisation', async () => {
@@ -469,6 +473,7 @@ await check('brouillon abîmé : l’éditeur repart de l’exemple', async () =
 
 await check('réglages sonores : profils, événements, choix du son, conservation', async () => {
   await page.goto(BASE + '#/');
+  await page.getByRole('button', { name: 'Réglages', exact: true }).click();
   await page.getByRole('button', { name: 'Réglages sonores' }).click();
   assert(page.url().endsWith('#/sons'), 'écran des réglages sonores');
   assert((await page.getByRole('radio', { name: 'Gymnase' }).getAttribute('aria-checked')) === 'true', 'Gymnase par défaut');

@@ -30,6 +30,8 @@ export function HelpModal({ onClose }: { onClose: () => void }) {
           <p>Séance collective : un temps de match ou de situation, et des pauses. Pour un temps mort, laissez courir le temps, ou touchez « Pause » puis « Reprendre » pour l’arrêter. Les rotations et les rôles (attaque / défense) s’activent au besoin.</p>
           <h3>EMOM et AMRAP</h3>
           <p>EMOM : un exercice à chaque minute (ou intervalle), les exercices tournent. AMRAP : un maximum de tours dans le temps ; pendant la séance, « +1 tour » compte les tours et le score s’affiche à la fin.</p>
+          <h3>Menu</h3>
+          <p>La roue crantée, en haut à droite de l’accueil, ouvre : Mes programmes, Bibliothèque, Réglages sonores, Aide, mode clair ou sombre et mise à jour.</p>
           <h3>Programmes</h3>
           <p>« Enregistrer » garde un réglage dans « Mes programmes ». Pour le copier sur une autre tablette : « Exporter », puis importer le fichier. « Bibliothèque » propose des programmes types.</p>
           <h3>Sons</h3>

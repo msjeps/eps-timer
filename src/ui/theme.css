@@ -177,6 +177,9 @@ body {
 }
 
 .en-tete {
+  position: relative;
+  padding-left: 60px;
+  padding-right: 60px;
   text-align: center;
   margin: 8px 0 20px;
   padding-bottom: 14px;
@@ -193,6 +196,25 @@ body {
 .en-tete p {
   margin: 4px 0 0;
   opacity: 0.7;
+}
+
+.bouton.bouton-reglages {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  align-items: center;
+  justify-items: center;
+}
+
+.menu-reglages .bouton {
+  width: 100%;
+  margin-bottom: 10px;
+}
+
+.modale .menu-reglages p {
+  margin: 0;
+  text-align: center;
 }
 
 /* ------------------------------------------------------------------ boutons */
@@ -561,37 +583,12 @@ body.mode-sombre .carte-mode {
   padding: 12px;
 }
 
-.etat-hors-ligne .grille-acces {
-  grid-template-columns: minmax(0, 420px);
-  justify-content: center;
-  margin-top: 12px;
-}
-
 .bandeau-maj {
   margin: 20px 0 0;
 }
 
 .bandeau-maj p {
   margin-top: 0;
-}
-
-.grille-acces {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-  grid-gap: 12px;
-  margin-top: 26px;
-}
-
-.grille-acces .bouton {
-  padding-left: 8px;
-  padding-right: 8px;
-}
-
-/* Tablette en portrait : 3 + 2 boutons plutôt que 4 + 1 isolé. */
-@media (min-width: 561px) and (max-width: 960px) {
-  .grille-acces {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
 }
 
 /* ------------------------------------------------------------------ sections */

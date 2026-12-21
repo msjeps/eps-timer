@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { applyUpdate, checkForUpdate, getPwaView, installApp, subscribePwa, type OfflineState } from '../../pwa/offline';
+import { applyUpdate, getPwaView, subscribePwa, type OfflineState } from '../../pwa/offline';
 
 const TEXTS: Record<Exclude<OfflineState, 'indisponible'>, string> = {
   preparation: 'Hors connexion : préparation en cours, restez connecté au Wi-Fi.',
@@ -8,7 +8,7 @@ const TEXTS: Record<Exclude<OfflineState, 'indisponible'>, string> = {
 };
 
 /**
- * Accueil : nouvelle version, état hors connexion, installation. Pendant une
+ * Accueil : nouvelle version et état hors connexion. Pendant une
  * séance, la mise à jour est bloquée (elle recharge l'appli).
  */
 export function OfflinePanel({ sessionLive }: { sessionLive: boolean }) {
@@ -26,27 +26,11 @@ export function OfflinePanel({ sessionLive }: { sessionLive: boolean }) {
         </div>
       )}
 
-      {(pwa.offline !== 'indisponible' || pwa.canInstall) && (
+      {pwa.offline !== 'indisponible' && (
         <div className="etat-hors-ligne">
-          {pwa.offline !== 'indisponible' && (
-            <p className={`etat-${pwa.offline}`} role="status">
-              {TEXTS[pwa.offline]}
-              {pwa.check === 'a-jour' && ' L’appli est à jour.'}
-              {pwa.check === 'echec' && ' Recherche impossible : pas de connexion.'}
-            </p>
-          )}
-          <div className="grille-acces">
-            {pwa.canInstall && (
-              <button type="button" className="bouton bouton-primaire" onClick={() => void installApp()}>
-                Installer l’application
-              </button>
-            )}
-            {pwa.offline !== 'indisponible' && !pwa.updateReady && (
-              <button type="button" className="bouton bouton-discret" disabled={pwa.check === 'recherche'} onClick={() => void checkForUpdate()}>
-                {pwa.check === 'recherche' ? 'Recherche…' : 'Rechercher une mise à jour'}
-              </button>
-            )}
-          </div>
+          <p className={`etat-${pwa.offline}`} role="status">
+            {TEXTS[pwa.offline]}
+          </p>
         </div>
       )}
     </>
