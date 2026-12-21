@@ -1,6 +1,7 @@
 import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { checkForUpdate, getPwaView, installApp, subscribePwa } from '../../pwa/offline';
 import { navigate } from '../router';
+import { MenuIcon } from './MenuIcon';
 
 interface SettingsModalProps {
   theme: 'sombre' | 'clair';
@@ -34,29 +35,36 @@ export function SettingsModal({ theme, onToggleTheme, onHelp, onClose }: Setting
           </button>
         </div>
         <div className="menu-reglages">
-          <button type="button" className="bouton bouton-secondaire" onClick={() => navigate('#/programmes')}>
-            Mes programmes
+          <button type="button" className="ligne-menu" onClick={() => navigate('#/programmes')}>
+            <MenuIcon name="programmes" />
+            <span>Mes programmes</span>
           </button>
-          <button type="button" className="bouton bouton-secondaire" onClick={() => navigate('#/bibliotheque')}>
-            Bibliothèque
+          <button type="button" className="ligne-menu" onClick={() => navigate('#/bibliotheque')}>
+            <MenuIcon name="bibliotheque" />
+            <span>Bibliothèque</span>
           </button>
-          <button type="button" className="bouton bouton-secondaire" onClick={() => navigate('#/sons')}>
-            Réglages sonores
+          <button type="button" className="ligne-menu" onClick={() => navigate('#/sons')}>
+            <MenuIcon name="sons" />
+            <span>Réglages sonores</span>
           </button>
-          <button type="button" className="bouton bouton-secondaire" onClick={onHelp}>
-            Aide
+          <button type="button" className="ligne-menu" onClick={onHelp}>
+            <MenuIcon name="aide" />
+            <span>Aide</span>
           </button>
-          <button type="button" className="bouton bouton-secondaire" onClick={onToggleTheme}>
-            {theme === 'sombre' ? 'Passer en mode clair' : 'Passer en mode sombre'}
+          <button type="button" className="ligne-menu" onClick={onToggleTheme}>
+            <MenuIcon name={theme === 'sombre' ? 'clair' : 'sombre'} />
+            <span>{theme === 'sombre' ? 'Passer en mode clair' : 'Passer en mode sombre'}</span>
           </button>
           {pwa.canInstall && (
-            <button type="button" className="bouton bouton-secondaire" onClick={() => void installApp()}>
-              Installer l’application
+            <button type="button" className="ligne-menu" onClick={() => void installApp()}>
+              <MenuIcon name="installer" />
+              <span>Installer l’application</span>
             </button>
           )}
           {pwa.offline !== 'indisponible' && !pwa.updateReady && (
-            <button type="button" className="bouton bouton-secondaire" disabled={pwa.check === 'recherche'} onClick={() => void checkForUpdate()}>
-              {pwa.check === 'recherche' ? 'Recherche…' : 'Rechercher une mise à jour'}
+            <button type="button" className="ligne-menu" disabled={pwa.check === 'recherche'} onClick={() => void checkForUpdate()}>
+              <MenuIcon name="maj" />
+              <span>{pwa.check === 'recherche' ? 'Recherche…' : 'Rechercher une mise à jour'}</span>
             </button>
           )}
           <p role="status">
