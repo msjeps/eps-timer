@@ -108,7 +108,7 @@ export function isCollectif(v: unknown): v is CollectifModel {
 }
 
 export function isAmrap(v: unknown): v is AmrapModel {
-  return isObj(v) && nums(v, ['prepareSec', 'durationSec', 'blocks', 'restBetweenSec', 'countdownFrom']) && isStr(v.note);
+  return isObj(v) && nums(v, ['prepareSec', 'durationSec', 'blocks', 'restBetweenSec', 'countdownFrom']) && isStr(v.note) && (v.countUp === undefined || typeof v.countUp === 'boolean');
 }
 
 const MODES: Record<ProgramMode, (v: unknown) => boolean> = {

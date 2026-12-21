@@ -75,6 +75,8 @@ export interface Phase {
   intensity?: Intensity;
   /** Consigne libre affichée pendant la phase (ex. contenu d'un AMRAP). */
   note?: string;
+  /** Affichage seul : le gros chiffre montre le temps écoulé de la phase, le temps restant passe en petit. */
+  countUp?: boolean;
   position: PhasePosition;
 }
 

@@ -200,12 +200,12 @@ function SessionView({ session }: { session: SessionController }) {
         ) : (
           <>
             <div className="seance-temps chiffres" aria-live="off">
-              {formatCountdown(s.phaseRemainingMs)}
+              {phase?.countUp ? formatElapsed(s.phaseElapsedMs) : formatCountdown(s.phaseRemainingMs)}
             </div>
             <div className="seance-infos">
               <div>
-                <small>Temps écoulé</small>
-                <span className="chiffres">{formatElapsed(s.phaseElapsedMs)}</span>
+                <small>{phase?.countUp ? 'Temps restant' : 'Temps écoulé'}</small>
+                <span className="chiffres">{phase?.countUp ? formatCountdown(s.phaseRemainingMs) : formatElapsed(s.phaseElapsedMs)}</span>
               </div>
               {phase && phase.position.cycle > 0 && phase.position.cycleCount > 1 && (
                 <div>

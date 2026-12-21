@@ -383,6 +383,7 @@ export function compileAmrap(m: AmrapModel, name = 'AMRAP'): Timeline {
       groupStart: start,
       countdownFrom: m.countdownFrom,
       note: m.note,
+      ...(m.countUp ? { countUp: true } : {}),
     });
     if (k < m.blocks) b.add('rest', 'Repos entre les blocs', m.restBetweenSec, { cycleCount: m.blocks, groupStart: start });
   }

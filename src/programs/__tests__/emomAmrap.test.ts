@@ -92,3 +92,26 @@ describe('AMRAP', () => {
     expect(totalDurationMs(compileProgram(p as never))).toBeGreaterThan(0);
   });
 });
+
+describe('AMRAP : affichage du temps', () => {
+  it('par défaut le temps est décroissant : aucune phase ne demande l’affichage croissant', () => {
+    expect(compileAmrap(defaultAmrap()).phases.some((p) => p.countUp)).toBe(false);
+  });
+
+  it('croissant : seuls les blocs d’effort le demandent, pas la préparation ni le repos', () => {
+    const t = compileAmrap({ ...defaultAmrap(), countUp: true, blocks: 2 });
+    expect(t.phases.map((p) => [p.kind, p.countUp === true])).toEqual([
+      ['prepare', false],
+      ['work', true],
+      ['rest', false],
+      ['work', true],
+    ]);
+    expect(totalDurationMs(t)).toBe(totalDurationMs(compileAmrap({ ...defaultAmrap(), blocks: 2 })));
+  });
+
+  it('un AMRAP enregistré avant ce réglage reste valide ; une valeur absurde est refusée', () => {
+    expect(isAmrap(defaultAmrap())).toBe(true);
+    expect(isAmrap({ ...defaultAmrap(), countUp: true })).toBe(true);
+    expect(isAmrap({ ...defaultAmrap(), countUp: 'oui' })).toBe(false);
+  });
+});

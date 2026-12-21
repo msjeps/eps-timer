@@ -157,6 +157,8 @@ export interface AmrapModel {
   note: string;
   /** Bips des dernières secondes de chaque bloc. */
   countdownFrom: number;
+  /** Affichage seul : le gros chiffre montre le temps écoulé (croissant) au lieu du temps restant. Absent = décroissant. */
+  countUp?: boolean;
 }
 
 // ----------------------------------------------------------------- Séance collective

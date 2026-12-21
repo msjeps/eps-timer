@@ -29,7 +29,7 @@ export function HelpModal({ onClose }: { onClose: () => void }) {
           <h3>Sports collectifs</h3>
           <p>Séance collective : un temps de match ou de situation, et des pauses. Pour un temps mort, laissez courir le temps, ou touchez « Pause » puis « Reprendre » pour l’arrêter. Les rotations et les rôles (attaque / défense) s’activent au besoin.</p>
           <h3>EMOM et AMRAP</h3>
-          <p>EMOM : un exercice à chaque minute (ou intervalle), les exercices tournent. AMRAP : un maximum de tours dans le temps ; pendant la séance, « +1 tour » compte les tours et le score s’affiche à la fin.</p>
+          <p>EMOM : un exercice à chaque minute (ou intervalle), les exercices tournent. AMRAP : un maximum de tours dans le temps ; pendant la séance, « +1 tour » compte les tours et le score s’affiche à la fin. Le gros chiffre peut montrer le temps restant ou le temps écoulé (réglage de l’AMRAP).</p>
           <h3>Menu</h3>
           <p>La roue crantée, en haut à droite de l’accueil, ouvre : Mes programmes, Bibliothèque, Réglages sonores, Aide, mode clair ou sombre et mise à jour.</p>
           <h3>Programmes</h3>
