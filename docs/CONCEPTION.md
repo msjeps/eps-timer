@@ -295,7 +295,7 @@ Choix pris sans te solliciter (réversibles) : navigation sans bibliothèque, so
 | Pied de page logo outils-eps + texte non cliquable | Sur l'accueil et les réglages, pas sur l'écran de séance (lisibilité). Logo en cache hors ligne. |
 | Police Segoe UI/Tahoma/Geneva/Verdana ; jamais de `@font-face` | Oui (exception chiffres géants : D5). |
 | `.bouton` primaire / secondaire / danger, zones ≥ 44-48 px | Oui. Démarrer = primaire, Recommencer = secondaire, Arrêter = danger (avec confirmation). Boutons de séance ≥ 64 px. |
-| Sections à liseré coloré par thème métier | Éditeurs : liseré par type de phase (effort, récup, repos, transition). |
+| Sections à liseré coloré par thème métier (abandonné le 21/12/2026, version 0.29 : cartes sans bordure gauche, tuile d'icône colorée) | Éditeurs : liseré par type de phase (effort, récup, repos, transition). |
 | Stepper − / + (U+2212), jamais de flèches natives | Pour toutes les durées et répétitions, avec saisie directe au clavier en plus. |
 | Mode sombre `body.mode-sombre` complet | Oui, et sombre par défaut comme demandé. |
 | Couleurs en variables `:root` | Oui, y compris les couleurs de phase personnalisables. |
