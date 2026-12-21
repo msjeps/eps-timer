@@ -44,7 +44,7 @@ export function CollectifScreen() {
       <StepChooser />
 
       <p className="definition">
-        <strong>Sports collectifs</strong> : règle le temps de jeu, puis les pauses. Les rotations et les rôles sont en option. Pendant la séance, des bips seulement, sans voix.
+        <strong>Sports collectifs</strong> : règle le temps de jeu, puis les pauses. Les rotations et les rôles sont en option.
       </p>
 
       <div className="section section-effort">
@@ -62,7 +62,7 @@ export function CollectifScreen() {
           <label htmlFor="periodes">Nombre de {un}s</label>
           <Stepper id="periodes" value={m.periods} min={1} max={LIMITS.maxCollectifPeriods} label={`le nombre de ${un}s`} onChange={(v) => update({ periods: v })} />
         </div>
-        <DurationField id="jeu" label={`Durée d'une ${un}`} seconds={m.playSec} maxSeconds={LIMITS.maxPhaseSec} onChange={(v) => update({ playSec: Math.max(1, v) })} />
+        <DurationField id="jeu" label={`Durée d'une ${un}`} seconds={m.playSec} maxSeconds={LIMITS.maxPhaseSec} onChange={(v) => update({ playSec: v })} />
       </div>
 
       <div className="section">
@@ -72,11 +72,11 @@ export function CollectifScreen() {
         <p className="aide">00:00 = pas de pause, ou pas de changement.</p>
         <div className="champ">
           <label htmlFor="tm">Temps morts par {un}</label>
-          <Stepper id="tm" value={m.timeouts} min={0} max={LIMITS.maxTimeouts} label="le nombre de temps morts" onChange={(v) => update({ timeouts: v, ...(v > 0 && m.timeoutSec === 0 ? { timeoutSec: 60 } : {}) })} />
+          <Stepper id="tm" value={m.timeouts} min={0} max={LIMITS.maxTimeouts} label="le nombre de temps morts" onChange={(v) => update({ timeouts: v })} />
           {m.timeouts > 0 && <span className="aide">Répartis régulièrement ; le temps de jeu s'arrête pendant le temps mort.</span>}
         </div>
         {m.timeouts > 0 && (
-          <DurationField id="dtm" label="Durée d'un temps mort" seconds={m.timeoutSec} maxSeconds={LIMITS.maxPhaseSec} onChange={(v) => update({ timeoutSec: Math.max(1, v) })} />
+          <DurationField id="dtm" label="Durée d'un temps mort" seconds={m.timeoutSec} maxSeconds={LIMITS.maxPhaseSec} onChange={(v) => update({ timeoutSec: v })} />
         )}
       </div>
 

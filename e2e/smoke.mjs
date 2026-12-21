@@ -55,7 +55,7 @@ await check('accueil : 8 rubriques, version, pied de page', async () => {
   await page.goto(BASE);
   await page.waitForSelector('.carte-mode');
   assert((await page.locator('.carte-mode').count()) === 8, '8 rubriques attendues');
-  assert(await page.getByText('Version 0.17').isVisible(), 'version absente');
+  assert(await page.getByText('Version 0.18').isVisible(), 'version absente');
   assert(await page.getByText('https://outils-eps.fr par Nathalie Prenois').isVisible(), 'pied de page absent');
   assert(await page.evaluate(() => document.body.classList.contains('mode-sombre')), 'thème sombre par défaut');
   await page.screenshot({ path: `${SHOTS}/accueil.png` });
@@ -761,7 +761,16 @@ await check('Sports collectifs : séance collective, temps morts, rôles, retour
   assert((await page.locator('.carte-mode:disabled').count()) === 0, 'une entrée collective est désactivée');
   await page.getByRole('button', { name: /^Séance collective/ }).click();
   await page.waitForSelector('.definition');
-  assert((await totalText()).includes('30 min 10 s'), `exemple collectif : ${await totalText()}`);
+  assert(await page.getByRole('button', { name: 'Démarrer', exact: true }).isDisabled(), 'démarrage possible sans durée');
+  assert(!(await page.locator('.definition').textContent()).includes('voix'), 'phrase sur la voix encore là');
+  const regler = async (id, v) => { await page.locator(id).fill(v); await page.locator(id).press('Enter'); };
+  for (let i = 1; i < 4; i++) await page.getByRole('button', { name: 'Augmenter le nombre de périodes' }).click();
+  await regler('#jeu', '5:00');
+  await regler('#recup', '2:00');
+  await regler('#prepa', '10');
+  await page.getByRole('button', { name: 'Augmenter le nombre de temps morts' }).click();
+  await regler('#dtm', '1:00');
+  assert((await totalText()).includes('30 min 10 s'), `séance collective : ${await totalText()}`);
   await page.getByRole('button', { name: 'Aperçu du déroulé' }).click();
   await page.waitForSelector('.liste-apercu li');
   const lignes = await page.locator('.liste-apercu li').allTextContents();

@@ -6,17 +6,20 @@ import { compileCollectif, compileProgram, validateCollectif, validateProgram } 
 import { defaultCollectif } from '../defaults';
 import { isCollectif, isProgram } from '../shape';
 
+/** Un match réglé : 4 périodes de 5 min, un temps mort d’1 min, 2 min de pause. */
+const match = () => ({ ...defaultCollectif(), prepareSec: 10, periods: 4, playSec: 300, timeouts: 1, timeoutSec: 60, recoverSec: 120 });
+
 /** Ancien format (sans les réglages d'activation), sans rôles ni rotations. */
 const base = () => {
-  const m = { ...defaultCollectif(), roleA: '', roleB: '', rotation: [] };
+  const m = { ...match(), roleA: '', roleB: '', rotation: [] };
   delete m.rotationOn;
   delete m.rolesOn;
   return m;
 };
 
 describe('séance collective', () => {
-  it('exemple : 4 périodes de 5 min, un temps mort d’1 min, 2 min de pause', () => {
-    const t = compileCollectif(defaultCollectif());
+  it('match réglé : 4 périodes de 5 min, un temps mort d’1 min, 2 min de pause', () => {
+    const t = compileCollectif(match());
     expect(totalDurationMs(t)).toBe((10 + 4 * (300 + 60) + 3 * 120) * 1000);
     expect(t.phases.filter((p) => p.kind === 'work')).toHaveLength(8);
     expect(t.phases.filter((p) => p.kind === 'recover')).toHaveLength(3);
@@ -82,7 +85,7 @@ describe('séance collective', () => {
   });
 
   it('aucune annonce vocale, seulement des bips', () => {
-    const t = compileCollectif(defaultCollectif());
+    const t = compileCollectif(match());
     const settings = { ...defaultProfile('gymnase'), voiceEnabled: true, voiceCountdown: true };
     for (let i = 0; i < t.phases.length; i++) {
       const cues = phaseCues(t, i, 100_000 * (i + 1), settings);
@@ -92,19 +95,25 @@ describe('séance collective', () => {
     expect(transitionCue(t, -1, 0, 0, settings).voice).toBeNull();
   });
 
+  it('au départ, toutes les durées sont à 00:00 et il faut régler le temps de jeu', () => {
+    const d = defaultCollectif();
+    expect([d.prepareSec, d.playSec, d.timeoutSec, d.recoverSec, d.changeSec]).toEqual([0, 0, 0, 0, 0]);
+    expect(validateCollectif(d)).toEqual(['Règle la durée de jeu pour démarrer.']);
+  });
+
   it('validation', () => {
-    expect(validateCollectif(defaultCollectif())).toEqual([]);
-    expect(validateCollectif({ ...defaultCollectif(), periods: 0 })).not.toEqual([]);
-    expect(validateCollectif({ ...defaultCollectif(), timeouts: 4 })).not.toEqual([]);
-    expect(validateCollectif({ ...defaultCollectif(), timeouts: 1, timeoutSec: 0 })).not.toEqual([]);
-    expect(validateCollectif({ ...defaultCollectif(), playSec: 1, timeouts: 2, timeoutSec: 10 })).not.toEqual([]);
-    expect(validateCollectif({ ...defaultCollectif(), roleA: 'x'.repeat(31) })).not.toEqual([]);
+    expect(validateCollectif(match())).toEqual([]);
+    expect(validateCollectif({ ...match(), periods: 0 })).not.toEqual([]);
+    expect(validateCollectif({ ...match(), timeouts: 4 })).not.toEqual([]);
+    expect(validateCollectif({ ...match(), timeouts: 1, timeoutSec: 0 })).not.toEqual([]);
+    expect(validateCollectif({ ...match(), playSec: 1, timeouts: 2, timeoutSec: 10 })).not.toEqual([]);
+    expect(validateCollectif({ ...match(), roleA: 'x'.repeat(31) })).not.toEqual([]);
   });
 
   it('forme et programme enregistré', () => {
-    expect(isCollectif(defaultCollectif())).toBe(true);
-    expect(isCollectif({ ...defaultCollectif(), rotation: 'non' })).toBe(false);
-    const p = { id: 'p1', schemaVersion: 1 as const, name: 'Match', category: 'autre' as const, mode: 'collectif' as const, data: defaultCollectif(), createdAt: '2026-12-21', updatedAt: '2026-12-21' };
+    expect(isCollectif(match())).toBe(true);
+    expect(isCollectif({ ...match(), rotation: 'non' })).toBe(false);
+    const p = { id: 'p1', schemaVersion: 1 as const, name: 'Match', category: 'autre' as const, mode: 'collectif' as const, data: match(), createdAt: '2026-12-21', updatedAt: '2026-12-21' };
     expect(isProgram(p)).toBe(true);
     expect(validateProgram(p)).toEqual([]);
     expect(totalDurationMs(compileProgram(p))).toBe(1_810_000);

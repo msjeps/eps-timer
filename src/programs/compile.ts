@@ -153,10 +153,11 @@ export function validateCollectif(m: CollectifModel): string[] {
   const e: string[] = [];
   checkDuration(e, 'Préparation', m.prepareSec, true);
   checkCount(e, 'Nombre de périodes', m.periods, 1, LIMITS.maxCollectifPeriods);
-  checkDuration(e, 'Durée de jeu d’une période', m.playSec, false);
+  if (m.playSec === 0) e.push('Règle la durée de jeu pour démarrer.');
+  else checkDuration(e, 'Durée de jeu d’une période', m.playSec, false);
   checkCount(e, 'Temps morts par période', m.timeouts, 0, LIMITS.maxTimeouts);
   checkDuration(e, 'Temps mort', m.timeoutSec, m.timeouts === 0);
-  if (isInt(m.timeouts) && isInt(m.playSec) && m.timeouts >= 0 && m.playSec < m.timeouts + 1) e.push('Temps de jeu trop court pour ces temps morts.');
+  if (isInt(m.timeouts) && isInt(m.playSec) && m.timeouts > 0 && m.playSec > 0 && m.playSec < m.timeouts + 1) e.push('Temps de jeu trop court pour ces temps morts.');
   checkDuration(e, 'Pause entre les périodes', m.recoverSec, true);
   checkDuration(e, 'Changement entre les périodes', m.changeSec, true);
   if (m.rotation.length > LIMITS.maxRotation) e.push(`Noms qui défilent : ${LIMITS.maxRotation} au maximum.`);

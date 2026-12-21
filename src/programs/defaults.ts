@@ -56,15 +56,15 @@ export function defaultEmom(): EmomModel {
   };
 }
 
-/** Exemple : match en 4 périodes de 5 min avec un temps mort d'1 min et 2 min de pause. Sans rotations ni rôles. */
+/** Réglage de départ d'une séance collective : toutes les durées à 00:00, à régler par l'enseignante. */
 export function defaultCollectif(): CollectifModel {
   return {
-    prepareSec: 10,
-    periods: 4,
-    playSec: 300,
-    timeouts: 1,
-    timeoutSec: 60,
-    recoverSec: 120,
+    prepareSec: 0,
+    periods: 1,
+    playSec: 0,
+    timeouts: 0,
+    timeoutSec: 0,
+    recoverSec: 0,
     changeSec: 0,
     activity: 'match',
     rotationOn: false,
