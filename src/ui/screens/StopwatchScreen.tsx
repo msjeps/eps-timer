@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { systemClock } from '../../engine/clock';
 import { formatStopwatch } from '../../engine/format';
+import { lapsCsv } from '../../engine/lapsCsv';
 import { Stopwatch } from '../../engine/stopwatch';
+import { saveTextFile } from '../../platform/files';
 import { fullscreenSupported, toggleFullscreen } from '../../platform/fullscreen';
+import { exportFileName } from '../../storage/exchange';
 import { FullscreenIcon } from '../components/FullscreenIcon';
 import { ConfirmModal } from '../components/Modal';
 import { TopBar } from '../components/TopBar';
@@ -15,6 +18,19 @@ export function StopwatchScreen() {
   const timeRef = useRef<HTMLDivElement>(null);
   const lapRef = useRef<HTMLDivElement>(null);
   const [confirmReset, setConfirmReset] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+  const stopped = snap.status === 'stopped';
+  const active = snap.status === 'running' || snap.status === 'paused';
+
+  const exportLaps = async () => {
+    const name = exportFileName('Chronometre', new Date(), 'csv');
+    try {
+      const r = await saveTextFile(name, lapsCsv(snap.laps, stopwatch.elapsed()), 'text/csv;charset=utf-8');
+      if (r !== 'annule') setMessage(`Fichier créé : ${name}`);
+    } catch {
+      setMessage('Export impossible sur cet appareil.');
+    }
+  };
 
   // Le grand chiffre est mis à jour directement (sans React) à chaque image :
   // React ne redessine l'écran que lors d'une commande.
@@ -24,7 +40,9 @@ export function StopwatchScreen() {
       const elapsed = stopwatch.elapsed();
       if (timeRef.current) timeRef.current.textContent = formatStopwatch(elapsed, 2);
       if (lapRef.current) {
-        lapRef.current.textContent = `Tour en cours : ${formatStopwatch(elapsed - stopwatch.getSnapshot().currentLapStartMs, 1)}`;
+        const { status, currentLapStartMs } = stopwatch.getSnapshot();
+        lapRef.current.textContent =
+          status === 'stopped' ? 'Chronomètre arrêté' : `Tour en cours : ${formatStopwatch(elapsed - currentLapStartMs, 1)}`;
       }
       if (stopwatch.getSnapshot().status === 'running') raf = requestAnimationFrame(draw);
     };
@@ -66,11 +84,11 @@ export function StopwatchScreen() {
           {formatStopwatch(snap.elapsedMs, 2)}
         </div>
         <div ref={lapRef} className="chrono-tour-en-cours chiffres">
-          Tour en cours : {formatStopwatch(snap.currentLapMs, 1)}
+          {stopped ? 'Chronomètre arrêté' : `Tour en cours : ${formatStopwatch(snap.currentLapMs, 1)}`}
         </div>
         <div className="rangee-boutons">
-          <button type="button" className="bouton bouton-primaire" style={{ minHeight: 72, fontSize: '1.3em' }} onClick={mainAction}>
-            {snap.status === 'idle' ? 'Démarrer' : snap.status === 'running' ? 'Pause' : 'Reprendre'}
+          <button type="button" className="bouton bouton-primaire" style={{ minHeight: 72, fontSize: '1.3em' }} disabled={stopped} onClick={mainAction}>
+            {snap.status === 'running' ? 'Pause' : snap.status === 'paused' ? 'Reprendre' : 'Démarrer'}
           </button>
           <button
             type="button"
@@ -83,14 +101,35 @@ export function StopwatchScreen() {
           </button>
           <button
             type="button"
+            className="bouton bouton-secondaire"
+            style={{ minHeight: 72, fontSize: '1.3em' }}
+            disabled={!active}
+            onClick={() => stopwatch.stop()}
+          >
+            Stop
+          </button>
+          <button
+            type="button"
             className="bouton bouton-danger"
             style={{ minHeight: 72, fontSize: '1.3em' }}
             disabled={snap.status === 'idle'}
-            onClick={() => (snap.laps.length > 0 ? setConfirmReset(true) : stopwatch.reset())}
+            onClick={() => {
+              setMessage(null);
+              if (snap.laps.length > 0) setConfirmReset(true);
+              else stopwatch.reset();
+            }}
           >
             Réinitialiser
           </button>
         </div>
+        {(stopped || snap.laps.length > 0) && (
+          <div className="chrono-export">
+            <button type="button" className="bouton bouton-discret" onClick={() => void exportLaps()}>
+              Exporter les temps (CSV)
+            </button>
+            {message && <p className="aide" role="status">{message}</p>}
+          </div>
+        )}
         {snap.laps.length > 0 && (
           <div className="chrono-resume">
             <div>

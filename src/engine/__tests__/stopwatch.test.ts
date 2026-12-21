@@ -82,3 +82,44 @@ describe('chronomètre', () => {
     expect(s.laps).toHaveLength(0);
   });
 });
+
+describe('arrêt', () => {
+  it('fige le temps et enregistre le dernier tour', () => {
+    const { clock, sw } = setup();
+    sw.start();
+    clock.advance(4_000);
+    sw.lap();
+    clock.advance(6_000);
+    sw.stop();
+    clock.advance(30_000);
+    sw.resume();
+    expect(sw.getSnapshot().status).toBe('stopped');
+    expect(sw.elapsed()).toBe(10_000);
+    expect(sw.getSnapshot().laps.map((l) => l.lapMs)).toEqual([4_000, 6_000]);
+  });
+
+  it('Stop juste après « Tour » : pas de tour parasite', () => {
+    const { clock, sw } = setup();
+    sw.start();
+    clock.advance(4_000);
+    sw.lap();
+    clock.advance(40);
+    sw.stop();
+    expect(sw.getSnapshot().laps).toHaveLength(1);
+    expect(sw.elapsed()).toBe(4_040);
+  });
+
+  it('sans tour : aucun tour ajouté ; depuis la pause, le temps de pause est exclu', () => {
+    const { clock, sw } = setup();
+    sw.start();
+    clock.advance(3_000);
+    sw.pause();
+    clock.advance(9_000);
+    sw.stop();
+    expect(sw.elapsed()).toBe(3_000);
+    expect(sw.getSnapshot().laps).toEqual([]);
+    sw.reset();
+    sw.start();
+    expect(sw.getSnapshot().status).toBe('running');
+  });
+});

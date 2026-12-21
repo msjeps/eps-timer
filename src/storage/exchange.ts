@@ -45,10 +45,10 @@ export function fileSafe(text: string): string {
  * Nom de tout fichier exporté (un seul endroit, convention du workspace) :
  * EPS-TIMER_<objet>_jj-mm-aaaa_HHhMM.json — date ET heure, jamais de « : ».
  */
-export function exportFileName(subject: string, date: Date): string {
+export function exportFileName(subject: string, date: Date, extension = 'json'): string {
   const d = `${pad(date.getDate())}-${pad(date.getMonth() + 1)}-${date.getFullYear()}`;
   const t = `${pad(date.getHours())}h${pad(date.getMinutes())}`;
-  return `EPS-TIMER_${fileSafe(subject)}_${d}_${t}.json`;
+  return `EPS-TIMER_${fileSafe(subject)}_${d}_${t}.${extension}`;
 }
 
 export function buildExport(programs: Program[], date: Date): string {

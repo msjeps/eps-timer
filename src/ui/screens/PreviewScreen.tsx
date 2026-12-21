@@ -85,7 +85,7 @@ export function PreviewScreen() {
         <li>
           <div className="apercu-ligne apercu-fin">
             <span className="apercu-debut chiffres">{formatDurationShort(total / 1000)}</span>
-            <span className="apercu-nom">Fin de séance</span>
+            <span className="apercu-nom">{timeline.plainEnd ? 'Fin' : 'Fin de séance'}</span>
           </div>
         </li>
       </ol>

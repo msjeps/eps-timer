@@ -95,6 +95,8 @@ export interface Timeline {
   tracks?: Track[];
   /** Aucune annonce vocale pendant la séance : les bips seulement (sports collectifs). */
   noVoice?: boolean;
+  /** Pas de « Fin de séance », ni dite ni écrite : le signal de fin suffit (minuteur). */
+  plainEnd?: boolean;
 }
 
 export function totalDurationMs(timeline: Timeline): number {

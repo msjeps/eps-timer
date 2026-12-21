@@ -106,7 +106,7 @@ export function transitionCue(timeline: Timeline, from: number, to: number | nul
   let voice: ClipId | null = null;
   if (settings.voiceEnabled && !timeline.noVoice) {
     if (!next) {
-      voice = 'fin-de-seance';
+      voice = timeline.plainEnd ? null : 'fin-de-seance';
     } else if (next.voice === VOICE_NONE) {
       voice = null;
     } else if (isClipId(next.voice)) {

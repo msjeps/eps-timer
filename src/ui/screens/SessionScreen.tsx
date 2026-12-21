@@ -161,7 +161,7 @@ function SessionView({ session }: { session: SessionController }) {
               {phase.intensity && <div className="seance-intensite">Intensité : {INTENSITY_LABELS[phase.intensity].toLowerCase()}</div>}
             </>
           )}
-          {completed && <div className="badge-phase">Fin de séance</div>}
+          {completed && <div className="badge-phase">{timeline.plainEnd ? 'Terminé' : 'Fin de séance'}</div>}
         </div>
         <div className="seance-outils">
           <button type="button" className="bouton" onClick={() => setSoundOn(!soundOn)} aria-pressed={soundOn}>
@@ -178,7 +178,7 @@ function SessionView({ session }: { session: SessionController }) {
       <div className="seance-centre">
         {completed ? (
           <div className="seance-fin">
-            <h2>Séance terminée</h2>
+            {!timeline.plainEnd && <h2>Séance terminée</h2>}
             {counter && session.counts.some((n) => n > 0) && (
               <ul className="seance-scores" aria-label="Scores">
                 {session.counts.map((n, i) => (

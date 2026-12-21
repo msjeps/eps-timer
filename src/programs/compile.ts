@@ -192,7 +192,7 @@ export function compileTimer(m: TimerModel, name = 'Minuteur'): Timeline {
     b.add('work', 'Minuteur', duration, { ...pos, countdownFrom: m.countdownFrom });
     if (i < m.repeatCount) b.add('rest', 'Repos', m.restBetweenSec, { ...pos, groupStart: lastStart });
   }
-  return b.build();
+  return { ...b.build(), plainEnd: true };
 }
 
 export function compileTabata(m: TabataModel, name = 'Tabata'): Timeline {

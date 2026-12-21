@@ -1406,6 +1406,11 @@ body.mode-sombre .carte-mode {
   margin-bottom: 16px;
 }
 
+.chrono-export {
+  text-align: center;
+  margin-top: 12px;
+}
+
 .chrono-resume {
   display: grid;
   grid-template-columns: 1fr 1fr;

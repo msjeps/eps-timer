@@ -7,7 +7,7 @@ import type { Clock } from './clock';
  * l'horloge monotone et le temps écoulé est recalculé à chaque lecture.
  */
 
-export type StopwatchStatus = 'idle' | 'running' | 'paused';
+export type StopwatchStatus = 'idle' | 'running' | 'paused' | 'stopped';
 
 export interface Lap {
   /** Numéro du tour, à partir de 1. */
@@ -83,6 +83,22 @@ export class Stopwatch {
     if (this.status !== 'paused') return;
     this.startedAt = this.clock.now();
     this.status = 'running';
+    this.changed();
+  }
+
+  /**
+   * Arrêt définitif : le temps reste affiché pour consultation et export.
+   * Si des tours ont été pris, le temps restant (1 s ou plus) devient le dernier tour.
+   */
+  stop(): void {
+    if (this.status !== 'running' && this.status !== 'paused') return;
+    this.accumulatedMs = this.elapsed();
+    this.status = 'stopped';
+    const last = this.laps[this.laps.length - 1];
+    // Moins d’une seconde après le dernier « Tour » : double appui à l’arrivée, pas un tour.
+    if (last && this.accumulatedMs - last.totalMs >= 1000) {
+      this.laps = [...this.laps, { number: last.number + 1, lapMs: this.accumulatedMs - last.totalMs, totalMs: this.accumulatedMs }];
+    }
     this.changed();
   }
 

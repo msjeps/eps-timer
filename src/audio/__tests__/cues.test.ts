@@ -54,6 +54,13 @@ describe('signaux de changement de phase', () => {
     expect(c.key).toBe('t:0:fin');
   });
 
+  it('minuteur : le signal de fin seul, sans « Fin de séance »', () => {
+    const t = compileTimer({ hours: 0, minutes: 1, seconds: 0, prepareSec: 0, repeatCount: 1, restBetweenSec: 0, countdownFrom: 5 });
+    const c = transitionCue(t, 0, null, 0, gym());
+    expect(c.sound?.event).toBe('programEnd');
+    expect(c.voice).toBeNull();
+  });
+
   it('un événement désactivé laisse la place au suivant dans l’ordre de priorité', () => {
     const s = gym();
     s.events.cycleEnd.enabled = false;
