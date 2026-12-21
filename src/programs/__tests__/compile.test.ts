@@ -121,16 +121,16 @@ describe('Fractionné – cycles différents (exemple du cahier des charges)', (
 
   it('respecte des cycles de longueurs et durées différentes', () => {
     const t = compileInterval(model);
-    expect(totalDurationMs(t)).toBe((15 + 245 + 120 + 195 + 120 + 120) * 1000);
+    expect(totalDurationMs(t)).toBe((15 + 185 + 120 + 135 + 120 + 60) * 1000);
     const cyclesOfWork = t.phases.filter((p) => p.kind === 'work').map((p) => `${p.position.cycle}.${p.position.rep}/${p.position.repCount}`);
     expect(cyclesOfWork).toEqual(['1.1/3', '1.2/3', '1.3/3', '2.1/2', '2.2/2', '3.1/1']);
     expect(t.phases.filter((p) => p.label === 'Pause entre les séries')).toHaveLength(2);
   });
 
-  it('déroulé : fin de cycle à la fin du dernier effort/récup, pas après la pause', () => {
+  it('déroulé : fin de cycle à la fin du dernier effort, pas après la pause', () => {
     const log = runAll(compileInterval(model));
     const ends = log.filter((e) => e.type === 'cycleEnd').map((e) => e.at / 1000);
-    expect(ends).toEqual([15 + 245, 15 + 245 + 120 + 195, 815]);
+    expect(ends).toEqual([15 + 185, 15 + 185 + 120 + 135, 635]);
   });
 });
 
@@ -149,7 +149,7 @@ describe('Fractionné – répétition d’un cycle', () => {
     expect(t.phases.filter((p) => p.label === 'Sprint')).toHaveLength(5);
     expect(t.phases.some((p) => p.label === 'X')).toBe(false);
     expect(t.phases[t.phases.length - 1]!.kind).toBe('cooldown');
-    expect(totalDurationMs(t)).toBe((5 * 60 + 300) * 1000);
+    expect(totalDurationMs(t)).toBe((5 * 30 + 4 * 30 + 300) * 1000);
   });
 
   it('limite à 15 cycles', () => {
@@ -158,8 +158,8 @@ describe('Fractionné – répétition d’un cycle', () => {
   });
 
   it('une récupération à 0 s ne crée pas de phase', () => {
-    const t = compileInterval({ ...model, cycles: [{ id: 'c', sequences: [seq('A', 20, 0), seq('B', 20, 10)] }], repeatCount: 1, finalRecoverySec: 0 });
-    expect(t.phases.map((p) => p.label)).toEqual(['A', 'B', 'Récupération']);
+    const t = compileInterval({ ...model, cycles: [{ id: 'c', sequences: [seq('A', 20, 0), seq('B', 20, 10)] }], repeatCount: 2, finalRecoverySec: 0 });
+    expect(t.phases.map((p) => p.label)).toEqual(['A', 'B', 'Récupération', 'A', 'B']);
   });
 
   it('garde couleur, sons et annonce personnalisés', () => {

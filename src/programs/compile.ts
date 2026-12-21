@@ -239,7 +239,9 @@ export function compileInterval(m: IntervalModel, name = 'Fractionné'): Timelin
         ...(seq.intensity !== undefined ? { intensity: seq.intensity } : {}),
       };
       b.add(seq.kind, seq.name, seq.workSec, { ...pos, ...style });
-      b.add('recover', 'Récupération', seq.recoverSec, pos);
+      // En fin de série, la pause remplace la récupération ; après le tout dernier effort, rien.
+      const endOfSeries = si === count - 1;
+      if (!endOfSeries || (c < cycles.length && m.betweenCyclesSec === 0)) b.add('recover', 'Récupération', seq.recoverSec, pos);
     });
     if (c < cycles.length) {
       b.add('rest', 'Pause entre les séries', m.betweenCyclesSec, { cycleCount: cycles.length, groupStart: cycleStart });

@@ -55,7 +55,7 @@ await check('accueil : 8 rubriques, version, pied de page', async () => {
   await page.goto(BASE);
   await page.waitForSelector('.carte-mode');
   assert((await page.locator('.carte-mode').count()) === 8, '8 rubriques attendues');
-  assert(await page.getByText('Version 0.24').isVisible(), 'version absente');
+  assert(await page.getByText('Version 0.25').isVisible(), 'version absente');
   assert(await page.getByText('https://outils-eps.fr par Nathalie Prenois').isVisible(), 'pied de page absent');
   assert(await page.evaluate(() => document.body.classList.contains('mode-sombre')), 'thème sombre par défaut');
   await page.screenshot({ path: `${SHOTS}/accueil.png` });
@@ -356,17 +356,17 @@ await check('Fractionné : départ vierge, nombre de répétitions, résumé', a
 
 await check('Fractionné : cycles différents (exemple), séquences, annulation', async () => {
   await seedInterval();
-  assert((await totalText()).includes('16 min 30 s'), `cycle répété × 3 : ${await totalText()}`);
+  assert((await totalText()).includes('13 min 30 s'), `cycle répété × 3 : ${await totalText()}`);
   await page.getByRole('radio', { name: 'Séries différentes' }).click();
   assert((await page.locator('.section-cycle').count()) === 3, '3 cycles attendus');
-  assert((await totalText()).includes('13 min 35 s'), `exemple du cahier des charges : ${await totalText()}`);
+  assert((await totalText()).includes('10 min 35 s'), `exemple du cahier des charges : ${await totalText()}`);
   // Saisie directe : 1re séquence du cycle 3 à « 130 » = 1:30.
   const c3 = page.locator('.section-cycle').nth(2);
   const field = c3.locator('.duree-valeur').first();
   await field.fill('130');
   await field.press('Enter');
   assert((await field.inputValue()) === '01:30', `saisie directe : ${await field.inputValue()}`);
-  assert((await totalText()).includes('14 min 5 s'), `après saisie : ${await totalText()}`);
+  assert((await totalText()).includes('11 min 5 s'), `après saisie : ${await totalText()}`);
   // Ajouter, supprimer puis annuler une séquence.
   await c3.getByRole('button', { name: 'Augmenter le nombre de répétitions : la série 3' }).click();
   assert((await c3.locator('.carte-etape').count()) === 2, 'séquence non ajoutée');

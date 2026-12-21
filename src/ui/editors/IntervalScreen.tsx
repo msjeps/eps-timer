@@ -25,8 +25,10 @@ import { StepCard } from './StepCard';
 
 const ROUTE = '#/fractionne';
 
-function cycleSeconds(c: IntervalCycle): number {
-  return c.sequences.reduce((t, s) => t + s.workSec + s.recoverSec, 0);
+/** Durée d'une série ; sa dernière récupération ne compte que si elle est jouée. */
+function cycleSeconds(c: IntervalCycle, lastRecovery: boolean): number {
+  const last = c.sequences[c.sequences.length - 1];
+  return c.sequences.reduce((t, s) => t + s.workSec + s.recoverSec, 0) - (lastRecovery || !last ? 0 : last.recoverSec);
 }
 
 function copySequence(s: Sequence): Sequence {
@@ -103,6 +105,7 @@ export function IntervalScreen() {
           key={cycle.id}
           cycle={cycle}
           heading={repeat ? 'La série' : `Série ${ci + 1}`}
+          lastRecovery={m.betweenCyclesSec === 0 && (repeat ? cycleCount > 1 : ci < cycleCount - 1)}
           what={repeat ? 'la série' : `la série ${ci + 1}`}
           tools={
             repeat ? null : (
@@ -149,14 +152,18 @@ export function IntervalScreen() {
       <div className="section">
         <h2>Pauses</h2>
         {cycleCount > 1 && (
-          <DurationField
-            id="entre-cycles"
-            label="Pause entre les séries"
-            seconds={m.betweenCyclesSec}
-            maxSeconds={LIMITS.maxPhaseSec}
-            onChange={(v) => update({ betweenCyclesSec: v })}
-          />
+          <>
+            <DurationField
+              id="entre-cycles"
+              label="Pause entre les séries"
+              seconds={m.betweenCyclesSec}
+              maxSeconds={LIMITS.maxPhaseSec}
+              onChange={(v) => update({ betweenCyclesSec: v })}
+            />
+            <p className="aide">Elle remplace la récupération à la fin d’une série. À 00:00, c’est la récupération qui s’applique.</p>
+          </>
         )}
+        <p className="aide">Après le dernier effort, la séance se termine : sa récupération n’est pas jouée.</p>
         <DurationField
           id="recup-finale"
           label="Récupération finale (facultative)"
@@ -190,6 +197,8 @@ export function IntervalScreen() {
 interface CycleEditorProps {
   cycle: IntervalCycle;
   heading: string;
+  /** La récupération de la dernière répétition est-elle jouée (série suivie d'une autre, sans pause) ? */
+  lastRecovery: boolean;
   what: string;
   tools: ReactNode;
   onChange: (c: IntervalCycle) => void;
@@ -198,7 +207,7 @@ interface CycleEditorProps {
   onRemoveLast: (count: number) => void;
 }
 
-function CycleEditor({ cycle, heading, what, tools, onChange, onDeleteSequence, onRemoveLast }: CycleEditorProps) {
+function CycleEditor({ cycle, lastRecovery, heading, what, tools, onChange, onDeleteSequence, onRemoveLast }: CycleEditorProps) {
   const seqs = cycle.sequences;
   const setSeqs = (sequences: Sequence[]) => onChange({ ...cycle, sequences });
   const setSeq = (i: number, patch: Partial<Sequence>) => {
@@ -218,7 +227,7 @@ function CycleEditor({ cycle, heading, what, tools, onChange, onDeleteSequence, 
       <h2>
         {heading}
         <span className="sous-titre">
-          {n} répétition{n > 1 ? 's' : ''} · {formatDurationLabel(cycleSeconds(cycle) * 1000)}
+          {n} répétition{n > 1 ? 's' : ''} · {formatDurationLabel(cycleSeconds(cycle, lastRecovery) * 1000)}
         </span>
       </h2>
       {tools}

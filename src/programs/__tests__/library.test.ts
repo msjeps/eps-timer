@@ -24,6 +24,6 @@ describe('bibliothèque préchargée', () => {
   it('VMA 30-30 dure 2 × 8 min + 3 min + préparation', () => {
     const e = LIBRARY.find((x) => x.program.id === 'lib-vma-30-30');
     expect(e).toBeDefined();
-    if (e) expect(totalDurationMs(compileProgram(e.program))).toBeGreaterThanOrEqual((15 + 16 * 60 + 180 - 30) * 1000);
+    if (e) expect(totalDurationMs(compileProgram(e.program))).toBe((15 + 2 * (8 * 30 + 7 * 30) + 180) * 1000);
   });
 });

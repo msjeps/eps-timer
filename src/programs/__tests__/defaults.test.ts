@@ -13,18 +13,17 @@ describe('exemples de départ des éditeurs', () => {
     expect(totalDurationMs(compileTabata(m)) / 1000).toBe(10 + 3 * (8 * 20 + 7 * 10) + 2 * 60);
   });
 
-  it('Fractionné, cycles différents (exemple du cahier des charges) : 13 min 35 s', () => {
+  it('Fractionné, cycles différents (exemple du cahier des charges) : 10 min 35 s', () => {
     const m = { ...exampleInterval(), layout: 'distinct' as const };
     expect(validateInterval(m)).toEqual([]);
     const t = compileInterval(m);
-    expect(totalDurationMs(t) / 1000).toBe(15 + 245 + 195 + 120 + 2 * 120);
+    expect(totalDurationMs(t) / 1000).toBe(15 + 185 + 135 + 60 + 2 * 120);
     // Cycle 2 : course 45 s, récup 30 s, course 1 min, récup 1 min.
     const c2 = t.phases.filter((p) => p.position.cycle === 2).map((p) => [p.kind, p.durationMs / 1000]);
     expect(c2).toEqual([
       ['work', 45],
       ['recover', 30],
       ['work', 60],
-      ['recover', 60],
     ]);
   });
 
@@ -32,7 +31,7 @@ describe('exemples de départ des éditeurs', () => {
     const m = exampleInterval();
     const t = compileInterval(m);
     expect(t.phases.filter((p) => p.kind === 'work')).toHaveLength(3 * m.repeatCount);
-    expect(totalDurationMs(t) / 1000).toBe(15 + 3 * 245 + 2 * 120);
+    expect(totalDurationMs(t) / 1000).toBe(15 + 3 * 185 + 2 * 120);
   });
 
   it('HIIT 4 ateliers (gainage 40 s, squats 30 s, burpees 30 s, corde 45 s), 3 tours', () => {
@@ -53,6 +52,24 @@ describe('exemples de départ des éditeurs', () => {
     const ids = new Set(Array.from({ length: 500 }, () => newId('x')));
     expect(ids.size).toBe(500);
     for (const id of ids) expect(id).toMatch(/^[A-Za-z0-9_-]+$/);
+  });
+});
+
+describe('fractionné : fin de série', () => {
+  const two = (betweenCyclesSec: number) => ({
+    ...defaultInterval(),
+    repeatCount: 2,
+    cycles: [{ id: 'c', sequences: [{ id: 's', name: '', kind: 'work' as const, workSec: 15, recoverSec: 3 }] }],
+    betweenCyclesSec,
+  });
+  const phases = (m: ReturnType<typeof two>) => compileInterval(m).phases.slice(1).map((p) => [p.kind, p.durationMs / 1000]);
+
+  it('la pause remplace la récupération, et rien après le dernier effort', () => {
+    expect(phases(two(5))).toEqual([['work', 15], ['rest', 5], ['work', 15]]);
+  });
+
+  it('sans pause, la récupération sépare les séries', () => {
+    expect(phases(two(0))).toEqual([['work', 15], ['recover', 3], ['work', 15]]);
   });
 });
 
