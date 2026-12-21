@@ -45,7 +45,7 @@ Décisions de Nathalie : tests en bande-son seule (aucune donnée élève) ; int
 - [x] VAMEVAL : bande-son intégrée dans la 0.12 (à essayer sur tablette : calage son / chrono, pause).
 - [x] Luc Léger, Léger-Boucher, Cooper, demi-Cooper faits le 20/12/2026, avec la voix de Nathalie (en ligne, à essayer sur tablette, textes de règle à valider).
 - [ ] Essayer sur tablette la 0.20 (menu roue crantée).
-- [ ] Envoyer la 0.22 (liste des phrases retirée, avance Bluetooth en secondes).
+- [ ] Envoyer la 0.23 (liste des phrases retirée, avance Bluetooth en secondes, sans volume ni profil Silencieux).
 - [ ] Essayer sur tablette la 0.19 (Stop et export CSV du chronomètre, fin du minuteur).
 - [ ] Chronomètre : les tours sont perdus si la page est rechargée (pas de sauvegarde continue).
 - [x] Sports collectifs : séance collective (périodes, pauses, changement, rotations, rôles ; temps morts retirés en 0.18) faite le 21/12/2026 (en ligne en 0.18, à essayer sur tablette).

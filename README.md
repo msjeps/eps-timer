@@ -10,7 +10,7 @@ Le développement se fait en local (dépôt git sur le Mac). Depuis le 30/11/202
 ## Fonctionnalités prévues
 - 8 modes : Chronomètre (tours), Minuteur, Tabata, Fractionné personnalisé (série répétée ou séries différentes, avec intensités), HIIT / circuit, EMOM, AMRAP (avec compteur de tours), Enchaînement libre d'ateliers.
 - Moteur temporel indépendant de l'interface, sans dérive (horloge monotone, échéances absolues).
-- 15 sons générés localement (Web Audio), programmés à l'avance sur l'horloge audio ; annonces vocales enregistrées ; profils Gymnase / Extérieur / Silencieux modifiables ; son et annonce par séquence.
+- 15 sons générés localement (Web Audio), programmés à l'avance sur l'horloge audio ; annonces vocales enregistrées ; profils Gymnase / Extérieur modifiables ; son et annonce par séquence.
 - Fond de séance aux couleurs de la phase, pour la reconnaître de loin : bleu = préparation, orange = effort, vert = récupération, gris = repos, violet = transition, bleu-vert = récupération finale.
 - Mode « Plein écran » sans boutons (vidéoprojecteur, tablette posée).
 - Bibliothèque de programmes (athlétisme, Laser Run, Tabata, HIIT, musculation), sauvegarde locale, export/import JSON.

@@ -1,5 +1,5 @@
 import { useState, useSyncExternalStore } from 'react';
-import { previewSound, setVolume, unlockAudio } from '../../audio/player';
+import { previewSound, unlockAudio } from '../../audio/player';
 import {
   defaultProfile,
   getSoundStore,
@@ -21,7 +21,7 @@ import { Stepper } from '../components/Stepper';
 import { Switch } from '../components/Switch';
 import { TopBar } from '../components/TopBar';
 
-/** Réglages sonores : profils, volume, bips, voix, son de chaque événement. */
+/** Réglages sonores : profils, bips, voix, son de chaque événement. */
 export function SoundSettingsScreen() {
   const store = useSyncExternalStore(subscribeSoundStore, getSoundStore);
   const s = store.profiles[store.active];
@@ -30,14 +30,12 @@ export function SoundSettingsScreen() {
   const update = (patch: Partial<SoundSettings>) => {
     const next = { ...s, ...patch };
     setSoundStore({ ...store, profiles: { ...store.profiles, [store.active]: next } });
-    if (patch.volume !== undefined) setVolume(patch.volume);
   };
   const updateEvent = (id: SoundEventId, patch: Partial<EventConfig>) => update({ events: { ...s.events, [id]: { ...s.events[id], ...patch } } });
   const profileLabel = PROFILES.find((p) => p.id === store.active)?.label ?? '';
 
   const test = (id: SoundEventId) => {
     unlockAudio();
-    setVolume(s.volume);
     const e = s.events[id];
     previewSound(e.sound, id === 'lastSeconds' || id === 'prepCountdown' ? 1 : e.repeat, s.beepMs);
   };
@@ -54,7 +52,6 @@ export function SoundSettingsScreen() {
           options={PROFILES.map((p) => ({ value: p.id, label: p.label }))}
           onChange={(active: ProfileId) => {
             setSoundStore({ ...store, active });
-            setVolume(store.profiles[active].volume);
           }}
         />
         <p className="aide">
@@ -64,11 +61,6 @@ export function SoundSettingsScreen() {
 
       <div className="section">
         <h2>Général</h2>
-        <div className="champ">
-          <label htmlFor="volume">Volume de l'appli (%)</label>
-          <Stepper id="volume" value={s.volume} min={SOUND_LIMITS.volume[0]} max={SOUND_LIMITS.volume[1]} step={10} label="le volume" onChange={(v) => update({ volume: v })} />
-          <span className="aide">Le son ne dépasse jamais le volume de la tablette ou de l'ordinateur : monte aussi celui-ci.</span>
-        </div>
         <div className="champ">
           <label htmlFor="secondes">Bips des dernières secondes</label>
           <Stepper

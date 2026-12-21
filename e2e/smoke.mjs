@@ -55,7 +55,7 @@ await check('accueil : 8 rubriques, version, pied de page', async () => {
   await page.goto(BASE);
   await page.waitForSelector('.carte-mode');
   assert((await page.locator('.carte-mode').count()) === 8, '8 rubriques attendues');
-  assert(await page.getByText('Version 0.22').isVisible(), 'version absente');
+  assert(await page.getByText('Version 0.23').isVisible(), 'version absente');
   assert(await page.getByText('https://outils-eps.fr par Nathalie Prenois').isVisible(), 'pied de page absent');
   assert(await page.evaluate(() => document.body.classList.contains('mode-sombre')), 'thème sombre par défaut');
   await page.screenshot({ path: `${SHOTS}/accueil.png` });
@@ -477,9 +477,9 @@ await check('réglages sonores : profils, événements, choix du son, conservati
   await page.getByRole('button', { name: 'Réglages sonores' }).click();
   assert(page.url().endsWith('#/sons'), 'écran des réglages sonores');
   assert((await page.getByRole('radio', { name: 'Gymnase' }).getAttribute('aria-checked')) === 'true', 'Gymnase par défaut');
-  assert(await valueIs('#volume', '90'), 'volume Gymnase');
   await page.getByRole('radio', { name: 'Extérieur / stade' }).click();
-  assert(await valueIs('#volume', '100'), 'volume Extérieur');
+  assert((await page.locator('#volume').count()) === 0, 'réglage de volume encore là');
+  assert((await page.getByRole('radio').filter({ hasText: 'Silencieux' }).count()) === 0, 'profil Silencieux encore là');
   assert(await valueIs('#secondes', '5'), '5 dernières secondes en extérieur');
   // Changer le son du début d'effort, puis couper la fin de séquence.
   await page.locator('#son-workStart').click();

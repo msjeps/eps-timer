@@ -27,8 +27,6 @@ export interface EventConfig {
 }
 
 export interface SoundSettings {
-  /** Volume de l'appli, 0 à 100 (ne dépasse jamais celui de l'appareil). */
-  volume: number;
   /** Nombre de dernières secondes signalées par un bip (0 à 10). */
   countdownSeconds: number;
   /** Durée d'un bip, en millisecondes. */
@@ -41,12 +39,11 @@ export interface SoundSettings {
   events: Record<SoundEventId, EventConfig>;
 }
 
-export type ProfileId = 'gymnase' | 'exterieur' | 'silencieux';
+export type ProfileId = 'gymnase' | 'exterieur';
 
 export const PROFILES: { id: ProfileId; label: string; help: string }[] = [
-  { id: 'gymnase', label: 'Gymnase', help: 'Sons nets, volume élevé, voix.' },
-  { id: 'exterieur', label: 'Extérieur / stade', help: 'Sons plus longs et répétés, volume maximum.' },
-  { id: 'silencieux', label: 'Silencieux', help: 'Aucun son : affichage seulement.' },
+  { id: 'gymnase', label: 'Gymnase', help: 'Sons nets, voix.' },
+  { id: 'exterieur', label: 'Extérieur / stade', help: 'Sons plus longs et répétés.' },
 ];
 
 export interface SoundStore {
@@ -61,7 +58,6 @@ export function defaultProfile(id: ProfileId): SoundSettings {
   switch (id) {
     case 'gymnase':
       return {
-        volume: 90,
         countdownSeconds: 3,
         beepMs: 150,
         latencyMs: 0,
@@ -80,7 +76,6 @@ export function defaultProfile(id: ProfileId): SoundSettings {
       };
     case 'exterieur':
       return {
-        volume: 100,
         countdownSeconds: 5,
         beepMs: 250,
         latencyMs: 0,
@@ -97,25 +92,6 @@ export function defaultProfile(id: ProfileId): SoundSettings {
           programEnd: ev('buzzer', 2),
         },
       };
-    case 'silencieux':
-      return {
-        volume: 0,
-        countdownSeconds: 0,
-        beepMs: 150,
-        latencyMs: 0,
-        voiceEnabled: false,
-        voiceCountdown: false,
-        events: {
-          prepCountdown: ev('bip', 1, false),
-          lastSeconds: ev('bip', 1, false),
-          workStart: ev('double-bip', 1, false),
-          recoverStart: ev('bip-long', 1, false),
-          sequenceEnd: ev('bip-long', 1, false),
-          cycleEnd: ev('cloche', 1, false),
-          newSet: ev('montee', 1, false),
-          programEnd: ev('fanfare', 1, false),
-        },
-      };
   }
 }
 
@@ -123,7 +99,7 @@ export function defaultStore(): SoundStore {
   return {
     v: 1,
     active: 'gymnase',
-    profiles: { gymnase: defaultProfile('gymnase'), exterieur: defaultProfile('exterieur'), silencieux: defaultProfile('silencieux') },
+    profiles: { gymnase: defaultProfile('gymnase'), exterieur: defaultProfile('exterieur') },
   };
 }
 
@@ -132,7 +108,6 @@ export function defaultStore(): SoundStore {
 const inRange = (v: unknown, min: number, max: number): v is number => typeof v === 'number' && Number.isInteger(v) && v >= min && v <= max;
 
 export const SOUND_LIMITS = {
-  volume: [0, 100],
   countdownSeconds: [0, 10],
   beepMs: [50, 500],
   latencyMs: [0, 500],
@@ -150,7 +125,6 @@ export function isSoundSettings(v: unknown): v is SoundSettings {
   const o = v as Record<string, unknown>;
   const events = o.events as Record<string, unknown> | undefined;
   return (
-    inRange(o.volume, ...SOUND_LIMITS.volume) &&
     inRange(o.countdownSeconds, ...SOUND_LIMITS.countdownSeconds) &&
     inRange(o.beepMs, ...SOUND_LIMITS.beepMs) &&
     inRange(o.latencyMs, ...SOUND_LIMITS.latencyMs) &&
@@ -180,10 +154,17 @@ export function isSoundStore(v: unknown): v is SoundStore {
 let store: SoundStore | null = null;
 const listeners = new Set<() => void>();
 
+/** Le profil « Silencieux » a été retiré (0.23) : qui l'avait choisi repasse en Gymnase. */
+function migrate(saved: unknown): unknown {
+  if (typeof saved !== 'object' || saved === null) return saved;
+  return (saved as { active?: unknown }).active === 'silencieux' ? { ...saved, active: 'gymnase' } : saved;
+}
+
 export function getSoundStore(): SoundStore {
   if (!store) {
     const saved = readJson<unknown>(KEYS.soundSettings);
-    store = isSoundStore(saved) ? saved : defaultStore();
+    const known = migrate(saved);
+    store = isSoundStore(known) ? known : defaultStore();
   }
   return store;
 }

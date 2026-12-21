@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { getSoundStore } from '../../audio/settings';
 import { unlockAudio } from '../../audio/player';
 import { formatCountdown, formatElapsed } from '../../engine/format';
 import { INTENSITY_LABELS, type Phase, type PhaseKind } from '../../engine/timeline';
@@ -165,8 +164,7 @@ function SessionView({ session }: { session: SessionController }) {
         </div>
         <div className="seance-outils">
           <button type="button" className="bouton" onClick={() => setSoundOn(!soundOn)} aria-pressed={soundOn}>
-            {/* Profil « Silencieux » : aucun son, même si le bouton est sur marche. */}
-            {soundOn && getSoundStore().active !== 'silencieux' ? 'Son : actif' : 'Son : inactif'}
+            {soundOn ? 'Son : actif' : 'Son : inactif'}
           </button>
           <button type="button" className="bouton bouton-avec-icone" onClick={enterBigScreen}>
             <FullscreenIcon />

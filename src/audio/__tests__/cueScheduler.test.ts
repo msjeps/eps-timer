@@ -9,7 +9,6 @@ const now = { ms: 0 };
 const target = (when: number) => now.ms + (when - ctx.currentTime) * 1000;
 vi.mock('../player', () => ({
   audioReady: () => ctx,
-  setVolume: () => undefined,
   scheduleSound: (id: string, when: number) => {
     const rec = { what: id, when, cancelled: false, target: target(when) };
     played.push(rec);

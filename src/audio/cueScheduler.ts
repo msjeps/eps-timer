@@ -2,7 +2,7 @@ import type { EngineEvent } from '../engine/events';
 import type { EngineStatus } from '../engine/sequenceEngine';
 import type { Timeline } from '../engine/timeline';
 import { phaseCues, transitionCue, type Cue } from './cues';
-import { audioReady, scheduleClip, scheduleSound, setVolume, type Handle } from './player';
+import { audioReady, scheduleClip, scheduleSound, type Handle } from './player';
 import type { SoundSettings } from './settings';
 
 /** Les sons sont programmés sur l'horloge audio jusqu'à 1,5 s à l'avance. */
@@ -109,7 +109,6 @@ export class CueScheduler {
       this.done.add(cue.key);
       return;
     }
-    setVolume(s.volume);
     const when = Math.max(c.currentTime, c.currentTime + (cue.at - now - s.latencyMs) / 1000);
     const handles: Handle[] = [];
     let offset = 0;

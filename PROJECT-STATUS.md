@@ -1,6 +1,6 @@
 # PROJECT STATUS — EPS TIMER
 
-**Dernière mise à jour : 21/12/2026 — version affichée 0.22**
+**Dernière mise à jour : 21/12/2026 — version affichée 0.23**
 
 ## Organisation
 - Dépôt git local : `~/AndroidStudioProjects/EPS TIMER` (Mac).
@@ -10,6 +10,7 @@
 Phase 6 terminée. Version 0.20 en ligne (21/12/2026). À faire : essais sur tablette (dont le mode avion), puis phase 7 (APK) après validation.
 
 ## Terminé
+- 21/12/2026 (version 0.23, en local) : réglage « Volume de l’appli » et profil « Silencieux » retirés. Les sons partent à 100 %, le volume se règle avec les boutons de l’appareil. Qui avait choisi « Silencieux » repasse en Gymnase.
 - 21/12/2026 (version 0.22, en local) : avance Bluetooth affichée en secondes (0 ; 0,1 ; 0,2… jusqu’à 0,5) au lieu de millisecondes.
 - 21/12/2026 (version 0.21, en local) : réglages sonores, la ligne « Phrases enregistrées installées » et les boutons d’écoute des phrases sont retirés. Les annonces vocales ne changent pas.
 - 21/12/2026 (version 0.20, envoyée le 21/12/2026 et vérifiée en ligne) : accueil allégé. Roue crantée en haut à droite ouvrant « Réglages » : Mes programmes, Bibliothèque, Réglages sonores, Aide, mode clair/sombre, recherche de mise à jour, installation. L’état hors connexion et le bandeau « Nouvelle version prête » restent sur l’accueil. 197 tests unitaires, parcours navigateur et hors connexion OK sur Mac ; à essayer sur tablette.

@@ -1,8 +1,8 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { compileHiit, compileInterval, compileTabata, compileTimer } from '../../programs/compile';
 import { defaultHiit, defaultInterval, defaultTabata } from '../../programs/defaults';
-import { countdownCues, phaseCues, transitionCue } from '../cues';
-import { defaultProfile, isSoundStore, defaultStore, type SoundSettings } from '../settings';
+import { countdownCues, transitionCue } from '../cues';
+import { defaultProfile, isSoundStore, defaultStore, getSoundStore, resetSoundStoreCache, type SoundSettings } from '../settings';
 
 const gym = (): SoundSettings => defaultProfile('gymnase');
 const tabata = () => compileTabata(defaultTabata()); // 0 prépa, 1 effort, 2 récup, … 15 effort, 16 pause séries, 17 effort (série 2)…
@@ -126,11 +126,6 @@ describe('décompte des dernières secondes', () => {
     expect(countdownCues(t, 0, 60_000, gym())).toHaveLength(8);
   });
 
-  it('profil silencieux : aucun signal', () => {
-    const t = tabata();
-    const cues = [0, 1, 2, 15, 16].flatMap((i) => phaseCues(t, i, 100_000, defaultProfile('silencieux')));
-    expect(cues.every((c) => c.sound === null && c.voice === null)).toBe(true);
-  });
 
   it('clés différentes après une pause (échéance déplacée)', () => {
     const a = countdownCues(tabata(), 1, 30_000, gym()).map((c) => c.key);
@@ -140,12 +135,24 @@ describe('décompte des dernières secondes', () => {
 });
 
 describe('réglages sonores', () => {
+  it('ancien réglage « Silencieux » : retour en Gymnase sans perdre les profils modifiés', () => {
+    const old = defaultStore();
+    old.profiles.exterieur.beepMs = 400;
+    const saved = { ...old, active: 'silencieux', profiles: { ...old.profiles, silencieux: {} } };
+    vi.stubGlobal('window', { localStorage: { getItem: () => JSON.stringify(saved), setItem: () => undefined } });
+    resetSoundStoreCache();
+    expect(getSoundStore().active).toBe('gymnase');
+    expect(getSoundStore().profiles.exterieur.beepMs).toBe(400);
+    vi.unstubAllGlobals();
+    resetSoundStoreCache();
+  });
+
   it('les profils d’origine sont valides', () => {
     expect(isSoundStore(JSON.parse(JSON.stringify(defaultStore())))).toBe(true);
   });
   it('une sauvegarde abîmée est refusée', () => {
-    const s = defaultStore() as unknown as { profiles: { gymnase: { volume: number; events: { workStart: { sound: string } } } } };
-    s.profiles.gymnase.volume = 150;
+    const s = defaultStore() as unknown as { profiles: { gymnase: { beepMs: number; events: { workStart: { sound: string } } } } };
+    s.profiles.gymnase.beepMs = 9000;
     expect(isSoundStore(s)).toBe(false);
     const t = defaultStore() as unknown as { profiles: { gymnase: { events: { workStart: { sound: string } } } } };
     t.profiles.gymnase.events.workStart.sound = 'inconnu';

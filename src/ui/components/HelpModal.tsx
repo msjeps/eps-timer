@@ -35,7 +35,7 @@ export function HelpModal({ onClose }: { onClose: () => void }) {
           <h3>Programmes</h3>
           <p>« Enregistrer » garde un réglage dans « Mes programmes ». Pour le copier sur une autre tablette : « Exporter », puis importer le fichier. « Bibliothèque » propose des programmes types.</p>
           <h3>Sons</h3>
-          <p>« Réglages sonores » : profils Gymnase, Extérieur et Silencieux, volume, annonces vocales. Avec une enceinte Bluetooth, réglez l’avance Bluetooth.</p>
+          <p>« Réglages sonores » : profils Gymnase et Extérieur, annonces vocales. Le volume se règle avec les boutons de la tablette ou du téléphone. Avec une enceinte Bluetooth, réglez l’avance Bluetooth.</p>
           <h3>Sans connexion</h3>
           <p>Ouvrez l’appli en Wi-Fi avant le cours et attendez « Prête à fonctionner hors connexion » sur l’accueil.</p>
           <p>Adresse de l’appli : apps.outils-eps.fr/eps-timer/</p>

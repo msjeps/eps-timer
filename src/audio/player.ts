@@ -13,7 +13,6 @@ interface WindowWithWebkitAudio {
 
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
-let volume = 0.9;
 
 function context(): AudioContext | null {
   if (ctx) return ctx;
@@ -22,7 +21,6 @@ function context(): AudioContext | null {
   try {
     ctx = new Ctor();
     master = ctx.createGain();
-    master.gain.value = volume;
     master.connect(ctx.destination);
   } catch {
     ctx = null;
@@ -42,12 +40,6 @@ export function unlockAudio(): void {
   const c = context();
   if (c && c.state === 'suspended') void c.resume();
   void loadClips();
-}
-
-/** Volume 0 à 100. */
-export function setVolume(v: number): void {
-  volume = Math.max(0, Math.min(100, v)) / 100;
-  if (master && ctx) master.gain.setValueAtTime(volume, ctx.currentTime);
 }
 
 /** Ce qu'il faut pour annuler un son programmé. */
@@ -198,13 +190,12 @@ export function scheduleClip(id: ClipId, when: number): Handle {
     };
   }
   const voice = localFrenchVoice();
-  if (!voice || volume === 0) return NOOP;
+  if (!voice) return NOOP;
   const t = setTimeout(() => {
     const u = new SpeechSynthesisUtterance(clipText(id));
     u.voice = voice;
     u.lang = voice.lang;
     u.rate = 1.1;
-    u.volume = volume;
     window.speechSynthesis.speak(u);
   }, Math.max(0, (when - c.currentTime) * 1000));
   return { cancel: () => clearTimeout(t) };

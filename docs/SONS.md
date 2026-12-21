@@ -32,8 +32,7 @@ fin de séquence. L'annonce vocale suit le son.
 - **Minuteur** : pas d'annonce « Fin de séance », le signal de fin suffit (depuis la 0.19).
 
 ## Réglages
-Profil (Gymnase, Extérieur / stade, Silencieux — tous modifiables et rétablissables), volume (0-100 %,
-jamais au-delà du volume de l'appareil), nombre de dernières secondes (0-10 ; le minuteur garde son
+Profil (Gymnase, Extérieur / stade — modifiables et rétablissables ; le volume est celui de l'appareil), nombre de dernières secondes (0-10 ; le minuteur garde son
 propre réglage), durée des bips, avance Bluetooth (0 à 0,5 s, pas de 0,1 s), voix oui/non, « trois, deux, un » (suivi du bip de départ, sans « Go » depuis le 30/11/2026)
 oui/non, et pour chaque événement : oui/non, son, nombre de fois (1-3), bouton Tester.
 
