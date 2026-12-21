@@ -20,6 +20,8 @@ export const KEYS = {
   draftEmom: 'epstimer_draft_emom',
   draftAmrap: 'epstimer_draft_amrap',
   draftCollectif: 'epstimer_draft_collectif',
+  /** Calculateur de VMA : dernière VMA, pourcentage, distance et durée saisis (aucune donnée d'élève). */
+  vmaCalc: 'epstimer_vma_calculateur',
   /** Copie de secours de « Mes programmes » (la base principale est IndexedDB). */
   programsMirror: 'epstimer_programmes_secours',
   /** Programmes abîmés écartés au chargement (gardés, jamais effacés). */

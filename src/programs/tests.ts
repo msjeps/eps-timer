@@ -144,3 +144,19 @@ export function compileCooper(minutes: 6 | 12): Timeline {
   b.add('cooldown', 'Fin du test', 3);
   return b.build();
 }
+
+// ---------------------------------------------------------------- Calculateur de VMA : temps à x % de la VMA
+/** Course sur un temps donné : 5 s de préparation puis le temps de travail, la distance à parcourir est annoncée. */
+export function compileTempsVma(pct: number, sec: number, cibleM: number): Timeline {
+  const b = new TimelineBuilder(`Temps à ${pct} % de la VMA`, { group: 'Test', item: 'Course' });
+  b.add('prepare', 'Préparation', 5, { note: 'Place-toi sur la ligne de départ.' });
+  b.add('work', `Cours à ${pct} % de ta VMA`, sec, {
+    cycle: 1,
+    cycleCount: 1,
+    rep: 1,
+    repCount: 1,
+    countdownFrom: 5,
+    note: `Distance à parcourir : ${Math.round(cibleM)} m.`,
+  });
+  return b.build();
+}

@@ -8,6 +8,7 @@ import { ConfirmModal } from './components/Modal';
 import { navigate, useRoute } from './router';
 import { AmrapScreen } from './editors/AmrapScreen';
 import { CollectifScreen } from './editors/CollectifScreen';
+import { VmaCalculScreen, VmaDistanceScreen, VmaTempsScreen } from './screens/VmaScreens';
 import { EmomScreen } from './editors/EmomScreen';
 import { FreeflowScreen } from './editors/FreeflowScreen';
 import { HiitScreen } from './editors/HiitScreen';
@@ -111,6 +112,12 @@ export function App() {
       return <SteppedTestScreen test={STEPPED_TESTS['leger-boucher']} />;
     case '#/vameval':
       return <VamevalScreen />;
+    case '#/vma-calcul':
+      return <VmaCalculScreen />;
+    case '#/vma-distance':
+      return <VmaDistanceScreen />;
+    case '#/vma-temps':
+      return <VmaTempsScreen />;
     case '#/chronometrage':
     case '#/fitness':
     case '#/collectifs':

@@ -1,0 +1,62 @@
+import { describe, expect, it } from 'vitest';
+import { allures, brute3624, distancePour, ecartDistance, ecartTemps, fmt, fmtTemps, signe, tempsPour, vitesseVisee, vma3624, vmaCooper12, vmaCooper6, vmaPalier } from '../vma';
+
+describe('VMA à partir d’un test', () => {
+  it('Cooper 12 min : 2400 m ≈ 12,1 km/h, proche de distance ÷ 200', () => {
+    expect(vmaCooper12(2400)).toBeCloseTo(12.1, 1);
+    expect(Math.abs(vmaCooper12(3000) - 3000 / 200)).toBeLessThan(1);
+  });
+  it('demi-Cooper : distance ÷ 100', () => {
+    expect(vmaCooper6(1500)).toBe(15);
+  });
+  it('36/24 : plots ÷ 10 puis × 0,87', () => {
+    expect(brute3624(150)).toBe(15);
+    expect(vma3624(150)).toBeCloseTo(13.05, 5);
+  });
+  it('paliers : vitesse du dernier palier validé, bornée', () => {
+    expect(vmaPalier('vameval', 1)).toBe(8);
+    expect(vmaPalier('vameval', 5)).toBe(10);
+    expect(vmaPalier('luc-leger', 26)).toBe(20.5);
+    expect(vmaPalier('leger-boucher', 17)).toBe(24);
+    expect(vmaPalier('leger-boucher', 99)).toBe(24);
+  });
+  it('distances négatives ou faibles ne donnent jamais de VMA négative', () => {
+    expect(vmaCooper12(100)).toBe(0);
+    expect(vmaCooper6(-5)).toBe(0);
+  });
+});
+
+describe('allures', () => {
+  it('90 % de 15 km/h = 13,5 km/h ; 1000 m en 266,7 s', () => {
+    expect(vitesseVisee(15, 90)).toBeCloseTo(13.5, 5);
+    expect(tempsPour(1000, 13.5)).toBeCloseTo(266.67, 1);
+    expect(distancePour(360, 13.5)).toBeCloseTo(1350, 5);
+  });
+  it('tableau : 100 % de 18 km/h = 20 s aux 100 m', () => {
+    const a = allures(18).find((x) => x.pct === 100)!;
+    expect(a.kmh).toBe(18);
+    expect(a.sec100).toBeCloseTo(20, 5);
+    expect(a.sec400).toBeCloseTo(80, 5);
+    expect(a.m60).toBeCloseTo(300, 5);
+  });
+  it('écart sur distance : plus lent que visé = écart positif', () => {
+    const e = ecartDistance(15, 90, 1000, 280);
+    expect(e.ecartSec).toBeCloseTo(280 - 266.67, 1);
+    expect(e.kmh).toBeCloseTo(12.857, 2);
+    expect(e.pct).toBeCloseTo(85.7, 1);
+  });
+  it('écart sur temps : plus loin que visé = écart positif', () => {
+    const e = ecartTemps(15, 90, 360, 1400);
+    expect(e.cibleM).toBeCloseTo(1350, 5);
+    expect(e.ecartM).toBeCloseTo(50, 5);
+    expect(e.pct).toBeCloseTo(93.3, 1);
+  });
+  it('affichage à la française', () => {
+    expect(fmt(14.25, 1)).toBe('14,3');
+    expect(fmtTemps(45.2)).toBe('45,2 s');
+    expect(fmtTemps(266.7)).toBe('4 min 26,7 s');
+    expect(signe(2.34, 1, 's')).toBe('+2,3 s');
+    expect(signe(-1.5, 1, 's')).toBe('−1,5 s');
+    expect(signe(0.01, 1, 's')).toBe('0,0 s');
+  });
+});

@@ -652,6 +652,47 @@ await check('import sur une 2e tablette, réimport sans doublon, fichier invalid
   await other.close();
 });
 
+await check('Calculateur de VMA : test, allures, distance à x %, temps à x %', async () => {
+  await page.evaluate(() => localStorage.clear());
+  await page.goto(BASE);
+  await page.getByRole('button', { name: /^Calculateur de VMA/ }).click();
+  await page.waitForSelector('h1:has-text("Calculateur de VMA")');
+  assert((await page.locator('.carte-mode:disabled').count()) === 0, 'entrée du calculateur désactivée');
+  await page.getByRole('button', { name: /^Calculer la VMA/ }).click();
+  await page.waitForSelector('h1:has-text("Calculer la VMA")');
+  await page.getByLabel(/Distance parcourue en 12 min/).fill('2400');
+  assert((await page.locator('.resultat-vma').first().textContent()).includes('12,1 km/h'), 'Cooper 2400 m');
+  await page.getByRole('radio', { name: 'Demi-Cooper 6 min' }).click();
+  await page.getByLabel(/Distance parcourue en 6 min/).fill('1500');
+  assert((await page.locator('.resultat-vma').first().textContent()).includes('15,0 km/h'), 'demi-Cooper 1500 m');
+  assert((await page.locator('.tableau-allures tbody tr').count()) === 6, 'tableau des allures');
+  await page.getByRole('radio', { name: 'Test 36/24' }).click();
+  await page.getByLabel(/Nombre total de plots/).fill('150');
+  assert((await page.locator('.resultat-vma').first().textContent()).includes('13,1 km/h'), '36/24 : 150 plots');
+  await page.getByRole('radio', { name: 'VAMEVAL' }).click();
+  assert((await page.locator('.resultat-vma').first().textContent()).includes('8,0 km/h'), 'VAMEVAL palier 1');
+  await page.getByRole('radio', { name: 'Demi-Cooper 6 min' }).click();
+  await page.getByLabel(/Distance parcourue en 6 min/).fill('1500');
+  await page.getByRole('button', { name: /^Distance à x % de la VMA/ }).click();
+  await page.waitForSelector('h1:has-text("Distance à x % de la VMA")');
+  assert((await page.getByLabel('VMA de l\'élève').inputValue()) === '15,0', 'VMA reprise');
+  assert((await page.locator('.resultat-vma').first().textContent()).includes('4 min 26,7 s'), 'temps visé 1000 m à 90 %');
+  await page.getByRole('button', { name: 'Départ' }).click();
+  await page.waitForTimeout(600);
+  await page.getByRole('button', { name: 'Arrivée' }).click();
+  const txt = await page.locator('.resultat-vma').nth(1).textContent();
+  assert(txt.includes('plus rapide que l’allure visée'), `écart distance : ${txt}`);
+  await page.getByRole('button', { name: 'Recommencer' }).click();
+  await page.goto(BASE + '#/vma-temps');
+  await page.waitForSelector('h1:has-text("Temps à x % de la VMA")');
+  assert((await page.locator('.resultat-vma').first().textContent()).includes('1350 m'), 'distance visée 6 min à 90 %');
+  await page.getByLabel('Distance réellement parcourue').fill('1400');
+  assert((await page.locator('.resultat-vma').nth(1).textContent()).includes('+50 m'), 'écart de distance');
+  await page.getByRole('button', { name: 'Lancer le chrono' }).click();
+  await page.waitForSelector('.seance');
+  await stopSession();
+});
+
 await check('Sports collectifs : séance collective, temps morts, rôles, retour', async () => {
   await page.evaluate(() => localStorage.clear());
   await page.goto(BASE);
@@ -730,7 +771,7 @@ await check('AMRAP : compteur de tours, score par bloc affiché à la fin', asyn
 await check('éditeurs sur smartphone : rien ne dépasse', async () => {
   const phone = await browser.newContext({ viewport: { width: 360, height: 780 }, deviceScaleFactor: 1 });
   const q = await phone.newPage();
-  for (const route of ['#/tabata', '#/fractionne', '#/hiit', '#/libre', '#/emom', '#/amrap', '#/collectif', '#/sons', '#/programmes', '#/bibliotheque']) {
+  for (const route of ['#/tabata', '#/fractionne', '#/hiit', '#/libre', '#/emom', '#/amrap', '#/collectif', '#/calculateur', '#/vma-calcul', '#/vma-distance', '#/vma-temps', '#/sons', '#/programmes', '#/bibliotheque']) {
     await q.goto(BASE + route);
     await q.waitForSelector('.barre-haut');
     const wide = await q.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);

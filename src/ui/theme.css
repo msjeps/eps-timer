@@ -2044,3 +2044,62 @@ body.mode-sombre .carte-mode {
   margin-right: 12px;
   flex: none;
 }
+
+/* Calculateur de VMA */
+.champ-nombre {
+  display: flex;
+  align-items: center;
+}
+
+.champ-nombre .champ-nom {
+  width: 8em;
+  margin-right: 10px;
+}
+
+.champ-nombre-unite {
+  font-weight: 600;
+}
+
+.resultat-vma {
+  margin: 12px 0;
+  padding: 12px 14px;
+  border: 2px solid var(--couleur-bordure);
+  border-radius: 12px;
+  background: var(--couleur-carte);
+}
+
+.resultat-vma .gros {
+  font-size: 2.2em;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.tableau-allures {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.tableau-allures th,
+.tableau-allures td {
+  padding: 8px 6px;
+  text-align: right;
+  border-bottom: 1px solid var(--couleur-bordure);
+}
+
+.tableau-allures thead th {
+  font-size: 0.9em;
+}
+
+.tableau-allures tbody th {
+  text-align: left;
+}
+
+.tableau-allures .ligne-visee {
+  font-weight: 800;
+  background: var(--couleur-champ);
+}
+
+.tableau-allures thead th:first-child {
+  text-align: left;
+}

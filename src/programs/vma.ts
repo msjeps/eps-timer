@@ -1,0 +1,131 @@
+/**
+ * Calculs de VMA et d'allures (fonctions pures, sans donnée d'élève).
+ *
+ * Formules (à valider par l'enseignante) :
+ * - Cooper 12 min : VO2max = (distance − 504,9) / 44,73 ; VMA = VO2max / 3,5 ;
+ * - demi-Cooper 6 min : VMA = distance / 100 (distance en m, VMA en km/h) ;
+ * - test 36/24 : vitesse brute = nombre total de plots (de 10 m) ÷ 10, multipliée par 0,87 (tableau comparatif) ;
+ * - paliers : VMA = vitesse du dernier palier validé.
+ */
+
+export const COEFF_3624 = 0.87;
+
+export type VmaTest = 'cooper12' | 'cooper6' | 'test3624' | 'luc-leger' | 'vameval' | 'leger-boucher';
+
+/** Vitesse du palier n (km/h) des tests à bande-son. */
+export const PALIER_TESTS: Record<'luc-leger' | 'vameval' | 'leger-boucher', { v0: number; pas: number; paliers: number }> = {
+  'luc-leger': { v0: 8, pas: 0.5, paliers: 26 },
+  vameval: { v0: 8, pas: 0.5, paliers: 25 },
+  'leger-boucher': { v0: 8, pas: 1, paliers: 17 },
+};
+
+export function vmaCooper12(distanceM: number): number {
+  return Math.max(0, (distanceM - 504.9) / 44.73 / 3.5);
+}
+
+export function vmaCooper6(distanceM: number): number {
+  return Math.max(0, distanceM / 100);
+}
+
+/** Vitesse brute du 36/24 : plots ÷ 10 (km/h). */
+export function brute3624(plots: number): number {
+  return Math.max(0, plots / 10);
+}
+
+export function vma3624(plots: number): number {
+  return brute3624(plots) * COEFF_3624;
+}
+
+export function vmaPalier(test: keyof typeof PALIER_TESTS, palier: number): number {
+  const t = PALIER_TESTS[test];
+  const p = Math.min(t.paliers, Math.max(1, Math.round(palier)));
+  return t.v0 + t.pas * (p - 1);
+}
+
+/** Vitesse visée (km/h) à `pct` % de la VMA. */
+export function vitesseVisee(vma: number, pct: number): number {
+  return (vma * pct) / 100;
+}
+
+/** Temps (s) pour parcourir `distanceM` à `kmh`. */
+export function tempsPour(distanceM: number, kmh: number): number {
+  return kmh > 0 ? distanceM / (kmh / 3.6) : 0;
+}
+
+/** Distance (m) parcourue en `sec` secondes à `kmh`. */
+export function distancePour(sec: number, kmh: number): number {
+  return (kmh / 3.6) * sec;
+}
+
+/** Allures de travail à plusieurs pourcentages de la VMA. */
+export interface Allure {
+  pct: number;
+  kmh: number;
+  /** Secondes pour 100 m. */
+  sec100: number;
+  /** Secondes pour un tour de 400 m. */
+  sec400: number;
+  /** Distance en 30 s, 1 min (m). */
+  m30: number;
+  m60: number;
+}
+
+export const POURCENTAGES = [60, 70, 80, 90, 100, 110];
+
+export function allures(vma: number): Allure[] {
+  return POURCENTAGES.map((pct) => {
+    const kmh = vitesseVisee(vma, pct);
+    return { pct, kmh, sec100: tempsPour(100, kmh), sec400: tempsPour(400, kmh), m30: distancePour(30, kmh), m60: distancePour(60, kmh) };
+  });
+}
+
+export interface EcartDistance {
+  /** Vitesse réellement tenue (km/h). */
+  kmh: number;
+  /** % de la VMA réellement couru. */
+  pct: number;
+  /** Temps réel − temps visé (s) : positif = plus lent que prévu. */
+  ecartSec: number;
+}
+
+/** Course sur distance donnée : écart entre l'allure visée et le temps réellement mis. */
+export function ecartDistance(vma: number, pctVise: number, distanceM: number, realSec: number): EcartDistance {
+  const visee = tempsPour(distanceM, vitesseVisee(vma, pctVise));
+  const kmh = realSec > 0 ? (distanceM / realSec) * 3.6 : 0;
+  return { kmh, pct: vma > 0 ? (kmh / vma) * 100 : 0, ecartSec: realSec - visee };
+}
+
+export interface EcartTemps {
+  /** Distance qu'il fallait parcourir (m). */
+  cibleM: number;
+  /** Distance réelle − distance visée (m) : positif = plus loin que prévu. */
+  ecartM: number;
+  kmh: number;
+  pct: number;
+}
+
+/** Course sur temps donné : écart entre la distance visée et la distance réellement parcourue. */
+export function ecartTemps(vma: number, pctVise: number, sec: number, realM: number): EcartTemps {
+  const cibleM = distancePour(sec, vitesseVisee(vma, pctVise));
+  const kmh = sec > 0 ? (realM / sec) * 3.6 : 0;
+  return { cibleM, ecartM: realM - cibleM, kmh, pct: vma > 0 ? (kmh / vma) * 100 : 0 };
+}
+
+/** Nombre à la française : 14,2. */
+export function fmt(n: number, decimals = 1): string {
+  return n.toFixed(decimals).replace('.', ',');
+}
+
+/** Durée « 1:23,4 » (minutes:secondes,dixièmes) ou « 45,2 s ». */
+export function fmtTemps(sec: number): string {
+  const s = Math.abs(sec);
+  if (s < 60) return `${fmt(s, 1)} s`;
+  const m = Math.floor(s / 60);
+  return `${m} min ${fmt(s - m * 60, 1).padStart(4, '0')} s`;
+}
+
+/** Texte lisible d'un écart signé : « +2,3 s », « −1,5 s ». */
+export function signe(n: number, decimals: number, unit: string): string {
+  const v = Math.abs(n) < 0.05 * 10 ** (1 - decimals) ? 0 : n;
+  return `${v > 0 ? '+' : v < 0 ? '−' : ''}${fmt(Math.abs(v), decimals)} ${unit}`;
+}

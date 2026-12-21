@@ -2,9 +2,9 @@ import { useEffect, useState } from 'react';
 
 /** Navigation minimale par l'adresse (#/ecran) : pas de bibliothèque pour ~10 écrans. */
 
-export type Route = '#/' | '#/chrono' | '#/minuteur' | '#/tabata' | '#/fractionne' | '#/hiit' | '#/libre' | '#/emom' | '#/amrap' | '#/collectif' | '#/apercu' | '#/sons' | '#/seance' | '#/programmes' | '#/bibliotheque' | '#/chronometrage' | '#/fitness' | '#/collectifs' | '#/tests' | '#/calculateur' | '#/vameval' | '#/luc-leger' | '#/leger-boucher';
+export type Route = '#/' | '#/chrono' | '#/minuteur' | '#/tabata' | '#/fractionne' | '#/hiit' | '#/libre' | '#/emom' | '#/amrap' | '#/collectif' | '#/apercu' | '#/sons' | '#/seance' | '#/programmes' | '#/bibliotheque' | '#/chronometrage' | '#/fitness' | '#/collectifs' | '#/tests' | '#/calculateur' | '#/vameval' | '#/luc-leger' | '#/leger-boucher' | '#/vma-calcul' | '#/vma-distance' | '#/vma-temps';
 
-const ROUTES: Route[] = ['#/', '#/chrono', '#/minuteur', '#/tabata', '#/fractionne', '#/hiit', '#/libre', '#/emom', '#/amrap', '#/collectif', '#/apercu', '#/sons', '#/seance', '#/programmes', '#/bibliotheque', '#/chronometrage', '#/fitness', '#/collectifs', '#/tests', '#/calculateur', '#/vameval', '#/luc-leger', '#/leger-boucher'];
+const ROUTES: Route[] = ['#/', '#/chrono', '#/minuteur', '#/tabata', '#/fractionne', '#/hiit', '#/libre', '#/emom', '#/amrap', '#/collectif', '#/apercu', '#/sons', '#/seance', '#/programmes', '#/bibliotheque', '#/chronometrage', '#/fitness', '#/collectifs', '#/tests', '#/calculateur', '#/vameval', '#/luc-leger', '#/leger-boucher', '#/vma-calcul', '#/vma-distance', '#/vma-temps'];
 
 export function currentRoute(): Route {
   const h = window.location.hash || '#/';
