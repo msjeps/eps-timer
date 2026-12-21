@@ -32,6 +32,12 @@ describe('allures', () => {
     expect(tempsPour(1000, 13.5)).toBeCloseTo(266.67, 1);
     expect(distancePour(360, 13.5)).toBeCloseTo(1350, 5);
   });
+  it('tableau : de 65 à 120 % de 5 en 5, VMA décimale acceptée', () => {
+    const t = allures(14.1);
+    expect(t.map((a) => a.pct)).toEqual([65, 70, 75, 80, 85, 90, 95, 100, 105, 110, 115, 120]);
+    expect(t.find((a) => a.pct === 90)!.kmh).toBeCloseTo(12.69, 5);
+    expect(t.find((a) => a.pct === 120)!.kmh).toBeCloseTo(16.92, 5);
+  });
   it('tableau : 100 % de 18 km/h = 20 s aux 100 m', () => {
     const a = allures(18).find((x) => x.pct === 100)!;
     expect(a.kmh).toBe(18);

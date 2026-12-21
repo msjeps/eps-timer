@@ -5,12 +5,13 @@
  * - Cooper 12 min : VO2max = (distance − 504,9) / 44,73 ; VMA = VO2max / 3,5 ;
  * - demi-Cooper 6 min : VMA = distance / 100 (distance en m, VMA en km/h) ;
  * - test 36/24 : vitesse brute = nombre total de plots (de 10 m) ÷ 10, multipliée par 0,87 (tableau comparatif) ;
- * - paliers : VMA = vitesse du dernier palier validé.
+ * - paliers : VMA = vitesse du dernier palier validé ;
+ * - VMA connue : saisie directement (ex. 14,1), sans test.
  */
 
 export const COEFF_3624 = 0.87;
 
-export type VmaTest = 'cooper12' | 'cooper6' | 'test3624' | 'luc-leger' | 'vameval' | 'leger-boucher';
+export type VmaTest = 'vma' | 'cooper12' | 'cooper6' | 'test3624' | 'luc-leger' | 'vameval' | 'leger-boucher';
 
 /** Vitesse du palier n (km/h) des tests à bande-son. */
 export const PALIER_TESTS: Record<'luc-leger' | 'vameval' | 'leger-boucher', { v0: number; pas: number; paliers: number }> = {
@@ -70,7 +71,8 @@ export interface Allure {
   m60: number;
 }
 
-export const POURCENTAGES = [60, 70, 80, 90, 100, 110];
+/** De 65 à 120 % de la VMA, de 5 en 5. */
+export const POURCENTAGES = [65, 70, 75, 80, 85, 90, 95, 100, 105, 110, 115, 120];
 
 export function allures(vma: number): Allure[] {
   return POURCENTAGES.map((pct) => {

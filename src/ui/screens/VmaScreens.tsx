@@ -43,7 +43,7 @@ interface VmaState {
   reelleM: string;
 }
 
-const TESTS: VmaTest[] = ['cooper12', 'cooper6', 'test3624', 'luc-leger', 'vameval', 'leger-boucher'];
+const TESTS: VmaTest[] = ['vma', 'cooper12', 'cooper6', 'test3624', 'luc-leger', 'vameval', 'leger-boucher'];
 const DEFAUT: VmaState = { vma: '', pct: 90, distanceM: 1000, durationSec: 360, test: 'cooper12', valeur: '', reelleM: '' };
 
 function lire(): VmaState {
@@ -142,6 +142,7 @@ function TableauAllures({ vma, pctVise }: { vma: number; pctVise?: number }) {
 
 // ------------------------------------------------------------------ 1. Calculer la VMA d'un test
 const LIBELLES: Record<VmaTest, string> = {
+  vma: 'Je connais la VMA',
   cooper12: 'Cooper 12 min',
   cooper6: 'Demi-Cooper 6 min',
   test3624: 'Test 36/24',
@@ -151,6 +152,7 @@ const LIBELLES: Record<VmaTest, string> = {
 };
 
 const FORMULES: Record<VmaTest, string> = {
+  vma: 'La VMA saisie (ex. 14,1) sert directement au calcul des allures, sans test.',
   cooper12: 'Formule de Cooper : VMA = (distance − 504,9) ÷ 44,73 ÷ 3,5.',
   cooper6: 'VMA = distance en 6 min ÷ 100.',
   test3624: 'Vitesse brute = plots ÷ 10, multipliée par 0,87 (comme dans le tableau comparatif avec le VAMEVAL).',
@@ -165,7 +167,7 @@ export function VmaCalculScreen() {
   const n = nombre(s.valeur);
   let vma: number | null = null;
   if (palier) vma = vmaPalier(palier, Math.max(1, parseInt(s.valeur, 10) || 1));
-  else if (n !== null && n > 0) vma = s.test === 'cooper12' ? vmaCooper12(n) : s.test === 'cooper6' ? vmaCooper6(n) : vma3624(n);
+  else if (n !== null && n > 0) vma = s.test === 'vma' ? n : s.test === 'cooper12' ? vmaCooper12(n) : s.test === 'cooper6' ? vmaCooper6(n) : vma3624(n);
   const utiliser = (route: '#/vma-distance' | '#/vma-temps') => {
     if (vma !== null) set({ vma: fmt(vma, 1) });
     navigate(route);
@@ -175,12 +177,14 @@ export function VmaCalculScreen() {
     <div className="page page-editeur">
       <TopBar title="Calculer la VMA" />
       <p className="definition">
-        Choisis le test passé par l’élève et saisis son résultat : l’appli en tire la VMA estimée. Rien n’est enregistré avec un nom d’élève.
+        Saisis directement la VMA de l’élève, ou choisis le test qu’il a passé et saisis son résultat : l’appli en tire la VMA estimée, puis les allures de 65 à 120 %. Rien n’est enregistré avec un nom d’élève.
       </p>
       <div className="section section-effort">
-        <h2>Test passé</h2>
+        <h2>VMA ou test passé</h2>
         <ChoiceGroup label="Test passé" value={s.test} options={TESTS.map((t) => ({ value: t, label: LIBELLES[t] }))} onChange={(t) => set({ test: t, valeur: '' })} />
-        {s.test === 'cooper12' || s.test === 'cooper6' ? (
+        {s.test === 'vma' ? (
+          <ChampNombre id="vma-directe" label="VMA de l'élève" value={s.valeur} unit="km/h" placeholder="14,1" onChange={(v) => set({ valeur: v })} />
+        ) : s.test === 'cooper12' || s.test === 'cooper6' ? (
           <ChampNombre id="dist" label={`Distance parcourue en ${s.test === 'cooper12' ? 12 : 6} min`} value={s.valeur} unit="m" placeholder="2400" onChange={(v) => set({ valeur: v })} />
         ) : s.test === 'test3624' ? (
           <>
@@ -200,7 +204,7 @@ export function VmaCalculScreen() {
       {vma !== null ? (
         <>
           <div className="resultat-vma" role="status">
-            <div>VMA estimée</div>
+            <div>{s.test === 'vma' ? 'VMA saisie' : 'VMA estimée'}</div>
             <div className="gros chiffres">{fmt(vma, 1)} km/h</div>
           </div>
           <TableauAllures vma={vma} />
@@ -217,7 +221,7 @@ export function VmaCalculScreen() {
           </div>
         </>
       ) : (
-        <p className="aide">Saisis le résultat du test pour voir la VMA.</p>
+        <p className="aide">Saisis la VMA ou le résultat du test pour voir les allures.</p>
       )}
     </div>
   );

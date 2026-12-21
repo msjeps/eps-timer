@@ -665,7 +665,13 @@ await check('Calculateur de VMA : test, allures, distance à x %, temps à x %',
   await page.getByRole('radio', { name: 'Demi-Cooper 6 min' }).click();
   await page.getByLabel(/Distance parcourue en 6 min/).fill('1500');
   assert((await page.locator('.resultat-vma').first().textContent()).includes('15,0 km/h'), 'demi-Cooper 1500 m');
-  assert((await page.locator('.tableau-allures tbody tr').count()) === 6, 'tableau des allures');
+  assert((await page.locator('.tableau-allures tbody tr').count()) === 12, 'tableau des allures de 65 à 120 %');
+  await page.getByRole('radio', { name: 'Je connais la VMA' }).click();
+  await page.getByLabel('VMA de l\'élève').fill('14,1');
+  assert((await page.locator('.resultat-vma').first().textContent()).includes('14,1 km/h'), 'VMA saisie directement');
+  const l90 = await page.locator('.tableau-allures tbody tr', { hasText: '90 %' }).textContent();
+  assert(l90.includes('12,7'), `ligne 90 % de 14,1 : ${l90}`);
+  await page.getByRole('radio', { name: 'Demi-Cooper 6 min' }).click();
   await page.getByRole('radio', { name: 'Test 36/24' }).click();
   await page.getByLabel(/Nombre total de plots/).fill('150');
   assert((await page.locator('.resultat-vma').first().textContent()).includes('13,1 km/h'), '36/24 : 150 plots');
