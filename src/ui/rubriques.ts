@@ -8,8 +8,8 @@ export interface Entree {
   /** Couleur de la carte (classe `carte-mode-<couleur>`). */
   couleur: ModeIconName;
   route?: string;
-  /** Action spéciale (test lançable directement). */
-  action?: 'test3624' | 'cooper6' | 'cooper12';
+  /** Titre de groupe affiché avant cette carte (et les suivantes jusqu'au prochain groupe). */
+  groupe?: string;
   soon?: boolean;
 }
 
@@ -80,20 +80,22 @@ export const RUBRIQUES: Rubrique[] = [
     ],
   },
   {
-    title: 'Tests physiques VMA',
-    text: 'Luc Léger, VAMEVAL, Léger-Boucher, Cooper, 36/24, Gacon.',
+    title: 'Tests physiques',
+    text: 'Tests VMA (Luc Léger, VAMEVAL, Cooper…) et tests intermittents (Gacon, 30-15 IFT).',
     icone: 'tests',
     couleur: 'minuteur',
     route: '#/tests',
-    intro: 'Bande-son et chronométrage des tests. Aucune donnée d’élève n’est saisie ici : les résultats se notent sur la fiche.',
+    intro: 'Chaque test a sa fiche (principe, déroulement, avantages, matériel) et sa bande-son. Aucune donnée d’élève n’est saisie ici : les résultats se notent sur la fiche.',
     entrees: [
-      { title: 'Test 36/24 (Pradet)', text: '10 courses de 36 s, 24 s de marche. VMA ≈ plots ÷ 10.', action: 'test3624', icone: 'tests', couleur: 'minuteur' },
-      { title: 'VAMEVAL', text: 'Bande-son : paliers de 1 min, 8 km/h + 0,5 km/h.', route: '#/vameval', icone: 'tests', couleur: 'minuteur' },
-      { title: 'Luc Léger', text: 'Bande de bips : navette de 20 m, paliers de 1 min.', route: '#/luc-leger', icone: 'tests', couleur: 'minuteur' },
-      { title: 'Léger-Boucher', text: 'Bande de bips : paliers de 2 min, 8 km/h + 1 km/h.', route: '#/leger-boucher', icone: 'tests', couleur: 'minuteur' },
-      { title: 'Gacon 45-15', text: 'Courses de 45 s, 15 s de récupération.', icone: 'tests', couleur: 'minuteur', soon: true },
-      { title: '1/2 Cooper (6 min)', text: 'Distance maximale en 6 minutes.', action: 'cooper6', icone: 'tests', couleur: 'minuteur' },
-      { title: 'Cooper (12 min)', text: 'Distance maximale en 12 minutes.', action: 'cooper12', icone: 'tests', couleur: 'minuteur' },
+      { groupe: 'Tests VMA', title: 'VAMEVAL', text: 'Continu : paliers de 1 min, 8 km/h + 0,5 km/h, plots tous les 20 m.', route: '#/vameval', icone: 'tests', couleur: 'minuteur' },
+      { title: 'Léger-Boucher', text: 'Continu : paliers de 2 min, 8 km/h + 1 km/h, repères tous les 50 m.', route: '#/leger-boucher', icone: 'tests', couleur: 'minuteur' },
+      { title: 'Luc Léger', text: 'Navette de 20 m, paliers de 1 min, 8 km/h + 0,5 km/h.', route: '#/luc-leger', icone: 'tests', couleur: 'minuteur' },
+      { title: 'Test 36/24 (Pradet)', text: '10 courses de 36 s, 24 s de marche. VMA ≈ plots ÷ 10.', route: '#/test-3624', icone: 'tests', couleur: 'minuteur' },
+      { title: '1/2 Cooper (6 min)', text: 'Distance maximale en 6 minutes.', route: '#/test-cooper6', icone: 'tests', couleur: 'minuteur' },
+      { title: 'Cooper (12 min)', text: 'Distance maximale en 12 minutes.', route: '#/test-cooper12', icone: 'tests', couleur: 'minuteur' },
+      { title: 'Test de 5 min', text: 'Distance maximale en 5 minutes. Vitesse = distance × 0,012.', route: '#/test-cooper5', icone: 'tests', couleur: 'minuteur' },
+      { groupe: 'Tests intermittents', title: 'Gacon 45-15', text: '45 s de course, 15 s de récupération, 8 à 22 km/h.', route: '#/test-gacon', icone: 'tests', couleur: 'minuteur' },
+      { title: '30-15 IFT', text: 'Navette de 40 m, 30 s de course, 15 s de marche, 8 à 22 km/h.', route: '#/test-ift', icone: 'tests', couleur: 'minuteur' },
     ],
   },
   {
@@ -104,7 +106,7 @@ export const RUBRIQUES: Rubrique[] = [
     route: '#/calculateur',
     intro: 'Aucune donnée d’élève n’est enregistrée : seuls les derniers chiffres saisis sont gardés sur la tablette.',
     entrees: [
-      { title: 'Calculer la VMA', text: 'À partir d’un Cooper, d’un demi-Cooper, du 36/24 ou d’un palier. Avec les allures.', route: '#/vma-calcul', icone: 'calcul', couleur: 'libre' },
+      { title: 'Calculer la VMA', text: 'À partir d’un Cooper, d’un test de 5 ou 6 min, du 36/24 ou d’un palier (Luc Léger, VAMEVAL, Gacon, IFT). Avec les allures.', route: '#/vma-calcul', icone: 'calcul', couleur: 'libre' },
       { title: 'Distance à x % de la VMA', text: 'Temps visé, chrono départ / arrivée, écart à l’allure.', route: '#/vma-distance', icone: 'calcul', couleur: 'libre' },
       { title: 'Temps à x % de la VMA', text: 'Distance à parcourir, chrono, écart avec la distance réelle.', route: '#/vma-temps', icone: 'calcul', couleur: 'libre' },
     ],
@@ -133,4 +135,10 @@ export const BACK_OF: Record<string, string> = {
   '#/vameval': '#/tests',
   '#/luc-leger': '#/tests',
   '#/leger-boucher': '#/tests',
+  '#/test-3624': '#/tests',
+  '#/test-cooper5': '#/tests',
+  '#/test-cooper6': '#/tests',
+  '#/test-cooper12': '#/tests',
+  '#/test-gacon': '#/tests',
+  '#/test-ift': '#/tests',
 };

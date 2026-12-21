@@ -17,6 +17,7 @@ import {
   tempsPour,
   vitesseVisee,
   vma3624,
+  vitesseMoyenne5,
   vmaCooper12,
   vmaCooper6,
   vmaPalier,
@@ -43,7 +44,7 @@ interface VmaState {
   reelleM: string;
 }
 
-const TESTS: VmaTest[] = ['vma', 'cooper12', 'cooper6', 'test3624', 'luc-leger', 'vameval', 'leger-boucher'];
+const TESTS: VmaTest[] = ['vma', 'cooper12', 'cooper6', 'cooper5', 'test3624', 'luc-leger', 'vameval', 'leger-boucher', 'gacon', 'ift'];
 const DEFAUT: VmaState = { vma: '', pct: 90, distanceM: 1000, durationSec: 360, test: 'cooper12', valeur: '', reelleM: '' };
 
 function lire(): VmaState {
@@ -145,29 +146,35 @@ const LIBELLES: Record<VmaTest, string> = {
   vma: 'Je connais la VMA',
   cooper12: 'Cooper 12 min',
   cooper6: 'Demi-Cooper 6 min',
+  cooper5: 'Test de 5 min',
   test3624: 'Test 36/24',
   'luc-leger': 'Luc Léger',
   vameval: 'VAMEVAL',
   'leger-boucher': 'Léger-Boucher',
+  gacon: 'Gacon 45-15',
+  ift: '30-15 IFT',
 };
 
 const FORMULES: Record<VmaTest, string> = {
   vma: 'La VMA saisie (ex. 14,1) sert directement au calcul des allures, sans test.',
   cooper12: 'Formule de Cooper : VMA = (distance − 504,9) ÷ 44,73 ÷ 3,5.',
   cooper6: 'VMA = distance en 6 min ÷ 100.',
+  cooper5: 'Vitesse moyenne = distance en 5 min × 0,012 (vitesse de référence, pas une VMA rigoureuse).',
   test3624: 'Vitesse brute = plots ÷ 10, multipliée par 0,87 (comme dans le tableau comparatif avec le VAMEVAL).',
   'luc-leger': 'VMA = vitesse du dernier palier validé.',
   vameval: 'VMA = vitesse du dernier palier validé.',
   'leger-boucher': 'VMA = vitesse du dernier palier atteint.',
+  gacon: 'VMA = vitesse atteinte au dernier palier validé.',
+  ift: 'VIFT = vitesse du dernier palier entièrement réussi (ce n’est pas une VMA pure).',
 };
 
 export function VmaCalculScreen() {
   const [s, set] = useVma();
-  const palier = s.test === 'luc-leger' || s.test === 'vameval' || s.test === 'leger-boucher' ? s.test : null;
+  const palier = s.test === 'luc-leger' || s.test === 'vameval' || s.test === 'leger-boucher' || s.test === 'gacon' || s.test === 'ift' ? s.test : null;
   const n = nombre(s.valeur);
   let vma: number | null = null;
   if (palier) vma = vmaPalier(palier, Math.max(1, parseInt(s.valeur, 10) || 1));
-  else if (n !== null && n > 0) vma = s.test === 'vma' ? n : s.test === 'cooper12' ? vmaCooper12(n) : s.test === 'cooper6' ? vmaCooper6(n) : vma3624(n);
+  else if (n !== null && n > 0) vma = s.test === 'vma' ? n : s.test === 'cooper12' ? vmaCooper12(n) : s.test === 'cooper6' ? vmaCooper6(n) : s.test === 'cooper5' ? vitesseMoyenne5(n) : vma3624(n);
   const utiliser = (route: '#/vma-distance' | '#/vma-temps') => {
     if (vma !== null) set({ vma: fmt(vma, 1) });
     navigate(route);
@@ -184,8 +191,8 @@ export function VmaCalculScreen() {
         <ChoiceGroup label="Test passé" value={s.test} options={TESTS.map((t) => ({ value: t, label: LIBELLES[t] }))} onChange={(t) => set({ test: t, valeur: '' })} />
         {s.test === 'vma' ? (
           <ChampNombre id="vma-directe" label="VMA de l'élève" value={s.valeur} unit="km/h" placeholder="14,1" onChange={(v) => set({ valeur: v })} />
-        ) : s.test === 'cooper12' || s.test === 'cooper6' ? (
-          <ChampNombre id="dist" label={`Distance parcourue en ${s.test === 'cooper12' ? 12 : 6} min`} value={s.valeur} unit="m" placeholder="2400" onChange={(v) => set({ valeur: v })} />
+        ) : s.test === 'cooper12' || s.test === 'cooper6' || s.test === 'cooper5' ? (
+          <ChampNombre id="dist" label={`Distance parcourue en ${s.test === 'cooper12' ? 12 : s.test === 'cooper5' ? 5 : 6} min`} value={s.valeur} unit="m" placeholder="2400" onChange={(v) => set({ valeur: v })} />
         ) : s.test === 'test3624' ? (
           <>
             <ChampNombre id="plots" label="Nombre total de plots (de 10 m, sur les 10 courses)" value={s.valeur} unit="plots" placeholder="150" onChange={(v) => set({ valeur: v })} />
@@ -193,7 +200,7 @@ export function VmaCalculScreen() {
           </>
         ) : palier ? (
           <div className="champ">
-            <label htmlFor="palier">Dernier palier {palier === 'leger-boucher' ? 'atteint' : 'validé'}</label>
+            <label htmlFor="palier">Dernier palier {palier === 'leger-boucher' ? 'atteint' : palier === 'ift' ? 'réussi' : 'validé'}</label>
             <Stepper id="palier" value={Math.min(PALIER_TESTS[palier].paliers, Math.max(1, parseInt(s.valeur, 10) || 1))} min={1} max={PALIER_TESTS[palier].paliers} label="le palier" onChange={(v) => set({ valeur: String(v) })} />
             <span className="aide">Le test compte {PALIER_TESTS[palier].paliers} paliers.</span>
           </div>
@@ -204,7 +211,7 @@ export function VmaCalculScreen() {
       {vma !== null ? (
         <>
           <div className="resultat-vma" role="status">
-            <div>{s.test === 'vma' ? 'VMA saisie' : 'VMA estimée'}</div>
+            <div>{s.test === 'vma' ? 'VMA saisie' : s.test === 'ift' ? 'VIFT' : s.test === 'cooper5' ? 'Vitesse de référence' : 'VMA estimée'}</div>
             <div className="gros chiffres">{fmt(vma, 1)} km/h</div>
           </div>
           <TableauAllures vma={vma} />

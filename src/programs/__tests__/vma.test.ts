@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { allures, brute3624, distancePour, ecartDistance, ecartTemps, fmt, fmtTemps, signe, tempsPour, vitesseVisee, vma3624, vmaCooper12, vmaCooper6, vmaPalier } from '../vma';
+import { allures, brute3624, distancePour, ecartDistance, ecartTemps, fmt, fmtTemps, signe, tempsPour, vitesseVisee, vma3624, vitesseMoyenne5, vmaCooper12, vmaCooper6, vmaPalier } from '../vma';
 
 describe('VMA à partir d’un test', () => {
   it('Cooper 12 min : 2400 m ≈ 12,1 km/h, proche de distance ÷ 200', () => {
@@ -64,5 +64,17 @@ describe('allures', () => {
     expect(signe(2.34, 1, 's')).toBe('+2,3 s');
     expect(signe(-1.5, 1, 's')).toBe('−1,5 s');
     expect(signe(0.01, 1, 's')).toBe('0,0 s');
+  });
+});
+
+describe('test de 5 min, Gacon, IFT', () => {
+  it('5 min : distance × 0,012', () => {
+    expect(vitesseMoyenne5(1000)).toBeCloseTo(12, 6);
+    expect(vitesseMoyenne5(-3)).toBe(0);
+  });
+  it('Gacon et IFT : 29 paliers de 8 à 22 km/h', () => {
+    expect(vmaPalier('gacon', 1)).toBe(8);
+    expect(vmaPalier('gacon', 29)).toBe(22);
+    expect(vmaPalier('ift', 99)).toBe(22);
   });
 });

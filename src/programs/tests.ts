@@ -125,13 +125,23 @@ export function compileSteppedTest(t: SteppedTest): Timeline {
   return b.build();
 }
 
-// ---------------------------------------------------------------- Cooper et demi-Cooper
-/** Cooper (12 min) et demi-Cooper (6 min) : courir la plus grande distance possible, sans bande-son. */
-export function compileCooper(minutes: 6 | 12): Timeline {
-  const name = minutes === 12 ? 'Test de Cooper (12 min)' : 'Demi-Cooper (6 min)';
-  // Bande-son : « Départ au signal long », décompte, puis la voix annonce les minutes écoulées (sans bip) ; 5 bips avant la fin.
+// ---------------------------------------------------------------- Cooper, demi-Cooper et test de 5 minutes
+export type CooperMinutes = 5 | 6 | 12;
+
+export const COOPER_TITRES: Record<CooperMinutes, string> = {
+  5: 'Test de 5 minutes',
+  6: 'Demi-Cooper (6 min)',
+  12: 'Test de Cooper (12 min)',
+};
+
+/**
+ * Cooper (12 min), demi-Cooper (6 min) et test de 5 minutes : courir la plus grande distance possible.
+ * Bande-son : « Départ au signal long », décompte, bip long ; à chaque minute un bip aigu bien audible (piste de 400 m)
+ * suivi de la voix « N minutes » ; 5 bips courts avant la fin puis un bip long.
+ */
+export function compileCooper(minutes: CooperMinutes): Timeline {
   const tracks: Track[] = [{ url: `./tests-vma/COOPER_${minutes}_test.m4a`, startMs: 0 }];
-  const b = new TimelineBuilder(name, { group: 'Test', item: 'Minute' }, undefined, tracks);
+  const b = new TimelineBuilder(COOPER_TITRES[minutes], { group: 'Test', item: 'Minute' }, undefined, tracks);
   b.add('prepare', 'Préparation', 10, { note: 'Place-toi sur la ligne de départ.' });
   b.add('work', 'Cours le plus loin possible', minutes * 60, {
     cycle: 1,
@@ -139,8 +149,68 @@ export function compileCooper(minutes: 6 | 12): Timeline {
     rep: 1,
     repCount: 1,
     countdownFrom: 5,
-    note: 'La voix annonce les minutes écoulées. Relève la distance parcourue à la fin du temps.',
+    note: 'Un bip et la voix annoncent chaque minute écoulée. Relève la distance parcourue à la fin du temps.',
   });
+  b.add('cooldown', 'Fin du test', 3);
+  return b.build();
+}
+
+// ---------------------------------------------------------------- Tests intermittents : Gacon 45-15 et 30-15 IFT
+/** De 8 à 22 km/h, +0,5 km/h par palier : 29 paliers. */
+export const INTERMITTENT = { v0: 8, pas: 0.5, paliers: 29, prepareSec: 10 } as const;
+
+export function vitessePalier(p: number): number {
+  return INTERMITTENT.v0 + INTERMITTENT.pas * (p - 1);
+}
+
+/** Écrit un nombre à la française (virgule), `dec` décimales au plus. */
+export function nombreFr(n: number, dec = 2): string {
+  return String(Math.round(n * 10 ** dec) / 10 ** dec).replace('.', ',');
+}
+
+/** Gacon 45-15 : distance (m) parcourue en 45 s à la vitesse du palier : D = V × 1000 × 45 ÷ 3600. */
+export function distanceGacon(p: number): number {
+  return (vitessePalier(p) * 1000 * 45) / 3600;
+}
+
+/** 30-15 IFT : durée (s) d'une traversée de 40 m à la vitesse du palier. */
+export function traverseeIft(p: number): number {
+  return 40 / (vitessePalier(p) / 3.6);
+}
+
+export const GACON = { runSec: 45, restSec: 15, trackUrl: './tests-vma/GACON_test.m4a' } as const;
+export const IFT = { runSec: 30, restSec: 15, navetteM: 40, trackUrl: './tests-vma/IFT3015_test.m4a' } as const;
+
+export function compileGacon(): Timeline {
+  const n = INTERMITTENT.paliers;
+  const b = new TimelineBuilder('Gacon 45-15', { group: 'Palier', item: 'Course' }, undefined, [{ url: GACON.trackUrl, startMs: 0 }]);
+  b.add('prepare', 'Décompte', INTERMITTENT.prepareSec, { note: 'Départ au bip long, après le décompte. Premier plot à 100 m.' });
+  for (let p = 1; p <= n; p++) {
+    const v = vitessePalier(p);
+    const pos = { cycle: p, cycleCount: n, rep: 1, repCount: 1, groupStart: b.nextIndex };
+    b.add('work', `Palier ${p} : ${formatKmh(v)}`, GACON.runSec, {
+      ...pos,
+      note: `Plot à ${nombreFr(distanceGacon(p))} m : cours jusqu’au plot, bip long à 45 s.`,
+    });
+    b.add('recover', 'Récupération', GACON.restSec, { ...pos, note: `Palier ${p} validé à ${formatKmh(v)}. Bip court : départ du palier suivant.` });
+  }
+  b.add('cooldown', 'Fin du test', 3);
+  return b.build();
+}
+
+export function compileIft(): Timeline {
+  const n = INTERMITTENT.paliers;
+  const b = new TimelineBuilder('30-15 IFT', { group: 'Palier', item: 'Course' }, undefined, [{ url: IFT.trackUrl, startMs: 0 }]);
+  b.add('prepare', 'Décompte', INTERMITTENT.prepareSec, { note: 'Départ au bip long, après le décompte. Navette de 40 m, zone de tolérance de 3 m à chaque bout.' });
+  for (let p = 1; p <= n; p++) {
+    const v = vitessePalier(p);
+    const pos = { cycle: p, cycleCount: n, rep: 1, repCount: 1, groupStart: b.nextIndex };
+    b.add('work', `Palier ${p} : ${formatKmh(v)}`, IFT.runSec, {
+      ...pos,
+      note: `Un bip toutes les ${nombreFr(traverseeIft(p), 1)} s : sois dans la zone de la ligne à chaque bip. Bip long à 30 s.`,
+    });
+    b.add('recover', 'Marche vers la ligne devant toi', IFT.restSec, { ...pos, note: `Palier ${p} validé à ${formatKmh(v)}. Bip court : départ du palier suivant.` });
+  }
   b.add('cooldown', 'Fin du test', 3);
   return b.build();
 }

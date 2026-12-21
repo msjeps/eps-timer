@@ -46,7 +46,7 @@ Décisions de Nathalie : tests en bande-son seule (aucune donnée élève) ; int
 - [x] Luc Léger, Léger-Boucher, Cooper, demi-Cooper faits le 20/12/2026, avec la voix de Nathalie (à envoyer, à essayer sur tablette, textes de règle à valider).
 - [x] Sports collectifs : séance collective (périodes, temps morts, récupération, changement, rotations, rôles) faite le 21/12/2026 (à envoyer, à essayer sur tablette).
 - [x] Calculateur de VMA (calcul depuis un test, allures, distance à x %, temps à x %) fait le 21/12/2026 (à envoyer, à essayer sur tablette, formules à valider).
-- [ ] Tests VMA restants : Gacon 45-15 et 30-15 IFT (protocole à fournir) ; fiches de protocole à valider pour Luc Léger, Léger-Boucher, Gacon 45-15, 30-15 IFT, 1/2 Cooper, Cooper (tableaux d'intervalles dans `TESTS VMA/INTERVALLES ENTRE BIPS SELON TESTS.xlsx`).
+- [ ] Liste C à enregistrer (Palier 27, 28, 29 validé ; à 21,5 km/h) puis régénérer les bandes Gacon et 30-15 IFT. Notes de fiabilité / facilité à fournir pour 36/24 et 30-15 IFT ; relire les fiches de tous les tests (`src/programs/fiches.ts`). Essai sur tablette des bandes Gacon et 30-15 IFT (rythme des bips à écouter).
 - [ ] Test 36/24 : tableau de comparaison avec le VAMEVAL (`TESTS VMA/Comparatif_VMA_36-24_VAMEVAL.xlsx`, coefficient 0,87 en multiplication) ; compteur de plots saisis à l'écran ? (décision à prendre).
 - [ ] Sports collectifs : construire les modèles (temps de jeu, temps morts, rotations, attaque/défense) ; Calculateur de VMA avec chrono.
 - [ ] Essayer EMOM et AMRAP sur un vrai TB-X606F (la Lenovo branchée au Mac est une TB125FU, trop récente pour juger la fluidité).

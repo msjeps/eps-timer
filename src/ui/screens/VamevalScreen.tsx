@@ -3,6 +3,7 @@ import { totalDurationMs } from '../../engine/timeline';
 import { compileVameval } from '../../programs/tests';
 import { formatDurationLabel } from '../../engine/format';
 import { EditorFooter } from '../components/EditorFooter';
+import { TestFiche } from '../components/TestFiche';
 import { TopBar } from '../components/TopBar';
 import { openPreview, startProgram } from '../launch';
 
@@ -16,11 +17,8 @@ export function VamevalScreen() {
   return (
     <div className="page page-editeur">
       <TopBar title="VAMEVAL" />
-      <p className="definition">
-        <strong>VAMEVAL</strong> : 2 minutes à 8 km/h, puis +0,5 km/h chaque minute, un bip tous les 20 m. Chaque palier est annoncé à la voix à sa
-        fin. Le test se termine quand l’élève ne tient plus le rythme : on note son dernier palier validé (VMA = vitesse de ce palier).
-      </p>
-      <div className="section section-effort">
+      <TestFiche id="vameval" />
+      <div className="section section-effort fiche-bloc">
         <h2>Bande-son</h2>
         <label className="ligne-case">
           <input type="checkbox" checked={consigne} onChange={(e) => setConsigne(e.target.checked)} />

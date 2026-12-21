@@ -2103,3 +2103,38 @@ body.mode-sombre .carte-mode {
 .tableau-allures thead th:first-child {
   text-align: left;
 }
+
+/* ---- Fiches des tests physiques ---- */
+.fiche-notes {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0 0 12px;
+}
+.fiche-note {
+  margin: 0 8px 8px 0;
+  padding: 8px 12px;
+  border: 1px solid var(--couleur-bordure);
+  border-radius: 8px;
+  min-height: 44px;
+  box-sizing: border-box;
+}
+.fiche-liste {
+  margin: 0;
+  padding-left: 20px;
+}
+.fiche-liste li {
+  margin: 0 0 6px;
+}
+.fiche-bloc {
+  margin-top: 12px;
+}
+.fiche-details summary {
+  min-height: 44px;
+  padding: 10px 0;
+  cursor: pointer;
+  font-weight: bold;
+}
+.titre-groupe {
+  margin: 20px 0 8px;
+  font-size: 1.1rem;
+}

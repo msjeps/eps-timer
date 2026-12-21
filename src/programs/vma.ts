@@ -5,19 +5,22 @@
  * - Cooper 12 min : VO2max = (distance − 504,9) / 44,73 ; VMA = VO2max / 3,5 ;
  * - demi-Cooper 6 min : VMA = distance / 100 (distance en m, VMA en km/h) ;
  * - test 36/24 : vitesse brute = nombre total de plots (de 10 m) ÷ 10, multipliée par 0,87 (tableau comparatif) ;
+ * - test de 5 min : distance × 0,012 ;
  * - paliers : VMA = vitesse du dernier palier validé ;
  * - VMA connue : saisie directement (ex. 14,1), sans test.
  */
 
 export const COEFF_3624 = 0.87;
 
-export type VmaTest = 'vma' | 'cooper12' | 'cooper6' | 'test3624' | 'luc-leger' | 'vameval' | 'leger-boucher';
+export type VmaTest = 'vma' | 'cooper12' | 'cooper6' | 'cooper5' | 'test3624' | 'luc-leger' | 'vameval' | 'leger-boucher' | 'gacon' | 'ift';
 
 /** Vitesse du palier n (km/h) des tests à bande-son. */
-export const PALIER_TESTS: Record<'luc-leger' | 'vameval' | 'leger-boucher', { v0: number; pas: number; paliers: number }> = {
+export const PALIER_TESTS: Record<'luc-leger' | 'vameval' | 'leger-boucher' | 'gacon' | 'ift', { v0: number; pas: number; paliers: number }> = {
   'luc-leger': { v0: 8, pas: 0.5, paliers: 26 },
   vameval: { v0: 8, pas: 0.5, paliers: 25 },
   'leger-boucher': { v0: 8, pas: 1, paliers: 17 },
+  gacon: { v0: 8, pas: 0.5, paliers: 29 },
+  ift: { v0: 8, pas: 0.5, paliers: 29 },
 };
 
 export function vmaCooper12(distanceM: number): number {
@@ -26,6 +29,11 @@ export function vmaCooper12(distanceM: number): number {
 
 export function vmaCooper6(distanceM: number): number {
   return Math.max(0, distanceM / 100);
+}
+
+/** Test de 5 min : distance (m) × 0,012 = vitesse moyenne (km/h). Vitesse de référence, pas une VMA rigoureuse. */
+export function vitesseMoyenne5(distanceM: number): number {
+  return Math.max(0, distanceM * 0.012);
 }
 
 /** Vitesse brute du 36/24 : plots ÷ 10 (km/h). */

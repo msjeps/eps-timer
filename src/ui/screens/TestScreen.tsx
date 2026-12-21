@@ -1,0 +1,104 @@
+import { totalDurationMs, type Timeline } from '../../engine/timeline';
+import { INTERMITTENT, compileCooper, compileGacon, compileIft, compileTest3624, distanceGacon, nombreFr, traverseeIft, vitessePalier } from '../../programs/tests';
+import { FICHES } from '../../programs/fiches';
+import { EditorFooter } from '../components/EditorFooter';
+import { TestFiche } from '../components/TestFiche';
+import { TopBar } from '../components/TopBar';
+import { openPreview, startProgram } from '../launch';
+
+export type TestId = 'test3624' | 'cooper5' | 'cooper6' | 'cooper12' | 'gacon' | 'ift';
+
+export const TEST_ROUTES: Record<TestId, string> = {
+  test3624: '#/test-3624',
+  cooper5: '#/test-cooper5',
+  cooper6: '#/test-cooper6',
+  cooper12: '#/test-cooper12',
+  gacon: '#/test-gacon',
+  ift: '#/test-ift',
+};
+
+function timelineOf(id: TestId): Timeline {
+  switch (id) {
+    case 'test3624':
+      return compileTest3624();
+    case 'cooper5':
+      return compileCooper(5);
+    case 'cooper6':
+      return compileCooper(6);
+    case 'cooper12':
+      return compileCooper(12);
+    case 'gacon':
+      return compileGacon();
+    case 'ift':
+      return compileIft();
+  }
+}
+
+function Paliers({ colonnes, valeur }: { colonnes: string[]; valeur: (p: number) => string[] }) {
+  const lignes = Array.from({ length: INTERMITTENT.paliers }, (_, i) => i + 1);
+  return (
+    <table className="tableau-allures">
+      <thead>
+        <tr>
+          <th scope="col">Palier</th>
+          {colonnes.map((c) => (
+            <th key={c} scope="col">
+              {c}
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {lignes.map((p) => (
+          <tr key={p}>
+            <th scope="row">{p}</th>
+            {valeur(p).map((v, i) => (
+              <td key={i}>{v}</td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+function Tableau({ id }: { id: 'gacon' | 'ift' }) {
+  return (
+    <details className="fiche-bloc fiche-details">
+      <summary>{id === 'gacon' ? 'Tableau des distances par palier' : 'Tableau des bips par palier'}</summary>
+      {id === 'gacon' ? (
+        <Paliers colonnes={['Vitesse', 'Distance en 45 s']} valeur={(p) => [`${nombreFr(vitessePalier(p), 1)} km/h`, `${nombreFr(distanceGacon(p))} m`]} />
+      ) : (
+        <Paliers colonnes={['Vitesse', 'Un bip toutes les']} valeur={(p) => [`${nombreFr(vitessePalier(p), 1)} km/h`, `${nombreFr(traverseeIft(p), 1)} s`]} />
+      )}
+    </details>
+  );
+}
+
+/** Fiche d'un test lançable (Cooper, 5 min, 36/24, Gacon, 30-15 IFT) avec Aperçu et Lancer. */
+export function TestScreen({ id }: { id: TestId }) {
+  const timeline = timelineOf(id);
+  const fiche = FICHES[id]!;
+  const meta = { title: fiche.title, returnTo: TEST_ROUTES[id] };
+  return (
+    <div className="page page-editeur">
+      <TopBar title={fiche.title} />
+      <TestFiche id={id} extra={id === 'gacon' || id === 'ift' ? <Tableau id={id} /> : undefined} />
+      {timeline.tracks && timeline.tracks.length > 0 && (
+        <div className="section section-effort fiche-bloc">
+          <h2>Bande-son</h2>
+          <p className="aide">
+            Les bips et la voix sont dans la bande-son : l’appli n’ajoute aucun autre son. Mets le volume de la tablette assez fort pour tout le groupe et évite de
+            mettre en pause pendant le test.
+          </p>
+        </div>
+      )}
+      <EditorFooter
+        totalMs={totalDurationMs(timeline)}
+        errors={[]}
+        onPreview={() => openPreview(timeline, meta)}
+        onStart={() => startProgram(timeline, meta)}
+      />
+    </div>
+  );
+}

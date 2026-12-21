@@ -25,7 +25,9 @@ PALIERS_TESTS = {
     "LUCLEGER_test": (8.0, 0.5, 26, 60, 20.0),
     "LEGERBOUCHER_test": (8.0, 1.0, 17, 120, 50.0),
 }
-COOPERS = {"COOPER_12_test": 12, "COOPER_6_test": 6}
+COOPERS = {"COOPER_12_test": 12, "COOPER_6_test": 6, "COOPER_5_test": 5}
+VMAX_INTERMITTENT = 22.0   # Gacon 45-15 et 30-15 IFT : de 8 à 22 km/h, +0,5 km/h par palier (29 paliers)
+NB_INTERMITTENT = 29
 DEPART_COOPER = 10.0     # = durée de la phase « Préparation » dans l'appli
 
 
@@ -79,6 +81,17 @@ def charger(tmp):
         sys.exit(f"ERREUR LISTE B COMPLEMENTS.m4a : {len(segs)} phrases détectées, 6 attendues")
     for cle, (s, e) in zip(["p26_0", "v20.5", "v21", "v22", "v23", "v24"], segs):
         c[cle] = tranche(a, s, e, w)
+    # --- Compléments C (facultatif) : paliers 27 à 29 et « à 21,5 km/h », pour Gacon et 30-15 IFT jusqu'à 22 km/h
+    fc = os.path.join(ICI, "LISTE C COMPLEMENTS.m4a")
+    if os.path.exists(fc):
+        a = convertir(fc, tmp, "complC")
+        segs, _, w = segmenter(a)
+        if len(segs) != 4:
+            sys.exit(f"ERREUR LISTE C COMPLEMENTS.m4a : {len(segs)} phrases détectées, 4 attendues")
+        for cle, (s, e) in zip(["p27_0", "p28_0", "p29_0", "v21.5"], segs):
+            c[cle] = tranche(a, s, e, w)
+    else:
+        print("ATTENTION : LISTE C COMPLEMENTS.m4a absent : pas de voix pour les paliers 27 à 29 ni pour « à 21,5 km/h »")
     # --- Minutes du Cooper
     a = convertir(os.path.join(ICI, "MINUTES COOPER.m4a"), tmp, "min")
     segs, _, w = segmenter(a)
@@ -186,13 +199,64 @@ def bande_cooper(nom, minutes, c, tmp, sortie):
     fin_ = depart + minutes * 60
     piste = Piste(fin_ + 3)
     en_tete(piste, c, depart)
-    for k in range(1, minutes):               # temps écoulé, sans bip
-        piste.put(c[f"min{k}"], depart + 60 * k)
+    for k in range(1, minutes):               # un bip aigu bien audible (piste de 400 m), puis le temps écoulé
+        piste.put(tone(PALIER_HZ, PALIER_DUREE), depart + 60 * k)
+        piste.put(c[f"min{k}"], depart + 60 * k + PALIER_DUREE + 0.2)
     for n in range(5, 0, -1):                 # 5 petits bips avant la fin, puis un long bip aigu
         piste.put(tone(PLOT_HZ, 0.12), fin_ - n)
     piste.put(tone(PALIER_HZ, PALIER_DUREE), fin_)
     out = piste.exporter(nom, tmp, sortie)
-    print(f"{nom} : {fin_ + 3:g} s, annonces de 1 à {minutes - 1} min, {os.path.getsize(out) // 1024} Ko")
+    print(f"{nom} : {fin_ + 3:g} s, bip + annonce de 1 à {minutes - 1} min, {os.path.getsize(out) // 1024} Ko")
+
+
+def voix_palier(piste, c, p, t):
+    """Pose « Palier p validé » puis « à X km/h » à partir de t ; les morceaux absents sont ignorés."""
+    for cle in (f"p{p}_0", f"v{8 + 0.5 * (p - 1):g}"):
+        if cle in c:
+            piste.put(c[cle], t)
+            t += duree(c[cle]) + 0.1
+    return t
+
+
+BIP_DEPART_PALIER = lambda: tone(PALIER_HZ, 0.15)      # bip court : départ de la course
+BIP_FIN_COURSE = lambda: tone(PALIER_HZ, PALIER_DUREE)  # bip long : fin de la course
+
+
+def bande_gacon(nom, c, tmp, sortie):
+    """Gacon 45-15 : course 45 s (bip court au départ, bip long à 45 s), voix pendant les 15 s de récupération."""
+    depart = DEPART_COOPER
+    piste = Piste(depart + NB_INTERMITTENT * 60 + 3)
+    en_tete(piste, c, depart)
+    for p in range(1, NB_INTERMITTENT + 1):
+        t0 = depart + 60 * (p - 1)
+        if p > 1:
+            piste.put(BIP_DEPART_PALIER(), t0)
+        piste.put(BIP_FIN_COURSE(), t0 + 45)
+        t = voix_palier(piste, c, p, t0 + 45 + PALIER_DUREE + 0.3)
+        assert t < t0 + 59, (p, t - t0)
+    out = piste.exporter(nom, tmp, sortie)
+    print(f"{nom} : {depart + NB_INTERMITTENT * 60 + 3:g} s, {NB_INTERMITTENT} paliers de 60 s, {os.path.getsize(out) // 1024} Ko")
+
+
+def bande_ift(nom, c, tmp, sortie):
+    """30-15 IFT : navette de 40 m ; bip à chaque ligne (144 / v secondes), bip long à 30 s, voix pendant les 15 s de marche."""
+    depart = DEPART_COOPER
+    piste = Piste(depart + NB_INTERMITTENT * 45 + 3)
+    en_tete(piste, c, depart)
+    for p in range(1, NB_INTERMITTENT + 1):
+        v = 8 + 0.5 * (p - 1)
+        t0 = depart + 45 * (p - 1)
+        T = 144.0 / v
+        piste.put(BIP_DEPART_PALIER(), t0) if p > 1 else None
+        k = 1
+        while k * T < 30 - 0.6:
+            piste.put(tone(PLOT_HZ, PLOT_DUREE), t0 + k * T)
+            k += 1
+        piste.put(BIP_FIN_COURSE(), t0 + 30)
+        t = voix_palier(piste, c, p, t0 + 30 + PALIER_DUREE + 0.3)
+        assert t < t0 + 44, (p, t - t0)
+    out = piste.exporter(nom, tmp, sortie)
+    print(f"{nom} : {depart + NB_INTERMITTENT * 45 + 3:g} s, {NB_INTERMITTENT} paliers de 45 s, {os.path.getsize(out) // 1024} Ko")
 
 
 if __name__ == "__main__":
@@ -208,3 +272,5 @@ if __name__ == "__main__":
             bande_paliers(nom, v0, pas, paliers, dur_p, plot, c, tmp, sortie)
         for nom, minutes in COOPERS.items():
             bande_cooper(nom, minutes, c, tmp, sortie)
+        bande_gacon("GACON_test", c, tmp, sortie)
+        bande_ift("IFT3015_test", c, tmp, sortie)

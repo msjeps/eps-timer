@@ -55,7 +55,7 @@ await check('accueil : 8 rubriques, version, pied de page', async () => {
   await page.goto(BASE);
   await page.waitForSelector('.carte-mode');
   assert((await page.locator('.carte-mode').count()) === 8, '8 rubriques attendues');
-  assert(await page.getByText('Version 0.15').isVisible(), 'version absente');
+  assert(await page.getByText('Version 0.16').isVisible(), 'version absente');
   assert(await page.getByText('https://outils-eps.fr par Nathalie Prenois').isVisible(), 'pied de page absent');
   assert(await page.evaluate(() => document.body.classList.contains('mode-sombre')), 'thème sombre par défaut');
   await page.screenshot({ path: `${SHOTS}/accueil.png` });
@@ -197,7 +197,7 @@ await check('rubriques : ordre, fitness, tests VMA, test 36/24, retour', async (
   const titres = await page.locator('.carte-mode strong').allTextContents();
   assert(
     JSON.stringify(titres) ===
-      JSON.stringify(['Chronométrage classique', 'Fractionnés', 'Fitness et préparation physique', 'Circuits et ateliers', 'Sports collectifs', 'Tests physiques VMA', 'Calculateur de VMA', 'Programmation libre']),
+      JSON.stringify(['Chronométrage classique', 'Fractionnés', 'Fitness et préparation physique', 'Circuits et ateliers', 'Sports collectifs', 'Tests physiques', 'Calculateur de VMA', 'Programmation libre']),
     `ordre des rubriques : ${titres.join(' | ')}`,
   );
   await page.getByRole('button', { name: /Fitness et préparation physique/ }).click();
@@ -215,8 +215,12 @@ await check('rubriques : ordre, fitness, tests VMA, test 36/24, retour', async (
   await page.waitForSelector('.definition');
   assert(await page.getByText('As Many Reps (ou Rounds) As Possible').isVisible(), 'définition AMRAP absente');
   await page.goto(BASE + '#/tests');
-  assert((await page.locator('.carte-mode:disabled').count()) === 1, 'seul Gacon reste annoncé');
+  assert((await page.locator('.carte-mode:disabled').count()) === 0, 'plus aucun test annoncé « bientôt »');
+  assert((await page.locator('.titre-groupe').allTextContents()).join('|') === 'Tests VMA|Tests intermittents', 'groupes VMA / intermittents');
   await page.getByRole('button', { name: /Test 36\/24/ }).click();
+  await page.waitForSelector('.definition');
+  assert(await page.getByRole('heading', { name: 'Avantages' }).isVisible(), 'fiche : avantages');
+  await page.getByRole('button', { name: 'Aperçu du déroulé' }).click();
   await page.waitForSelector('.liste-apercu li');
   const dur = await page.locator('.apercu-resume .chiffres').first().textContent();
   assert(dur.includes('9 min 46 s'), `durée 36/24 : ${dur}`);
@@ -254,14 +258,35 @@ await check('tests à paliers : Luc Léger, Léger-Boucher, Cooper', async () =>
   assert((await totalText()).includes('34 min 20 s'), `Léger-Boucher : ${await totalText()}`);
   await page.goto(BASE + '#/tests');
   await page.getByRole('button', { name: /Cooper \(12 min\)/ }).click();
+  await page.waitForSelector('.definition');
+  assert(await page.getByText('5,5 / 10').isVisible(), 'fiche Cooper : fiabilité');
+  await page.getByRole('button', { name: 'Aperçu du déroulé' }).click();
   await page.waitForSelector('.liste-apercu li');
   const dur = await page.locator('.apercu-resume .chiffres').first().textContent();
   assert(dur.includes('12 min 13 s'), `Cooper : ${dur}`);
   await page.goto(BASE + '#/tests');
   await page.getByRole('button', { name: /1\/2 Cooper/ }).click();
+  await page.getByRole('button', { name: 'Aperçu du déroulé' }).click();
   await page.waitForSelector('.liste-apercu li');
   const d2 = await page.locator('.apercu-resume .chiffres').first().textContent();
   assert(d2.includes('6 min 13 s'), `demi-Cooper : ${d2}`);
+  await page.goto(BASE + '#/tests');
+  await page.getByRole('button', { name: /Test de 5 min/ }).click();
+  await page.getByRole('button', { name: 'Aperçu du déroulé' }).click();
+  await page.waitForSelector('.liste-apercu li');
+  const d5 = await page.locator('.apercu-resume .chiffres').first().textContent();
+  assert(d5.includes('5 min 13 s'), `test de 5 min : ${d5}`);
+  await page.goto(BASE + '#/tests');
+  await page.getByRole('button', { name: /Gacon 45-15/ }).click();
+  await page.waitForSelector('.definition');
+  assert((await totalText()).includes('29 min 13 s'), `Gacon : ${await totalText()}`);
+  await page.getByText('Tableau des distances par palier').click();
+  assert(await page.getByText('106,25 m').isVisible(), 'Gacon : palier 2 = 106,25 m');
+  assert(await page.getByText('300 m').count() === 0, 'Gacon s’arrête à 22 km/h');
+  await page.goto(BASE + '#/tests');
+  await page.getByRole('button', { name: /30-15 IFT/ }).click();
+  await page.waitForSelector('.definition');
+  assert((await totalText()).includes('21 min 58 s'), `30-15 IFT : ${await totalText()}`);
 });
 
 await check('Tabata : exemple 20/10 × 8 × 3, aperçu, démarrage', async () => {
@@ -677,6 +702,13 @@ await check('Calculateur de VMA : test, allures, distance à x %, temps à x %',
   assert((await page.locator('.resultat-vma').first().textContent()).includes('13,1 km/h'), '36/24 : 150 plots');
   await page.getByRole('radio', { name: 'VAMEVAL' }).click();
   assert((await page.locator('.resultat-vma').first().textContent()).includes('8,0 km/h'), 'VAMEVAL palier 1');
+  await page.getByRole('radio', { name: 'Test de 5 min' }).click();
+  await page.getByLabel(/Distance parcourue en 5 min/).fill('1000');
+  assert((await page.locator('.resultat-vma').first().textContent()).includes('12,0 km/h'), '5 min : 1000 m');
+  await page.getByRole('radio', { name: 'Gacon 45-15' }).click();
+  assert((await page.locator('.resultat-vma').first().textContent()).includes('8,0 km/h'), 'Gacon palier 1');
+  await page.getByRole('radio', { name: '30-15 IFT' }).click();
+  assert((await page.locator('.resultat-vma').first().textContent()).includes('VIFT'), 'IFT : résultat appelé VIFT');
   await page.getByRole('radio', { name: 'Demi-Cooper 6 min' }).click();
   await page.getByLabel(/Distance parcourue en 6 min/).fill('1500');
   await page.getByRole('button', { name: /^Distance à x % de la VMA/ }).click();
@@ -777,7 +809,7 @@ await check('AMRAP : compteur de tours, score par bloc affiché à la fin', asyn
 await check('éditeurs sur smartphone : rien ne dépasse', async () => {
   const phone = await browser.newContext({ viewport: { width: 360, height: 780 }, deviceScaleFactor: 1 });
   const q = await phone.newPage();
-  for (const route of ['#/tabata', '#/fractionne', '#/hiit', '#/libre', '#/emom', '#/amrap', '#/collectif', '#/calculateur', '#/vma-calcul', '#/vma-distance', '#/vma-temps', '#/sons', '#/programmes', '#/bibliotheque']) {
+  for (const route of ['#/tabata', '#/fractionne', '#/hiit', '#/libre', '#/emom', '#/amrap', '#/collectif', '#/calculateur', '#/vma-calcul', '#/vma-distance', '#/vma-temps', '#/tests', '#/test-gacon', '#/test-ift', '#/test-cooper5', '#/luc-leger', '#/vameval', '#/sons', '#/programmes', '#/bibliotheque']) {
     await q.goto(BASE + route);
     await q.waitForSelector('.barre-haut');
     const wide = await q.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);

@@ -36,3 +36,12 @@ LISTE B : COMPLÉMENTS LUC LÉGER / LÉGER-BOUCHER (6 phrases)
  4. à 22 km/h.
  5. à 23 km/h.
  6. à 24 km/h.
+
+LISTE C : COMPLÉMENTS GACON 45-15 ET 30-15 IFT (4 phrases), jusqu'à 22 km/h
+-----------------------------------------------------------------------------
+Fichier à nommer « LISTE C COMPLEMENTS.m4a », dans le dossier TESTS VMA.
+ 1. Palier 27 validé.
+ 2. Palier 28 validé.
+ 3. Palier 29 validé.
+ 4. à 21,5 km/h.
+(déjà enregistrés : à 21 km/h et à 22 km/h, dans la liste B)

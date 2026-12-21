@@ -16,6 +16,7 @@ import { IntervalScreen } from './editors/IntervalScreen';
 import { TabataScreen } from './editors/TabataScreen';
 import { STEPPED_TESTS } from '../programs/tests';
 import { SteppedTestScreen } from './screens/SteppedTestScreen';
+import { TestScreen } from './screens/TestScreen';
 import { VamevalScreen } from './screens/VamevalScreen';
 import { RubriqueScreen } from './screens/RubriqueScreen';
 import { HomeScreen } from './screens/HomeScreen';
@@ -112,6 +113,18 @@ export function App() {
       return <SteppedTestScreen test={STEPPED_TESTS['leger-boucher']} />;
     case '#/vameval':
       return <VamevalScreen />;
+    case '#/test-3624':
+      return <TestScreen id="test3624" />;
+    case '#/test-cooper5':
+      return <TestScreen id="cooper5" />;
+    case '#/test-cooper6':
+      return <TestScreen id="cooper6" />;
+    case '#/test-cooper12':
+      return <TestScreen id="cooper12" />;
+    case '#/test-gacon':
+      return <TestScreen id="gacon" />;
+    case '#/test-ift':
+      return <TestScreen id="ift" />;
     case '#/vma-calcul':
       return <VmaCalculScreen />;
     case '#/vma-distance':

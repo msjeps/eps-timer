@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { totalDurationMs } from '../../engine/timeline';
-import { STEPPED_TESTS, compileCooper, compileSteppedTest, compileTest3624, compileVameval, vamevalSpeed } from '../tests';
+import { INTERMITTENT, STEPPED_TESTS, compileCooper, compileGacon, compileIft, distanceGacon, traverseeIft, compileSteppedTest, compileTest3624, compileVameval, vamevalSpeed } from '../tests';
 
 describe('test VMA 36/24', () => {
   const t = compileTest3624();
@@ -83,5 +83,38 @@ describe('Luc Léger, Léger-Boucher, Cooper', () => {
     expect(compileCooper(6).phases.filter((p) => p.kind === 'work')).toHaveLength(1);
     expect(compileCooper(6).tracks).toEqual([{ url: './tests-vma/COOPER_6_test.m4a', startMs: 0 }]);
     expect(compileCooper(12).tracks).toEqual([{ url: './tests-vma/COOPER_12_test.m4a', startMs: 0 }]);
+  });
+});
+
+describe('Test de 5 min, Gacon 45-15, 30-15 IFT', () => {
+  it('test de 5 min : préparation 10 s, 300 s, 3 s de fin, bande COOPER_5', () => {
+    expect(totalDurationMs(compileCooper(5))).toBe((10 + 300 + 3) * 1000);
+    expect(compileCooper(5).tracks).toEqual([{ url: './tests-vma/COOPER_5_test.m4a', startMs: 0 }]);
+  });
+  it('Gacon : 29 paliers de 45 s + 15 s de 8 à 22 km/h, durée = bande de 1753 s', () => {
+    const t = compileGacon();
+    const w = t.phases.filter((p) => p.kind === 'work');
+    expect(INTERMITTENT.paliers).toBe(29);
+    expect(w).toHaveLength(29);
+    expect(w.every((p) => p.durationMs === 45_000)).toBe(true);
+    expect(t.phases.filter((p) => p.kind === 'recover').every((p) => p.durationMs === 15_000)).toBe(true);
+    expect(w[0]?.label).toBe('Palier 1 : 8 km/h');
+    expect(w[28]?.label).toBe('Palier 29 : 22 km/h');
+    expect(totalDurationMs(t)).toBe(1_753_000);
+    expect(t.tracks).toEqual([{ url: './tests-vma/GACON_test.m4a', startMs: 0 }]);
+  });
+  it('Gacon : 100 m au palier 1, +6,25 m par palier', () => {
+    expect(distanceGacon(1)).toBe(100);
+    expect(distanceGacon(2)).toBeCloseTo(106.25, 6);
+    expect(distanceGacon(29)).toBeCloseTo(275, 6);
+  });
+  it('30-15 IFT : 29 paliers de 30 s + 15 s, durée = bande de 1318 s, traversée de 40 m', () => {
+    const t = compileIft();
+    const w = t.phases.filter((p) => p.kind === 'work');
+    expect(w).toHaveLength(29);
+    expect(w.every((p) => p.durationMs === 30_000)).toBe(true);
+    expect(totalDurationMs(t)).toBe(1_318_000);
+    expect(traverseeIft(1)).toBeCloseTo(18, 6);
+    expect(t.tracks).toEqual([{ url: './tests-vma/IFT3015_test.m4a', startMs: 0 }]);
   });
 });
