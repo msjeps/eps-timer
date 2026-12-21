@@ -40,15 +40,18 @@ export const RUBRIQUES: Rubrique[] = [
   },
   {
     title: 'Fractionnés',
-    text: 'Courses courtes et longues, répétitions, séries, intensités.',
+    text: 'Courses courtes et longues, répétitions, séries, pyramides.',
     icone: 'fractionne',
     couleur: 'fractionne',
-    route: '#/fractionne',
-    entrees: [],
+    route: '#/fractionnes',
+    entrees: [
+      { title: 'Fractionné', text: 'Répétitions, séries, intensités, récupérations.', route: '#/fractionne', icone: 'fractionne', couleur: 'fractionne' },
+      { title: 'Pyramidal', text: 'Efforts qui montent et descendent par paliers.', route: '#/pyramidal', icone: 'pyramide', couleur: 'fractionne' },
+    ],
   },
   {
     title: 'Fitness et préparation physique',
-    text: 'HIIT, Tabata, EMOM, AMRAP.',
+    text: 'HIIT, Tabata, EMOM, AMRAP, Pyramidal.',
     icone: 'tabata',
     couleur: 'tabata',
     route: '#/fitness',
@@ -56,6 +59,7 @@ export const RUBRIQUES: Rubrique[] = [
       { title: 'HIIT', text: 'Intervalles intenses : ateliers, tours, récupérations.', route: '#/hiit', icone: 'hiit', couleur: 'hiit' },
       { title: 'Tabata', text: 'Effort / récupération, répétitions et séries.', route: '#/tabata', icone: 'tabata', couleur: 'tabata' },
       { title: 'EMOM', text: 'Every Minute On the Minute : un exercice à chaque minute.', route: '#/emom', icone: 'emom', couleur: 'emom' },
+      { title: 'Pyramidal', text: 'Efforts et récupérations qui montent et descendent par paliers.', route: '#/pyramidal', icone: 'pyramide', couleur: 'fractionne' },
       { title: 'AMRAP', text: 'As Many Rounds As Possible : un maximum de tours dans le temps.', route: '#/amrap', icone: 'amrap', couleur: 'amrap' },
     ],
   },
@@ -129,6 +133,8 @@ export const BACK_OF: Record<string, string> = {
   '#/tabata': '#/fitness',
   '#/emom': '#/fitness',
   '#/amrap': '#/fitness',
+  '#/fractionne': '#/fractionnes',
+  '#/pyramidal': '#/fitness',
   '#/collectif': '#/collectifs',
   '#/vma-calcul': '#/calculateur',
   '#/vma-distance': '#/calculateur',
@@ -144,3 +150,12 @@ export const BACK_OF: Record<string, string> = {
   '#/test-gacon': '#/tests',
   '#/test-ift': '#/tests',
 };
+
+/** Dernière rubrique ouverte parmi celles qui proposent le Pyramidal : le retour y ramène. */
+let rubriquePyramidal = '#/fitness';
+export function noterRubrique(route: string): void {
+  if (route === '#/fitness' || route === '#/fractionnes') rubriquePyramidal = route;
+}
+export function retourPyramidal(): string {
+  return rubriquePyramidal;
+}

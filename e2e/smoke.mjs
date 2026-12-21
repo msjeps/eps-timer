@@ -55,7 +55,7 @@ await check('accueil : 8 rubriques, version, pied de page', async () => {
   await page.goto(BASE);
   await page.waitForSelector('.carte-mode');
   assert((await page.locator('.carte-mode').count()) === 8, '8 rubriques attendues');
-  assert(await page.getByText('Version 0.30').isVisible(), 'version absente');
+  assert(await page.getByText('Version 0.31').isVisible(), 'version absente');
   assert(await page.getByText('https://outils-eps.fr par Nathalie Prenois').isVisible(), 'pied de page absent');
   assert(await page.evaluate(() => document.body.classList.contains('mode-sombre')), 'thème sombre par défaut');
   await page.screenshot({ path: `${SHOTS}/accueil.png` });
@@ -904,10 +904,34 @@ await check('AMRAP : compteur de tours, score par bloc affiché à la fin', asyn
   await page.getByRole('button', { name: 'Terminer' }).click();
 });
 
+await check('Pyramidal : exemple, aperçu des paliers, séance, accès depuis deux rubriques', async () => {
+  await page.evaluate(() => localStorage.clear());
+  await page.goto(BASE + '#/pyramidal');
+  assert((await totalText()).includes('5 min 11 s'), `exemple pyramide : ${await totalText()}`);
+  assert((await page.locator('.pyramide-ligne').count()) === 5, 'aperçu : 5 paliers');
+  await page.getByRole('radio', { name: 'Montante', exact: true }).click();
+  assert((await page.locator('.pyramide-ligne').count()) === 3, 'montante : 3 paliers');
+  await page.getByRole('button', { name: 'Démarrer', exact: true }).click();
+  await page.waitForSelector('.seance');
+  await page.getByRole('button', { name: 'Suivant' }).click();
+  assert((await page.locator('.seance-nom-phase').textContent()) === 'Effort 30 s', 'séance : 1er effort');
+  await stopSession();
+  // Retour : la rubrique d'où l'on vient.
+  await page.goto(BASE + '#/fractionnes');
+  await page.getByRole('button', { name: /Pyramidal/ }).click();
+  await page.waitForSelector('h1:has-text("Pyramidal")');
+  await page.getByRole('button', { name: 'Retour' }).click();
+  await page.waitForSelector('h1:has-text("Fractionnés")', { timeout: 5000 });
+  await page.getByRole('button', { name: /Fractionné/ }).first().click();
+  await page.waitForSelector('h1:has-text("Fractionné")');
+  await page.goto(BASE + '#/fitness');
+  assert(await page.getByRole('button', { name: /Pyramidal/ }).isVisible(), 'Pyramidal dans Fitness');
+});
+
 await check('éditeurs sur smartphone : rien ne dépasse', async () => {
   const phone = await browser.newContext({ viewport: { width: 360, height: 780 }, deviceScaleFactor: 1 });
   const q = await phone.newPage();
-  for (const route of ['#/tabata', '#/fractionne', '#/hiit', '#/libre', '#/emom', '#/amrap', '#/collectif', '#/calculateur', '#/vma-calcul', '#/vma-distance', '#/vma-temps', '#/vma-3624', '#/tests', '#/test-gacon', '#/test-ift', '#/test-cooper5', '#/luc-leger', '#/vameval', '#/sons', '#/programmes', '#/bibliotheque']) {
+  for (const route of ['#/tabata', '#/fractionne', '#/hiit', '#/libre', '#/emom', '#/amrap', '#/pyramidal', '#/fractionnes', '#/collectif', '#/calculateur', '#/vma-calcul', '#/vma-distance', '#/vma-temps', '#/vma-3624', '#/tests', '#/test-gacon', '#/test-ift', '#/test-cooper5', '#/luc-leger', '#/vameval', '#/sons', '#/programmes', '#/bibliotheque']) {
     await q.goto(BASE + route);
     await q.waitForSelector('.barre-haut');
     const wide = await q.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);

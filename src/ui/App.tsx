@@ -10,6 +10,7 @@ import { AmrapScreen } from './editors/AmrapScreen';
 import { CollectifScreen } from './editors/CollectifScreen';
 import { Vma3624Screen, VmaCalculScreen, VmaDistanceScreen, VmaTempsScreen } from './screens/VmaScreens';
 import { EmomScreen } from './editors/EmomScreen';
+import { PyramidScreen } from './editors/PyramidScreen';
 import { FreeflowScreen } from './editors/FreeflowScreen';
 import { HiitScreen } from './editors/HiitScreen';
 import { IntervalScreen } from './editors/IntervalScreen';
@@ -97,6 +98,8 @@ export function App() {
       return <EmomScreen />;
     case '#/collectif':
       return <CollectifScreen />;
+    case '#/pyramidal':
+      return <PyramidScreen />;
     case '#/amrap':
       return <AmrapScreen />;
     case '#/apercu':
@@ -135,6 +138,7 @@ export function App() {
       return <VmaTempsScreen />;
     case '#/chronometrage':
     case '#/fitness':
+    case '#/fractionnes':
     case '#/collectifs':
     case '#/tests':
     case '#/calculateur':

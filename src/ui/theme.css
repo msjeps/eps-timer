@@ -2228,3 +2228,12 @@ body.mode-sombre .carte-mode {
 .tuile-libre { --tuile: var(--couleur-mode-libre); --arete: var(--arete-libre); }
 .tuile-emom { --tuile: var(--couleur-mode-emom); --arete: var(--arete-emom); }
 .tuile-amrap { --tuile: var(--couleur-mode-amrap); --arete: var(--arete-amrap); }
+
+/* Pyramidal : aperçu des paliers (barres pleines, sans dégradé ni animation). */
+.pyramide-apercu { list-style: none; margin: 0; padding: 0; }
+.pyramide-ligne { display: flex; align-items: center; min-height: 36px; margin: 0 0 4px; }
+.pyramide-num { flex: 0 0 2.4em; font-variant-numeric: tabular-nums; color: var(--couleur-texte-doux); }
+.pyramide-piste { flex: 1 1 auto; margin-right: 8px; }
+.pyramide-barre { height: 18px; border-radius: 4px; background-color: var(--couleur-mode-fractionne); }
+.pyramide-valeurs { flex: 0 0 9.5em; text-align: right; font-variant-numeric: tabular-nums; }
+.pyramide-total { font-weight: 700; }

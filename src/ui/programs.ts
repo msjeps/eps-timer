@@ -98,6 +98,7 @@ const DRAFT_KEYS: Record<ProgramMode, string> = {
   freeflow: KEYS.draftFreeflow,
   emom: KEYS.draftEmom,
   amrap: KEYS.draftAmrap,
+  pyramid: KEYS.draftPyramid,
   collectif: KEYS.draftCollectif,
 };
 

@@ -28,6 +28,8 @@ export function HelpModal({ onClose }: { onClose: () => void }) {
           <p>« Plein écran » masque les boutons et agrandit le temps : touchez deux fois rapidement pour les faire revenir.</p>
           <h3>Sports collectifs</h3>
           <p>Séance collective : un temps de match ou de situation, et des pauses. Pour un temps mort, laissez courir le temps, ou touchez « Pause » puis « Reprendre » pour l’arrêter. Les rotations et les rôles (attaque / défense) s’activent au besoin.</p>
+          <h3>Pyramidal</h3>
+          <p>Des efforts qui montent et/ou descendent par paliers réguliers (30, 45, 60, 45, 30 s par exemple). Tu règles la base, l’ajout à chaque palier, le nombre de paliers et la récupération (fixe, égale à l’effort ou en pourcentage). L’aperçu montre tous les paliers et la durée totale avant de lancer. La pyramide peut être rejouée plusieurs fois.</p>
           <h3>EMOM et AMRAP</h3>
           <p>EMOM : un exercice à chaque minute (ou intervalle), les exercices tournent. AMRAP : un maximum de tours dans le temps ; pendant la séance, « +1 tour » compte les tours et le score s’affiche à la fin. Le gros chiffre peut montrer le temps restant ou le temps écoulé (réglage de l’AMRAP).</p>
           <h3>Menu</h3>

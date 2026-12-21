@@ -10,6 +10,7 @@ import {
   type IntervalCycle,
   type IntervalModel,
   type Program,
+  type PyramidModel,
   type TabataModel,
   type TimerModel,
 } from './types';
@@ -146,6 +147,43 @@ export function validateEmom(m: EmomModel): string[] {
   if (!isInt(m.workSec) || m.workSec < 0) e.push('Temps de travail : durée invalide.');
   else if (m.workSec > m.intervalSec) e.push('Temps de travail : au plus la durée de l’intervalle.');
   if (m.exercises.length > LIMITS.maxEmomExercises) e.push(`Exercices : ${LIMITS.maxEmomExercises} au maximum.`);
+  checkCount(e, 'Bips de fin', m.countdownFrom, 0, LIMITS.maxCountdown);
+  return e;
+}
+
+/** Durées d'effort de la pyramide, dans l'ordre de la séance (une pyramide). */
+export function pyramidWorkSteps(m: PyramidModel): number[] {
+  const up: number[] = [];
+  for (let i = 0; i < m.levels; i++) up.push(m.baseSec + i * m.stepSec);
+  if (m.shape === 'up') return up;
+  if (m.shape === 'down') return up.slice().reverse();
+  const down = up.slice().reverse();
+  // Montante puis descendante : le sommet est joué une fois, ou deux fois de suite.
+  return up.concat(m.peakTwice ? down : down.slice(1));
+}
+
+/** Récupération qui suit un effort de `workSec`, selon la règle choisie. */
+export function pyramidRecovery(m: PyramidModel, workSec: number): number {
+  if (m.recoveryMode === 'equal') return workSec;
+  if (m.recoveryMode === 'ratio') return Math.round((workSec * m.recoverPercent) / 100);
+  return m.recoverSec;
+}
+
+export function validatePyramid(m: PyramidModel): string[] {
+  const e: string[] = [];
+  checkDuration(e, 'Préparation', m.prepareSec, true);
+  checkDuration(e, 'Effort de départ', m.baseSec, false);
+  checkCount(e, 'Nombre de paliers', m.levels, 1, LIMITS.maxPyramidLevels);
+  checkDuration(e, 'Ajout à chaque palier', m.stepSec, m.levels <= 1);
+  if (e.length === 0) {
+    const steps = pyramidWorkSteps(m);
+    if (steps.length > LIMITS.maxItems) e.push(`Efforts par pyramide : ${LIMITS.maxItems} au maximum (réduis le nombre de paliers).`);
+    else if (Math.max(...steps) > LIMITS.maxPhaseSec) e.push(`Effort du sommet : durée limitée à ${LIMITS.maxPhaseSec / 60} min.`);
+  }
+  if (m.recoveryMode === 'fixed') checkDuration(e, 'Récupération', m.recoverSec, true);
+  if (m.recoveryMode === 'ratio') checkCount(e, 'Part de récupération (%)', m.recoverPercent, 10, 200);
+  checkCount(e, 'Nombre de pyramides', m.cycles, LIMITS.minCycles, LIMITS.maxCycles);
+  checkDuration(e, 'Pause entre les pyramides', m.restBetweenCyclesSec, true);
   checkCount(e, 'Bips de fin', m.countdownFrom, 0, LIMITS.maxCountdown);
   return e;
 }
@@ -371,6 +409,32 @@ export function compileCollectif(m: CollectifModel, name = 'Séance collective')
   return { ...b.build(), noVoice: true };
 }
 
+function pyramidLabel(sec: number): string {
+  const min = Math.floor(sec / 60);
+  const s = sec % 60;
+  if (min === 0) return `${s} s`;
+  return s === 0 ? `${min} min` : `${min} min ${String(s).padStart(2, '0')}`;
+}
+
+export function compilePyramid(m: PyramidModel, name = 'Pyramidal'): Timeline {
+  ensureValid(validatePyramid(m));
+  const steps = pyramidWorkSteps(m);
+  const b = new TimelineBuilder(name, { group: 'Pyramide', item: 'Palier', restart: 'la pyramide' });
+  b.add('prepare', undefined, m.prepareSec);
+  for (let c = 1; c <= m.cycles; c++) {
+    const start = b.nextIndex;
+    steps.forEach((work, i) => {
+      const pos = { cycle: c, cycleCount: m.cycles, rep: i + 1, repCount: steps.length, groupStart: start };
+      b.add('work', `Effort ${pyramidLabel(work)}`, work, { ...pos, countdownFrom: m.countdownFrom });
+      // Après le dernier effort d'une pyramide, la pause entre pyramides remplace la récupération ; après le tout dernier, rien.
+      const lastOfPyramid = i === steps.length - 1;
+      if (!lastOfPyramid || (c < m.cycles && m.restBetweenCyclesSec === 0)) b.add('recover', 'Récupération', pyramidRecovery(m, work), pos);
+    });
+    if (c < m.cycles) b.add('rest', 'Pause entre les pyramides', m.restBetweenCyclesSec, { cycleCount: m.cycles, groupStart: start });
+  }
+  return b.build();
+}
+
 export function compileAmrap(m: AmrapModel, name = 'AMRAP'): Timeline {
   ensureValid(validateAmrap(m));
   const b = new TimelineBuilder(name, { group: 'Bloc', item: 'Tour' }, { label: 'Tours', unit: 'tour' });
@@ -407,6 +471,8 @@ export function compileProgram(p: Program): Timeline {
       return compileEmom(p.data, p.name);
     case 'amrap':
       return compileAmrap(p.data, p.name);
+    case 'pyramid':
+      return compilePyramid(p.data, p.name);
     case 'collectif':
       return compileCollectif(p.data, p.name);
   }
@@ -429,6 +495,8 @@ export function validateProgram(p: Program): string[] {
       return validateEmom(p.data);
     case 'amrap':
       return validateAmrap(p.data);
+    case 'pyramid':
+      return validatePyramid(p.data);
     case 'collectif':
       return validateCollectif(p.data);
   }

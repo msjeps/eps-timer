@@ -1,4 +1,4 @@
-import type { AmrapModel, CollectifModel, EmomModel, FreeflowModel, HiitModel, IntervalCycle, IntervalModel, Sequence, TabataModel } from './types';
+import type { AmrapModel, CollectifModel, EmomModel, PyramidModel, FreeflowModel, HiitModel, IntervalCycle, IntervalModel, Sequence, TabataModel } from './types';
 
 /**
  * Programmes proposés à la première ouverture de chaque éditeur.
@@ -58,6 +58,24 @@ export function defaultCollectif(): CollectifModel {
     rotation: [],
     roleA: 'Attaque',
     roleB: 'Défense',
+    countdownFrom: 3,
+  };
+}
+
+/** Exemple classique de demi-fond : 30-45-60-45-30 s, récupération égale à la moitié de l'effort. */
+export function defaultPyramid(): PyramidModel {
+  return {
+    prepareSec: 10,
+    shape: 'updown',
+    baseSec: 30,
+    stepSec: 15,
+    levels: 3,
+    peakTwice: false,
+    recoveryMode: 'ratio',
+    recoverSec: 30,
+    recoverPercent: 50,
+    cycles: 1,
+    restBetweenCyclesSec: 120,
     countdownFrom: 3,
   };
 }

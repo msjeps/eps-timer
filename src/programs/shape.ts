@@ -1,7 +1,7 @@
 import { isIntensity } from '../engine/timeline';
 import type {
   AmrapModel,
-  CollectifModel, EmomModel, FreeflowModel, HiitModel, IntervalCycle, IntervalModel, Program, ProgramCategory, ProgramMode, Sequence, StepStyle, TabataModel, TimerModel } from './types';
+  CollectifModel, EmomModel, PyramidModel, FreeflowModel, HiitModel, IntervalCycle, IntervalModel, Program, ProgramCategory, ProgramMode, Sequence, StepStyle, TabataModel, TimerModel } from './types';
 
 /**
  * Contrôle de FORME des brouillons relus au démarrage (localStorage).
@@ -111,6 +111,16 @@ export function isAmrap(v: unknown): v is AmrapModel {
   return isObj(v) && nums(v, ['prepareSec', 'durationSec', 'blocks', 'restBetweenSec', 'countdownFrom']) && isStr(v.note) && (v.countUp === undefined || typeof v.countUp === 'boolean');
 }
 
+export function isPyramid(v: unknown): v is PyramidModel {
+  return (
+    isObj(v) &&
+    nums(v, ['prepareSec', 'baseSec', 'stepSec', 'levels', 'recoverSec', 'recoverPercent', 'cycles', 'restBetweenCyclesSec', 'countdownFrom']) &&
+    (v.shape === 'up' || v.shape === 'down' || v.shape === 'updown') &&
+    (v.recoveryMode === 'fixed' || v.recoveryMode === 'equal' || v.recoveryMode === 'ratio') &&
+    typeof v.peakTwice === 'boolean'
+  );
+}
+
 const MODES: Record<ProgramMode, (v: unknown) => boolean> = {
   timer: isTimer,
   tabata: isTabata,
@@ -119,6 +129,7 @@ const MODES: Record<ProgramMode, (v: unknown) => boolean> = {
   freeflow: isFreeflow,
   emom: isEmom,
   amrap: isAmrap,
+  pyramid: isPyramid,
   collectif: isCollectif,
 };
 

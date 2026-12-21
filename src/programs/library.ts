@@ -1,4 +1,4 @@
-import type { AmrapModel, CollectifModel, EmomModel, FreeflowModel, HiitModel, IntervalModel, Program, ProgramCategory, Sequence, StepKind } from './types';
+import type { AmrapModel, CollectifModel, EmomModel, PyramidModel, FreeflowModel, HiitModel, IntervalModel, Program, ProgramCategory, Sequence, StepKind } from './types';
 
 /**
  * Bibliothèque préchargée : programmes types pour l'EPS au collège et au lycée.
@@ -44,6 +44,10 @@ function emom(id: string, name: string, data: EmomModel, description: string): L
 
 function amrap(id: string, name: string, data: AmrapModel, description: string): LibraryEntry {
   return { program: { id, schemaVersion: 1, name, category: 'hiit', mode: 'amrap', data, createdAt: STAMP, updatedAt: STAMP }, description };
+}
+
+function pyramid(id: string, name: string, category: ProgramCategory, data: PyramidModel, description: string): LibraryEntry {
+  return { program: { id, schemaVersion: 1, name, category, mode: 'pyramid', data, createdAt: STAMP, updatedAt: STAMP }, description };
 }
 
 function collectif(id: string, name: string, data: CollectifModel, description: string): LibraryEntry {
@@ -232,6 +236,27 @@ export const LIBRARY: LibraryEntry[] = [
     'AMRAP 12 min',
     { prepareSec: 10, durationSec: 12 * 60, blocks: 1, restBetweenSec: 120, note: '5 pompes · 10 squats · 15 abdos', countdownFrom: 5 },
     '12 minutes pour faire un maximum de tours de : 5 pompes, 10 squats, 15 abdos. Le compteur de tours est sur l’écran de séance.',
+  ),
+  pyramid(
+    'lib-pyramide-demi-fond',
+    'Pyramide demi-fond 30-45-60-45-30',
+    'athletisme',
+    { prepareSec: 10, shape: 'updown', baseSec: 30, stepSec: 15, levels: 3, peakTwice: false, recoveryMode: 'ratio', recoverSec: 30, recoverPercent: 50, cycles: 1, restBetweenCyclesSec: 120, countdownFrom: 3 },
+    'Efforts de 30, 45, 60, 45 puis 30 s à allure VMA ; la récupération dure la moitié de l’effort.',
+  ),
+  pyramid(
+    'lib-pyramide-montante',
+    'Pyramide montante 1-2-3-4 min',
+    'athletisme',
+    { prepareSec: 10, shape: 'up', baseSec: 60, stepSec: 60, levels: 4, peakTwice: false, recoveryMode: 'fixed', recoverSec: 60, recoverPercent: 50, cycles: 1, restBetweenCyclesSec: 0, countdownFrom: 3 },
+    'Efforts de 1, 2, 3 puis 4 minutes, avec 1 minute de récupération entre chaque.',
+  ),
+  pyramid(
+    'lib-pyramide-fitness',
+    'Pyramide fitness 20-40-60 s ×2',
+    'hiit',
+    { prepareSec: 10, shape: 'updown', baseSec: 20, stepSec: 20, levels: 3, peakTwice: false, recoveryMode: 'equal', recoverSec: 20, recoverPercent: 100, cycles: 2, restBetweenCyclesSec: 90, countdownFrom: 3 },
+    'Efforts de 20, 40, 60, 40 puis 20 s, récupération égale à l’effort, pyramide jouée deux fois avec 1 min 30 entre les deux.',
   ),
   // ------------------------------------------------------------ Autre
   collectif(

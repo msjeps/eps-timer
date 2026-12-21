@@ -18,6 +18,7 @@ export const MODE_LABELS: Record<ProgramMode, string> = {
   freeflow: 'Enchaînement libre',
   emom: 'EMOM',
   amrap: 'AMRAP',
+  pyramid: 'Pyramidal',
   collectif: 'Séance collective',
 };
 
@@ -30,6 +31,7 @@ export const DEFAULT_CATEGORY: Record<ProgramMode, ProgramCategory> = {
   freeflow: 'autre',
   emom: 'hiit',
   amrap: 'hiit',
+  pyramid: 'hiit',
   collectif: 'autre',
 };
 
@@ -42,5 +44,6 @@ export const MODE_ROUTES: Record<ProgramMode, string> = {
   freeflow: '#/libre',
   emom: '#/emom',
   amrap: '#/amrap',
+  pyramid: '#/pyramidal',
   collectif: '#/collectif',
 };

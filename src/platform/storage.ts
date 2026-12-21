@@ -19,6 +19,7 @@ export const KEYS = {
   draftFreeflow: 'epstimer_draft_freeflow',
   draftEmom: 'epstimer_draft_emom',
   draftAmrap: 'epstimer_draft_amrap',
+  draftPyramid: 'epstimer_draft_pyramid',
   draftCollectif: 'epstimer_draft_collectif2',
   /** Calculateur de VMA : dernière VMA, pourcentage, distance et durée saisis (aucune donnée d'élève). */
   vmaCalc: 'epstimer_vma_calculateur',

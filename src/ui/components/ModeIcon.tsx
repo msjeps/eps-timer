@@ -9,9 +9,10 @@
  * - hiit : haltère (ateliers d'un circuit) ;
  * - libre : étapes de formes différentes reliées les unes aux autres ;
  * - emom : règle graduée (intervalles réguliers) ;
- * - amrap : flèche de boucle avec un « + » (tours à compter).
+ * - amrap : flèche de boucle avec un « + » (tours à compter) ;
+ * - pyramide : trois barres de hauteur croissante puis décroissante.
  */
-export type ModeIconName = 'chrono' | 'minuteur' | 'tabata' | 'fractionne' | 'hiit' | 'libre' | 'emom' | 'amrap' | 'collectif' | 'tests' | 'calcul';
+export type ModeIconName = 'chrono' | 'minuteur' | 'tabata' | 'fractionne' | 'hiit' | 'libre' | 'emom' | 'amrap' | 'pyramide' | 'collectif' | 'tests' | 'calcul';
 
 const TRAIT = {
   fill: 'none',
@@ -77,6 +78,16 @@ function Dessin({ name }: { name: ModeIconName }) {
           <path d="M20 12a8 8 0 1 1-2.6-5.9" {...TRAIT} />
           <path d="M20.2 3.6v4.6h-4.6" {...TRAIT} />
           <path d="M12 8.6v6.8M8.6 12h6.8" {...TRAIT} />
+        </>
+      );
+    case 'pyramide':
+      return (
+        <>
+          <path d="M2.5 21h19" {...TRAIT} />
+          <rect x="3.6" y="15" width="3.6" height="6" rx="0.8" fill="currentColor" />
+          <rect x="8.4" y="9.5" width="3.6" height="11.5" rx="0.8" fill="currentColor" />
+          <rect x="13.2" y="3" width="3.6" height="18" rx="0.8" fill="currentColor" />
+          <rect x="18" y="12" width="2.8" height="9" rx="0.8" fill="currentColor" />
         </>
       );
     case 'collectif':

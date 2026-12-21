@@ -29,6 +29,8 @@ export const LIMITS = {
   /** Séance collective : périodes, noms qui défilent, longueur d'un rôle. */
   maxCollectifPeriods: 30,
   maxRotation: 12,
+  /** Pyramidale : nombre de paliers (de la base au sommet). */
+  maxPyramidLevels: 15,
   maxRoleLength: 30,
 } as const;
 
@@ -161,6 +163,40 @@ export interface AmrapModel {
   countUp?: boolean;
 }
 
+// ----------------------------------------------------------------- Pyramidal
+/** Forme de la pyramide : montante, descendante, ou montante puis descendante. */
+export type PyramidShape = 'up' | 'down' | 'updown';
+/** Récupération : durée fixe, égale à l'effort, ou une part de l'effort. */
+export type PyramidRecovery = 'fixed' | 'equal' | 'ratio';
+
+/**
+ * Pyramidal : des efforts dont la durée monte et/ou descend par paliers réguliers,
+ * chacun suivi d'une récupération ; toute la pyramide peut être rejouée plusieurs fois.
+ */
+export interface PyramidModel {
+  prepareSec: number;
+  shape: PyramidShape;
+  /** Durée de l'effort le plus court (la base). */
+  baseSec: number;
+  /** Ce qu'on ajoute à chaque palier. */
+  stepSec: number;
+  /** Nombre de paliers différents, de la base au sommet (sommet compris). */
+  levels: number;
+  /** Pyramide montante puis descendante : le sommet est joué deux fois de suite. */
+  peakTwice: boolean;
+  recoveryMode: PyramidRecovery;
+  /** Récupération fixe (mode « fixed »). */
+  recoverSec: number;
+  /** Part de l'effort en % (mode « ratio »), de 10 à 200. */
+  recoverPercent: number;
+  /** Nombre de fois où la pyramide entière est rejouée. */
+  cycles: number;
+  /** Pause entre deux pyramides (0 = aucune). */
+  restBetweenCyclesSec: number;
+  /** Bips des dernières secondes de chaque effort. */
+  countdownFrom: number;
+}
+
 // ----------------------------------------------------------------- Séance collective
 /**
  * Sport collectif : des périodes de jeu, avec pause et changement entre deux
@@ -227,6 +263,7 @@ export type Program =
   | (ProgramBase & { mode: 'freeflow'; data: FreeflowModel })
   | (ProgramBase & { mode: 'emom'; data: EmomModel })
   | (ProgramBase & { mode: 'amrap'; data: AmrapModel })
+  | (ProgramBase & { mode: 'pyramid'; data: PyramidModel })
   | (ProgramBase & { mode: 'collectif'; data: CollectifModel });
 
 export type ProgramMode = Program['mode'];

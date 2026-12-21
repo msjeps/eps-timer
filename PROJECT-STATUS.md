@@ -1,15 +1,16 @@
 # PROJECT STATUS — EPS TIMER
 
-**Dernière mise à jour : 22/12/2026 — version affichée 0.30**
+**Dernière mise à jour : 22/12/2026 — version affichée 0.31**
 
 ## Organisation
 - Dépôt git local : `~/AndroidStudioProjects/EPS TIMER` (Mac).
 - 30/11/2026 : premier envoi sur GitHub à la demande de Nathalie, pour tester la version web sur les tablettes avant l'APK. Version de test publiée par GitHub Pages à chaque envoi sur `main` : https://apps.outils-eps.fr/eps-timer/ (utilisable hors connexion depuis la version 0.6).
 
 ## État actuel
-Phase 6 terminée. Version 0.29 envoyée le 21/12/2026 ; 0.30 envoyée le 22/12/2026. À faire : essais sur tablette (dont le mode avion), puis phase 7 (APK) après validation.
+Phase 6 terminée. Version 0.29 envoyée le 21/12/2026 ; 0.30 envoyée le 22/12/2026 ; 0.31 en local (pas encore envoyée). À faire : essais sur tablette (dont le mode avion), puis phase 7 (APK) après validation.
 
 ## Terminé
+- 22/12/2026 (version 0.31, locale, pas encore envoyée) : mode Pyramidal, demandé par Nathalie. Nouveau mode `pyramid` (`PyramidModel`, `compilePyramid` / `validatePyramid` / `pyramidWorkSteps` / `pyramidRecovery` dans `src/programs/compile.ts`, écran `src/ui/editors/PyramidScreen.tsx`, route `#/pyramidal`). Générateur de paliers réguliers : forme (montante, descendante, montante puis descendante avec sommet joué une ou deux fois), effort de base, ajout par palier, nombre de paliers (1 à 15, 30 efforts par pyramide au plus), récupération (fixe, égale à l'effort, ou en % de l'effort), nombre de pyramides (1 à 15) et pause entre elles ; aperçu des paliers en barres avec la durée totale. Présent dans « Fitness et préparation physique » ET dans « Fractionnés », qui devient une page de rubrique à deux cartes (Fractionné, Pyramidal) au lieu d'ouvrir directement l'éditeur ; la flèche de retour ramène à la rubrique d'où l'on vient. 3 programmes ajoutés à la bibliothèque (20 au total). Paliers irréguliers : à faire avec le Fractionné « séries différentes ». 11 tests ajoutés (216 au total), vérifié dans le navigateur (tablette et smartphone). Le parcours e2e Playwright a un test Pyramidal mais n'a pas pu tourner (module `playwright` absent du dossier).
 - 22/12/2026 (version 0.30, envoyée le 22/12/2026) : AMRAP, choix de l'affichage du temps dans l'éditeur (« Temps restant » ou « Temps écoulé »). Réglage d'affichage seul : `countUp` facultatif dans `AmrapModel` (absent = décroissant, les AMRAP déjà enregistrés restent valides), repris par les phases d'effort uniquement (`Phase.countUp`) ; à l'écran de séance le gros chiffre et le petit chiffre s'échangent. Bips, durées et score inchangés. 3 tests ajoutés (206 au total), vérifié dans le navigateur. Décision de Nathalie : on s'arrête là pour l'instant ; carnet de suivi (historique, courbes, sauvegarde) et compteur par groupe écartés pour le moment, usage visé d'abord par l'enseignant, plutôt sur smartphone.
 - 21/12/2026 (version 0.29, envoyée le 21/12/2026, validée par Nathalie sur captures) : plus aucune bordure gauche ; toutes les sections sont des cartes comme l'accueil (arête basse en relief) avec une tuile d'icône colorée devant le titre, une couleur par famille (composant TuileTitre). Règle ajoutée à la charte (§5).
 - 21/12/2026 (version 0.28, envoyée le 21/12/2026 et vérifiée en ligne) : menu « Réglages » en lignes alignées à gauche, une icône dessinée devant chaque titre, plus de boutons bleus (demande de Nathalie).
