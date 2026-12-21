@@ -1,3 +1,4 @@
+import { TuileTitre } from '../components/TuileTitre';
 import { useState, useSyncExternalStore } from 'react';
 import { previewSound, unlockAudio } from '../../audio/player';
 import {
@@ -44,8 +45,8 @@ export function SoundSettingsScreen() {
     <div className="page">
       <TopBar title="Réglages sonores" />
 
-      <div className="section">
-        <h2>Profil</h2>
+      <div className="section section-carte">
+        <h2 className="titre-carte"><TuileTitre t="Profil" icone="profil" />Profil</h2>
         <ChoiceGroup
           label="Profil sonore"
           value={store.active}
@@ -59,8 +60,8 @@ export function SoundSettingsScreen() {
         </p>
       </div>
 
-      <div className="section">
-        <h2>Général</h2>
+      <div className="section section-carte">
+        <h2 className="titre-carte"><TuileTitre t="Général" icone="reglages" />Général</h2>
         <div className="champ">
           <label htmlFor="secondes">Bips des dernières secondes</label>
           <Stepper
@@ -84,8 +85,8 @@ export function SoundSettingsScreen() {
         </div>
       </div>
 
-      <div className="section">
-        <h2>Annonces vocales</h2>
+      <div className="section section-carte">
+        <h2 className="titre-carte"><TuileTitre t="Annonces vocales" icone="voix" />Annonces vocales</h2>
         <div className="ligne-reglage">
           <label htmlFor="voix">Annonces vocales</label>
           <Switch id="voix" label="Annonces vocales" checked={s.voiceEnabled} onChange={(v) => update({ voiceEnabled: v })} />
@@ -96,8 +97,8 @@ export function SoundSettingsScreen() {
         </div>
       </div>
 
-      <div className="section">
-        <h2>Sons des événements</h2>
+      <div className="section section-carte">
+        <h2 className="titre-carte"><TuileTitre t="Sons des événements" icone="evenements" />Sons des événements</h2>
         <ul className="liste-evenements">
           {SOUND_EVENTS.map((e) => {
             const cfg = s.events[e.id];

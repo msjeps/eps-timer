@@ -1,3 +1,4 @@
+import { TuileTitre } from './TuileTitre';
 import { useSyncExternalStore } from 'react';
 import { applyUpdate, getPwaView, subscribePwa, type OfflineState } from '../../pwa/offline';
 
@@ -18,7 +19,7 @@ export function OfflinePanel({ sessionLive }: { sessionLive: boolean }) {
     <>
       {pwa.updateReady && (
         <div className="section section-effort bandeau-maj" role="status">
-          <h2>Nouvelle version prête</h2>
+          <h2 className="titre-carte"><TuileTitre t="Nouvelle version prête" />Nouvelle version prête</h2>
           <p>{sessionLive ? 'Terminez la séance en cours avant de mettre à jour.' : 'Vos programmes et réglages sont conservés.'}</p>
           <button type="button" className="bouton bouton-primaire" disabled={sessionLive} onClick={applyUpdate}>
             Mettre à jour

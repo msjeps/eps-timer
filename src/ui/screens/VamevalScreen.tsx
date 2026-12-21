@@ -1,3 +1,4 @@
+import { TuileTitre } from '../components/TuileTitre';
 import { useState } from 'react';
 import { totalDurationMs } from '../../engine/timeline';
 import { compileVameval } from '../../programs/tests';
@@ -19,7 +20,7 @@ export function VamevalScreen() {
       <TopBar title="VAMEVAL" />
       <TestFiche id="vameval" />
       <div className="section section-effort fiche-bloc">
-        <h2>Bande-son</h2>
+        <h2 className="titre-carte"><TuileTitre t="Bande-son" />Bande-son</h2>
         <label className="ligne-case">
           <input type="checkbox" checked={consigne} onChange={(e) => setConsigne(e.target.checked)} />
           <span>Lire d’abord la consigne (environ 48 s)</span>

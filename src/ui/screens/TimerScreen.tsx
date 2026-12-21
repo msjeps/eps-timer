@@ -1,3 +1,4 @@
+import { TuileTitre } from '../components/TuileTitre';
 import { useState } from 'react';
 import { unlockAudio } from '../../audio/player';
 import { formatDurationLabel } from '../../engine/format';
@@ -62,12 +63,12 @@ export function TimerScreen() {
       <StepChooser />
 
       <div className="section section-effort">
-        <h2>Durée</h2>
+        <h2 className="titre-carte"><TuileTitre t="Durée" />Durée</h2>
         <DurationField id="duree" label="Temps du minuteur" seconds={durationSec} maxSeconds={LIMITS.maxTimerSec} onChange={setDuration} />
       </div>
 
       <div className="section">
-        <h2>Options</h2>
+        <h2 className="titre-carte"><TuileTitre t="Options" />Options</h2>
         <DurationField id="prepa" label="Décompte de préparation" seconds={m.prepareSec} maxSeconds={600} onChange={(v) => update({ prepareSec: v })} />
         <div className="champ">
           <label htmlFor="bips">Bips des dernières secondes</label>

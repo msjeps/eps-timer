@@ -619,8 +619,10 @@ body.mode-sombre .carte-mode {
   border-radius: var(--rayon);
   padding: 20px;
   margin-bottom: 20px;
-  box-shadow: var(--ombre-douce);
-  border-left: 5px solid var(--couleur-liseret);
+  border: 1px solid var(--couleur-bordure);
+  border-radius: 20px;
+  box-shadow: 0 6px 0 var(--couleur-bordure), 0 10px 14px var(--verre-ombre);
+  margin-bottom: 26px;
 }
 
 .section h2 {
@@ -641,13 +643,7 @@ body.mode-sombre .carte-mode {
   border-radius: 4px;
 }
 
-.section-effort {
-  border-left-color: var(--couleur-primaire) !important;
-}
 
-.section-effort h2::before {
-  background: var(--couleur-primaire) !important;
-}
 
 .champ {
   display: grid;
@@ -858,7 +854,6 @@ body.mode-sombre .carte-mode {
   min-height: 48px;
   padding: 6px 10px;
   border: 2px solid var(--couleur-bordure);
-  border-left-width: 6px;
   border-radius: 10px;
   background: var(--couleur-carte);
   color: var(--couleur-texte);
@@ -967,7 +962,8 @@ body.mode-sombre .carte-mode {
 }
 
 .section-erreurs {
-  border-left-color: var(--couleur-danger) !important;
+  border-color: var(--couleur-danger);
+  box-shadow: 0 6px 0 var(--couleur-danger), 0 10px 14px var(--verre-ombre);
 }
 
 .section-erreurs ul {
@@ -1065,7 +1061,7 @@ body.mode-sombre .carte-mode {
   min-height: 46px;
   padding: 6px 12px;
   margin-bottom: 4px;
-  border-left: 6px solid var(--couleur-bordure);
+  border: 1px solid var(--couleur-bordure);
   border-radius: 8px;
   background: var(--couleur-carte);
 }
@@ -1875,7 +1871,8 @@ body.mode-sombre .carte-mode {
 }
 
 .section-alerte {
-  border-left-color: var(--couleur-primaire) !important;
+  border-color: var(--couleur-primaire);
+  box-shadow: 0 6px 0 var(--couleur-primaire), 0 10px 14px var(--verre-ombre);
 }
 
 .section-alerte p {
@@ -2199,3 +2196,35 @@ body.mode-sombre .carte-mode {
   align-self: flex-start;
   justify-self: start;
 }
+
+/* Titre de section : tuile d'icône colorée (une couleur par famille), comme les cartes de l'accueil. */
+.section h2.titre-carte {
+  grid-template-columns: 44px minmax(0, 1fr);
+  grid-column-gap: 12px;
+}
+.section h2.titre-carte::before {
+  display: none;
+}
+.carte-tuile {
+  display: block;
+  width: 44px;
+  height: 44px;
+  padding: 8px;
+  border-radius: 12px;
+  background-color: var(--tuile, var(--couleur-mode-chrono));
+  color: var(--couleur-blanc);
+  line-height: 0;
+  box-shadow: 0 3px 0 var(--arete, var(--arete-chrono)), inset 0 2px 0 rgba(255, 255, 255, 0.35);
+}
+.carte-tuile svg {
+  width: 28px;
+  height: 28px;
+}
+.tuile-chrono { --tuile: var(--couleur-mode-chrono); --arete: var(--arete-chrono); }
+.tuile-minuteur { --tuile: var(--couleur-mode-minuteur); --arete: var(--arete-minuteur); }
+.tuile-tabata { --tuile: var(--couleur-mode-tabata); --arete: var(--arete-tabata); }
+.tuile-fractionne { --tuile: var(--couleur-mode-fractionne); --arete: var(--arete-fractionne); }
+.tuile-hiit { --tuile: var(--couleur-mode-hiit); --arete: var(--arete-hiit); }
+.tuile-libre { --tuile: var(--couleur-mode-libre); --arete: var(--arete-libre); }
+.tuile-emom { --tuile: var(--couleur-mode-emom); --arete: var(--arete-emom); }
+.tuile-amrap { --tuile: var(--couleur-mode-amrap); --arete: var(--arete-amrap); }

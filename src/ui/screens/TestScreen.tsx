@@ -1,3 +1,4 @@
+import { TuileTitre } from '../components/TuileTitre';
 import { totalDurationMs, type Timeline } from '../../engine/timeline';
 import { INTERMITTENT, compileCooper, compileGacon, compileIft, compileTest3624, distanceGacon, nombreFr, traverseeIft, vitessePalier } from '../../programs/tests';
 import { FICHES } from '../../programs/fiches';
@@ -87,7 +88,7 @@ export function TestScreen({ id }: { id: TestId }) {
       <TestFiche id={id} extra={id === 'gacon' || id === 'ift' ? <Tableau id={id} /> : undefined} />
       {timeline.tracks && timeline.tracks.length > 0 && (
         <div className="section section-effort fiche-bloc">
-          <h2>Bande-son</h2>
+          <h2 className="titre-carte"><TuileTitre t="Bande-son" />Bande-son</h2>
           <p className="aide">
             Les bips et la voix sont dans la bande-son : l’appli n’ajoute aucun autre son. Mets le volume de la tablette assez fort pour tout le groupe et évite de
             mettre en pause pendant le test.

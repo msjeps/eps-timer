@@ -1,15 +1,16 @@
 # PROJECT STATUS — EPS TIMER
 
-**Dernière mise à jour : 21/12/2026 — version affichée 0.28**
+**Dernière mise à jour : 21/12/2026 — version affichée 0.29**
 
 ## Organisation
 - Dépôt git local : `~/AndroidStudioProjects/EPS TIMER` (Mac).
 - 30/11/2026 : premier envoi sur GitHub à la demande de Nathalie, pour tester la version web sur les tablettes avant l'APK. Version de test publiée par GitHub Pages à chaque envoi sur `main` : https://apps.outils-eps.fr/eps-timer/ (utilisable hors connexion depuis la version 0.6).
 
 ## État actuel
-Phase 6 terminée. Version 0.28 envoyée le 21/12/2026. À faire : essais sur tablette (dont le mode avion), puis phase 7 (APK) après validation.
+Phase 6 terminée. Version 0.29 faite en local (pas encore envoyée) ; la 0.28 est en ligne. À faire : essais sur tablette (dont le mode avion), puis phase 7 (APK) après validation.
 
 ## Terminé
+- 21/12/2026 (version 0.29, en local, non envoyée) : plus aucune bordure gauche ; toutes les sections sont des cartes comme l'accueil (arête basse en relief) avec une tuile d'icône colorée devant le titre, une couleur par famille (composant TuileTitre). Règle ajoutée à la charte (§5).
 - 21/12/2026 (version 0.28, envoyée le 21/12/2026 et vérifiée en ligne) : menu « Réglages » en lignes alignées à gauche, une icône dessinée devant chaque titre, plus de boutons bleus (demande de Nathalie).
 - 21/12/2026 (version 0.27, envoyée le 21/12/2026 avec la 0.28) : écarts à la charte corrigés. « Effacer les tours » demande confirmation ; plus de graisse 800 ; boutons − / + sur tous les champs chiffrés du calculateur VMA (la saisie au clavier reste possible ; premier appui sur un champ vide = valeur de départ) ; sur smartphone, les 10 courses du 36/24 passent sur une colonne. 203 tests unitaires, parcours navigateur et hors connexion OK sur Mac ; à essayer sur tablette.
 - 21/12/2026 (version 0.26, locale, pas encore envoyée) : chronomètre, « Stop » en rouge et « Réinitialiser » en contour (un seul bouton rouge).

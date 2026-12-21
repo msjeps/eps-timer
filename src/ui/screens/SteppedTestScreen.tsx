@@ -1,3 +1,4 @@
+import { TuileTitre } from '../components/TuileTitre';
 import { totalDurationMs } from '../../engine/timeline';
 import { compileSteppedTest, type SteppedTest } from '../../programs/tests';
 import { EditorFooter } from '../components/EditorFooter';
@@ -14,7 +15,7 @@ export function SteppedTestScreen({ test }: { test: SteppedTest }) {
       <TopBar title={test.title} />
       <TestFiche id={test.id} />
       <div className="section section-effort fiche-bloc">
-        <h2>Bande-son</h2>
+        <h2 className="titre-carte"><TuileTitre t="Bande-son" />Bande-son</h2>
         <p className="aide">
           Voix de Nathalie : « Départ au signal long », décompte, bip long de départ, un bip à chaque repère, et l’annonce de chaque palier validé avec sa vitesse
           (le palier est aussi écrit à l’écran). L’appli n’ajoute aucun autre son. Mets le volume de la tablette assez fort pour tout le groupe et évite de mettre

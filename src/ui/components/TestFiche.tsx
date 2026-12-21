@@ -1,10 +1,11 @@
+import { TuileTitre } from './TuileTitre';
 import type { ReactNode } from 'react';
 import { FICHES } from '../../programs/fiches';
 
 function Liste({ titre, items }: { titre: string; items: string[] }) {
   return (
     <div className="section section-effort fiche-bloc">
-      <h2>{titre}</h2>
+      <h2 className="titre-carte"><TuileTitre t={titre} />{titre}</h2>
       <ul className="fiche-liste">
         {items.map((t) => (
           <li key={t}>{t}</li>
@@ -41,7 +42,7 @@ export function TestFiche({ id, extra }: { id: string; extra?: ReactNode }) {
       <Liste titre="Déroulement" items={f.deroulement} />
       {extra}
       <div className="section section-effort fiche-bloc">
-        <h2>Résultat</h2>
+        <h2 className="titre-carte"><TuileTitre t="Résultat" />Résultat</h2>
         <p>{f.resultat}</p>
       </div>
       <Liste titre="Avantages" items={f.avantages} />

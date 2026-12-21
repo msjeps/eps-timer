@@ -1,3 +1,4 @@
+import { TuileTitre } from '../components/TuileTitre';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { systemClock } from '../../engine/clock';
 import { formatStopwatch } from '../../engine/format';
@@ -131,7 +132,8 @@ function ChampNombre({ id, label, value, unit, placeholder, pas, depart, onChang
 function TableauAllures({ vma, pctVise }: { vma: number; pctVise?: number }) {
   return (
     <div className="section">
-      <h2>
+      <h2 className="titre-carte">
+        <TuileTitre t="Allures" />
         Allures
         <span className="sous-titre">VMA {fmt(vma, 1)} km/h</span>
       </h2>
@@ -207,7 +209,7 @@ export function VmaCalculScreen() {
         Saisis directement la VMA de l’élève, ou choisis le test qu’il a passé et saisis son résultat : l’appli en tire la VMA estimée, puis les allures de 65 à 120 %. Rien n’est enregistré avec un nom d’élève.
       </p>
       <div className="section section-effort">
-        <h2>VMA ou test passé</h2>
+        <h2 className="titre-carte"><TuileTitre t="VMA ou test passé" />VMA ou test passé</h2>
         <ChoiceGroup label="Test passé" value={s.test} options={TESTS.map((t) => ({ value: t, label: LIBELLES[t] }))} onChange={(t) => set({ test: t, valeur: '' })} />
         {s.test === 'vma' ? (
           <ChampNombre id="vma-directe" label="VMA de l'élève" value={s.valeur} unit="km/h" placeholder="14,1" pas={0.1} depart={14} onChange={(v) => set({ valeur: v })} />
@@ -250,7 +252,7 @@ export function VmaCalculScreen() {
           </div>
           <TableauAllures vma={vma} />
           <div className="section">
-            <h2>Préparer une séance avec cette VMA</h2>
+            <h2 className="titre-carte"><TuileTitre t="Préparer une séance avec cette VMA" />Préparer une séance avec cette VMA</h2>
             <div className="rangee-boutons">
               <button type="button" className="bouton bouton-primaire" onClick={() => utiliser('#/vma-distance')}>
                 Distance à x % de la VMA
@@ -323,7 +325,7 @@ export function VmaDistanceScreen() {
     <div className="page page-editeur">
       <TopBar title="Distance à x % de la VMA" />
       <div className="section section-effort">
-        <h2>Course à préparer</h2>
+        <h2 className="titre-carte"><TuileTitre t="Course à préparer" />Course à préparer</h2>
         <Reglages s={s} set={set} />
         <div className="champ">
           <label htmlFor="distance">Distance à parcourir</label>
@@ -342,7 +344,7 @@ export function VmaDistanceScreen() {
       </div>
 
       <div className="section">
-        <h2>Chrono</h2>
+        <h2 className="titre-carte"><TuileTitre t="Chrono" />Chrono</h2>
         <div ref={timeRef} className="chrono-temps chiffres" aria-live="off">
           {formatStopwatch(snap.elapsedMs, 1)}
         </div>
@@ -392,7 +394,7 @@ export function VmaTempsScreen() {
     <div className="page page-editeur">
       <TopBar title="Temps à x % de la VMA" />
       <div className="section section-effort">
-        <h2>Course à préparer</h2>
+        <h2 className="titre-carte"><TuileTitre t="Course à préparer" />Course à préparer</h2>
         <Reglages s={s} set={set} />
         <DurationField id="duree" label="Temps de course" seconds={s.durationSec} maxSeconds={3600} onChange={(v) => set({ durationSec: Math.max(5, v) })} />
         {ok ? (
@@ -415,7 +417,7 @@ export function VmaTempsScreen() {
       </div>
 
       <div className="section">
-        <h2>Après la course</h2>
+        <h2 className="titre-carte"><TuileTitre t="Après la course" />Après la course</h2>
         <ChampNombre id="reelle" label="Distance réellement parcourue" value={s.reelleM} unit="m" placeholder={ok ? String(Math.round(cible)) : ''} pas={10} depart={ok ? Math.round(cible) : 1000} onChange={(v) => set({ reelleM: v })} />
         {e && (
           <div className="resultat-vma" role="status">
@@ -500,7 +502,7 @@ export function Vma3624Screen() {
         Saisis les distances des 10 courses de 36 s (en mètres), ou seulement la distance totale : les indicateurs s’affichent tout de suite. Rien n’est enregistré avec un nom d’élève.
       </p>
       <div className="section section-effort">
-        <h2>Saisie</h2>
+        <h2 className="titre-carte"><TuileTitre t="Saisie" />Saisie</h2>
         <ChoiceGroup
           label="Saisie"
           value={s.mode}
@@ -547,7 +549,7 @@ export function Vma3624Screen() {
 
       {ok ? (
         <div className="section" role="status">
-          <h2>Indicateurs</h2>
+          <h2 className="titre-carte"><TuileTitre t="Indicateurs" />Indicateurs</h2>
           <table className="tableau-allures tableau-indicateurs">
             <tbody>
               <tr>

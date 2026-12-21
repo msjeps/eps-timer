@@ -1,3 +1,4 @@
+import { TuileTitre } from '../components/TuileTitre';
 import { totalDurationMs } from '../../engine/timeline';
 import { KEYS } from '../../platform/storage';
 import { DEFAULT_PHASE_COLORS } from '../../programs/builder';
@@ -46,7 +47,8 @@ export function FreeflowScreen() {
       <StepChooser />
 
       <div className="section section-effort">
-        <h2>
+        <h2 className="titre-carte">
+          <TuileTitre t="Étapes" />
           Étapes
           <span className="sous-titre">{steps.length} au total</span>
         </h2>
@@ -101,7 +103,7 @@ export function FreeflowScreen() {
       </div>
 
       <div className="section">
-        <h2>Passages</h2>
+        <h2 className="titre-carte"><TuileTitre t="Passages" />Passages</h2>
         <div className="champ">
           <label htmlFor="passages">Nombre de passages de l'enchaînement</label>
           <Stepper id="passages" value={m.rounds} min={LIMITS.minCycles} max={LIMITS.maxCycles} label="le nombre de passages" onChange={(v) => update({ rounds: v })} />
@@ -118,7 +120,7 @@ export function FreeflowScreen() {
       </div>
 
       <div className="section">
-        <h2>Préparation</h2>
+        <h2 className="titre-carte"><TuileTitre t="Préparation" />Préparation</h2>
         <DurationField id="prepa" label="Décompte avant la première étape" seconds={m.prepareSec} maxSeconds={600} onChange={(v) => update({ prepareSec: v })} />
       </div>
 

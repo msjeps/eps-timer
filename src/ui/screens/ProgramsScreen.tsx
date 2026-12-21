@@ -1,3 +1,4 @@
+import { TuileTitre } from '../components/TuileTitre';
 import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from 'react';
 import { formatDurationLabel } from '../../engine/format';
 import { totalDurationMs } from '../../engine/timeline';
@@ -151,7 +152,7 @@ export function ProgramsScreen() {
         <p className="aide">Chargement…</p>
       ) : programs.length === 0 ? (
         <div className="section">
-          <h2>Aucun programme enregistré</h2>
+          <h2 className="titre-carte"><TuileTitre t="Aucun programme enregistré" />Aucun programme enregistré</h2>
           <p className="aide">
             Réglez un programme dans un mode (Tabata, Fractionné…) puis touchez « Enregistrer », ou copiez un programme de la Bibliothèque. Vous pouvez aussi importer le fichier d’une autre tablette.
           </p>
@@ -201,7 +202,7 @@ export function ProgramsScreen() {
       )}
 
       <div className="section">
-        <h2>Échanger avec une autre tablette</h2>
+        <h2 className="titre-carte"><TuileTitre t="Échanger avec une autre tablette" />Échanger avec une autre tablette</h2>
         <p className="aide">
           Exportez vos programmes dans un fichier, envoyez-le (Drive, mail, Bluetooth, clé USB), puis importez-le sur l’autre appareil. L’import n’écrase jamais un programme existant.
         </p>

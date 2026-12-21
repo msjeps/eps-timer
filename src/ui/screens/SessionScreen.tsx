@@ -1,3 +1,4 @@
+import { TuileTitre } from '../components/TuileTitre';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { unlockAudio } from '../../audio/player';
 import { formatCountdown, formatElapsed } from '../../engine/format';
@@ -176,7 +177,7 @@ function SessionView({ session }: { session: SessionController }) {
       <div className="seance-centre">
         {completed ? (
           <div className="seance-fin">
-            {!timeline.plainEnd && <h2>Séance terminée</h2>}
+            {!timeline.plainEnd && <h2 className="titre-carte"><TuileTitre t="Séance terminée" />Séance terminée</h2>}
             {counter && session.counts.some((n) => n > 0) && (
               <ul className="seance-scores" aria-label="Scores">
                 {session.counts.map((n, i) => (

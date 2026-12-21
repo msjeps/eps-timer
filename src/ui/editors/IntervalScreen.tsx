@@ -1,3 +1,4 @@
+import { TuileTitre } from '../components/TuileTitre';
 import type { ReactNode } from 'react';
 import { formatDurationLabel } from '../../engine/format';
 import { totalDurationMs } from '../../engine/timeline';
@@ -64,7 +65,7 @@ export function IntervalScreen() {
       <StepChooser />
 
       <div className="section">
-        <h2>Organisation</h2>
+        <h2 className="titre-carte"><TuileTitre t="Organisation" />Organisation</h2>
         <ChoiceGroup
           label="Organisation des séries"
           value={m.layout}
@@ -150,7 +151,7 @@ export function IntervalScreen() {
       )}
 
       <div className="section">
-        <h2>Pauses</h2>
+        <h2 className="titre-carte"><TuileTitre t="Pauses" />Pauses</h2>
         {cycleCount > 1 && (
           <>
             <DurationField
@@ -174,7 +175,7 @@ export function IntervalScreen() {
       </div>
 
       <div className="section">
-        <h2>Préparation</h2>
+        <h2 className="titre-carte"><TuileTitre t="Préparation" />Préparation</h2>
         <DurationField id="prepa" label="Décompte avant le départ" seconds={m.prepareSec} maxSeconds={600} onChange={(v) => update({ prepareSec: v })} />
       </div>
 
@@ -224,7 +225,8 @@ function CycleEditor({ cycle, lastRecovery, heading, what, tools, onChange, onDe
 
   return (
     <div className="section section-effort section-cycle">
-      <h2>
+      <h2 className="titre-carte">
+        <TuileTitre t={heading} />
         {heading}
         <span className="sous-titre">
           {n} répétition{n > 1 ? 's' : ''} · {formatDurationLabel(cycleSeconds(cycle, lastRecovery) * 1000)}

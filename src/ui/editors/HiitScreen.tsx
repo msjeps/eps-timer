@@ -1,3 +1,4 @@
+import { TuileTitre } from '../components/TuileTitre';
 import { totalDurationMs } from '../../engine/timeline';
 import { KEYS } from '../../platform/storage';
 import { DEFAULT_PHASE_COLORS } from '../../programs/builder';
@@ -42,7 +43,8 @@ export function HiitScreen() {
       <StepChooser />
 
       <div className="section section-effort">
-        <h2>
+        <h2 className="titre-carte">
+          <TuileTitre t="Ateliers" />
           Ateliers
           <span className="sous-titre">{st.length} au total</span>
         </h2>
@@ -116,7 +118,7 @@ export function HiitScreen() {
       </div>
 
       <div className="section">
-        <h2>Récupérations et tours</h2>
+        <h2 className="titre-carte"><TuileTitre t="Récupérations et tours" />Récupérations et tours</h2>
         <DurationField id="recup" label="Récupération entre les ateliers" seconds={m.restSec} maxSeconds={LIMITS.maxPhaseSec} onChange={(v) => update({ restSec: v })} />
         <div className="champ">
           <label htmlFor="tours">Nombre de tours</label>
@@ -134,7 +136,7 @@ export function HiitScreen() {
       </div>
 
       <div className="section">
-        <h2>Préparation</h2>
+        <h2 className="titre-carte"><TuileTitre t="Préparation" />Préparation</h2>
         <DurationField id="prepa" label="Décompte avant le premier atelier" seconds={m.prepareSec} maxSeconds={600} onChange={(v) => update({ prepareSec: v })} />
       </div>
 

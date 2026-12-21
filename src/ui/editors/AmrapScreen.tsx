@@ -1,3 +1,4 @@
+import { TuileTitre } from '../components/TuileTitre';
 import { totalDurationMs } from '../../engine/timeline';
 import { KEYS } from '../../platform/storage';
 import { compileAmrap, validateAmrap } from '../../programs/compile';
@@ -40,7 +41,7 @@ export function AmrapScreen() {
       </p>
 
       <div className="section section-effort">
-        <h2>Le temps</h2>
+        <h2 className="titre-carte"><TuileTitre t="Le temps" />Le temps</h2>
         <DurationField id="duree" label="Durée du bloc" seconds={m.durationSec} maxSeconds={LIMITS.maxPhaseSec} onChange={(v) => update({ durationSec: v })} />
         <div className="champ">
           <label htmlFor="blocs">Nombre de blocs</label>
@@ -53,7 +54,7 @@ export function AmrapScreen() {
       </div>
 
       <div className="section">
-        <h2>Le tour à répéter</h2>
+        <h2 className="titre-carte"><TuileTitre t="Le tour à répéter" />Le tour à répéter</h2>
         <div className="champ">
           <label htmlFor="consigne">Consigne affichée pendant le bloc</label>
           <textarea
@@ -70,7 +71,7 @@ export function AmrapScreen() {
       </div>
 
       <div className="section">
-        <h2>Signaux</h2>
+        <h2 className="titre-carte"><TuileTitre t="Signaux" />Signaux</h2>
         <div className="champ">
           <label htmlFor="bips">Bips avant la fin du bloc</label>
           <Stepper id="bips" value={m.countdownFrom} min={0} max={LIMITS.maxCountdown} label="le nombre de bips" onChange={(v) => update({ countdownFrom: v })} />

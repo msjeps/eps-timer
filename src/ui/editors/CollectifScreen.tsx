@@ -1,3 +1,4 @@
+import { TuileTitre } from '../components/TuileTitre';
 import { totalDurationMs } from '../../engine/timeline';
 import { KEYS } from '../../platform/storage';
 import { compileCollectif, rolesEnabled, rotationEnabled, validateCollectif } from '../../programs/compile';
@@ -48,7 +49,7 @@ export function CollectifScreen() {
       </p>
 
       <div className="section section-effort">
-        <h2>1. Temps de jeu</h2>
+        <h2 className="titre-carte"><TuileTitre t="1. Temps de jeu" />1. Temps de jeu</h2>
         <ChoiceGroup
           label="Ce que l'on chronomètre"
           value={situation ? 'situation' : 'match'}
@@ -66,14 +67,14 @@ export function CollectifScreen() {
       </div>
 
       <div className="section">
-        <h2>2. Pauses</h2>
+        <h2 className="titre-carte"><TuileTitre t="2. Pauses" />2. Pauses</h2>
         <DurationField id="recup" label={`Pause entre deux ${un}s`} seconds={m.recoverSec} maxSeconds={LIMITS.maxPhaseSec} onChange={(v) => update({ recoverSec: v })} />
         <DurationField id="chgt" label="Changement (poste, terrain)" seconds={m.changeSec} maxSeconds={LIMITS.maxPhaseSec} onChange={(v) => update({ changeSec: v })} />
         <p className="aide">00:00 = pas de pause, ou pas de changement.</p>
       </div>
 
       <div className="section">
-        <h2>3. Options</h2>
+        <h2 className="titre-carte"><TuileTitre t="3. Options" />3. Options</h2>
         <div className="champ">
           <label htmlFor="rotations-actives">Rotations (ateliers, terrains, équipes)</label>
           <Switch
@@ -152,7 +153,7 @@ export function CollectifScreen() {
       </div>
 
       <div className="section">
-        <h2>4. Signaux</h2>
+        <h2 className="titre-carte"><TuileTitre t="4. Signaux" />4. Signaux</h2>
         <DurationField id="prepa" label="Décompte avant le départ" seconds={m.prepareSec} maxSeconds={600} onChange={(v) => update({ prepareSec: v })} />
         <div className="champ">
           <label htmlFor="bips">Bips de fin</label>

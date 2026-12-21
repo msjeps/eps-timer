@@ -1,3 +1,4 @@
+import { TuileTitre } from '../components/TuileTitre';
 import { useEffect, useState } from 'react';
 import { CATEGORY_LABELS } from '../../programs/labels';
 import { LIBRARY } from '../../programs/library';
@@ -34,7 +35,7 @@ export function LibraryScreen() {
         if (entries.length === 0) return null;
         return (
           <div key={cat} className="section">
-            <h2>{CATEGORY_LABELS[cat]}</h2>
+            <h2 className="titre-carte"><TuileTitre t={CATEGORY_LABELS[cat]} />{CATEGORY_LABELS[cat]}</h2>
             <ul className="liste-programmes">
               {entries.map(({ program: p, description }) => (
                 <li key={p.id} className="carte-programme">

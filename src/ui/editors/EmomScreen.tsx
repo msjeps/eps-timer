@@ -1,3 +1,4 @@
+import { TuileTitre } from '../components/TuileTitre';
 import { totalDurationMs } from '../../engine/timeline';
 import { KEYS } from '../../platform/storage';
 import { compileEmom, validateEmom } from '../../programs/compile';
@@ -44,7 +45,7 @@ export function EmomScreen() {
       </p>
 
       <div className="section section-effort">
-        <h2>Intervalles</h2>
+        <h2 className="titre-carte"><TuileTitre t="Intervalles" />Intervalles</h2>
         <DurationField
           id="intervalle"
           label="Durée d'un intervalle"
@@ -72,7 +73,8 @@ export function EmomScreen() {
       </div>
 
       <div className="section">
-        <h2>
+        <h2 className="titre-carte">
+          <TuileTitre t="Exercices qui tournent" />
           Exercices qui tournent
           <span className="sous-titre">{ex.length === 0 ? 'aucun' : `${ex.length} au total`}</span>
         </h2>
@@ -120,7 +122,7 @@ export function EmomScreen() {
       </div>
 
       <div className="section">
-        <h2>Signaux</h2>
+        <h2 className="titre-carte"><TuileTitre t="Signaux" />Signaux</h2>
         <div className="champ">
           <label htmlFor="bips">Bips avant la fin de chaque intervalle</label>
           <Stepper id="bips" value={m.countdownFrom} min={0} max={LIMITS.maxCountdown} label="le nombre de bips" onChange={(v) => update({ countdownFrom: v })} />

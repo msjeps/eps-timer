@@ -1,3 +1,4 @@
+import { TuileTitre } from '../components/TuileTitre';
 import { useState, useSyncExternalStore } from 'react';
 import { getActiveSession, subscribeActiveSession } from '../../session/sessionController';
 import { Footer } from '../components/Footer';
@@ -33,7 +34,7 @@ export function HomeScreen({ theme, onToggleTheme }: HomeScreenProps) {
 
       {sessionLive && session && (
         <div className="section section-effort">
-          <h2>Séance en cours : {session.meta.title}</h2>
+          <h2 className="titre-carte"><TuileTitre t="Séance en cours" />Séance en cours : {session.meta.title}</h2>
           <button type="button" className="bouton bouton-primaire" onClick={() => navigate('#/seance')}>
             Revenir à la séance
           </button>

@@ -1,3 +1,4 @@
+import { TuileTitre } from '../components/TuileTitre';
 import { totalDurationMs } from '../../engine/timeline';
 import { KEYS } from '../../platform/storage';
 import { compileTabata, validateTabata } from '../../programs/compile';
@@ -35,14 +36,14 @@ export function TabataScreen() {
       <StepChooser />
 
       <div className="section section-effort">
-        <h2>Effort et récupération</h2>
+        <h2 className="titre-carte"><TuileTitre t="Effort et récupération" />Effort et récupération</h2>
         <DurationField id="effort" label="Effort" seconds={m.workSec} maxSeconds={LIMITS.maxPhaseSec} onChange={(v) => update({ workSec: v })} />
         <DurationField id="recup" label="Récupération" seconds={m.restSec} maxSeconds={LIMITS.maxPhaseSec} onChange={(v) => update({ restSec: v })} />
         <p className="aide">Pas de récupération après le dernier effort d'une série.</p>
       </div>
 
       <div className="section">
-        <h2>Répétitions et séries</h2>
+        <h2 className="titre-carte"><TuileTitre t="Répétitions et séries" />Répétitions et séries</h2>
         <div className="champ">
           <label htmlFor="reps">Répétitions par série</label>
           <Stepper id="reps" value={m.reps} min={1} max={LIMITS.maxItems} label="le nombre de répétitions" onChange={(v) => update({ reps: v })} />
@@ -63,7 +64,7 @@ export function TabataScreen() {
       </div>
 
       <div className="section">
-        <h2>Préparation</h2>
+        <h2 className="titre-carte"><TuileTitre t="Préparation" />Préparation</h2>
         <DurationField id="prepa" label="Décompte avant le premier effort" seconds={m.prepareSec} maxSeconds={600} onChange={(v) => update({ prepareSec: v })} />
       </div>
 

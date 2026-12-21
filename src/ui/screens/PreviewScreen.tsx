@@ -1,3 +1,4 @@
+import { TuileTitre } from '../components/TuileTitre';
 import { useEffect } from 'react';
 import { formatDurationLabel, formatDurationShort } from '../../engine/format';
 import { INTENSITY_LABELS, totalDurationMs, type Phase } from '../../engine/timeline';
@@ -48,7 +49,7 @@ export function PreviewScreen() {
       <TopBar title="Aperçu du déroulé" back={meta.returnTo} />
 
       <div className="section">
-        <h2>{meta.title}</h2>
+        <h2 className="titre-carte"><TuileTitre t={meta.title} />{meta.title}</h2>
         <div className="apercu-resume">
           <div>
             <small>Durée totale</small>
