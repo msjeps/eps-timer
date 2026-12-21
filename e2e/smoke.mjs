@@ -223,7 +223,7 @@ await check('rubriques : ordre, fitness, tests VMA, test 36/24, retour', async (
   await page.getByRole('button', { name: /Fitness et préparation physique/ }).click();
   await page.waitForSelector('.barre-haut');
   const fit = await page.locator('.carte-mode strong').allTextContents();
-  assert(JSON.stringify(fit) === JSON.stringify(['HIIT', 'Tabata', 'EMOM', 'AMRAP']), `fitness : ${fit.join(' | ')}`);
+  assert(JSON.stringify(fit) === JSON.stringify(['HIIT', 'Tabata', 'EMOM', 'Pyramidal', 'AMRAP']), `fitness : ${fit.join(' | ')}`);
   assert(await page.getByText('Every Minute On the Minute').isVisible(), 'sens de EMOM absent de la rubrique');
   await page.getByRole('button', { name: /^EMOM/ }).click();
   await page.waitForSelector('.definition');
@@ -640,10 +640,10 @@ await check('Mes programmes : renommer, dupliquer, supprimer (confirmé)', async
   await page.locator('.bandeau-programme strong', { hasText: 'Tabata collège' }).waitFor();
 });
 
-await check('Bibliothèque : 20 programmes, démarrer, copier, modifier avec confirmation', async () => {
+await check('Bibliothèque : 23 programmes, démarrer, copier, modifier avec confirmation', async () => {
   await page.goto(BASE + '#/bibliotheque');
   await page.waitForSelector('.carte-programme');
-  assert((await page.locator('.carte-programme').count()) === 20, `programmes : ${await page.locator('.carte-programme').count()}`);
+  assert((await page.locator('.carte-programme').count()) === 23, `programmes : ${await page.locator('.carte-programme').count()}`);
   await page.screenshot({ path: `${SHOTS}/bibliotheque.png`, fullPage: true });
   await card('Tabata classique 4 min').getByRole('button', { name: 'Démarrer' }).click();
   await page.waitForSelector('.seance');
