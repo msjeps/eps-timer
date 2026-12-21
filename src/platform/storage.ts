@@ -19,6 +19,7 @@ export const KEYS = {
   draftFreeflow: 'epstimer_draft_freeflow',
   draftEmom: 'epstimer_draft_emom',
   draftAmrap: 'epstimer_draft_amrap',
+  draftCollectif: 'epstimer_draft_collectif',
   /** Copie de secours de « Mes programmes » (la base principale est IndexedDB). */
   programsMirror: 'epstimer_programmes_secours',
   /** Programmes abîmés écartés au chargement (gardés, jamais effacés). */

@@ -1,7 +1,7 @@
 import { isIntensity } from '../engine/timeline';
 import type {
   AmrapModel,
-  EmomModel, FreeflowModel, HiitModel, IntervalCycle, IntervalModel, Program, ProgramCategory, ProgramMode, Sequence, StepStyle, TabataModel, TimerModel } from './types';
+  CollectifModel, EmomModel, FreeflowModel, HiitModel, IntervalCycle, IntervalModel, Program, ProgramCategory, ProgramMode, Sequence, StepStyle, TabataModel, TimerModel } from './types';
 
 /**
  * Contrôle de FORME des brouillons relus au démarrage (localStorage).
@@ -93,6 +93,17 @@ export function isEmom(v: unknown): v is EmomModel {
   );
 }
 
+export function isCollectif(v: unknown): v is CollectifModel {
+  return (
+    isObj(v) &&
+    nums(v, ['prepareSec', 'periods', 'playSec', 'timeouts', 'timeoutSec', 'recoverSec', 'changeSec', 'countdownFrom']) &&
+    isStr(v.roleA) &&
+    isStr(v.roleB) &&
+    Array.isArray(v.rotation) &&
+    v.rotation.every((e) => isObj(e) && isId(e.id) && isStr(e.name))
+  );
+}
+
 export function isAmrap(v: unknown): v is AmrapModel {
   return isObj(v) && nums(v, ['prepareSec', 'durationSec', 'blocks', 'restBetweenSec', 'countdownFrom']) && isStr(v.note);
 }
@@ -105,6 +116,7 @@ const MODES: Record<ProgramMode, (v: unknown) => boolean> = {
   freeflow: isFreeflow,
   emom: isEmom,
   amrap: isAmrap,
+  collectif: isCollectif,
 };
 
 export const CATEGORIES: ProgramCategory[] = ['athletisme', 'laser-run', 'tabata', 'hiit', 'musculation', 'autre'];

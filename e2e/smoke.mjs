@@ -561,10 +561,10 @@ await check('Mes programmes : renommer, dupliquer, supprimer (confirmé)', async
   await page.locator('.bandeau-programme strong', { hasText: 'Tabata collège' }).waitFor();
 });
 
-await check('Bibliothèque : 17 programmes, démarrer, copier, modifier avec confirmation', async () => {
+await check('Bibliothèque : 20 programmes, démarrer, copier, modifier avec confirmation', async () => {
   await page.goto(BASE + '#/bibliotheque');
   await page.waitForSelector('.carte-programme');
-  assert((await page.locator('.carte-programme').count()) === 17, `programmes : ${await page.locator('.carte-programme').count()}`);
+  assert((await page.locator('.carte-programme').count()) === 20, `programmes : ${await page.locator('.carte-programme').count()}`);
   await page.screenshot({ path: `${SHOTS}/bibliotheque.png`, fullPage: true });
   await card('Tabata classique 4 min').getByRole('button', { name: 'Démarrer' }).click();
   await page.waitForSelector('.seance');
@@ -652,6 +652,26 @@ await check('import sur une 2e tablette, réimport sans doublon, fichier invalid
   await other.close();
 });
 
+await check('Sports collectifs : séance collective, temps morts, rôles, retour', async () => {
+  await page.evaluate(() => localStorage.clear());
+  await page.goto(BASE);
+  await page.getByRole('button', { name: /^Sports collectifs/ }).click();
+  await page.waitForSelector('h1:has-text("Sports collectifs")');
+  assert((await page.locator('.carte-mode:disabled').count()) === 0, 'une entrée collective est désactivée');
+  await page.getByRole('button', { name: /^Séance collective/ }).click();
+  await page.waitForSelector('.definition');
+  assert((await totalText()).includes('30 min 10 s'), `exemple collectif : ${await totalText()}`);
+  await page.getByRole('button', { name: 'Aperçu du déroulé' }).click();
+  await page.waitForSelector('.liste-apercu li');
+  const lignes = await page.locator('.liste-apercu li').allTextContents();
+  assert(lignes.some((l) => l.includes('Temps mort')), 'temps mort absent de l’aperçu');
+  assert(lignes.some((l) => l.includes('Récupération')), 'récupération absente de l’aperçu');
+  await page.goto(BASE + '#/collectif');
+  await page.waitForSelector('.barre-haut');
+  await page.getByRole('button', { name: /Retour/ }).first().click();
+  await page.waitForSelector('h1:has-text("Sports collectifs")', { timeout: 5000 });
+});
+
 await check('EMOM : exemple, minute par minute, exercices qui tournent', async () => {
   await page.evaluate(() => localStorage.clear());
   await page.goto(BASE + '#/emom');
@@ -710,7 +730,7 @@ await check('AMRAP : compteur de tours, score par bloc affiché à la fin', asyn
 await check('éditeurs sur smartphone : rien ne dépasse', async () => {
   const phone = await browser.newContext({ viewport: { width: 360, height: 780 }, deviceScaleFactor: 1 });
   const q = await phone.newPage();
-  for (const route of ['#/tabata', '#/fractionne', '#/hiit', '#/libre', '#/emom', '#/amrap', '#/sons', '#/programmes', '#/bibliotheque']) {
+  for (const route of ['#/tabata', '#/fractionne', '#/hiit', '#/libre', '#/emom', '#/amrap', '#/collectif', '#/sons', '#/programmes', '#/bibliotheque']) {
     await q.goto(BASE + route);
     await q.waitForSelector('.barre-haut');
     const wide = await q.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);

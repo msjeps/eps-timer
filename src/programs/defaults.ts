@@ -1,4 +1,4 @@
-import type { AmrapModel, EmomModel, FreeflowModel, HiitModel, IntervalCycle, IntervalModel, Sequence, TabataModel } from './types';
+import type { AmrapModel, CollectifModel, EmomModel, FreeflowModel, HiitModel, IntervalCycle, IntervalModel, Sequence, TabataModel } from './types';
 
 /**
  * Programmes proposés à la première ouverture de chaque éditeur.
@@ -52,6 +52,23 @@ export function defaultEmom(): EmomModel {
       { id: newId('x'), name: '10 burpees' },
       { id: newId('x'), name: '15 squats' },
     ],
+    countdownFrom: 3,
+  };
+}
+
+/** Exemple : 4 périodes de 5 min avec un temps mort d'1 min, 2 min de récupération, rôles qui s'inversent. */
+export function defaultCollectif(): CollectifModel {
+  return {
+    prepareSec: 10,
+    periods: 4,
+    playSec: 300,
+    timeouts: 1,
+    timeoutSec: 60,
+    recoverSec: 120,
+    changeSec: 0,
+    rotation: [],
+    roleA: 'Attaque',
+    roleB: 'Défense',
     countdownFrom: 3,
   };
 }

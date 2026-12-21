@@ -18,6 +18,7 @@ export const MODE_LABELS: Record<ProgramMode, string> = {
   freeflow: 'Enchaînement libre',
   emom: 'EMOM',
   amrap: 'AMRAP',
+  collectif: 'Séance collective',
 };
 
 /** Catégorie proposée par défaut quand on enregistre depuis un mode. */
@@ -29,6 +30,7 @@ export const DEFAULT_CATEGORY: Record<ProgramMode, ProgramCategory> = {
   freeflow: 'autre',
   emom: 'hiit',
   amrap: 'hiit',
+  collectif: 'autre',
 };
 
 /** Écran d'édition de chaque mode. */
@@ -40,4 +42,5 @@ export const MODE_ROUTES: Record<ProgramMode, string> = {
   freeflow: '#/libre',
   emom: '#/emom',
   amrap: '#/amrap',
+  collectif: '#/collectif',
 };

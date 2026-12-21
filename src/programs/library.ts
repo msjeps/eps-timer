@@ -1,4 +1,4 @@
-import type { AmrapModel, EmomModel, FreeflowModel, HiitModel, IntervalModel, Program, ProgramCategory, Sequence, StepKind } from './types';
+import type { AmrapModel, CollectifModel, EmomModel, FreeflowModel, HiitModel, IntervalModel, Program, ProgramCategory, Sequence, StepKind } from './types';
 
 /**
  * Bibliothèque préchargée : programmes types pour l'EPS au collège et au lycée.
@@ -44,6 +44,10 @@ function emom(id: string, name: string, data: EmomModel, description: string): L
 
 function amrap(id: string, name: string, data: AmrapModel, description: string): LibraryEntry {
   return { program: { id, schemaVersion: 1, name, category: 'hiit', mode: 'amrap', data, createdAt: STAMP, updatedAt: STAMP }, description };
+}
+
+function collectif(id: string, name: string, data: CollectifModel, description: string): LibraryEntry {
+  return { program: { id, schemaVersion: 1, name, category: 'autre', mode: 'collectif', data, createdAt: STAMP, updatedAt: STAMP }, description };
 }
 
 function names(prefix: string, list: string[]) {
@@ -230,6 +234,36 @@ export const LIBRARY: LibraryEntry[] = [
     '12 minutes pour faire un maximum de tours de : 5 pompes, 10 squats, 15 abdos. Le compteur de tours est sur l’écran de séance.',
   ),
   // ------------------------------------------------------------ Autre
+  collectif(
+    'lib-collectif-match',
+    'Match 4 × 5 min avec temps mort',
+    { prepareSec: 10, periods: 4, playSec: 300, timeouts: 1, timeoutSec: 60, recoverSec: 120, changeSec: 0, rotation: [], roleA: '', roleB: '', countdownFrom: 3 },
+    '4 périodes de 5 min de jeu, un temps mort d’1 min au milieu de chaque période, 2 min de récupération entre les périodes.',
+  ),
+  collectif(
+    'lib-collectif-rotation',
+    'Rotation de 4 terrains',
+    {
+      prepareSec: 10,
+      periods: 4,
+      playSec: 240,
+      timeouts: 0,
+      timeoutSec: 0,
+      recoverSec: 0,
+      changeSec: 30,
+      rotation: names('x', ['Terrain A', 'Terrain B', 'Terrain C', 'Terrain D']),
+      roleA: '',
+      roleB: '',
+      countdownFrom: 3,
+    },
+    '4 périodes de 4 min, une par terrain (à renommer), 30 s pour changer de terrain ; le terrain suivant est annoncé pendant le changement.',
+  ),
+  collectif(
+    'lib-collectif-attaque-defense',
+    'Attaque / défense 6 × 3 min',
+    { prepareSec: 10, periods: 6, playSec: 180, timeouts: 0, timeoutSec: 0, recoverSec: 45, changeSec: 0, rotation: [], roleA: 'Attaque', roleB: 'Défense', countdownFrom: 3 },
+    '6 périodes de 3 min, 45 s de pause ; les équipes inversent leur rôle (attaque / défense) à chaque période.',
+  ),
   freeflow(
     'lib-retour-calme',
     'Retour au calme : étirements',

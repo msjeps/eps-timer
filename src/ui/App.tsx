@@ -7,6 +7,7 @@ import { SessionController, setActiveSession, type StoredSession } from '../sess
 import { ConfirmModal } from './components/Modal';
 import { navigate, useRoute } from './router';
 import { AmrapScreen } from './editors/AmrapScreen';
+import { CollectifScreen } from './editors/CollectifScreen';
 import { EmomScreen } from './editors/EmomScreen';
 import { FreeflowScreen } from './editors/FreeflowScreen';
 import { HiitScreen } from './editors/HiitScreen';
@@ -92,6 +93,8 @@ export function App() {
       return <FreeflowScreen />;
     case '#/emom':
       return <EmomScreen />;
+    case '#/collectif':
+      return <CollectifScreen />;
     case '#/amrap':
       return <AmrapScreen />;
     case '#/apercu':

@@ -3,6 +3,7 @@ import { TimelineBuilder } from './builder';
 import {
   LIMITS,
   type AmrapModel,
+  type CollectifModel,
   type EmomModel,
   type FreeflowModel,
   type HiitModel,
@@ -144,6 +145,22 @@ export function validateEmom(m: EmomModel): string[] {
   if (!isInt(m.workSec) || m.workSec < 0) e.push('Temps de travail : durée invalide.');
   else if (m.workSec > m.intervalSec) e.push('Temps de travail : au plus la durée de l’intervalle.');
   if (m.exercises.length > LIMITS.maxEmomExercises) e.push(`Exercices : ${LIMITS.maxEmomExercises} au maximum.`);
+  checkCount(e, 'Bips de fin', m.countdownFrom, 0, LIMITS.maxCountdown);
+  return e;
+}
+
+export function validateCollectif(m: CollectifModel): string[] {
+  const e: string[] = [];
+  checkDuration(e, 'Préparation', m.prepareSec, true);
+  checkCount(e, 'Nombre de périodes', m.periods, 1, LIMITS.maxCollectifPeriods);
+  checkDuration(e, 'Durée de jeu d’une période', m.playSec, false);
+  checkCount(e, 'Temps morts par période', m.timeouts, 0, LIMITS.maxTimeouts);
+  checkDuration(e, 'Temps mort', m.timeoutSec, m.timeouts === 0);
+  if (isInt(m.timeouts) && isInt(m.playSec) && m.timeouts >= 0 && m.playSec < m.timeouts + 1) e.push('Temps de jeu trop court pour ces temps morts.');
+  checkDuration(e, 'Récupération entre les périodes', m.recoverSec, true);
+  checkDuration(e, 'Changement entre les périodes', m.changeSec, true);
+  if (m.rotation.length > LIMITS.maxRotation) e.push(`Noms qui défilent : ${LIMITS.maxRotation} au maximum.`);
+  if (m.roleA.length > LIMITS.maxRoleLength || m.roleB.length > LIMITS.maxRoleLength) e.push(`Rôles : ${LIMITS.maxRoleLength} caractères au maximum.`);
   checkCount(e, 'Bips de fin', m.countdownFrom, 0, LIMITS.maxCountdown);
   return e;
 }
@@ -311,6 +328,37 @@ export function compileEmom(m: EmomModel, name = 'EMOM'): Timeline {
   return b.build();
 }
 
+export function compileCollectif(m: CollectifModel, name = 'Séance collective'): Timeline {
+  ensureValid(validateCollectif(m));
+  const b = new TimelineBuilder(name, { group: 'Série', item: 'Période' });
+  b.add('prepare', undefined, m.prepareSec);
+  const rot = m.rotation.map((x) => x.name.trim()).filter((n) => n !== '');
+  const a = m.roleA.trim();
+  const c = m.roleB.trim();
+  const roles = a !== '' && c !== '';
+  const who = (p: number) => (rot.length > 0 ? (rot[(p - 1) % rot.length] as string) : `Période ${p}`);
+  /** Rôles de la période p : ils s'inversent à chaque période. */
+  const roleNote = (p: number) => (!roles ? '' : p % 2 === 1 ? `Équipe 1 : ${a} · Équipe 2 : ${c}` : `Équipe 1 : ${c} · Équipe 2 : ${a}`);
+  const join = (...parts: string[]) => parts.filter((s) => s !== '').join(' — ');
+  const seg = Math.floor(m.playSec / (m.timeouts + 1));
+  for (let p = 1; p <= m.periods; p++) {
+    const start = b.nextIndex;
+    const pos = { cycle: 1, cycleCount: 1, rep: p, repCount: m.periods, groupStart: start };
+    const note = join(roleNote(p), rot.length > 0 && p < m.periods ? `Ensuite : ${who(p + 1)}` : '');
+    for (let s = 0; s <= m.timeouts; s++) {
+      const dur = s === m.timeouts ? m.playSec - seg * m.timeouts : seg;
+      b.add('work', who(p), dur, { ...pos, countdownFrom: m.countdownFrom, note });
+      if (s < m.timeouts) b.add('rest', 'Temps mort', m.timeoutSec, { ...pos, note: 'Pause tactique.' });
+    }
+    if (p < m.periods) {
+      const prochain = join(`Prochaine : ${who(p + 1)}`, roleNote(p + 1));
+      if (m.recoverSec > 0) b.add('recover', 'Récupération', m.recoverSec, { cycleCount: 1, groupStart: start, note: prochain });
+      if (m.changeSec > 0) b.add('transition', 'Changement', m.changeSec, { cycleCount: 1, groupStart: start, note: prochain });
+    }
+  }
+  return b.build();
+}
+
 export function compileAmrap(m: AmrapModel, name = 'AMRAP'): Timeline {
   ensureValid(validateAmrap(m));
   const b = new TimelineBuilder(name, { group: 'Bloc', item: 'Tour' }, { label: 'Tours', unit: 'tour' });
@@ -346,6 +394,8 @@ export function compileProgram(p: Program): Timeline {
       return compileEmom(p.data, p.name);
     case 'amrap':
       return compileAmrap(p.data, p.name);
+    case 'collectif':
+      return compileCollectif(p.data, p.name);
   }
 }
 
@@ -366,5 +416,7 @@ export function validateProgram(p: Program): string[] {
       return validateEmom(p.data);
     case 'amrap':
       return validateAmrap(p.data);
+    case 'collectif':
+      return validateCollectif(p.data);
   }
 }

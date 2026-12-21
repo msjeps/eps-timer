@@ -98,6 +98,7 @@ const DRAFT_KEYS: Record<ProgramMode, string> = {
   freeflow: KEYS.draftFreeflow,
   emom: KEYS.draftEmom,
   amrap: KEYS.draftAmrap,
+  collectif: KEYS.draftCollectif,
 };
 
 const linkKey = (mode: ProgramMode) => `${KEYS.editorLinkPrefix}${mode}`;
