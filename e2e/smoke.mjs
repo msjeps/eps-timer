@@ -55,7 +55,7 @@ await check('accueil : 8 rubriques, version, pied de page', async () => {
   await page.goto(BASE);
   await page.waitForSelector('.carte-mode');
   assert((await page.locator('.carte-mode').count()) === 8, '8 rubriques attendues');
-  assert(await page.getByText('Version 0.21').isVisible(), 'version absente');
+  assert(await page.getByText('Version 0.22').isVisible(), 'version absente');
   assert(await page.getByText('https://outils-eps.fr par Nathalie Prenois').isVisible(), 'pied de page absent');
   assert(await page.evaluate(() => document.body.classList.contains('mode-sombre')), 'thème sombre par défaut');
   await page.screenshot({ path: `${SHOTS}/accueil.png` });
@@ -490,6 +490,9 @@ await check('réglages sonores : profils, événements, choix du son, conservati
   // Boutons d'essai : aucun ne doit provoquer d'erreur.
   for (const b of await page.getByRole('button', { name: '▶ Tester' }).all()) await b.click();
   assert((await page.getByText('Phrases enregistrées').count()) === 0, 'liste des phrases encore affichée');
+  await page.getByRole('button', { name: "Augmenter l'avance Bluetooth" }).click();
+  await page.getByRole('button', { name: "Augmenter l'avance Bluetooth" }).click();
+  assert(await valueIs('#latence', '0,2'), 'avance Bluetooth en secondes');
   await page.screenshot({ path: `${SHOTS}/reglages-sonores.png`, fullPage: true });
   await page.reload();
   assert((await page.getByRole('radio', { name: 'Extérieur / stade' }).getAttribute('aria-checked')) === 'true', 'profil conservé');

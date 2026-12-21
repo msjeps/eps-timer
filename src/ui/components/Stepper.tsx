@@ -8,6 +8,8 @@ interface StepperProps {
   step?: number;
   /** Nom du réglage, pour les libellés d'accessibilité (« Diminuer … »). */
   label: string;
+  /** Unité affichée : 1000 montre en secondes, avec une virgule, une valeur en ms. */
+  scale?: number;
   onChange: (value: number) => void;
 }
 
@@ -15,15 +17,16 @@ interface StepperProps {
  * Stepper − / + de la charte (§6) : jamais de flèches natives sur tablette.
  * La saisie directe au clavier reste possible ; la valeur est bornée à la sortie du champ.
  */
-export function Stepper({ id, value, min, max, step = 1, label, onChange }: StepperProps) {
-  const [text, setText] = useState(String(value));
-  useEffect(() => setText(String(value)), [value]);
+export function Stepper({ id, value, min, max, step = 1, label, scale = 1, onChange }: StepperProps) {
+  const format = (n: number) => String(n / scale).replace('.', ',');
+  const [text, setText] = useState(() => format(value));
+  useEffect(() => setText(format(value)), [value, scale]);
 
   const clamp = (n: number) => Math.min(max, Math.max(min, n));
   const commit = (raw: string) => {
-    const n = parseInt(raw, 10);
+    const n = Math.round(parseFloat(raw.replace(',', '.')) * scale);
     const next = Number.isNaN(n) ? value : clamp(n);
-    setText(String(next));
+    setText(format(next));
     if (next !== value) onChange(next);
   };
 
@@ -40,8 +43,8 @@ export function Stepper({ id, value, min, max, step = 1, label, onChange }: Step
       </button>
       <input
         id={id}
-        type="number"
-        inputMode="numeric"
+        type={scale === 1 ? 'number' : 'text'}
+        inputMode={scale === 1 ? 'numeric' : 'decimal'}
         min={min}
         max={max}
         value={text}

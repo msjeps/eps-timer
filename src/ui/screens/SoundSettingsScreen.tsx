@@ -86,9 +86,9 @@ export function SoundSettingsScreen() {
           <Stepper id="duree-bip" value={s.beepMs} min={SOUND_LIMITS.beepMs[0]} max={SOUND_LIMITS.beepMs[1]} step={50} label="la durée des bips" onChange={(v) => update({ beepMs: v })} />
         </div>
         <div className="champ">
-          <label htmlFor="latence">Avance pour enceinte Bluetooth (millisecondes)</label>
-          <Stepper id="latence" value={s.latencyMs} min={SOUND_LIMITS.latencyMs[0]} max={SOUND_LIMITS.latencyMs[1]} step={50} label="l'avance Bluetooth" onChange={(v) => update({ latencyMs: v })} />
-          <span className="aide">Une enceinte Bluetooth joue avec 0,1 à 0,3 s de retard. Une avance de 150 à 250 ms remet les bips à l'heure. 0 sans enceinte.</span>
+          <label htmlFor="latence">Avance pour enceinte Bluetooth (secondes)</label>
+          <Stepper id="latence" value={s.latencyMs} min={SOUND_LIMITS.latencyMs[0]} max={SOUND_LIMITS.latencyMs[1]} step={100} scale={1000} label="l'avance Bluetooth" onChange={(v) => update({ latencyMs: v })} />
+          <span className="aide">Une enceinte Bluetooth joue avec 0,1 à 0,3 s de retard. Une avance de 0,2 s environ remet les bips à l'heure. 0 sans enceinte.</span>
         </div>
       </div>
 
