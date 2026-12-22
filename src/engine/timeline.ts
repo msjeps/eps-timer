@@ -84,6 +84,10 @@ export interface Phase {
 export interface Track {
   url: string;
   startMs: number;
+  /** Départ à un palier avancé : à partir de `atMs` (séance), la lecture est avancée de `shiftMs` dans le fichier. */
+  jump?: { atMs: number; shiftMs: number };
+  /** Passages de la séance, [début, fin], où la bande est rendue muette. */
+  mute?: [number, number][];
 }
 
 export interface Timeline {
@@ -95,6 +99,8 @@ export interface Timeline {
   counter?: { label: string; unit: string };
   /** Bandes-son enregistrées : les bips et annonces sont dans les fichiers, l'appli ne joue alors aucun son de synthèse. */
   tracks?: Track[];
+  /** Test à allure imposée : ni « Suivant » ni « Recommencer » (seule la consigne se passe). */
+  fixedPace?: boolean;
   /** Aucune annonce vocale pendant la séance : les bips seulement (sports collectifs). */
   noVoice?: boolean;
   /** Pas de « Fin de séance », ni dite ni écrite : le signal de fin suffit (minuteur). */

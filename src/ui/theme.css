@@ -2285,3 +2285,158 @@ body.mode-sombre .carte-mode {
   border: 2px solid var(--couleur-primaire);
   border-radius: var(--rayon);
 }
+
+/* Test à allure imposée : « Pause » et « Arrêter » seuls (plus « Passer la consigne »). */
+.seance-commandes.deux {
+  grid-template-columns: 2fr 1fr;
+}
+
+.seance-commandes.trois {
+  grid-template-columns: 2fr 1fr 1fr;
+}
+
+@media (orientation: portrait) {
+  .seance-commandes.deux {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .seance-commandes.trois {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .seance-commandes.deux .commande-principale,
+  .seance-commandes.trois .commande-principale {
+    grid-column: 1 / -1;
+  }
+}
+
+.seance-astuce {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(100% - 24px);
+  max-width: 560px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.7);
+  font-size: 0.85em;
+  text-align: center;
+}
+
+/* Téléphone en paysage : tout est calé sur la hauteur, rien ne se recouvre. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .seance-haut {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-column-gap: 10px;
+    padding: 6px 12px 0;
+  }
+  .seance-haut > div:first-child {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .seance-haut > div:first-child > * {
+    margin: 0 10px 0 0;
+  }
+  .badge-phase {
+    padding: 2px 10px;
+    border-width: 2px;
+    font-size: 5.5vh;
+  }
+  .seance-nom-phase,
+  .seance-intensite {
+    font-size: 5.5vh;
+  }
+  .seance-note {
+    display: none;
+  }
+  .seance-outils .bouton {
+    width: auto;
+    min-height: 44px;
+    padding: 0 10px;
+    font-size: 0.75em;
+  }
+  .seance .seance-temps {
+    font-size: min(28vw, 37vh);
+    line-height: 0.9;
+  }
+  .seance.avec-compteur .seance-temps {
+    font-size: min(24vw, 27vh);
+  }
+  .seance .seance-temps.long {
+    font-size: min(20vw, 37vh);
+  }
+  .seance-infos {
+    margin-top: 0;
+    font-size: 5.5vh;
+  }
+  .seance-infos small {
+    font-size: max(10px, 0.6em);
+  }
+  .seance-suivante {
+    margin-top: 2px;
+    font-size: max(12px, 4vh);
+  }
+  .seance.avec-compteur .seance-suivante {
+    display: none;
+  }
+  .seance-compteur {
+    margin-top: 4px;
+  }
+  .seance .seance-compteur .bouton {
+    min-height: 44px;
+    font-size: 1em;
+  }
+  .barre-progression {
+    height: 8px;
+    margin: 0 12px 6px;
+  }
+  .seance-commandes {
+    padding: 0 12px 8px;
+    grid-column-gap: 8px;
+  }
+  .seance .seance-commandes .bouton {
+    min-height: 52px;
+    padding: 4px;
+    border-width: 2px;
+    border-radius: 14px;
+    font-size: 0.85em;
+    line-height: 1.15;
+  }
+  .seance.grand-ecran .seance-temps {
+    font-size: min(31vw, 56vh);
+  }
+  .seance.grand-ecran .seance-temps.long {
+    font-size: min(22vw, 50vh);
+  }
+}
+
+/* Compteur de tours (AMRAP) sur portrait et tablette : chiffres réduits pour lui laisser sa place. */
+@media (min-height: 521px) {
+  .seance.avec-compteur .seance-temps {
+    font-size: min(30vw, 28vh);
+  }
+  .seance.avec-compteur .seance-infos {
+    font-size: min(3.6vw, 3.2vh);
+  }
+}
+
+/* Astuce iPhone : affichée quelques secondes en bas, puis effacée. */
+.seance .seance-astuce {
+  top: auto;
+  bottom: 30px;
+  animation: astuce-fin 0.5s 8s forwards;
+}
+
+@keyframes astuce-fin {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .seance-aide-grand-ecran {
+    bottom: 16px;
+    font-size: 10px;
+  }
+}

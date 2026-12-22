@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { unlockAudio } from '../../audio/player';
 import { formatCountdown, formatElapsed } from '../../engine/format';
 import { INTENSITY_LABELS, type Phase, type PhaseKind } from '../../engine/timeline';
-import { fullscreenSupported, isFullscreen, onFullscreenChange, toggleFullscreen } from '../../platform/fullscreen';
+import { fullscreenSupported, isFullscreen, isInstalled, onFullscreenChange, toggleFullscreen } from '../../platform/fullscreen';
 import { FullscreenIcon } from '../components/FullscreenIcon';
 import { KEYS, readJson, writeJson } from '../../platform/storage';
 import { getActiveSession, setActiveSession, subscribeActiveSession, type SessionController } from '../../session/sessionController';
@@ -92,6 +92,8 @@ function SessionView({ session }: { session: SessionController }) {
   const jump = (kind: 'skip' | 'restart') => {
     const now = Date.now();
     if (now - lastJump.current < DOUBLE_TAP_MS) return;
+    // Allure imposée : rien à sauter ni à refaire, sauf la consigne.
+    if (session.engine.getTimeline().fixedPace && !(kind === 'skip' && session.engine.getSnapshot().phase?.label === 'Consigne')) return;
     lastJump.current = now;
     const tl = session.engine.getTimeline();
     const current = session.engine.getSnapshot().phase;
@@ -158,6 +160,12 @@ function SessionView({ session }: { session: SessionController }) {
   const paused = s.status === 'paused';
   const bigTime = phase?.countUp ? formatElapsed(s.phaseElapsedMs) : formatCountdown(s.phaseRemainingMs);
   const timeline = session.engine.getTimeline();
+  const fixedPace = timeline.fixedPace === true;
+  // Tests à paliers : temps depuis le signal de départ, tous paliers confondus.
+  const testElapsedMs =
+    timeline.labels?.group === 'Palier'
+      ? Math.max(0, s.totalElapsedMs - timeline.phases.reduce((t, p) => t + (p.kind === 'prepare' ? p.durationMs : 0), 0))
+      : null;
   const labels = timeline.labels ?? { group: 'Cycle', item: 'Répétition' };
   // Compteur (AMRAP) : un score par bloc, poussé pendant l'effort.
   const counter = timeline.counter;
@@ -169,7 +177,7 @@ function SessionView({ session }: { session: SessionController }) {
   };
 
   return (
-    <div className={`seance${bigScreen ? ' grand-ecran' : ''}`} style={{ backgroundColor: background }} onPointerUp={onPointerUp}>
+    <div className={`seance${bigScreen ? ' grand-ecran' : ''}${counting ? ' avec-compteur' : ''}`} style={{ backgroundColor: background }} onPointerUp={onPointerUp}>
       <div className="seance-haut">
         <div>
           {!completed && phase && (
@@ -233,7 +241,7 @@ function SessionView({ session }: { session: SessionController }) {
             </div>
             <div className="seance-infos">
               <div>
-                <small>{phase?.countUp ? 'Temps restant' : 'Temps écoulé'}</small>
+                <small>{phase?.countUp ? 'Temps restant' : testElapsedMs === null ? 'Temps écoulé' : 'Écoulé (palier)'}</small>
                 <span className="chiffres">{phase?.countUp ? formatCountdown(s.phaseRemainingMs) : formatElapsed(s.phaseElapsedMs)}</span>
               </div>
               {phase && phase.position.cycle > 0 && phase.position.cycleCount > 1 && (
@@ -256,6 +264,12 @@ function SessionView({ session }: { session: SessionController }) {
                 <div>
                   <small>{counter?.label}</small>
                   <span className="chiffres">{session.getCount(block)}</span>
+                </div>
+              )}
+              {testElapsedMs !== null && (
+                <div>
+                  <small>Temps total écoulé</small>
+                  <span className="chiffres">{formatElapsed(testElapsedMs)}</span>
                 </div>
               )}
               <div>
@@ -296,16 +310,20 @@ function SessionView({ session }: { session: SessionController }) {
       )}
 
       {!completed && (
-        <div className="seance-commandes">
+        <div className={`seance-commandes${fixedPace ? (phase?.label === 'Consigne' ? ' trois' : ' deux') : ''}`}>
           <button type="button" className="bouton bouton-primaire commande-principale" onClick={togglePause}>
             {paused ? 'Reprendre' : 'Pause'}
           </button>
-          <button type="button" className="bouton bouton-ghost" onClick={skip}>
-            Suivant
-          </button>
-          <button type="button" className="bouton bouton-ghost" onClick={restart}>
-            Recommencer {labels.restart ?? 'la série'}
-          </button>
+          {(!fixedPace || phase?.label === 'Consigne') && (
+            <button type="button" className="bouton bouton-ghost" onClick={skip}>
+              {fixedPace ? 'Passer la consigne' : 'Suivant'}
+            </button>
+          )}
+          {!fixedPace && (
+            <button type="button" className="bouton bouton-ghost" onClick={restart}>
+              Recommencer {labels.restart ?? 'la série'}
+            </button>
+          )}
           <button type="button" className="bouton bouton-danger" onClick={() => setConfirmStop(true)}>
             Arrêter
           </button>
@@ -313,6 +331,9 @@ function SessionView({ session }: { session: SessionController }) {
       )}
 
       {bigScreen && <div className="seance-aide-grand-ecran">Toucher deux fois l’écran pour afficher les commandes</div>}
+      {bigScreen && !fullscreenSupported() && !isInstalled() && (
+        <div className="seance-astuce">Pour masquer la barre d’adresse : Partager, puis « Sur l’écran d’accueil », et ouvre EPS TIMER depuis son icône.</div>
+      )}
 
       {confirmJump && !completed && (
         <ConfirmModal

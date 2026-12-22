@@ -1,5 +1,6 @@
 import { TuileTitre } from '../components/TuileTitre';
 import { useState } from 'react';
+import { StartSpeed } from '../components/StartSpeed';
 import { totalDurationMs } from '../../engine/timeline';
 import { compileVameval } from '../../programs/tests';
 import { formatDurationLabel } from '../../engine/format';
@@ -13,21 +14,28 @@ const META = { title: 'VAMEVAL', returnTo: '#/vameval' };
 /** Test VAMEVAL : bande-son enregistrée, avec ou sans la consigne parlée au début. */
 export function VamevalScreen() {
   const [consigne, setConsigne] = useState(true);
-  const timeline = compileVameval(consigne);
+  const [depart, setDepart] = useState(8);
+  // La consigne annonce un départ à 8 km/h : elle n'est proposée que dans ce cas.
+  const timeline = compileVameval(consigne && depart === 8, (depart - 8) / 0.5 + 1);
 
   return (
     <div className="page page-editeur">
       <TopBar title="VAMEVAL" />
       <TestFiche id="vameval" />
+      <StartSpeed value={depart} v0={8} pas={0.5} onChange={setDepart} />
       <div className="section section-effort fiche-bloc">
         <h2 className="titre-carte"><TuileTitre t="Bande-son" />Bande-son</h2>
-        <label className="ligne-case">
-          <input type="checkbox" checked={consigne} onChange={(e) => setConsigne(e.target.checked)} />
-          <span>Lire d’abord la consigne (environ 48 s)</span>
-        </label>
+        {depart === 8 ? (
+          <label className="ligne-case">
+            <input type="checkbox" checked={consigne} onChange={(e) => setConsigne(e.target.checked)} />
+            <span>Écouter la consigne avant de démarrer le test (environ 48 s)</span>
+          </label>
+        ) : (
+          <p className="aide">La consigne enregistrée annonce un départ à 8 km/h : elle n’est pas lue.</p>
+        )}
         <p className="aide">
-          Durée totale : {formatDurationLabel(totalDurationMs(timeline))}. Mets le volume de la tablette assez fort pour tout le groupe ; l’appli ne
-          rajoute aucun bip, ils sont dans la bande-son. Évite de mettre en pause pendant le test.
+          Durée totale : {formatDurationLabel(totalDurationMs(timeline))}. Mets le volume assez fort pour tout le groupe et évite de mettre en pause pendant
+          le test.
         </p>
       </div>
       <EditorFooter
