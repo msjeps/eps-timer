@@ -6,6 +6,7 @@ import { compileVameval } from '../../programs/tests';
 import { formatDurationLabel } from '../../engine/format';
 import { EditorFooter } from '../components/EditorFooter';
 import { TestFiche } from '../components/TestFiche';
+import { SuiviEleves } from '../components/SuiviEleves';
 import { TopBar } from '../components/TopBar';
 import { openPreview, startProgram } from '../launch';
 
@@ -38,6 +39,7 @@ export function VamevalScreen() {
           le test.
         </p>
       </div>
+      <SuiviEleves />
       <EditorFooter
         totalMs={totalDurationMs(timeline)}
         errors={[]}

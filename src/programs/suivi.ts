@@ -1,0 +1,87 @@
+/**
+ * Tests à paliers suivis en direct : une case par élève, touchée au décrochage.
+ * VMA = vitesse du dernier palier validé + part courue du palier suivant.
+ * Module pur (ni React ni DOM).
+ */
+
+export const MAX_SUIVIS = 18;
+
+/** Paliers d'un test : vitesse du palier p = v0 + pas × (p − 1). */
+export interface PaliersSuivis {
+  v0: number;
+  pas: number;
+}
+
+export interface Arret {
+  /** Dernier palier validé (0 : aucun). */
+  palier: number;
+  /** Temps couru dans le palier non terminé (ms). */
+  ms: number;
+  vma: number;
+}
+
+export interface Passation {
+  id: number;
+  test: string;
+  noms: string[];
+  /** Clé : rang de l'élève dans `noms`. */
+  arrets: Record<number, Arret>;
+}
+
+/** Arrêt pendant le palier `palier` après `ms` sur `dureeMs`. */
+export function arretPendant(p: PaliersSuivis, palier: number, ms: number, dureeMs: number): Arret {
+  const part = dureeMs > 0 ? Math.min(1, Math.max(0, ms / dureeMs)) : 0;
+  return { palier: palier - 1, ms: Math.round(ms), vma: p.v0 + p.pas * (palier - 2 + part) };
+}
+
+/** Élève allé au bout de la bande : dernier palier validé. */
+export function arretApresFin(p: PaliersSuivis, dernier: number): Arret {
+  return { palier: dernier, ms: 0, vma: p.v0 + p.pas * (dernier - 1) };
+}
+
+/** Cases affichées : les prénoms saisis, sinon 18 numéros. */
+export function casesSuivies(noms: readonly string[]): string[] {
+  const saisis = noms.map((n) => n.trim()).filter(Boolean).slice(0, MAX_SUIVIS);
+  return saisis.length > 0 ? saisis : Array.from({ length: MAX_SUIVIS }, (_, i) => `Élève ${i + 1}`);
+}
+
+const sansAccents = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+
+/** Prénoms d'une liste CSV : colonne « Prénom » si elle existe, sinon la première. */
+export function lirePrenoms(texte: string): string[] {
+  const lignes = texte.replace(/^\uFEFF/, '').split(/\r\n|\r|\n/).filter((l) => l.trim() !== '');
+  if (lignes.length === 0) return [];
+  const sep = [';', '\t', ','].find((s) => lignes[0]!.includes(s)) ?? ';';
+  const rangees = lignes.map((l) => l.split(sep).map((c) => c.trim().replace(/^"(.*)"$/, '$1').trim()));
+  const entete = rangees[0]!.map(sansAccents);
+  let colonne = entete.findIndex((c) => c.startsWith('prenom'));
+  const avecEntete = colonne >= 0 || entete.some((c) => c === 'nom' || c === 'eleve' || c === 'eleves');
+  if (colonne < 0) colonne = 0;
+  return rangees.slice(avecEntete ? 1 : 0).map((r) => (r[colonne] ?? '').slice(0, 30)).filter(Boolean);
+}
+
+/** Texte libre dans une cellule : sans séparateur ni formule que le tableur exécuterait. */
+function cell(text: string): string {
+  const clean = text.replace(/[;\r\n\t"]+/g, ' ').trim();
+  return /^[=+\-@]/.test(clean) ? `'${clean}` : clean;
+}
+
+const deux = (n: number) => String(n).padStart(2, '0');
+export const dateFr = (ms: number) => {
+  const d = new Date(ms);
+  return `${deux(d.getDate())}/${deux(d.getMonth() + 1)}/${d.getFullYear()} ${deux(d.getHours())}:${deux(d.getMinutes())}`;
+};
+const minSec = (ms: number) => `${Math.floor(ms / 60000)}:${deux(Math.floor(ms / 1000) % 60)}`;
+export const vmaFr = (v: number) => (Math.round(v * 10) / 10).toFixed(1).replace('.', ',');
+
+/** CSV pour Excel français ; les élèves non relevés restent dans la liste, cases vides. */
+export function suiviCsv(passations: readonly Passation[]): string {
+  const rows = [['Date', 'Test', 'Élève', 'Dernier palier validé', 'Temps dans le palier suivant', 'VMA (km/h)']];
+  for (const p of passations) {
+    p.noms.forEach((nom, i) => {
+      const a = p.arrets[i];
+      rows.push([dateFr(p.id), p.test, cell(nom), a ? String(a.palier) : '', a ? minSec(a.ms) : '', a ? vmaFr(a.vma) : '']);
+    });
+  }
+  return `\uFEFF${rows.map((r) => r.join(';')).join('\r\n')}\r\n`;
+}

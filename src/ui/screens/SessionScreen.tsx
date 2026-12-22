@@ -13,6 +13,8 @@ import { screenColor } from '../screenColors';
 import { useEngineView } from '../useEngineView';
 import { useFitText } from '../useFitText';
 import { WakeNotice } from '../components/WakeNotice';
+import { SuiviGrille } from '../components/SuiviGrille';
+import { useSuivi } from '../suiviStore';
 
 /** Deux appuis plus rapprochés que ça sur « Suivant » ou « Recommencer » n’en font qu’un. */
 const DOUBLE_TAP_MS = 500;
@@ -57,6 +59,7 @@ function SessionView({ session }: { session: SessionController }) {
   const [, refreshCounter] = useState(0);
   const lastTap = useRef(0);
   const lastJump = useRef(0);
+  const suiviActif = useSuivi().actif;
   // « Suivant » / « Recommencer » en attente de confirmation.
   const [confirmJump, setConfirmJump] = useState<'skip' | 'restart' | null>(null);
 
@@ -226,6 +229,7 @@ function SessionView({ session }: { session: SessionController }) {
   const restartWhat = labels.restart ?? ((phase?.position.cycleCount ?? 0) > 1 ? 'la série' : '');
   const restartLabel = restartWhat === '' ? 'Recommencer' : `Recommencer ${restartWhat}`;
   const block = phase?.position.cycle ?? 0;
+  const suivi = timeline.suivi !== undefined && suiviActif;
   const counting = counter !== undefined && phase !== null && phase.kind === 'work' && block > 0;
   const addRound = (delta: number, target = block) => {
     session.addToCounter(target, delta);
@@ -233,7 +237,7 @@ function SessionView({ session }: { session: SessionController }) {
   };
 
   return (
-    <div className={`seance${bigScreen ? ' grand-ecran' : ''}${counting ? ' avec-compteur' : ''}`} style={{ backgroundColor: background }} onPointerUp={onPointerUp}>
+    <div className={`seance${bigScreen ? ' grand-ecran' : ''}${counting ? ' avec-compteur' : ''}${suivi ? ' avec-suivi' : ''}`} style={{ backgroundColor: background }} onPointerUp={onPointerUp}>
       <div className="seance-haut">
         <div>
           {!completed && phase && (
@@ -357,6 +361,8 @@ function SessionView({ session }: { session: SessionController }) {
           </>
         )}
       </div>
+
+      {suivi && <SuiviGrille session={session} />}
 
       <div className="seance-alertes">
         {banner && !completed && <div className="seance-bandeau">{banner}</div>}

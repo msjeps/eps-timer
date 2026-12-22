@@ -5,6 +5,7 @@ import { totalDurationMs } from '../../engine/timeline';
 import { compileSteppedTest, type SteppedTest } from '../../programs/tests';
 import { EditorFooter } from '../components/EditorFooter';
 import { TestFiche } from '../components/TestFiche';
+import { SuiviEleves } from '../components/SuiviEleves';
 import { TopBar } from '../components/TopBar';
 import { openPreview, startProgram } from '../launch';
 
@@ -25,6 +26,7 @@ export function SteppedTestScreen({ test }: { test: SteppedTest }) {
           (le palier est aussi écrit à l’écran). Mettez le volume assez fort pour tout le groupe et évitez de mettre en pause pendant le test.
         </p>
       </div>
+      <SuiviEleves />
       <EditorFooter
         totalMs={totalDurationMs(timeline)}
         errors={[]}

@@ -55,7 +55,7 @@ await check('accueil : 8 rubriques, version, pied de page', async () => {
   await page.goto(BASE);
   await page.waitForSelector('.carte-mode');
   assert((await page.locator('.carte-mode').count()) === 8, '8 rubriques attendues');
-  assert(await page.getByText('Version 0.40').isVisible(), 'version absente');
+  assert(await page.getByText('Version 0.41').isVisible(), 'version absente');
   assert(await page.getByText('https://outils-eps.fr par Nathalie Prenois').isVisible(), 'pied de page absent');
   assert(await page.evaluate(() => document.body.classList.contains('mode-sombre')), 'thème sombre par défaut');
   await page.screenshot({ path: `${SHOTS}/accueil.png` });
@@ -259,7 +259,7 @@ await check('VAMEVAL : bande-son avec ou sans consigne, aucun bip de synthèse',
   await page.getByRole('button', { name: /^VAMEVAL/ }).click();
   await page.waitForSelector('.definition');
   assert((await totalText()).includes('27 min 37 s'), `avec consigne : ${await totalText()}`);
-  await page.getByRole('checkbox').uncheck();
+  await page.getByRole('checkbox', { name: /consigne/ }).uncheck();
   assert((await totalText()).includes('26 min 49 s'), `sans consigne : ${await totalText()}`);
   await page.getByRole('button', { name: 'Aperçu du déroulé' }).click();
   await page.waitForSelector('.liste-apercu li');

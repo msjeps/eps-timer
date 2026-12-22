@@ -40,3 +40,4 @@ Faits à retenir entre les sessions de travail.
 - 22/12/2026 : 0.39 (publiée), encart iPhone / iPad refait à la demande de Nathalie. Ne pas écrire que Chrome sur iOS protège les données (même moteur WebKit, non vérifié).
 - 22/12/2026 : Nathalie veut « Rechercher une mise à jour » visible sur l’accueil (pas seulement dans Réglages).
 - 22/12/2026 : 0.40 = lot E de l'audit. Convention de texte : « vous » pour l'enseignant, « tu » pour les consignes aux élèves. « Stop » (chronomètre) et « Arrêter » (séance) restent distincts.
+- 22/12/2026 : 0.41 = suivi en direct des tests à paliers (données d'élèves dans localStorage `epstimer_suivi`, jamais envoyées). VMA = dernier palier validé + part courue. Luc Léger : départ à 8 km/h confirmé.

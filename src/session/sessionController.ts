@@ -31,6 +31,8 @@ interface StoredSession {
   engine: PersistedSession;
   /** Score de chaque bloc (AMRAP : tours réalisés). */
   counts?: number[];
+  /** Heure de lancement : identifie la passation d'un test suivi. */
+  debut?: number;
 }
 
 const SAVE_EVERY_MS = 15_000;
@@ -64,6 +66,8 @@ export class SessionController {
   lastCatchUp = 0;
   /** Score de chaque bloc : counts[0] = bloc 1. Sauvegardé avec la séance. */
   counts: number[] = [];
+  /** Heure de lancement (renouvelée par « Recommencer »). */
+  debut = 0;
 
   constructor(timeline: Timeline, meta: SessionMeta, clock: Clock = systemClock) {
     this.timeline = timeline;
@@ -176,6 +180,7 @@ export class SessionController {
   /** Démarre. Avec une bande-son, seulement quand elle est chargée (sinon le test serait muet). */
   start(): void {
     this.counts = []; // « Recommencer » : les scores repartent de zéro.
+    this.debut = Date.now();
     if (!this.trackPlayer) {
       this.run();
       return;
@@ -275,7 +280,7 @@ export class SessionController {
       this.clearSaved();
       return;
     }
-    const stored: StoredSession = { v: 1, meta: this.meta, timeline: this.timeline, engine: this.engine.serialize(), counts: this.counts };
+    const stored: StoredSession = { v: 1, meta: this.meta, timeline: this.timeline, engine: this.engine.serialize(), counts: this.counts, debut: this.debut };
     writeJson(KEYS.session, stored);
   }
 
@@ -328,6 +333,7 @@ export class SessionController {
       return null;
     }
     if (Array.isArray(stored.counts)) c.counts = stored.counts.filter((n) => typeof n === 'number' && n >= 0);
+    c.debut = stored.debut ?? Date.now();
     c.engine.tick();
     c.pump();
     return c;

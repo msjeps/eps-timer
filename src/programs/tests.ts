@@ -91,7 +91,7 @@ export function compileVameval(withConsigne: boolean, depuis = 1): Timeline {
     b.add('work', label, sec, { cycle: p, cycleCount: v.paliers, rep: 1, repCount: 1, note: 'Un bip tous les 20 m : sois au plot à chaque bip.' });
   }
   b.add('cooldown', 'Fin du test', v.finSec);
-  return { ...b.build(), fixedPace: true };
+  return { ...b.build(), fixedPace: true, suivi: { v0: vamevalSpeed(1), pas: 0.5 } };
 }
 
 // ---------------------------------------------------------------- Tests à paliers, bande avec la voix de Nathalie
@@ -160,7 +160,7 @@ export function compileSteppedTest(t: SteppedTest, depuis = 1): Timeline {
     });
   }
   b.add('cooldown', 'Fin du test', 10);
-  return { ...b.build(), fixedPace: true };
+  return { ...b.build(), fixedPace: true, suivi: { v0: t.v0, pas: t.pas } };
 }
 
 // ---------------------------------------------------------------- Cooper, demi-Cooper et test de 5 minutes

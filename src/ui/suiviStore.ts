@@ -1,0 +1,53 @@
+import { useSyncExternalStore } from 'react';
+import { KEYS, readJson, writeJson } from '../platform/storage';
+import { MAX_SUIVIS, type Arret, type Passation } from '../programs/suivi';
+
+/** Prénoms et temps relevés : gardés sur cet appareil seulement, jusqu'à effacement volontaire. */
+export interface Suivi {
+  actif: boolean;
+  noms: string[];
+  passations: Passation[];
+}
+
+function charger(): Suivi {
+  const s = readJson<Partial<Suivi>>(KEYS.suivi);
+  return {
+    actif: s?.actif === true,
+    noms: Array.from({ length: MAX_SUIVIS }, (_, i) => (typeof s?.noms?.[i] === 'string' ? s.noms[i]! : '')),
+    passations: Array.isArray(s?.passations) ? s.passations : [],
+  };
+}
+
+let etat: Suivi | null = null;
+let echec = false;
+const abonnes = new Set<() => void>();
+const lire = () => (etat ??= charger());
+
+function ecrire(suivant: Suivi): void {
+  etat = suivant;
+  echec = !writeJson(KEYS.suivi, suivant);
+  abonnes.forEach((l) => l());
+}
+
+const abonner = (l: () => void) => {
+  abonnes.add(l);
+  return () => {
+    abonnes.delete(l);
+  };
+};
+
+export const useSuivi = () => useSyncExternalStore(abonner, lire);
+/** La dernière écriture a échoué (stockage plein ou bloqué). */
+export const useSuiviNonEnregistre = () => useSyncExternalStore(abonner, () => echec);
+
+export const reglerSuivi = (patch: Partial<Suivi>) => ecrire({ ...lire(), ...patch });
+
+/** Enregistre (ou, avec `null`, annule) l'arrêt d'un élève dans la passation `id`. */
+export function noterArret(id: number, test: string, noms: string[], rang: number, arret: Arret | null): void {
+  const s = lire();
+  const p = s.passations.find((x) => x.id === id) ?? { id, test, noms, arrets: {} };
+  const arrets = { ...p.arrets };
+  if (arret) arrets[rang] = arret;
+  else delete arrets[rang];
+  ecrire({ ...s, passations: [...s.passations.filter((x) => x.id !== id), { ...p, arrets }] });
+}

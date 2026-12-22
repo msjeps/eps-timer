@@ -2778,3 +2778,135 @@ body {
 .seance {
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
+
+/* ---------------- Tests à paliers suivis en direct : 3 cases par ligne debout, 6 couché ---------------- */
+.suivi-grille {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-gap: 6px;
+  margin: 8px 0;
+}
+@media (orientation: landscape) {
+  .suivi-grille {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+.suivi-nom {
+  min-width: 0;
+  min-height: 48px;
+  padding: 8px;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 2px solid currentColor;
+  border-radius: 10px;
+}
+.suivi-bloc {
+  width: 100%;
+  flex: none;
+}
+.suivi-case {
+  min-width: 0;
+  min-height: 56px;
+  padding: 4px;
+  font: inherit;
+  font-size: 17px;
+  font-weight: 700;
+  color: #111;
+  background: #fff;
+  border: 2px solid #fff;
+  border-radius: 10px;
+  overflow: hidden;
+  touch-action: manipulation;
+}
+.suivi-case-nom {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.suivi-case.arrete {
+  color: #fff;
+  background: #222;
+}
+.suivi-case:disabled {
+  opacity: 0.6;
+}
+.suivi-resultats {
+  width: 100%;
+  margin: 12px 0;
+  border-collapse: collapse;
+  text-align: left;
+}
+.suivi-resultats caption {
+  text-align: left;
+  font-weight: 700;
+}
+.suivi-resultats th,
+.suivi-resultats td {
+  padding: 4px 6px;
+  border-bottom: 1px solid currentColor;
+}
+/* La grille prend la place libre : le temps se resserre au-dessus, les commandes restent en bas. */
+.seance.avec-suivi {
+  grid-template-rows: auto auto minmax(0, 1fr) auto auto auto;
+}
+.seance.avec-suivi .suivi-bloc {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 8px;
+}
+.seance.avec-suivi .suivi-grille {
+  flex: 1 0 auto;
+  grid-auto-rows: minmax(44px, 1fr);
+  margin: 6px 0;
+}
+.seance.avec-suivi .suivi-case {
+  min-height: 44px;
+  padding: 2px;
+  font-size: 15px;
+  line-height: 1.15;
+}
+.seance.avec-suivi .seance-zone-temps {
+  flex: none;
+  height: 13vh;
+}
+.seance.avec-suivi .seance-infos,
+.seance.avec-suivi .seance-infos span {
+  font-size: min(4.2vw, 2.8vh);
+}
+.seance.avec-suivi .seance-infos {
+  grid-column-gap: 14px;
+}
+.seance.avec-suivi .badge-phase {
+  font-size: min(6vw, 4.5vh);
+  padding: 2px 12px;
+}
+.seance.avec-suivi .seance-nom-phase {
+  font-size: min(4.5vw, 3vh);
+  margin-top: 2px;
+}
+.seance.avec-suivi .seance-outils .bouton {
+  min-height: 44px;
+  padding: 0 8px;
+  font-size: 0.75em;
+}
+.seance.avec-suivi .seance-commandes .bouton {
+  min-height: 52px;
+}
+.seance.avec-suivi .seance-commandes.deux {
+  grid-template-columns: 2fr 1fr;
+}
+.seance.avec-suivi .seance-commandes.deux .commande-principale {
+  grid-column: auto;
+}
+.seance.avec-suivi .seance-note,
+.seance.avec-suivi .seance-suivante {
+  display: none;
+}
+.seance.avec-suivi .seance-fin h2.seance-termine {
+  font-size: min(10vw, 8vh);
+  margin: 4px 0;
+}
