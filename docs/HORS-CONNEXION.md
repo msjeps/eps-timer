@@ -8,7 +8,7 @@
 5. **« Pas prête hors connexion »** : des fichiers manquent. Se connecter au Wi-Fi et laisser l'accueil ouvert : réparation automatique. Ne jamais « vider les données du site » (les programmes seraient effacés).
 
 ## iPhone et iPad
-L'icône installée a son propre rangement, distinct de Safari : l'ouvrir une première fois en Wi-Fi, et importer les programmes saisis dans Safari. Sans installation, Safari peut effacer les données après 7 jours sans visite. L'accueil et « Mes programmes » le rappellent.
+L'icône installée a son propre rangement, distinct de Safari : l'ouvrir une première fois en Wi-Fi, et importer les programmes saisis dans Safari. Sans installation, Safari peut effacer les données après 7 jours sans visite. L'accueil (encart qu'on peut fermer), « Mes programmes » et l'Aide le rappellent. Une page web ne peut pas ouvrir « Sur l'écran d'accueil » elle-même : l'encart montre l'icône « Partager ».
 
 ## Piège : origine partagée avec les autres applis
 Toutes les applis de `apps.outils-eps.fr` partagent le même Cache Storage. Au 30/11/2026, les service workers des autres applis suppriment **tous** les caches sauf le leur quand ils se mettent à jour : le cache d'EPS TIMER peut donc disparaître. Parade ici : vérification à chaque retour sur l'appli et réparation si le réseau est là. Hors connexion, rien ne peut réparer : la vraie correction est dans les autres applis (ne supprimer que les caches portant leur propre préfixe). **Avant un cours, vérifier le message « Prête » sur chaque tablette.** L'APK (phase 7) n'est pas concerné.

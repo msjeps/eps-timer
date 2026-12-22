@@ -8,7 +8,7 @@ const FAMILLES: Array<[RegExp, Famille]> = [
   [/nouvelle version/i, { icone: 'maj', couleur: 'chrono' }],
   [/aucun/i, { icone: 'programmes', couleur: 'libre' }],
   [/s[ée]ance en cours/i, { icone: 'lecture', couleur: 'amrap' }],
-  [/[ée]changer/i, { icone: 'echange', couleur: 'libre' }],
+  [/[ée]changer|transf[ée]rer/i, { icone: 'echange', couleur: 'libre' }],
   [/effort/i, { icone: 'effort', couleur: 'minuteur' }],
   [/pause|r[ée]cup/i, { icone: 'pause', couleur: 'fractionne' }],
   [/pr[ée]par|apr[èe]s la course/i, { icone: 'drapeau', couleur: 'hiit' }],

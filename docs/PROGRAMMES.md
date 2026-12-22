@@ -9,6 +9,7 @@
 - « Revenir à l'exemple » dans un éditeur détache le programme ouvert (on repart d'un réglage neuf).
 
 ## Échange entre tablettes
+(À l’écran : « Sauvegarder ou transférer ».)
 1. Tablette A : Mes programmes → **Exporter tout** (ou « Plus » → Exporter ce programme).
    Fichier `EPS-TIMER_programmes_30-11-2026_18h22.json` (date ET heure, convention du workspace ; un seul programme : `EPS-TIMER_<nom>_…json`).
 2. Envoyer le fichier (Drive, mail, Bluetooth, clé USB).

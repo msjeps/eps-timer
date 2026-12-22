@@ -2603,6 +2603,25 @@ body.mode-sombre .carte-mode {
   margin-top: 20px;
 }
 
+.installation-entete {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.installation-entete .bouton {
+  flex: none;
+  margin-left: 8px;
+}
+
+.icone-partager svg {
+  vertical-align: middle;
+}
+
+.installation-apple li {
+  margin-bottom: 8px;
+}
+
 .installation-apple ol {
   margin: 10px 0 0;
   padding-left: 22px;

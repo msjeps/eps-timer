@@ -1,7 +1,9 @@
 import { TuileTitre } from './TuileTitre';
-import { useEffect, useSyncExternalStore } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { isAppleTouch } from '../../platform/device';
 import { isInstalled } from '../../platform/fullscreen';
+import { KEYS, readJson, writeJson } from '../../platform/storage';
+import { MenuIcon } from './MenuIcon';
 import { applyUpdate, getPwaView, subscribePwa, verifyOffline, type OfflineState, type Progress } from '../../pwa/offline';
 
 /** En dessous, le téléchargement est trop court pour mériter un affichage. */
@@ -35,6 +37,11 @@ export function OfflinePanel({ sessionLive, stopwatchRunning }: { sessionLive: b
   const pwa = useSyncExternalStore(subscribePwa, getPwaView);
   const apple = isAppleTouch();
   const installed = isInstalled();
+  const [noticeClosed, setNoticeClosed] = useState(() => readJson<boolean>(KEYS.appleNoticeClosed) === true);
+  const closeNotice = () => {
+    writeJson(KEYS.appleNoticeClosed, true);
+    setNoticeClosed(true);
+  };
   // Chaque retour sur l'accueil recontrôle les fichiers : « Prête » doit être vrai.
   useEffect(() => {
     void verifyOffline();
@@ -72,14 +79,30 @@ export function OfflinePanel({ sessionLive, stopwatchRunning }: { sessionLive: b
         </div>
       )}
 
-      {apple && !installed && (
+      {apple && !installed && !noticeClosed && (
         <div className="section section-alerte installation-apple">
-          <h2 className="titre-carte"><TuileTitre t="Installer sur iPhone ou iPad" icone="installer" couleur="chrono" />Installer sur iPhone ou iPad</h2>
-          <p>Sans installation, Safari peut effacer vos programmes si vous ne revenez pas pendant 7 jours : exportez-les (« Mes programmes » → « Exporter tout »).</p>
+          <div className="installation-entete">
+            <h2 className="titre-carte">
+              <TuileTitre t="Installer sur iPhone ou iPad" icone="partager" couleur="chrono" />
+              Installer sur iPhone ou iPad
+            </h2>
+            <button type="button" className="bouton bouton-discret bouton-icone" aria-label="Fermer l’encart d’installation" onClick={closeNotice}>
+              {'×'}
+            </button>
+          </div>
+          <p>Sans installation, vos programmes peuvent être effacés si vous ne revenez pas pendant 7 jours. Avec Safari comme avec Google Chrome, installez l’application sur l’écran d’accueil :</p>
           <ol>
-            <li>Partager, puis « Sur l’écran d’accueil ».</li>
-            <li>Ouvrez l’icône une première fois en Wi-Fi et attendez « Prête à fonctionner hors connexion ».</li>
-            <li>Vos programmes ne suivent pas tout seuls : importez dans l’icône le fichier exporté.</li>
+            <li>
+              Touchez « Partager »{' '}
+              <span className="icone-partager">
+                <MenuIcon name="partager" />
+              </span>{' '}
+              (parfois rangé dans « … »), puis « Sur l’écran d’accueil ».
+            </li>
+            <li>Ouvrez la nouvelle icône en Wi-Fi et attendez « Prête à fonctionner hors connexion ».</li>
+            <li>
+              Vous aviez déjà des programmes ? Dans le navigateur : Réglages → Mes programmes → « Exporter tout », et enregistrez le fichier. Puis dans la nouvelle icône : Réglages → Mes programmes → « Importer un fichier ».
+            </li>
           </ol>
         </div>
       )}

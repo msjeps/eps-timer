@@ -222,6 +222,10 @@ await check('iPhone non installé : consignes d’installation et d’export', a
   await p.goto(BASE);
   await p.getByRole('heading', { name: 'Installer sur iPhone ou iPad' }).waitFor({ timeout: 5000 });
   await p.screenshot({ path: `${SHOTS}/accueil-iphone.png`, fullPage: true });
+  await p.getByRole('button', { name: 'Fermer l’encart d’installation' }).click();
+  await p.reload();
+  await p.getByRole('heading', { name: 'EPS TIMER' }).waitFor();
+  assert((await p.getByRole('heading', { name: 'Installer sur iPhone ou iPad' }).count()) === 0, 'encart revenu après fermeture');
   await phone.close();
 });
 

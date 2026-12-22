@@ -146,7 +146,7 @@ export function ProgramsScreen() {
       )}
       {programs.length > 0 && isAppleTouch() && !isInstalled() && (
         <div className="section section-alerte">
-          <p>Safari peut effacer ces programmes après 7 jours sans visite : pensez à « Exporter tout », ou installez l’application (voir l’accueil).</p>
+          <p>Safari peut effacer ces programmes après 7 jours sans visite : pensez à « Exporter tout », ou installez l’application (voir l’Aide).</p>
         </div>
       )}
       {report && report.rejected > 0 && (
@@ -163,7 +163,7 @@ export function ProgramsScreen() {
         <div className="section">
           <h2 className="titre-carte"><TuileTitre t="Aucun programme enregistré" />Aucun programme enregistré</h2>
           <p className="aide">
-            Réglez un programme dans un mode (Tabata, Fractionné…) puis touchez « Enregistrer », ou copiez un programme de la Bibliothèque. Vous pouvez aussi importer le fichier d’une autre tablette.
+            Réglez un programme dans un mode (Tabata, Fractionné…) puis touchez « Enregistrer », ou copiez un programme de la Bibliothèque. Vous pouvez aussi importer un fichier de programmes.
           </p>
           <button type="button" className="bouton bouton-secondaire" onClick={() => navigate('#/bibliotheque')}>
             Ouvrir la bibliothèque
@@ -211,9 +211,9 @@ export function ProgramsScreen() {
       )}
 
       <div className="section">
-        <h2 className="titre-carte"><TuileTitre t="Échanger avec une autre tablette" />Échanger avec une autre tablette</h2>
+        <h2 className="titre-carte"><TuileTitre t="Sauvegarder ou transférer" />Sauvegarder ou transférer</h2>
         <p className="aide">
-          Exportez vos programmes dans un fichier, envoyez-le (Drive, mail, Bluetooth, clé USB), puis importez-le sur l’autre appareil. L’import n’écrase jamais un programme existant.
+          « Exporter tout » met vos programmes dans un fichier : pour les garder, ou les passer sur un autre appareil. « Importer un fichier » les reprend, sans jamais écraser un programme existant.
         </p>
         <div className="rangee-boutons rangee-echange">
           <button type="button" className="bouton bouton-secondaire" disabled={programs.length === 0} onClick={() => exportList(sortPrograms(programs), 'programmes')}>

@@ -35,13 +35,13 @@ export function HelpModal({ onClose }: { onClose: () => void }) {
           <h3>Menu</h3>
           <p>La roue crantée, en haut à droite de l’accueil, ouvre : Mes programmes, Bibliothèque, Réglages sonores, Aide, mode clair ou sombre et mise à jour.</p>
           <h3>Programmes</h3>
-          <p>« Enregistrer » garde un réglage dans « Mes programmes ». Pour le copier sur une autre tablette : « Exporter », puis importer le fichier. « Bibliothèque » propose des programmes types.</p>
+          <p>« Enregistrer » garde un réglage dans « Mes programmes ». Pour le sauvegarder ou le copier sur un autre appareil : « Exporter », puis « Importer un fichier ». « Bibliothèque » propose des programmes types.</p>
           <h3>Sons</h3>
           <p>« Réglages sonores » : profils Gymnase et Extérieur, annonces vocales. Le volume se règle avec les boutons de la tablette ou du téléphone. Avec une enceinte Bluetooth, réglez l’avance Bluetooth.</p>
           <h3>Sans connexion</h3>
           <p>Ouvrez l’appli en Wi-Fi avant le cours et attendez « Prête à fonctionner hors connexion » sur l’accueil.</p>
           <h3>iPhone et iPad</h3>
-          <p>Installez l’appli : Partager, puis « Sur l’écran d’accueil ». Ouvrez ensuite l’icône une première fois en Wi-Fi. Sans installation, Safari peut effacer vos programmes après 7 jours sans visite : exportez-les. Les programmes saisis dans Safari sont à importer dans l’icône.</p>
+          <p>Installez l’appli, avec Safari ou Google Chrome : « Partager » (parfois rangé dans « … »), puis « Sur l’écran d’accueil ». Ouvrez ensuite l’icône une première fois en Wi-Fi. Sans installation, Safari peut effacer vos programmes après 7 jours sans visite : exportez-les. Les programmes saisis dans le navigateur sont à exporter, puis à importer dans l’icône.</p>
           <p>Adresse de l’appli : apps.outils-eps.fr/eps-timer/</p>
         </div>
       </div>

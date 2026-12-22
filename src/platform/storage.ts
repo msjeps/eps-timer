@@ -23,6 +23,8 @@ export const KEYS = {
   draftAmrap: 'epstimer_draft_amrap',
   draftPyramid: 'epstimer_draft_pyramid',
   draftCollectif: 'epstimer_draft_collectif2',
+  /** Encart « Installer sur iPhone ou iPad » fermé après lecture. */
+  appleNoticeClosed: 'epstimer_encart_apple_ferme',
   /** Calculateur de VMA : dernière VMA, pourcentage, distance et durée saisis (aucune donnée d'élève). */
   vmaCalc: 'epstimer_vma_calculateur',
   vma3624: 'epstimer_vma_3624',
