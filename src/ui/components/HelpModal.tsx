@@ -42,6 +42,7 @@ export function HelpModal({ onClose }: { onClose: () => void }) {
           <p>Ouvrez l’appli en Wi-Fi avant le cours et attendez « Prête à fonctionner hors connexion » sur l’accueil.</p>
           <h3>iPhone et iPad</h3>
           <p>Installez l’appli, avec Safari ou Google Chrome : « Partager » (parfois rangé dans « … »), puis « Sur l’écran d’accueil ». Ouvrez ensuite l’icône une première fois en Wi-Fi. Sans installation, Safari peut effacer vos programmes après 7 jours sans visite : exportez-les. Les programmes saisis dans le navigateur sont à exporter, puis à importer dans l’icône.</p>
+          <p>Mise à jour : en Wi-Fi, touchez « Rechercher une mise à jour » en bas de l’accueil, puis « Mettre à jour » quand « Nouvelle version prête » s’affiche.</p>
           <p>Adresse de l’appli : apps.outils-eps.fr/eps-timer/</p>
         </div>
       </div>

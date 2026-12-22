@@ -2626,3 +2626,7 @@ body.mode-sombre .carte-mode {
   margin: 10px 0 0;
   padding-left: 22px;
 }
+
+.bouton-recherche-maj {
+  margin: 12px 0 6px;
+}

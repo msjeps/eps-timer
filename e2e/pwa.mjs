@@ -246,9 +246,12 @@ await check('première installation coupée par le réseau : reprise au retour',
 await check('bouton « Rechercher une mise à jour »', async () => {
   await page.goto(BASE);
   await ready();
-  await page.getByRole('button', { name: 'Réglages', exact: true }).click();
   await page.getByRole('button', { name: 'Rechercher une mise à jour' }).click();
   await page.getByText('L’appli est à jour.').waitFor({ timeout: 5000 });
+  await page.screenshot({ path: `${SHOTS}/accueil-recherche-maj.png`, fullPage: true });
+  await page.getByRole('button', { name: 'Réglages', exact: true }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Rechercher une mise à jour' }).click();
+  await page.getByRole('dialog').getByText('L’appli est à jour.').waitFor({ timeout: 5000 });
 });
 
 await check('aucune erreur JavaScript', async () => {

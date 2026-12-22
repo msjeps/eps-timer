@@ -38,3 +38,4 @@ Faits à retenir entre les sessions de travail.
 - 22/12/2026 : 0.37 (lot C de l’audit). Le gros temps de séance n’a plus de taille CSS : `useFitText` le règle sur la zone restée libre. Les couleurs stockées des programmes ne changent pas ; `screenColor` les assombrit à l’affichage.
 - 22/12/2026 : 0.38 (lot D de l’audit), publiée. `ProgramStore` applique chaque changement à la dernière copie enregistrée ; pas de Web Locks (le verrou retardait l’écriture : programme perdu au rechargement immédiat). `precache.ts` contrôle l’empreinte de chaque fichier et réutilise les anciens caches.
 - 22/12/2026 : 0.39 (locale), encart iPhone / iPad refait à la demande de Nathalie. Ne pas écrire que Chrome sur iOS protège les données (même moteur WebKit, non vérifié).
+- 22/12/2026 : Nathalie veut « Rechercher une mise à jour » visible sur l’accueil (pas seulement dans Réglages).

@@ -4,7 +4,7 @@
 1. **Une première fois avec le Wi-Fi** : ouvrir https://apps.outils-eps.fr/eps-timer/ et attendre « Prête à fonctionner hors connexion. » en bas de l'accueil.
 2. **Installer** : bouton « Installer l'application » (Chrome, quand il le propose) ; sinon menu ⋮ → « Ajouter à l'écran d'accueil ». iPad : Partager → « Sur l'écran d'accueil ».
 3. **En cours** : plus besoin de réseau (modes, programmes, sons, 12 annonces vocales).
-4. **Mise à jour** : avec le Wi-Fi, l'accueil affiche « Nouvelle version prête » → « Mettre à jour ». Bouton « Rechercher une mise à jour » pour forcer la vérification. Jamais de rechargement tout seul, et le bouton est bloqué pendant une séance. Sans appui, la nouvelle version s'active après fermeture complète de l'appli.
+4. **Mise à jour** : avec le Wi-Fi, l'accueil affiche « Nouvelle version prête » → « Mettre à jour ». Bouton « Rechercher une mise à jour » (accueil et Réglages) pour forcer la vérification. Jamais de rechargement tout seul, et le bouton est bloqué pendant une séance. Sans appui, la nouvelle version s'active après fermeture complète de l'appli.
 5. **« Pas prête hors connexion »** : des fichiers manquent. Se connecter au Wi-Fi et laisser l'accueil ouvert : réparation automatique. Ne jamais « vider les données du site » (les programmes seraient effacés).
 
 ## iPhone et iPad

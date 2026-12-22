@@ -4,7 +4,7 @@ import { isAppleTouch } from '../../platform/device';
 import { isInstalled } from '../../platform/fullscreen';
 import { KEYS, readJson, writeJson } from '../../platform/storage';
 import { MenuIcon } from './MenuIcon';
-import { applyUpdate, getPwaView, subscribePwa, verifyOffline, type OfflineState, type Progress } from '../../pwa/offline';
+import { applyUpdate, checkForUpdate, getPwaView, subscribePwa, verifyOffline, type OfflineState, type Progress } from '../../pwa/offline';
 
 /** En dessous, le téléchargement est trop court pour mériter un affichage. */
 const SHOW_PROGRESS_FROM = 500_000;
@@ -75,6 +75,17 @@ export function OfflinePanel({ sessionLive, stopwatchRunning }: { sessionLive: b
           )}
           {apple && installed && pwa.offline !== 'prete' && (
             <p>Première ouverture de l’icône : faites-la en Wi-Fi et attendez « Prête à fonctionner hors connexion ».</p>
+          )}
+          {!pwa.updateReady && (
+            <>
+              <button type="button" className="bouton bouton-discret bouton-recherche-maj" disabled={pwa.check === 'recherche'} onClick={() => void checkForUpdate()}>
+                {pwa.check === 'recherche' ? 'Recherche…' : 'Rechercher une mise à jour'}
+              </button>
+              <p role="status">
+                {pwa.check === 'a-jour' && 'L’appli est à jour.'}
+                {pwa.check === 'echec' && 'Recherche impossible : pas de connexion.'}
+              </p>
+            </>
           )}
         </div>
       )}
