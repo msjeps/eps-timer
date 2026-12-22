@@ -14,6 +14,9 @@ export function StartSpeed({ value, v0, pas, onChange }: { value: number; v0: nu
         options={vitesses.map((v) => ({ value: String(v), label: formatKmh(v) }))}
         onChange={(v) => onChange(Number(v))}
       />
+      <p className="aide">
+        <strong>Un départ à 9 km/h ou plus{pas === 0.5 ? ' (à partir du palier 3)' : ''} nécessite un échauffement préalable.</strong>
+      </p>
       {value > v0 && <p className="aide">Les premiers paliers sont sautés. Les numéros de palier et les vitesses annoncées restent ceux du test complet.</p>}
     </div>
   );

@@ -1,6 +1,6 @@
 # PROJECT STATUS — EPS TIMER
 
-**Dernière mise à jour : 22/12/2026 — version affichée 0.34**
+**Dernière mise à jour : 22/12/2026 — version affichée 0.35**
 
 ## Organisation
 - Dépôt git local : `~/AndroidStudioProjects/EPS TIMER` (Mac).
@@ -10,6 +10,7 @@
 Phase 6 terminée. Version 0.29 envoyée le 21/12/2026 ; 0.30 envoyée le 22/12/2026 ; 0.31 envoyée le 22/12/2026. À faire : essais sur tablette (dont le mode avion), puis phase 7 (APK) après validation.
 
 ## Terminé
+- 22/12/2026 (version 0.35) : VAMEVAL, Luc Léger et Léger-Boucher, échauffement préalable demandé pour un départ à 9 km/h ou plus (déroulement et carte « Vitesse de départ »).
 - 22/12/2026 (version 0.34) : principe du VAMEVAL, mention du réglage de la vitesse de départ. 0.33 validée par Nathalie sur iPhone (installation sur l'écran d'accueil, VAMEVAL à 10 km/h, bips après la consigne, paysage).
 - 22/12/2026 (version 0.33) : retours d'essai de Nathalie sur iPhone. VAMEVAL, Luc Léger, Léger-Boucher : choix de la vitesse de départ (8 à 10 km/h) au lieu de « Suivant » et « Recommencer » ; même bande-son, lecture avancée pour que le premier bip tombe un intervalle après le départ (contrôlé sur les fichiers), annonce du palier non couru muette, consigne du VAMEVAL proposée seulement à 8 km/h. Temps total écoulé affiché pendant les tests à paliers. Séance refaite pour le téléphone en paysage (plus de recouvrement) ; astuce « Sur l'écran d'accueil » quand le plein écran n'existe pas (iPhone). Textes des bandes-son simplifiés. 221 tests unitaires, parcours navigateur et hors connexion OK ; à essayer sur iPhone et tablette.
 - 22/12/2026 (version 0.32, pas encore envoyée sur `main`) : lot A de l'audit. « Suivant » et « Recommencer » confirmés pendant les tests, double appui ignoré ; rappel « Le son est coupé » avant de lancer ; minuteur d'une heure ou plus contenu dans l'écran ; chronomètre : reste court noté « Reste » (hors meilleur tour), « Annuler le stop » pendant 10 s, confirmation de la remise à zéro en marche ; AMRAP : score remis à zéro au redémarrage, corrigeable à la fin, conservé jusqu'à « Terminer » ; voix après « Reprendre » ; fenêtres avec défilement ; barre d'espace sans effet derrière une fenêtre. 218 tests unitaires, parcours navigateur et hors connexion OK ; à essayer sur tablette et téléphone.
