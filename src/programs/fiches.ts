@@ -66,10 +66,10 @@ export const FICHES: Record<string, FicheTest> = {
     genre: 'Test progressif et continu',
     fiabilite: '9',
     facilite: '7',
-    principe: ['Course continue sur piste, avec des repères tous les 50 m.', 'Paliers de 2 minutes, +1 km/h à chaque palier, départ à 8 km/h (ou 9 ou 10 km/h, au choix).'],
+    principe: ['Course continue sur piste, avec des repères tous les 50 m.', 'Paliers de 2 minutes environ (chacun se termine sur un plot), +1 km/h à chaque palier, départ à 8 km/h (ou 9 ou 10 km/h, au choix).'],
     deroulement: [
       'Décompte, puis bip long de départ. Un bip à chaque repère de 50 m.',
-      'Paliers de 2 minutes de 8 à 24 km/h (17 paliers). La voix annonce chaque palier validé et sa vitesse.',
+      'Paliers d’environ 2 minutes (2 min à 2 min 15, jusqu’au plot suivant) de 8 à 24 km/h (17 paliers). La voix annonce chaque palier validé et sa vitesse.',
       'L’élève s’arrête quand il ne peut plus suivre le rythme.',
       'Un départ à 9 km/h ou plus nécessite un échauffement préalable.',
     ],

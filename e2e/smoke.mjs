@@ -55,7 +55,7 @@ await check('accueil : 8 rubriques, version, pied de page', async () => {
   await page.goto(BASE);
   await page.waitForSelector('.carte-mode');
   assert((await page.locator('.carte-mode').count()) === 8, '8 rubriques attendues');
-  assert(await page.getByText('Version 0.41').isVisible(), 'version absente');
+  assert(await page.getByText('Version 0.42').isVisible(), 'version absente');
   assert(await page.getByText('https://outils-eps.fr par Nathalie Prenois').isVisible(), 'pied de page absent');
   assert(await page.evaluate(() => document.body.classList.contains('mode-sombre')), 'thème sombre par défaut');
   await page.screenshot({ path: `${SHOTS}/accueil.png` });
@@ -277,7 +277,7 @@ await check('tests à paliers : Luc Léger, Léger-Boucher, Cooper', async () =>
   assert((await totalText()).includes('26 min 20 s'), `Luc Léger : ${await totalText()}`);
   await page.goto(BASE + '#/leger-boucher');
   await page.waitForSelector('.definition');
-  assert((await totalText()).includes('34 min 20 s'), `Léger-Boucher : ${await totalText()}`);
+  assert((await totalText()).includes('35 min 33 s'), `Léger-Boucher : ${await totalText()}`);
   await page.goto(BASE + '#/tests');
   await page.getByRole('button', { name: /Cooper \(12 min\)/ }).click();
   await page.waitForSelector('.definition');

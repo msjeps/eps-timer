@@ -1,6 +1,6 @@
 # PROJECT STATUS — EPS TIMER
 
-**Dernière mise à jour : 22/12/2026 — version affichée 0.41**
+**Dernière mise à jour : 22/12/2026 — version affichée 0.42**
 
 ## Organisation
 - Dépôt git local : `~/AndroidStudioProjects/EPS TIMER` (Mac).
@@ -10,6 +10,7 @@
 Phase 6 terminée. Version 0.29 envoyée le 21/12/2026 ; 0.30 envoyée le 22/12/2026 ; 0.31 envoyée le 22/12/2026. À faire : essais sur tablette (dont le mode avion), puis phase 7 (APK) après validation.
 
 ## Terminé
+- 22/12/2026 (version 0.42, en local) : bande Léger-Boucher refaite, chaque palier (2 min environ) se termine sur un plot, fins de palier identiques au tableau de Nathalie (2:15, 4:15, 6:21… 31:08) ; VMA au décrochage calculée comme ce tableau.
 - 22/12/2026 (version 0.41, envoyée) : tests à paliers suivis en direct (F2, première étape) sur VAMEVAL, Luc Léger et Léger-Boucher : 18 cases, prénoms saisis ou importés (CSV), VMA exacte au décrochage, export CSV. Photos non faites. À essayer sur appareil.
 - 22/12/2026 (version 0.40, envoyée avec la 0.41) : lot E de l'audit, cohérence et confort (saisie et calculateurs, retours, noms, aide, CSV avec date / activité / nom, chronomètre 2 × 2, « Terminé » en grand, clavier, message au lieu d'une page blanche, reprise en pause, commandes écran verrouillé des tests). Minuteur limité à 6 h. 237 tests unitaires, parcours navigateur et hors connexion OK sur Mac ; à essayer sur iPhone et tablette. Protocoles réglés ensuite (« validé » au Léger-Boucher, IFT inchangé) ; reste le point 33 (réponse de Nathalie).
 - 22/12/2026 (version 0.39, envoyée le 22/12/2026) : retours de Nathalie sur l’encart iPhone / iPad. Icône « Partager » d’Apple, encart qu’on peut fermer, Safari et Google Chrome cités, étape 3 reformulée ; « Échanger avec une autre tablette » devient « Sauvegarder ou transférer ». Aucun lien direct possible vers « Sur l’écran d’accueil ». Bouton « Rechercher une mise à jour » remis sur l’accueil (il manquait à Nathalie).

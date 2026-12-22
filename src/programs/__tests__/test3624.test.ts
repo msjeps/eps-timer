@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { trackPosition } from '../../audio/trackPlayer';
 import { totalDurationMs } from '../../engine/timeline';
-import { INTERMITTENT, STEPPED_TESTS, compileCooper, compileGacon, compileIft, distanceGacon, traverseeIft, compileSteppedTest, compileTest3624, compileVameval, vamevalSpeed } from '../tests';
+import { INTERMITTENT, STEPPED_TESTS, compileCooper, compileGacon, compileIft, distanceGacon, traverseeIft, compileSteppedTest, compileTest3624, compileVameval, vamevalSpeed, dureePalier } from '../tests';
 
 describe('test VMA 36/24', () => {
   const t = compileTest3624();
@@ -70,13 +70,13 @@ describe('Luc Léger, Léger-Boucher, Cooper', () => {
     expect(totalDurationMs(t)).toBe(1_580_000);
     expect(t.tracks).toEqual([{ url: './tests-vma/LUCLEGER_test.m4a', startMs: 0 }]);
   });
-  it('Léger-Boucher : 17 paliers de 2 min de 8 à 24 km/h, durée = fichier (bande de 2059 s)', () => {
+  it('Léger-Boucher : 17 paliers d’environ 2 min de 8 à 24 km/h, durée = fichier (bande de 2132,5 s)', () => {
     const t = compileSteppedTest(STEPPED_TESTS['leger-boucher']);
     const w = t.phases.filter((p) => p.kind === 'work');
     expect(w).toHaveLength(17);
-    expect(w.every((p) => p.durationMs === 120_000)).toBe(true);
+    expect(w.every((p) => p.durationMs >= 120_000 && p.durationMs <= 135_000)).toBe(true);
     expect(w[16]?.label).toBe('Palier 17 : 24 km/h');
-    expect(totalDurationMs(t)).toBe(2_060_000);
+    expect(Math.abs(totalDurationMs(t) - 2_133_000)).toBeLessThan(20);
   });
   it('Cooper 12 min et demi-Cooper 6 min : préparation 10 s, un seul effort, 3 s de fin', () => {
     expect(totalDurationMs(compileCooper(12))).toBe((10 + 720 + 3) * 1000);
@@ -135,7 +135,7 @@ describe('départ à une vitesse choisie', () => {
   it.each([
     ['VAMEVAL', 20, 9, (depuis: number) => compileVameval(false, depuis), vamevalSpeed, (p: number) => (p === 1 ? 120 : 60)],
     ['Luc Léger', 20, 10, (depuis: number) => compileSteppedTest(STEPPED_TESTS['luc-leger'], depuis), (p: number) => 8 + 0.5 * (p - 1), () => 60],
-    ['Léger-Boucher', 50, 10, (depuis: number) => compileSteppedTest(STEPPED_TESTS['leger-boucher'], depuis), (p: number) => 8 + (p - 1), () => 120],
+    ['Léger-Boucher', 50, 10, (depuis: number) => compileSteppedTest(STEPPED_TESTS['leger-boucher'], depuis), (p: number) => 8 + (p - 1), (p: number) => dureePalier(STEPPED_TESTS['leger-boucher'], 8 + (p - 1))],
   ] as const)('%s : premier bip un plot après le départ, fin du palier alignée sur le fichier', (_nom, plot, depart, compile, kmh, sec) => {
     for (let depuis = 2; depuis <= 3; depuis++) {
       const t = compile(depuis);

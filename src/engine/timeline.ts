@@ -102,7 +102,7 @@ export interface Timeline {
   /** Test à allure imposée : ni « Suivant » ni « Recommencer » (seule la consigne se passe). */
   fixedPace?: boolean;
   /** Test à paliers : les élèves peuvent être suivis en direct (vitesse du palier p = v0 + pas × (p − 1)). */
-  suivi?: { v0: number; pas: number };
+  suivi?: { v0: number; pas: number; surPlot?: { nominalMs: number; plotM: number } };
   /** Aucune annonce vocale pendant la séance : les bips seulement (sports collectifs). */
   noVoice?: boolean;
   /** Pas de « Fin de séance », ni dite ni écrite : le signal de fin suffit (minuteur). */

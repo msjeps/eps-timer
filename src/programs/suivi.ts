@@ -10,6 +10,8 @@ export const MAX_SUIVIS = 18;
 export interface PaliersSuivis {
   v0: number;
   pas: number;
+  /** Paliers finissant sur un plot (Léger-Boucher) : la part se compte sur la durée nominale. */
+  surPlot?: { nominalMs: number; plotM: number };
 }
 
 export interface Arret {
@@ -30,7 +32,15 @@ export interface Passation {
 
 /** Arrêt pendant le palier `palier` après `ms` sur `dureeMs`. */
 export function arretPendant(p: PaliersSuivis, palier: number, ms: number, dureeMs: number): Arret {
-  const part = dureeMs > 0 ? Math.min(1, Math.max(0, ms / dureeMs)) : 0;
+  let part = dureeMs > 0 ? ms / dureeMs : 0;
+  if (p.surPlot) {
+    // Tableau Léger-Boucher : temps couru / 2 min. Au-delà du dernier plot avant la fin, la valeur
+    // ne monte plus (le palier n'est validé qu'au plot). Au palier 1, le premier plot vaut 7 km/h.
+    const intervalle = (p.surPlot.plotM * 3_600) / (p.v0 + p.pas * (palier - 1));
+    const plafond = dureeMs > p.surPlot.nominalMs + 1 ? dureeMs - intervalle : dureeMs;
+    part = (Math.min(ms, plafond) - (palier === 1 ? intervalle : 0)) / p.surPlot.nominalMs;
+  }
+  part = Math.min(1, Math.max(0, part));
   return { palier: palier - 1, ms: Math.round(ms), vma: p.v0 + p.pas * (palier - 2 + part) };
 }
 

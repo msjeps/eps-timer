@@ -107,6 +107,8 @@ export interface SteppedTest {
   palierSec: number;
   /** Distance entre deux bips (m). */
   plotM: number;
+  /** Léger-Boucher : le palier dure au moins `palierSec` et se termine au plot suivant. */
+  surPlot?: boolean;
   trackUrl: string;
   route: string;
   description: string;
@@ -136,22 +138,30 @@ export const STEPPED_TESTS: Record<SteppedTestId, SteppedTest> = {
     paliers: 17,
     palierSec: 120,
     plotM: 50,
+    surPlot: true,
     trackUrl: './tests-vma/LEGERBOUCHER_test.m4a',
     route: '#/leger-boucher',
-    description: 'Piste avec des plots tous les 50 m : 8 km/h au palier 1, puis +1 km/h toutes les 2 minutes, jusqu’à 24 km/h (17 paliers).',
+    description: 'Piste avec des plots tous les 50 m : 8 km/h au palier 1, puis +1 km/h toutes les 2 minutes environ (chaque palier se termine sur un plot), jusqu’à 24 km/h (17 paliers).',
     rule: 'À chaque bip, l’élève doit être à un plot. Le test s’arrête quand il ne peut plus suivre le rythme ; on note son dernier palier validé (VMA = vitesse de ce palier). Un palier est validé quand on passe au suivant.',
   },
 };
 
+/** Durée (s) du palier à `kmh` : fixe, ou prolongée jusqu'au plot suivant (Léger-Boucher). */
+export function dureePalier(t: SteppedTest, kmh: number): number {
+  if (!t.surPlot) return t.palierSec;
+  const intervalle = (t.plotM * 3.6) / kmh;
+  return Math.ceil(t.palierSec / intervalle - 1e-9) * intervalle;
+}
+
 export function compileSteppedTest(t: SteppedTest, depuis = 1): Timeline {
-  const paliers = Array.from({ length: t.paliers }, (_, i) => ({ kmh: t.v0 + t.pas * i, sec: t.palierSec }));
+  const paliers = Array.from({ length: t.paliers }, (_, i) => ({ kmh: t.v0 + t.pas * i, sec: dureePalier(t, t.v0 + t.pas * i) }));
   const saut = depuis > 1 ? departAuPalier(t.plotM, paliers, depuis, 10_000) : null;
   const piste: Track = { url: t.trackUrl, startMs: 0, ...(saut && { jump: saut.jump, mute: saut.mute }) };
   const b = new TimelineBuilder(t.title, { group: 'Palier', item: 'Minute' }, undefined, [piste]);
   b.add('prepare', 'Décompte', 10, { note: 'Départ au bip long, après le décompte.' });
   for (let p = depuis; p <= t.paliers; p++) {
     const v = t.v0 + t.pas * (p - 1);
-    b.add('work', `Palier ${p} : ${formatKmh(v)}`, t.palierSec + (saut && p === depuis ? saut.extraSec : 0), {
+    b.add('work', `Palier ${p} : ${formatKmh(v)}`, dureePalier(t, v) + (saut && p === depuis ? saut.extraSec : 0), {
       cycle: p,
       cycleCount: t.paliers,
       rep: 1,
@@ -160,7 +170,7 @@ export function compileSteppedTest(t: SteppedTest, depuis = 1): Timeline {
     });
   }
   b.add('cooldown', 'Fin du test', 10);
-  return { ...b.build(), fixedPace: true, suivi: { v0: t.v0, pas: t.pas } };
+  return { ...b.build(), fixedPace: true, suivi: { v0: t.v0, pas: t.pas, ...(t.surPlot && { surPlot: { nominalMs: t.palierSec * 1000, plotM: t.plotM } }) } };
 }
 
 // ---------------------------------------------------------------- Cooper, demi-Cooper et test de 5 minutes

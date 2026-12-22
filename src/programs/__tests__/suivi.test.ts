@@ -12,9 +12,31 @@ describe('tests suivis en direct', () => {
     expect(arretPendant(LB, 1, 60_000, 120_000).vma).toBeCloseTo(7.5);
     expect(arretApresFin(LB, 17).vma).toBe(24);
   });
+  it('Léger-Boucher : chaque palier finit sur un plot, comme le tableau papier', () => {
+    const t = compileSteppedTest(STEPPED_TESTS['leger-boucher']);
+    let cumul = 0;
+    const fins = t.phases.filter((p) => p.kind === 'work').map((p) => Math.round((cumul += p.durationMs) / 1000));
+    // 2:15, 4:15, 6:21, 8:32, 10:32, 12:37, 14:45, 16:45, 18:49, 20:56, 22:56, 24:59, 27:05, 29:05, 31:08
+    expect(fins.slice(0, 15)).toEqual([135, 255, 381, 512, 632, 757, 885, 1005, 1129, 1256, 1376, 1499, 1625, 1745, 1868]);
+  });
+  it('Léger-Boucher : la VMA au plot suit le tableau', () => {
+    const t = compileSteppedTest(STEPPED_TESTS['leger-boucher']);
+    const p = t.suivi!;
+    const vma = (palier: number, plot: number) => {
+      const duree = t.phases.filter((x) => x.kind === 'work')[palier - 1]!.durationMs;
+      return arretPendant(p, palier, (plot * 180_000) / (7 + palier), duree).vma;
+    };
+    expect(vma(1, 1)).toBeCloseTo(7, 1);
+    expect(vma(1, 2)).toBeCloseTo(7.19, 1);
+    expect(vma(1, 5)).toBeCloseTo(7.75, 1);
+    expect(vma(2, 3)).toBeCloseTo(8.5, 2);
+    expect(vma(3, 6)).toBeCloseTo(9.9, 2);
+    expect(vma(4, 4)).toBeCloseTo(10.55, 2);
+    expect(vma(9, 5)).toBeCloseTo(15.47, 2);
+  });
   it('les bandes portent leurs vitesses', () => {
     expect(compileSteppedTest(STEPPED_TESTS['luc-leger']).suivi).toEqual({ v0: 8, pas: 0.5 });
-    expect(compileSteppedTest(STEPPED_TESTS['leger-boucher']).suivi).toEqual(LB);
+    expect(compileSteppedTest(STEPPED_TESTS['leger-boucher']).suivi).toEqual({ ...LB, surPlot: { nominalMs: 120_000, plotM: 50 } });
     expect(compileVameval(false).suivi).toEqual({ v0: 8, pas: 0.5 });
   });
   it('lit la colonne Prénom d’une liste CSV', () => {

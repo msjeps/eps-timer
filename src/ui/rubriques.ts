@@ -92,7 +92,7 @@ export const RUBRIQUES: Rubrique[] = [
     intro: 'Chaque test a sa fiche (principe, déroulement, avantages, matériel) et sa bande-son. Aucune donnée d’élève n’est saisie ici : les résultats se notent sur la fiche.',
     entrees: [
       { groupe: 'Tests VMA', title: 'VAMEVAL', text: 'Continu : paliers de 1 min, 8 km/h + 0,5 km/h, plots tous les 20 m.', route: '#/vameval', icone: 'tests', couleur: 'minuteur' },
-      { title: 'Léger-Boucher', text: 'Continu : paliers de 2 min, 8 km/h + 1 km/h, repères tous les 50 m.', route: '#/leger-boucher', icone: 'tests', couleur: 'minuteur' },
+      { title: 'Léger-Boucher', text: 'Continu : paliers d’environ 2 min, 8 km/h + 1 km/h, repères tous les 50 m.', route: '#/leger-boucher', icone: 'tests', couleur: 'minuteur' },
       { title: 'Luc Léger', text: 'Navette de 20 m, paliers de 1 min, 8 km/h + 0,5 km/h.', route: '#/luc-leger', icone: 'tests', couleur: 'minuteur' },
       { title: '1/2 Cooper (6 min)', text: 'Distance maximale en 6 minutes.', route: '#/test-cooper6', icone: 'tests', couleur: 'minuteur' },
       { title: 'Cooper (12 min)', text: 'Distance maximale en 12 minutes.', route: '#/test-cooper12', icone: 'tests', couleur: 'minuteur' },

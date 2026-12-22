@@ -41,3 +41,4 @@ Faits à retenir entre les sessions de travail.
 - 22/12/2026 : Nathalie veut « Rechercher une mise à jour » visible sur l’accueil (pas seulement dans Réglages).
 - 22/12/2026 : 0.40 = lot E de l'audit. Convention de texte : « vous » pour l'enseignant, « tu » pour les consignes aux élèves. « Stop » (chronomètre) et « Arrêter » (séance) restent distincts.
 - 22/12/2026 : 0.41 = suivi en direct des tests à paliers (données d'élèves dans localStorage `epstimer_suivi`, jamais envoyées). VMA = dernier palier validé + part courue. Luc Léger : départ à 8 km/h confirmé.
+- 22/12/2026 : Léger-Boucher : un palier dure au moins 2 min et finit au plot suivant (ne pas revenir aux minutes exactes). VMA = v−1 + temps couru / 120 s, plafonnée au dernier plot avant la fin ; au palier 1, 7 km/h au premier plot. Paliers 23 et 24 prolongés selon la même règle (tableau jusqu'à 22).
