@@ -35,6 +35,7 @@ export const FICHES: Record<string, FicheTest> = {
     principe: [
       'Course continue sur une piste ou un circuit d’au moins 200 m, avec des plots espacés de 20 m.',
       'Départ à 8 km/h, puis +0,5 km/h toutes les minutes. Chaque bip correspond au passage devant un plot.',
+      'Il est possible de configurer le départ à 8 ; 8,5 ; 9 ; 9,5 ou 10 km/h (réglage « Vitesse de départ » en bas de l’écran).',
     ],
     deroulement: [
       'Consigne parlée (facultative), décompte, puis bip long de départ.',
