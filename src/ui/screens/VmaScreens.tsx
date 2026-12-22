@@ -34,6 +34,7 @@ import { DurationField } from '../components/DurationField';
 import { Stepper } from '../components/Stepper';
 import { TopBar } from '../components/TopBar';
 import { startProgram } from '../launch';
+import { SoundOffNotice } from '../components/SoundOffNotice';
 import { navigate } from '../router';
 
 // ------------------------------------------------------------------ réglages mémorisés (aucune donnée d'élève)
@@ -405,6 +406,7 @@ export function VmaTempsScreen() {
         ) : (
           <p className="aide">Saisis la VMA de l’élève pour voir la distance à parcourir.</p>
         )}
+        <SoundOffNotice />
         <button
           type="button"
           className="bouton bouton-primaire"

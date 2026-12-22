@@ -16,6 +16,8 @@ export interface Lap {
   lapMs: number;
   /** Temps total au moment du tour. */
   totalMs: number;
+  /** Reste entre le dernier « Tour » et « Stop » : trop court pour être un tour. */
+  partial?: boolean;
 }
 
 export interface StopwatchSnapshot {
@@ -41,6 +43,8 @@ export class Stopwatch {
   private laps: Lap[] = [];
   /** Temps auquel la liste des tours a été effacée (base du tour suivant). */
   private lapOffsetMs = 0;
+  /** État juste avant « Stop », pour pouvoir l'annuler. */
+  private beforeStop: { status: 'running' | 'paused'; accumulatedMs: number; startedAt: number; laps: Lap[] } | null = null;
   private listeners = new Set<Listener>();
   private snapshot: StopwatchSnapshot;
 
@@ -92,13 +96,30 @@ export class Stopwatch {
    */
   stop(): void {
     if (this.status !== 'running' && this.status !== 'paused') return;
+    this.beforeStop = { status: this.status, accumulatedMs: this.accumulatedMs, startedAt: this.startedAt, laps: this.laps };
     this.accumulatedMs = this.elapsed();
     this.status = 'stopped';
     const last = this.laps[this.laps.length - 1];
     // Moins d’une seconde après le dernier « Tour » : double appui à l’arrivée, pas un tour.
     if (last && this.accumulatedMs - last.totalMs >= 1000) {
-      this.laps = [...this.laps, { number: last.number + 1, lapMs: this.accumulatedMs - last.totalMs, totalMs: this.accumulatedMs }];
+      const lapMs = this.accumulatedMs - last.totalMs;
+      // Moins de la moitié du tour le plus rapide : ce n'est pas un tour complet.
+      const shortest = Math.min(...this.laps.map((l) => l.lapMs));
+      const lap: Lap = { number: last.number + 1, lapMs, totalMs: this.accumulatedMs };
+      this.laps = [...this.laps, lapMs < shortest / 2 ? { ...lap, partial: true } : lap];
     }
+    this.changed();
+  }
+
+  /** Annule un « Stop » involontaire : le temps repart comme s'il n'avait pas été arrêté. */
+  undoStop(): void {
+    if (this.status !== 'stopped' || !this.beforeStop) return;
+    const { status, accumulatedMs, startedAt, laps } = this.beforeStop;
+    this.beforeStop = null;
+    this.status = status;
+    this.accumulatedMs = accumulatedMs;
+    this.startedAt = startedAt;
+    this.laps = laps;
     this.changed();
   }
 
@@ -150,7 +171,7 @@ export class Stopwatch {
     const elapsed = this.elapsed();
     const last = this.laps[this.laps.length - 1] ?? null;
     let best: Lap | null = null;
-    for (const l of this.laps) if (!best || l.lapMs < best.lapMs) best = l;
+    for (const l of this.laps) if (!l.partial && (!best || l.lapMs < best.lapMs)) best = l;
     const lapBase = last ? last.totalMs : this.lapOffsetMs;
     return {
       status: this.status,
@@ -158,7 +179,7 @@ export class Stopwatch {
       currentLapMs: elapsed - lapBase,
       currentLapStartMs: lapBase,
       laps: this.laps,
-      lastLap: last,
+      lastLap: this.laps.filter((l) => !l.partial).pop() ?? null,
       bestLap: best,
     };
   }

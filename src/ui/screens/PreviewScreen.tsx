@@ -5,6 +5,7 @@ import { INTENSITY_LABELS, totalDurationMs, type Phase } from '../../engine/time
 import { DEFAULT_LABELS } from '../../programs/builder';
 import { TopBar } from '../components/TopBar';
 import { getPendingProgram, startProgram } from '../launch';
+import { SoundOffNotice } from '../components/SoundOffNotice';
 import { navigate } from '../router';
 
 const EFFORT_KINDS = ['work', 'station'];
@@ -92,6 +93,7 @@ export function PreviewScreen() {
       </ol>
 
       <div className="pied-editeur">
+        <SoundOffNotice />
         <div className="rangee-boutons">
           <button type="button" className="bouton bouton-secondaire" onClick={() => navigate(meta.returnTo)}>
             Modifier

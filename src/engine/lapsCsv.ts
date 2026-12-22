@@ -10,7 +10,7 @@ export function lapsCsv(laps: readonly Lap[], totalMs: number): string {
   const seconds = (ms: number) => (Math.floor(ms / 10) / 100).toFixed(2).replace('.', ',');
   const rows = [
     ['Tour', 'Temps du tour', 'Temps total', 'Tour en secondes', 'Total en secondes'],
-    ...laps.map((l) => [String(l.number), time(l.lapMs), time(l.totalMs), seconds(l.lapMs), seconds(l.totalMs)]),
+    ...laps.map((l) => [l.partial ? 'Reste' : String(l.number), time(l.lapMs), time(l.totalMs), seconds(l.lapMs), seconds(l.totalMs)]),
     ['Total', '', time(totalMs), '', seconds(totalMs)],
   ];
   return `\ufeff${rows.map((r) => r.join(';')).join('\r\n')}\r\n`;
