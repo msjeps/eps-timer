@@ -17,7 +17,16 @@ export interface PwaView {
   updateReady: boolean;
   check: UpdateCheck;
   canInstall: boolean;
+  /** Téléchargement en cours (octets), sinon null. */
+  progress: Progress | null;
 }
+
+export interface Progress {
+  done: number;
+  total: number;
+}
+
+type WorkerMessage = ({ type: 'PROGRESS' } & Progress) | (CacheReport & { type?: undefined });
 
 interface InstallPromptEvent extends Event {
   prompt(): Promise<void>;
@@ -25,11 +34,12 @@ interface InstallPromptEvent extends Event {
 
 const CHECK_EVERY_MS = 60 * 60 * 1000;
 
-let view: PwaView = { offline: 'indisponible', updateReady: false, check: 'idle', canInstall: false };
+let view: PwaView = { offline: 'indisponible', updateReady: false, check: 'idle', canInstall: false, progress: null };
 const listeners = new Set<() => void>();
 let registration: ServiceWorkerRegistration | null = null;
 let installEvent: InstallPromptEvent | null = null;
 let reloadRequested = false;
+let verifying: Promise<void> | null = null;
 
 function set(patch: Partial<PwaView>): void {
   view = { ...view, ...patch };
@@ -52,25 +62,37 @@ function isNativeApp(): boolean {
 function ask(worker: ServiceWorker, repair: boolean): Promise<CacheReport | null> {
   return new Promise((resolve) => {
     const channel = new MessageChannel();
-    const t = setTimeout(() => resolve(null), 20_000);
-    channel.port1.onmessage = (e: MessageEvent<CacheReport>) => {
+    let t = setTimeout(() => resolve(null), 20_000);
+    channel.port1.onmessage = (e: MessageEvent<WorkerMessage>) => {
       clearTimeout(t);
-      resolve(e.data);
+      if (e.data.type === 'PROGRESS') {
+        // Une réparation longue avance : on patiente encore.
+        set({ progress: { done: e.data.done, total: e.data.total } });
+        t = setTimeout(() => resolve(null), 120_000);
+      } else resolve(e.data);
     };
     worker.postMessage({ type: 'VERIFY', repair }, [channel.port2]);
   });
 }
 
-/** Contrôle réel du cache (et réparation si le réseau est là). */
-export async function verifyOffline(): Promise<void> {
+/** Contrôle réel du cache (et réparation si le réseau est là). Un seul contrôle à la fois. */
+export function verifyOffline(): Promise<void> {
   const worker = registration?.active;
-  if (!worker || worker.state !== 'activated') return;
-  const report = await ask(worker, navigator.onLine);
-  if (report) set({ offline: report.missing === 0 ? 'prete' : 'incomplete' });
+  if (!worker || worker.state !== 'activated') return Promise.resolve();
+  if (!verifying) {
+    verifying = ask(worker, navigator.onLine).then((report) => {
+      verifying = null;
+      // Pas de réponse : ne pas continuer d'affirmer « Prête ».
+      const offline = !report ? 'preparation' : report.missing === 0 ? 'prete' : 'incomplete';
+      set({ offline, progress: null });
+    });
+  }
+  return verifying;
 }
 
 function watch(worker: ServiceWorker): void {
   const onState = () => {
+    if (worker.state !== 'installing') set({ progress: null });
     // « installed » alors qu'une version tourne déjà = mise à jour en attente.
     if (worker.state === 'installed' && navigator.serviceWorker.controller) set({ updateReady: true, check: 'idle' });
     if (worker.state === 'activated') void verifyOffline();
@@ -112,6 +134,10 @@ export function startPwa(production: boolean): void {
   if (!production || !('serviceWorker' in navigator) || isNativeApp()) return;
 
   set({ offline: 'preparation' });
+  navigator.serviceWorker.addEventListener('message', (e: MessageEvent<WorkerMessage>) => {
+    if (e.data?.type === 'PROGRESS') set({ progress: { done: e.data.done, total: e.data.total } });
+  });
+  navigator.serviceWorker.startMessages();
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (reloadRequested) window.location.reload();
   });

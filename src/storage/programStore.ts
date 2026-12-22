@@ -13,6 +13,10 @@ import type { Program } from '../programs/types';
  * Au démarrage, on garde la copie la plus récente et on remet l'autre à jour.
  * Si IndexedDB ne répond pas, l'appli continue avec la copie de secours.
  *
+ * Un enregistrement n'est pas « écrire ma liste », c'est « appliquer mon
+ * changement à la dernière liste enregistrée » : il attend la fin du
+ * chargement, et relit les copies (un autre onglet a pu écrire entre-temps).
+ *
  * Ce module ne dépend ni de React ni du navigateur : les deux copies sont
  * des « supports » fournis de l'extérieur (testés ici avec des supports en mémoire).
  */
@@ -45,6 +49,9 @@ export interface StoreOptions {
   /** Horloge (tests). */
   now?: () => Date;
 }
+
+/** Un changement à appliquer à la liste : ajout, remplacement ou suppression. */
+type Change = (list: Program[]) => Program[];
 
 interface Parsed {
   rev: number;
@@ -84,6 +91,10 @@ export class ProgramStore {
   private rev = 0;
   private primaryOk = true;
   private loaded = false;
+  private loading: Promise<LoadReport> | null = null;
+  /** Dernière liste synchronisée avec les copies (sans les changements en attente). */
+  private saved: Program[] = [];
+  private pending: Change[] = [];
   private queue: Promise<unknown> = Promise.resolve();
   private listeners = new Set<() => void>();
 
@@ -93,13 +104,19 @@ export class ProgramStore {
     private readonly options: StoreOptions = {},
   ) {}
 
-  /** Lit les deux copies et retient la plus récente. */
-  async load(): Promise<LoadReport> {
+  /** Lit les deux copies et retient la plus récente (une seule fois). */
+  load(): Promise<LoadReport> {
+    if (!this.loading) this.loading = this.firstLoad();
+    return this.loading;
+  }
+
+  private async firstLoad(): Promise<LoadReport> {
     const [p, m] = await Promise.all([safeRead(this.primary), safeRead(this.mirror)]);
     this.primaryOk = p.ok;
     const best = p.value && (!m.value || p.value.rev >= m.value.rev) ? p.value : m.value;
     const source: StoreSource = !best ? 'vide' : best === p.value ? 'base' : 'secours';
     this.programs = best ? best.programs : [];
+    this.saved = this.programs;
     this.rev = best ? best.rev : 0;
     if (best && best.rejected.length > 0) this.options.keepRejected?.(best.rejected);
 
@@ -138,17 +155,27 @@ export class ProgramStore {
   }
 
   putMany(list: Program[]): Promise<boolean> {
-    const next = this.programs.slice();
-    for (const program of list) {
-      const i = next.findIndex((p) => p.id === program.id);
-      if (i >= 0) next[i] = program;
-      else next.push(program);
-    }
-    return this.commit(next);
+    return this.commit((current) => {
+      const next = current.slice();
+      for (const program of list) {
+        const i = next.findIndex((p) => p.id === program.id);
+        if (i >= 0) next[i] = program;
+        else next.push(program);
+      }
+      return next;
+    });
   }
 
   remove(id: string): Promise<boolean> {
-    return this.commit(this.programs.filter((p) => p.id !== id));
+    return this.commit((current) => current.filter((p) => p.id !== id));
+  }
+
+  /** Reprend ce qu'un autre onglet a enregistré. */
+  refresh(): Promise<void> {
+    return this.enqueue(async () => {
+      await this.pullNewer();
+      this.show();
+    });
   }
 
   subscribe(listener: () => void): () => void {
@@ -164,20 +191,59 @@ export class ProgramStore {
 
   private snapshot(): Snapshot {
     const now = this.options.now ? this.options.now() : new Date();
-    return { rev: this.rev, savedAt: now.toISOString(), programs: this.programs };
+    return { rev: this.rev, savedAt: now.toISOString(), programs: this.saved };
+  }
+
+  /** La liste affichée = liste enregistrée + changements pas encore écrits. */
+  private show(): void {
+    const next = this.pending.reduce((list, change) => change(list), this.saved);
+    if (next.length === this.programs.length && next.every((p, i) => p === this.programs[i])) return;
+    this.programs = next;
+    this.emit();
   }
 
   /**
-   * Met la liste à jour tout de suite (l'écran suit), puis écrit les deux
-   * copies, une écriture après l'autre. Résultat : true si au moins une
-   * copie a été écrite.
+   * Adopte une copie plus récente que la nôtre (écrite par un autre onglet).
+   * La copie de secours répond tout de suite : la base n'est relue que si la
+   * secours est absente ou en retard, pour ne pas retarder l'enregistrement
+   * (un rechargement juste après « Enregistrer » le perdrait).
    */
-  private commit(next: Program[]): Promise<boolean> {
-    this.programs = next;
-    this.rev += 1;
-    const snap = this.snapshot();
-    this.emit();
+  private async pullNewer(): Promise<void> {
+    const mirror = await safeRead(this.mirror);
+    let found = mirror.value;
+    if ((!mirror.ok || (found?.rev ?? 0) < this.rev) && this.primaryOk) found = (await safeRead(this.primary)).value;
+    if (found && found.rev > this.rev) {
+      this.rev = found.rev;
+      this.saved = found.programs;
+      if (found.rejected.length > 0) this.options.keepRejected?.(found.rejected);
+    }
+  }
+
+  private enqueue<T>(task: () => Promise<T>): Promise<T> {
     const run = async () => {
+      await this.load();
+      return task();
+    };
+    const result = this.queue.then(run, run);
+    this.queue = result;
+    return result;
+  }
+
+  /**
+   * Affiche le changement tout de suite (si la liste est chargée), puis
+   * l'applique à la dernière version enregistrée et écrit les deux copies.
+   * Résultat : true si au moins une copie a été écrite.
+   */
+  private commit(change: Change): Promise<boolean> {
+    this.pending.push(change);
+    if (this.loaded) this.show();
+    return this.enqueue(async () => {
+      await this.pullNewer();
+      this.saved = change(this.saved);
+      this.pending.shift();
+      this.rev += 1;
+      const snap = this.snapshot();
+      this.show();
       let mirrorOk = true;
       try {
         await this.mirror.write(snap);
@@ -198,9 +264,6 @@ export class ProgramStore {
         this.emit();
       }
       return mirrorOk || primaryOk;
-    };
-    const result = this.queue.then(run, run);
-    this.queue = result;
-    return result;
+    });
   }
 }

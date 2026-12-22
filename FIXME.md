@@ -6,6 +6,8 @@ Aucun bug connu (voir les limites ci-dessous).
 - Écran verrouillé : le temps est rattrapé au retour (0.36). La bande-son du VAMEVAL reste audible sur iPhone ; les bips de synthèse (Tabata, minuteur) ne sont pas garantis.
 - Veille : si l'heure de l'appareil est avancée à la main pendant qu'une séance est en arrière-plan, l'écart est compté comme une veille.
 - Cache hors ligne effaçable par les autres applis de la même adresse (docs/HORS-CONNEXION.md) : réparé au retour du réseau seulement.
+- Consignes iPhone / iPad et progression du téléchargement vérifiées dans Chromium seulement (agent utilisateur simulé).
+- Passage de la 0.37 à la 0.38 : la progression ne s’affichera qu’à partir de la mise à jour suivante (la page ouverte est encore l’ancienne).
 - Hors connexion et installation testés dans Chromium sur Mac, pas encore sur P22T ni sur iPad.
 - WebView figée des Lenovo P22T : risque d'écran blanc si la cible JS est trop récente.
 - PowerVR GE8320 : `linear-gradient` + `border-radius` sur un même élément = invisible. Ne pas utiliser de dégradés.

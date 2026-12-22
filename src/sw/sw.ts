@@ -15,9 +15,24 @@ async function env(): Promise<Env> {
   return { cache, scope: self.registration.scope, fetch: (u, i) => fetch(u, i) };
 }
 
+/** Comme env(), avec les fichiers des versions précédentes (à recopier s'ils n'ont pas changé). */
+async function fillingEnv(progress: Env['progress']): Promise<Env> {
+  const older = await Promise.all(obsoleteCaches(await caches.keys(), CACHE_NAME).map((n) => caches.open(n)));
+  return { ...(await env()), older, progress };
+}
+
+/** Prévient les pages d'EPS TIMER (pas celles des autres applis de la même adresse). */
+function tellPages(done: number, total: number): void {
+  void self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((pages) =>
+    pages
+      .filter((p) => p.url.indexOf(self.registration.scope) === 0)
+      .forEach((p) => p.postMessage({ type: 'PROGRESS', done, total })),
+  );
+}
+
 // Pas de skipWaiting automatique : une nouvelle version n'interrompt jamais une séance.
 self.addEventListener('install', (event) => {
-  event.waitUntil(env().then((e) => install(e, ENTRIES)));
+  event.waitUntil(fillingEnv(tellPages).then((e) => install(e, ENTRIES)));
 });
 
 self.addEventListener('activate', (event) => {
@@ -41,7 +56,7 @@ self.addEventListener('message', (event) => {
   const port = event.ports[0];
   if (data?.type === 'VERIFY' && port) {
     event.waitUntil(
-      env()
+      fillingEnv((done, total) => port.postMessage({ type: 'PROGRESS', done, total }))
         .then((e) => verify(e, ENTRIES, data.repair === true))
         .then((report) => port.postMessage(report)),
     );

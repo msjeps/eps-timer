@@ -137,4 +137,30 @@ describe('ProgramStore', () => {
     await store.put(program('a'));
     expect(calls).toBe(2);
   });
+
+  it('enregistrement avant la fin du chargement : les anciens programmes restent', async () => {
+    const base = new Memory(snap(4, [program('a'), program('b')]));
+    const secours = new Memory(snap(4, [program('a'), program('b')]));
+    const store = new ProgramStore(base, secours);
+    void store.load();
+    expect(await store.put(program('c'))).toBe(true);
+    expect((base.value as Snapshot).programs.map((p) => p.id)).toEqual(['a', 'b', 'c']);
+    expect(store.list()).toHaveLength(3);
+  });
+
+  it('deux onglets : aucun enregistrement n’efface celui de l’autre', async () => {
+    const base = new Memory(snap(1, [program('a')]));
+    const secours = new Memory(snap(1, [program('a')]));
+    const one = new ProgramStore(base, secours);
+    const two = new ProgramStore(base, secours);
+    await one.load();
+    await two.load();
+    await one.put(program('b'));
+    await two.put(program('c'));
+    expect((base.value as Snapshot).programs.map((p) => p.id)).toEqual(['a', 'b', 'c']);
+    await one.remove('a');
+    expect((secours.value as Snapshot).programs.map((p) => p.id)).toEqual(['b', 'c']);
+    await two.refresh();
+    expect(two.list().map((p) => p.id)).toEqual(['b', 'c']);
+  });
 });

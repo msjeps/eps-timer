@@ -19,6 +19,7 @@ Règles d'import : un programme déjà présent à l'identique est ignoré ; un 
 ## Où sont rangés les programmes (décision technique)
 - Base principale : **IndexedDB** (`eps-timer` / `donnees` / clé `programmes`), la liste entière en un bloc avec un numéro de version.
 - Copie de secours : **localStorage** `epstimer_programmes_secours`, écrite en même temps. IndexedDB est réputée « parfois instable » sur les tablettes : au démarrage, l'appli garde la copie la plus récente des deux et remet l'autre à jour. Si IndexedDB ne répond pas (4 s), l'appli continue sur la copie de secours et l'affiche.
+- Un enregistrement attend la fin du chargement, puis s'applique à la dernière liste enregistrée : rien n'est effacé si on touche « Enregistrer » très tôt, ou si deux onglets sont ouverts (l'autre onglet se met à jour à l'écran).
 - Un programme abîmé est écarté au démarrage, **gardé à part** (`epstimer_programmes_rejetes`), jamais effacé ; l'écran le signale.
 - `navigator.storage.persist()` est demandé au premier enregistrement.
 - Pas de bibliothèque `idb` (prévue en phase 0) : lire et écrire un bloc tient en 60 lignes, une dépendance de moins.

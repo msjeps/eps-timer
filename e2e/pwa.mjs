@@ -18,12 +18,15 @@ cpSync('dist', site, { recursive: true });
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.mp3': 'audio/mpeg', '.webmanifest': 'application/manifest+json' };
 let server = null;
+/** Fichiers demandés au serveur (hors pages et sw.js). */
+const served = [];
 const start = () =>
   new Promise((resolve) => {
     server = createServer((req, res) => {
       const path = normalize(decodeURIComponent(new URL(req.url, BASE).pathname)).replace(/^\/eps-timer\//, '');
       try {
         const body = readFileSync(join(site, path || 'index.html'));
+        if (req.url.includes('?v=')) served.push(path);
         res.writeHead(200, { 'content-type': TYPES[extname(path || 'index.html')] ?? 'application/octet-stream', 'cache-control': 'max-age=600' });
         res.end(body);
       } catch {
@@ -132,6 +135,7 @@ await check('mise à jour : proposée, bloquée pendant une séance, puis appliq
   assert(sw.includes(`"${id}"`), 'nom de cache introuvable dans sw.js');
   const next = sw.replace(/("url":"index\.html","rev":")\w+/, `$1${rev}`).replace(`"${id}"`, '"nouvelleversion"');
   writeFileSync(join(site, 'sw.js'), next);
+  served.length = 0;
   await page.goto(BASE + '#/minuteur');
   await page.getByRole('button', { name: 'Démarrer' }).click();
   await page.waitForSelector('.seance');
@@ -153,12 +157,72 @@ await check('mise à jour : proposée, bloquée pendant une séance, puis appliq
   const names = await page.evaluate(() => caches.keys());
   assert(names.filter((n) => n.startsWith('eps-timer-')).length === 1, `anciens caches : ${names}`);
   assert(names.includes('autre-appli-v1'), 'le cache d’une voisine a été supprimé');
+  assert(served.join() === 'index.html', `téléchargés à la mise à jour : ${served}`);
   await goOffline();
   await page.goto(BASE + '#/programmes');
   await page.reload();
   await page.getByText('Tabata hors ligne').waitFor({ timeout: 4000 });
   assert((await page.title()) === 'EPS TIMER nouvelle', 'nouvelle version absente hors ligne');
   await goOnline();
+});
+
+await check('page périmée servie pendant une mise à jour : refusée, l’ancienne version reste', async () => {
+  const html = readFileSync(join(site, 'index.html'), 'utf8');
+  const sw = readFileSync(join(site, 'sw.js'), 'utf8');
+  // Publication annoncée avec une page différente, mais le serveur livre encore une page périmée.
+  writeFileSync(join(site, 'sw.js'), sw.replace(/("url":"index\.html","rev":")\w+/, '$1000000000000').replace('"nouvelleversion"', '"troisieme"'));
+  writeFileSync(join(site, 'index.html'), html.replace('nouvelle', 'périmée'));
+  await page.goto(BASE);
+  await ready();
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await page.waitForTimeout(2000);
+  assert(!(await page.getByText('Nouvelle version prête').isVisible()), 'une page périmée a été acceptée');
+  await goOffline();
+  await page.reload();
+  await ready();
+  assert((await page.title()) === 'EPS TIMER nouvelle', 'version précédente perdue');
+  await goOnline();
+  writeFileSync(join(site, 'index.html'), html);
+  writeFileSync(join(site, 'sw.js'), sw);
+});
+
+await check('fichier effacé appli ouverte : « Prête » disparaît dès le retour à l’accueil', async () => {
+  await page.goto(BASE);
+  await ready();
+  await goOffline();
+  await page.evaluate(async () => {
+    for (const k of await caches.keys()) await (await caches.open(k)).delete(new URL('voix/go.mp3', location.href).href);
+    location.hash = '#/sons';
+  });
+  await page.evaluate(() => (location.hash = '#/'));
+  await page.getByText('Pas prête hors connexion').waitFor({ timeout: 5000 });
+  await goOnline();
+  await ready();
+});
+
+await check('deux onglets : chacun garde les programmes de l’autre', async () => {
+  const two = await ctx.newPage();
+  await two.goto(BASE + '#/programmes');
+  await page.goto(BASE + '#/bibliotheque');
+  const before = await two.locator('.carte-programme').count();
+  await page.getByRole('button', { name: /Copier/ }).first().click();
+  await two.waitForFunction((n) => document.querySelectorAll('.carte-programme').length === n + 1, before, { timeout: 5000 });
+  await two.getByRole('button', { name: /en favori/ }).first().click();
+  await two.reload();
+  await two.locator('.carte-programme').nth(before).waitFor({ timeout: 4000 });
+  await two.close();
+});
+
+await check('iPhone non installé : consignes d’installation et d’export', async () => {
+  const phone = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1',
+  });
+  const p = await phone.newPage();
+  await p.goto(BASE);
+  await p.getByRole('heading', { name: 'Installer sur iPhone ou iPad' }).waitFor({ timeout: 5000 });
+  await p.screenshot({ path: `${SHOTS}/accueil-iphone.png`, fullPage: true });
+  await phone.close();
 });
 
 await check('première installation coupée par le réseau : reprise au retour', async () => {

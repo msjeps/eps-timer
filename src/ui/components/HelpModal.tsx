@@ -40,6 +40,8 @@ export function HelpModal({ onClose }: { onClose: () => void }) {
           <p>« Réglages sonores » : profils Gymnase et Extérieur, annonces vocales. Le volume se règle avec les boutons de la tablette ou du téléphone. Avec une enceinte Bluetooth, réglez l’avance Bluetooth.</p>
           <h3>Sans connexion</h3>
           <p>Ouvrez l’appli en Wi-Fi avant le cours et attendez « Prête à fonctionner hors connexion » sur l’accueil.</p>
+          <h3>iPhone et iPad</h3>
+          <p>Installez l’appli : Partager, puis « Sur l’écran d’accueil ». Ouvrez ensuite l’icône une première fois en Wi-Fi. Sans installation, Safari peut effacer vos programmes après 7 jours sans visite : exportez-les. Les programmes saisis dans Safari sont à importer dans l’icône.</p>
           <p>Adresse de l’appli : apps.outils-eps.fr/eps-timer/</p>
         </div>
       </div>

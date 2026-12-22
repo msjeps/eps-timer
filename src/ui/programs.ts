@@ -21,18 +21,21 @@ export const programStore = new ProgramStore(indexedDbBackend(), localStorageBac
   },
 });
 
-let loading: Promise<LoadReport> | null = null;
+// Un autre onglet a enregistré : la liste affichée suit.
+if (typeof window !== 'undefined') {
+  window.addEventListener('storage', (e) => {
+    if (e.key === KEYS.programsMirror) void programStore.refresh();
+  });
+}
+
 let lastReport: LoadReport | null = null;
 
 /** Chargement unique au démarrage de l'appli. */
 export function loadPrograms(): Promise<LoadReport> {
-  if (!loading) {
-    loading = programStore.load().then((r) => {
-      lastReport = r;
-      return r;
-    });
-  }
-  return loading;
+  return programStore.load().then((r) => {
+    lastReport = r;
+    return r;
+  });
 }
 
 export function loadReport(): LoadReport | null {

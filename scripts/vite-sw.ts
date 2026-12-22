@@ -31,7 +31,10 @@ export function serviceWorker(): Plugin {
       const code = readFileSync(swPath, 'utf8');
       const entries = listFiles(outDir)
         .filter((p) => p !== swPath)
-        .map((p) => ({ url: relative(outDir, p).split(sep).join('/'), rev: hash(readFileSync(p)) }))
+        .map((p) => {
+          const data = readFileSync(p);
+          return { url: relative(outDir, p).split(sep).join('/'), rev: hash(data), size: data.length };
+        })
         .sort((a, b) => a.url.localeCompare(b.url));
       if (!code.includes('__PRECACHE_MANIFEST__') || !code.includes('__BUILD_ID__')) {
         throw new Error('sw.js : repères de remplacement introuvables');

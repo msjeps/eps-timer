@@ -2,7 +2,9 @@ import { TuileTitre } from '../components/TuileTitre';
 import { useEffect, useRef, useState, type ChangeEvent, type ReactNode } from 'react';
 import { formatDurationLabel } from '../../engine/format';
 import { totalDurationMs } from '../../engine/timeline';
+import { isAppleTouch } from '../../platform/device';
 import { readFileText, saveTextFile } from '../../platform/files';
+import { isInstalled } from '../../platform/fullscreen';
 import { compileProgram, validateProgram } from '../../programs/compile';
 import { CATEGORY_LABELS, MODE_LABELS } from '../../programs/labels';
 import { CATEGORIES } from '../../programs/shape';
@@ -140,6 +142,11 @@ export function ProgramsScreen() {
       {!primaryOk && (
         <div className="section section-alerte" role="status">
           <p>La base principale de l’appareil ne répond pas : vos programmes sont gardés dans la copie de secours. Pensez à les exporter.</p>
+        </div>
+      )}
+      {programs.length > 0 && isAppleTouch() && !isInstalled() && (
+        <div className="section section-alerte">
+          <p>Safari peut effacer ces programmes après 7 jours sans visite : pensez à « Exporter tout », ou installez l’application (voir l’accueil).</p>
         </div>
       )}
       {report && report.rejected > 0 && (

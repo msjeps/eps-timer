@@ -1,20 +1,22 @@
 import { describe, expect, it } from 'vitest';
-import { install, obsoleteCaches, respond, verify, type Env, type PrecacheEntry } from '../../sw/precache';
+import { fingerprint, install, obsoleteCaches, respond, verify, type Env, type PrecacheEntry } from '../../sw/precache';
 
 const SCOPE = 'https://exemple.test/eps-timer/';
-const ENTRIES: PrecacheEntry[] = [
-  { url: 'index.html', rev: 'a1' },
-  { url: 'assets/main-X.js', rev: 'b2' },
-  { url: 'voix/go.mp3', rev: 'c3' },
-];
+const FILES: Record<string, string> = {
+  'index.html': '<script src="./assets/main-X.js"></script>',
+  'assets/main-X.js': 'code',
+  'voix/go.mp3': 'son',
+};
+const entry = async (url: string, body: string): Promise<PrecacheEntry> => ({
+  url,
+  rev: await fingerprint(new Response(body)),
+  size: body.length,
+});
+const ENTRIES = await Promise.all(Object.keys(FILES).map((url) => entry(url, FILES[url]!)));
 
 function fakeEnv() {
   const store = new Map<string, Response>();
-  const server: Record<string, string> = {
-    'index.html': '<script src="./assets/main-X.js"></script>',
-    'assets/main-X.js': 'code',
-    'voix/go.mp3': 'son',
-  };
+  const server: Record<string, string> = { ...FILES };
   const calls: { url: string; init: RequestInit }[] = [];
   const net = { online: true };
   const env: Env = {
@@ -72,11 +74,37 @@ describe('cache hors ligne', () => {
     expect(await verify(f.env, ENTRIES, true)).toEqual({ total: 3, missing: 0 });
   });
 
-  it('ne répare pas la page avec celle d’une version plus récente', async () => {
+  it('refuse une page périmée ou étrangère : pas d’écran blanc', async () => {
     const f = fakeEnv();
-    f.server['index.html'] = '<script src="./assets/main-NOUVEAU.js"></script>';
-    expect(await verify(f.env, ENTRIES, true)).toEqual({ total: 3, missing: 1 });
+    f.server['index.html'] = '<script src="./assets/main-ANCIEN.js"></script>';
+    await expect(install(f.env, ENTRIES)).rejects.toThrow('index.html');
     expect(f.store.has(`${SCOPE}index.html`)).toBe(false);
+    expect((await verify(f.env, ENTRIES, true)).missing).toBeGreaterThan(0);
+    expect(f.store.has(`${SCOPE}index.html`)).toBe(false);
+  });
+
+  it('ne télécharge que les fichiers modifiés, avec la progression', async () => {
+    const before = fakeEnv();
+    await install(before.env, ENTRIES);
+    const f = fakeEnv();
+    f.server['assets/main-X.js'] = 'code corrigé';
+    const changed = await entry('assets/main-X.js', 'code corrigé');
+    const next = ENTRIES.map((e) => (e.url === changed.url ? changed : e));
+    const seen: [number, number][] = [];
+    await install({ ...f.env, older: [before.env.cache], progress: (d, t) => seen.push([d, t]) }, next);
+    expect(f.calls.map((c) => c.url.split('?')[0])).toEqual([`${SCOPE}assets/main-X.js`]);
+    expect(f.store.size).toBe(3);
+    expect(seen).toEqual([[0, 12], [12, 12]]);
+  });
+
+  it('après un essai interrompu, ne reprend que ce qui manque', async () => {
+    const f = fakeEnv();
+    delete f.server['voix/go.mp3'];
+    await expect(install(f.env, ENTRIES)).rejects.toThrow();
+    f.server['voix/go.mp3'] = 'son';
+    f.calls.length = 0;
+    await install(f.env, ENTRIES);
+    expect(f.calls).toHaveLength(1);
   });
 
   it('ne supprime que ses propres anciens caches', () => {
