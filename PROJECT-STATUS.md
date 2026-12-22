@@ -10,6 +10,7 @@
 Phase 6 terminée. Version 0.29 envoyée le 21/12/2026 ; 0.30 envoyée le 22/12/2026 ; 0.31 envoyée le 22/12/2026. À faire : essais sur tablette (dont le mode avion), puis phase 7 (APK) après validation.
 
 ## Terminé
+- 22/12/2026 : essais de la 0.36 sur iPhone et iPad : écran verrouillé sans écart de chrono, VAMEVAL avec consigne normal, bande-son du VAMEVAL audible écran verrouillé (iPhone). Restent : appel reçu, tablettes Android.
 - 22/12/2026 (version 0.36, envoyée le 22/12/2026) : lot B de l'audit, fiabilité du chrono et du son. Temps rattrapé après veille (`createClock` / `resync`) ; chronomètres conservés au rechargement ; bandes-son débloquées au toucher et attendues avant le départ ; son relancé après interruption, sans bips en retard ; confirmation avant de remplacer une séance et bandeau « Séance en cours » ; écran allumé redemandé, refus signalé. À essayer sur appareil : veille longue, appel, VAMEVAL avec consigne sur iPad.
 - 22/12/2026 (version 0.35) : VAMEVAL, Luc Léger et Léger-Boucher, échauffement préalable demandé pour un départ à 9 km/h ou plus (déroulement et carte « Vitesse de départ »).
 - 22/12/2026 (version 0.34) : principe du VAMEVAL, mention du réglage de la vitesse de départ. 0.33 validée par Nathalie sur iPhone (installation sur l'écran d'accueil, VAMEVAL à 10 km/h, bips après la consigne, paysage).
