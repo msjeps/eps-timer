@@ -89,5 +89,6 @@ Garanties testées : chaque bip n'est émis qu'une fois par passage dans une pha
 
 ## 8. Limites connues
 
+- L'horloge monotone s'arrête pendant la veille : au retour, `resync()` (src/engine/clock.ts) ajoute le temps perdu, mesuré avec l'heure de l'appareil (écart de plus d'une seconde).
 - Le moteur calcule juste, mais il ne peut pas **faire sonner** un bip si le système gèle l'appli (arrière-plan, écran éteint). D'où l'écran maintenu allumé (phase 2/7) et la planification audio anticipée (phase 4).
 - Précision : celle de `performance.now()` (sub-milliseconde). La précision perçue des bips dépendra de la couche audio.

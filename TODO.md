@@ -5,7 +5,8 @@
 - [x] Phase 1 : squelette Vite/TS strict, moteur temporel, compilateurs de programmes, tests Vitest avec horloge simulée (24/11/2026).
 
 ## Priorité 2 (MVP)
-- [ ] Après audit (01/12/2026) : confirmer avant de remplacer une séance en cours par un nouveau programme ; empêcher un enregistrement avant la fin du chargement des programmes (à vérifier).
+- [x] Après audit (01/12/2026) : confirmer avant de remplacer une séance en cours (0.36).
+- [ ] Après audit : empêcher un enregistrement avant la fin du chargement des programmes (n° 20 de AUDIT-SUIVI.md).
 - [ ] Après audit : mesurer sur P22T « Mes programmes » avec 300 programmes.
 - [x] Phase 2 : accueil, chronomètre, minuteur, écran de séance, plein écran, reprise après fermeture, écran allumé (validée le 24/11/2026).
 - [ ] Ajouter ESLint (reporté : TypeScript strict fait déjà l'essentiel).
@@ -50,7 +51,7 @@ Décisions de Nathalie : tests en bande-son seule (aucune donnée élève) ; int
 - [ ] Essayer sur tablette la 0.29 (cartes sans bordure gauche et tuiles colorées, menu Réglages, boutons − / + du calculateur VMA, confirmation « Effacer les tours »).
 - [ ] Essayer sur tablette la 0.23 (liste des phrases retirée, avance Bluetooth en secondes, sans volume ni profil Silencieux).
 - [ ] Essayer sur tablette la 0.19 (Stop et export CSV du chronomètre, fin du minuteur).
-- [ ] Chronomètre : les tours sont perdus si la page est rechargée (pas de sauvegarde continue).
+- [x] Chronomètre : temps et tours conservés au rechargement (0.36).
 - [x] Sports collectifs : séance collective (périodes, pauses, changement, rotations, rôles ; temps morts retirés en 0.18) faite le 21/12/2026 (en ligne en 0.18, à essayer sur tablette).
 - [x] Calculateur de VMA (calcul depuis un test, allures, distance à x %, temps à x %) fait le 21/12/2026 (en ligne, à essayer sur tablette, formules à valider).
 - [ ] Notes de fiabilité / facilité à fournir pour 36/24 et 30-15 IFT ; relire les fiches de tous les tests (`src/programs/fiches.ts`). Essai sur tablette des bandes Gacon et 30-15 IFT (rythme des bips à écouter).
@@ -59,3 +60,8 @@ Décisions de Nathalie : tests en bande-son seule (aucune donnée élève) ; int
 - [ ] Lot C, tests à paliers : Luc Léger, VAMEVAL, Léger-Boucher, Gacon 45-15, 30-15 IFT, « 36/24 » (protocole à préciser).
 - [ ] Lot D, tests à durée fixe : demi-Cooper (6 min), Cooper (12 min).
 - [ ] Avant les lots C et D : fiche de chaque protocole (source, vitesses, paliers, plots, bips) validée par Nathalie.
+
+## Audit (détail et priorités : AUDIT-SUIVI.md, non versionné)
+- [x] Lot A (0.32) et lot B (0.36).
+- [ ] Essais 0.36 : appel reçu pendant un Tabata, Tabata écran verrouillé, tablettes Android.
+- [ ] Lot C : lisibilité de l'écran de séance.

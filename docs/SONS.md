@@ -40,3 +40,7 @@ oui/non, et pour chaque événement : oui/non, son, nombre de fois (1-3), bouton
 - Le son n'est autorisé qu'après un premier toucher (bouton Démarrer).
 - Appli en arrière-plan / écran éteint : le temps reste exact, les sons ne sont pas garantis.
 - Voix de synthèse : seulement sur les appareils qui ont une voix française hors connexion ; jamais dans la WebView Android. D'où les clips enregistrés (docs/VOIX.md).
+
+## Bandes-son et interruptions (0.36)
+- Les bandes sont débloquées dans le toucher « Démarrer » (iPhone, iPad) et le chronomètre ne part qu'une fois chargées ; sinon : « Réessayer » ou « Lancer sans son ».
+- Après un appel, un verrouillage ou une veille : le son est relancé et les signaux en attente sont annulés (aucun bip en retard).
