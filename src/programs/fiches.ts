@@ -41,6 +41,7 @@ export const FICHES: Record<string, FicheTest> = {
       'Consigne parlée (facultative), décompte, puis bip long de départ.',
       'Le premier palier dure 2 minutes (échauffement à 8 km/h), les suivants 1 minute, jusqu’à 20 km/h (25 paliers).',
       'La voix annonce chaque palier validé et sa vitesse. L’élève s’arrête quand il ne parvient plus à suivre le rythme ; l’enseignant relève son dernier palier.',
+      'Un départ à 9 km/h ou plus (à partir du palier 3) nécessite un échauffement préalable.',
     ],
     resultat: 'VMA = vitesse du dernier palier validé, directement en km/h.',
     avantages: [
@@ -69,6 +70,7 @@ export const FICHES: Record<string, FicheTest> = {
       'Décompte, puis bip long de départ. Un bip à chaque repère de 50 m.',
       'Paliers de 2 minutes de 8 à 24 km/h (17 paliers). La voix annonce chaque palier validé et sa vitesse.',
       'L’élève s’arrête quand il ne peut plus suivre le rythme.',
+      'Un départ à 9 km/h ou plus nécessite un échauffement préalable.',
     ],
     resultat: 'VMA = vitesse du dernier palier atteint.',
     avantages: [
@@ -95,6 +97,7 @@ export const FICHES: Record<string, FicheTest> = {
       'Décompte, puis bip long de départ. À chaque bip, l’élève doit être sur l’une des deux lignes.',
       'Paliers d’une minute de 8 à 20,5 km/h (26 paliers). La voix annonce chaque palier validé et sa vitesse.',
       'L’élève s’arrête quand il ne peut plus suivre le rythme.',
+      'Un départ à 9 km/h ou plus (à partir du palier 3) nécessite un échauffement préalable.',
     ],
     resultat: 'VMA = vitesse du dernier palier validé.',
     avantages: [
