@@ -1492,7 +1492,7 @@ body.mode-sombre .carte-mode {
   bottom: 0;
   left: 0;
   display: grid;
-  grid-template-rows: auto 1fr auto auto auto;
+  grid-template-rows: auto minmax(0, 1fr) auto auto auto;
   color: var(--couleur-blanc);
   background: var(--couleur-seance);
   transition: background-color 0.3s ease;
@@ -1539,15 +1539,26 @@ body.mode-sombre .carte-mode {
 }
 
 .seance-centre {
-  display: grid;
-  align-content: center;
-  justify-items: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
   min-height: 0;
   padding: 0 8px;
 }
 
+.seance-zone-temps {
+  flex: 1 1 0;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  overflow: hidden;
+}
+
 .seance-temps {
-  font-size: min(30vw, 48vh);
+  font-size: 100px; /* ajustée à la place libre (useFitText) */
   line-height: 0.95;
   color: var(--couleur-blanc);
   white-space: nowrap;
@@ -1750,14 +1761,10 @@ body.mode-sombre .carte-mode {
   display: none;
 }
 
-.seance.grand-ecran .seance-temps {
-  font-size: min(33vw, 56vh);
-}
 
 .seance-aide-grand-ecran {
-  position: absolute;
-  bottom: 34px;
-  right: 12px;
+  margin: 0 12px 4px;
+  text-align: right;
   font-size: 0.8em;
   opacity: 0.6;
 }
@@ -1784,12 +1791,6 @@ body.mode-sombre .carte-mode {
   }
   .seance-commandes .commande-principale {
     grid-column: 1 / 4;
-  }
-  .seance-temps {
-    font-size: min(32vw, 40vh);
-  }
-  .seance.grand-ecran .seance-temps {
-    font-size: min(34vw, 50vh);
   }
   .seance-infos {
     grid-auto-flow: row;
@@ -2285,14 +2286,7 @@ body.mode-sombre .carte-mode {
 .pyramide-valeurs { flex: 0 0 9.5em; text-align: right; font-variant-numeric: tabular-nums; }
 .pyramide-total { font-weight: 700; }
 
-/* Temps d'une heure ou plus (« 1:23:45 ») : chiffres réduits pour tenir dans l'écran. */
-.seance .seance-temps.long {
-  font-size: min(22vw, 48vh);
-}
 
-.seance.grand-ecran .seance-temps.long {
-  font-size: min(23vw, 56vh);
-}
 
 .seance {
   grid-template-columns: minmax(0, 1fr);
@@ -2398,16 +2392,6 @@ body.mode-sombre .carte-mode {
     padding: 0 10px;
     font-size: 0.75em;
   }
-  .seance .seance-temps {
-    font-size: min(28vw, 37vh);
-    line-height: 0.9;
-  }
-  .seance.avec-compteur .seance-temps {
-    font-size: min(24vw, 27vh);
-  }
-  .seance .seance-temps.long {
-    font-size: min(20vw, 37vh);
-  }
   .seance-infos {
     margin-top: 0;
     font-size: 5.5vh;
@@ -2445,19 +2429,9 @@ body.mode-sombre .carte-mode {
     font-size: 0.85em;
     line-height: 1.15;
   }
-  .seance.grand-ecran .seance-temps {
-    font-size: min(31vw, 56vh);
-  }
-  .seance.grand-ecran .seance-temps.long {
-    font-size: min(22vw, 50vh);
-  }
 }
 
-/* Compteur de tours (AMRAP) sur portrait et tablette : chiffres réduits pour lui laisser sa place. */
 @media (min-height: 521px) {
-  .seance.avec-compteur .seance-temps {
-    font-size: min(30vw, 28vh);
-  }
   .seance.avec-compteur .seance-infos {
     font-size: min(3.6vw, 3.2vh);
   }
@@ -2479,7 +2453,135 @@ body.mode-sombre .carte-mode {
 
 @media (orientation: landscape) and (max-height: 520px) {
   .seance-aide-grand-ecran {
-    bottom: 16px;
     font-size: 10px;
+  }
+}
+
+
+/* ------------------------------------------------ lisibilité de loin (audit, lot C) */
+
+.seance-haut {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+/* Le mot de la phase (Effort, Récupération…) se lit d'un coup d'œil. */
+.seance .badge-phase {
+  font-size: min(8vw, 8vh);
+  line-height: 1.15;
+}
+
+.seance .badge-phase.en-pause {
+  background: var(--couleur-blanc);
+  color: var(--couleur-seance);
+}
+
+/* Commandes sur fond coloré : action principale en blanc, « Arrêter » en rouge foncé. */
+.seance .seance-commandes .commande-principale {
+  background: var(--couleur-blanc);
+  color: var(--couleur-seance);
+}
+
+.seance .seance-commandes .bouton-danger {
+  background: #b3123f;
+}
+
+.seance .seance-infos {
+  font-size: min(5.4vw, 5vh);
+}
+
+.seance .seance-infos small {
+  font-size: 0.65em;
+}
+
+.seance .seance-suivante {
+  font-size: min(4.6vw, 4.2vh);
+  font-weight: 600;
+  text-align: center;
+}
+
+@media (max-width: 760px), (orientation: portrait) {
+  .seance .seance-haut {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .seance .badge-phase {
+    font-size: min(9.5vw, 6.5vh);
+  }
+}
+
+@media (orientation: portrait) {
+  .seance .seance-infos {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, auto);
+    font-size: min(6.5vw, 3.8vh);
+  }
+}
+
+/* Petit téléphone en hauteur : les commandes se serrent pour laisser la place au temps. */
+@media (orientation: portrait) and (max-height: 700px) {
+  .seance .seance-haut {
+    grid-row-gap: 6px;
+    padding-top: 8px;
+  }
+  .seance .seance-outils .bouton {
+    min-height: 44px;
+  }
+  .seance .badge-phase {
+    padding: 2px 12px;
+  }
+  .seance .seance-nom-phase,
+  .seance .seance-intensite {
+    margin-top: 2px;
+    font-size: 3.4vh;
+  }
+  .seance .seance-note {
+    display: none;
+  }
+  .seance .seance-infos {
+    grid-row-gap: 2px;
+    margin-top: 0;
+    font-size: 3.2vh;
+  }
+  .seance .seance-suivante {
+    margin-top: 4px;
+    font-size: 2.6vh;
+  }
+  .seance .seance-compteur {
+    margin-top: 4px;
+  }
+  .seance .seance-compteur .bouton {
+    min-height: 48px;
+    font-size: 1em;
+  }
+  .seance .barre-progression {
+    height: 8px;
+    margin-bottom: 6px;
+  }
+  .seance .seance-commandes {
+    grid-row-gap: 6px;
+    padding-bottom: 8px;
+  }
+  .seance .seance-commandes .bouton {
+    min-height: 52px;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .seance .badge-phase {
+    font-size: 8.5vh;
+  }
+  .seance .seance-infos {
+    font-size: 6.5vh;
+  }
+  .seance .seance-suivante {
+    font-size: max(13px, 4.8vh);
+  }
+  .seance.avec-compteur .seance-infos {
+    font-size: 5vh;
+  }
+  .seance.avec-compteur .seance-compteur {
+    margin-top: 0;
+  }
+  .seance .seance-zone-temps {
+    min-height: 40px;
   }
 }

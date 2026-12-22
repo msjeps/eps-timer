@@ -1,3 +1,5 @@
+import { screenColor } from '../screenColors';
+
 /** Couleurs proposées : toutes assez foncées pour un texte blanc lisible à 15 m. */
 export const PALETTE: { value: string; name: string }[] = [
   { value: '#2D6CDF', name: 'bleu' },
@@ -29,7 +31,7 @@ export function ColorChoice({ label, value, autoColor, onChange }: ColorChoicePr
         role="radio"
         aria-checked={value === undefined}
         className={value === undefined ? 'pastille pastille-auto choisi' : 'pastille pastille-auto'}
-        style={{ backgroundColor: autoColor }}
+        style={{ backgroundColor: screenColor(autoColor) }}
         onClick={() => onChange(undefined)}
       >
         Auto
@@ -43,7 +45,7 @@ export function ColorChoice({ label, value, autoColor, onChange }: ColorChoicePr
           aria-label={c.name}
           title={c.name}
           className={value === c.value ? 'pastille choisi' : 'pastille'}
-          style={{ backgroundColor: c.value }}
+          style={{ backgroundColor: screenColor(c.value) }}
           onClick={() => onChange(c.value)}
         >
           {value === c.value ? '✓' : ''}

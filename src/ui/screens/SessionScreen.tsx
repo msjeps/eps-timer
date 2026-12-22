@@ -2,6 +2,7 @@ import { TuileTitre } from '../components/TuileTitre';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { unlockAudio } from '../../audio/player';
 import { formatCountdown, formatElapsed } from '../../engine/format';
+import type { EngineSnapshot } from '../../engine/sequenceEngine';
 import { INTENSITY_LABELS, type Phase, type PhaseKind } from '../../engine/timeline';
 import { fullscreenSupported, isFullscreen, isInstalled, onFullscreenChange, toggleFullscreen } from '../../platform/fullscreen';
 import { FullscreenIcon } from '../components/FullscreenIcon';
@@ -9,7 +10,9 @@ import { KEYS, readJson, writeJson } from '../../platform/storage';
 import { getActiveSession, setActiveSession, subscribeActiveSession, type SessionController } from '../../session/sessionController';
 import { ConfirmModal } from '../components/Modal';
 import { navigate } from '../router';
+import { screenColor } from '../screenColors';
 import { useEngineView } from '../useEngineView';
+import { useFitText } from '../useFitText';
 import { WakeNotice } from '../components/WakeNotice';
 
 /** Deux appuis plus rapprochés que ça sur « Suivant » ou « Recommencer » n’en font qu’un. */
@@ -24,6 +27,13 @@ const KIND_LABEL: Record<PhaseKind, string> = {
   transition: 'Transition',
   cooldown: 'Récupération finale',
 };
+
+/** Le gros temps : sous une minute, les secondes seules (deux chiffres beaucoup plus grands). */
+function timeText(s: EngineSnapshot): string {
+  if (s.phase?.countUp) return formatElapsed(s.phaseElapsedMs);
+  const seconds = Math.ceil(s.phaseRemainingMs / 1000);
+  return seconds < 60 ? String(Math.max(0, seconds)) : formatCountdown(s.phaseRemainingMs);
+}
 
 export function SessionScreen() {
   const session = useSyncExternalStore(subscribeActiveSession, getActiveSession);
@@ -163,6 +173,9 @@ function SessionView({ session }: { session: SessionController }) {
     }
   };
 
+  // Longueur du gros temps, calculée ici : les hooks précèdent tout retour anticipé.
+  const fitTime = useFitText(timeText(s).length);
+
   if (waiting) {
     return (
       <div className="seance seance-attente" style={{ backgroundColor: 'var(--couleur-seance)' }}>
@@ -194,10 +207,12 @@ function SessionView({ session }: { session: SessionController }) {
   const completed = s.status === 'completed';
   const phase: Phase | null = s.phase;
   // Le fond prend la couleur de la phase (bleu préparation, orange effort, vert récupération…) : lisible de loin.
-  const background = completed ? 'var(--couleur-fin)' : (phase?.color ?? 'var(--couleur-seance)');
+  const phaseColor = phase ? screenColor(phase.color) : 'var(--couleur-seance)';
   const kindLabel = phase ? (phase.kindLabel ?? KIND_LABEL[phase.kind]) : '';
   const paused = s.status === 'paused';
-  const bigTime = phase?.countUp ? formatElapsed(s.phaseElapsedMs) : formatCountdown(s.phaseRemainingMs);
+  // En pause, le fond devient presque noir : visible de loin, même sans lire.
+  const background = completed ? 'var(--couleur-fin)' : paused ? 'var(--couleur-seance)' : phaseColor;
+  const bigTime = timeText(s);
   const timeline = session.engine.getTimeline();
   const fixedPace = timeline.fixedPace === true;
   // Tests à paliers : temps depuis le signal de départ, tous paliers confondus.
@@ -221,10 +236,10 @@ function SessionView({ session }: { session: SessionController }) {
         <div>
           {!completed && phase && (
             <>
-              <div className="badge-phase">
-                {paused ? `Pause · ${kindLabel}` : kindLabel}
-              </div>
-              {phase.label !== kindLabel && <div className="seance-nom-phase">{phase.label}</div>}
+              <div className={`badge-phase${paused ? ' en-pause' : ''}`}>{paused ? 'Pause' : kindLabel}</div>
+              {(paused || phase.label !== kindLabel) && (
+                <div className="seance-nom-phase">{paused && phase.label !== kindLabel ? `${kindLabel} · ${phase.label}` : phase.label}</div>
+              )}
               {phase.note && <div className="seance-note">{phase.note}</div>}
               {phase.intensity && <div className="seance-intensite">Intensité : {INTENSITY_LABELS[phase.intensity].toLowerCase()}</div>}
             </>
@@ -275,8 +290,10 @@ function SessionView({ session }: { session: SessionController }) {
           </div>
         ) : (
           <>
-            <div className={`seance-temps chiffres${bigTime.length > 5 ? ' long' : ''}`} aria-live="off">
-              {bigTime}
+            <div className="seance-zone-temps" ref={fitTime}>
+              <div className="seance-temps chiffres" aria-live="off">
+                {bigTime}
+              </div>
             </div>
             <div className="seance-infos">
               <div>
@@ -341,6 +358,7 @@ function SessionView({ session }: { session: SessionController }) {
           </div>
         )}
         {!completed && <WakeNotice />}
+        {bigScreen && <div className="seance-aide-grand-ecran">Toucher deux fois l’écran pour afficher les commandes</div>}
       </div>
 
       {!completed && (
@@ -377,7 +395,6 @@ function SessionView({ session }: { session: SessionController }) {
         </div>
       )}
 
-      {bigScreen && <div className="seance-aide-grand-ecran">Toucher deux fois l’écran pour afficher les commandes</div>}
       {bigScreen && !fullscreenSupported() && !isInstalled() && (
         <div className="seance-astuce">Pour masquer la barre d’adresse : Partager, puis « Sur l’écran d’accueil », et ouvre EPS TIMER depuis son icône.</div>
       )}

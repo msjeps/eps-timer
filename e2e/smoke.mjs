@@ -55,7 +55,7 @@ await check('accueil : 8 rubriques, version, pied de page', async () => {
   await page.goto(BASE);
   await page.waitForSelector('.carte-mode');
   assert((await page.locator('.carte-mode').count()) === 8, '8 rubriques attendues');
-  assert(await page.getByText('Version 0.36').isVisible(), 'version absente');
+  assert(await page.getByText('Version 0.37').isVisible(), 'version absente');
   assert(await page.getByText('https://outils-eps.fr par Nathalie Prenois').isVisible(), 'pied de page absent');
   assert(await page.evaluate(() => document.body.classList.contains('mode-sombre')), 'thème sombre par défaut');
   await page.screenshot({ path: `${SHOTS}/accueil.png` });
@@ -152,13 +152,13 @@ await check('séance : fond coloré par phase, pause, suivant, plein écran, arr
   await page.waitForTimeout(1300);
   const t2 = await page.locator('.seance-temps').textContent();
   assert(t1 === t2, 'le temps bouge en pause');
-  assert((await page.locator('.badge-phase').textContent()).startsWith('Pause'), 'badge pause');
+  assert((await page.locator('.badge-phase').textContent()) === 'Pause', 'badge pause');
   await page.getByRole('button', { name: 'Suivant' }).click();
-  assert((await page.locator('.badge-phase').textContent()) === 'Pause · Effort', 'suivant en pause → effort en pause');
-  assert((await page.locator('.seance-temps').textContent()) === '00:30', 'durée complète');
+  assert((await page.locator('.seance-nom-phase').textContent()).startsWith('Effort'), 'suivant en pause → effort en pause');
+  assert((await page.locator('.seance-temps').textContent()) === '30', 'durée complète, secondes seules sous 1 min');
+  await page.getByRole('button', { name: 'Reprendre' }).click();
   await page.waitForTimeout(400); // fin du fondu de couleur (0,3 s)
   assert((await bg()) !== bgPrepa, `le fond ne change pas entre préparation et effort (${bgPrepa})`);
-  await page.getByRole('button', { name: 'Reprendre' }).click();
   await page.getByRole('button', { name: 'Plein écran' }).click();
   assert(!(await page.locator('.seance-commandes').isVisible()), 'commandes masquées');
   await page.screenshot({ path: `${SHOTS}/seance-plein-ecran.png` });
@@ -185,7 +185,7 @@ await check('reprise après fermeture brutale (rechargement)', async () => {
   await page.getByRole('button', { name: 'Reprendre' }).click();
   await page.waitForSelector('.seance');
   const t = await page.locator('.seance-temps').textContent();
-  assert(t === '00:38' || t === '00:37', `temps restant après reprise : ${t}`);
+  assert(t === '38' || t === '37', `temps restant après reprise : ${t}`);
   await page.getByRole('button', { name: 'Arrêter' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Arrêter' }).click();
   await page.reload();

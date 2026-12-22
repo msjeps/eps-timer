@@ -64,4 +64,5 @@ Décisions de Nathalie : tests en bande-son seule (aucune donnée élève) ; int
 ## Audit (détail et priorités : AUDIT-SUIVI.md, non versionné)
 - [x] Lot A (0.32) et lot B (0.36).
 - [ ] Essais 0.36 : appel reçu pendant un Tabata, Tabata écran verrouillé, tablettes Android.
-- [ ] Lot C : lisibilité de l'écran de séance.
+- [x] Lot C : lisibilité de l’écran de séance (0.37).
+- [ ] Essais 0.37 : lisibilité à 15 m, pause, paysage et portrait, iPhone, iPad et tablette.
