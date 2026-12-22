@@ -139,7 +139,7 @@ export const STEPPED_TESTS: Record<SteppedTestId, SteppedTest> = {
     trackUrl: './tests-vma/LEGERBOUCHER_test.m4a',
     route: '#/leger-boucher',
     description: 'Piste avec des plots tous les 50 m : 8 km/h au palier 1, puis +1 km/h toutes les 2 minutes, jusqu’à 24 km/h (17 paliers).',
-    rule: 'À chaque bip, l’élève doit être à un plot. Le test s’arrête quand il ne peut plus suivre le rythme ; on note son dernier palier atteint.',
+    rule: 'À chaque bip, l’élève doit être à un plot. Le test s’arrête quand il ne peut plus suivre le rythme ; on note son dernier palier validé (VMA = vitesse de ce palier). Un palier est validé quand on passe au suivant.',
   },
 };
 

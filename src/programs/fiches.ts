@@ -44,7 +44,7 @@ export const FICHES: Record<string, FicheTest> = {
       'La voix annonce chaque palier validé et sa vitesse. L’élève s’arrête quand il ne parvient plus à suivre le rythme ; l’enseignant relève son dernier palier.',
       'Un départ à 9 km/h ou plus (à partir du palier 3) nécessite un échauffement préalable.',
     ],
-    resultat: 'VMA = vitesse du dernier palier validé, directement en km/h.',
+    resultat: 'VMA = vitesse du dernier palier validé, directement en km/h. Un palier est validé quand on passe au suivant.',
     avantages: [
       'Progressivité très intéressante.',
       'Pas de changement de direction ni de freinage systématique.',
@@ -66,14 +66,14 @@ export const FICHES: Record<string, FicheTest> = {
     genre: 'Test progressif et continu',
     fiabilite: '9',
     facilite: '7',
-    principe: ['Course continue sur piste, avec des repères tous les 50 m.', 'Paliers de 2 minutes, +1 km/h à chaque palier, départ à 8 km/h.'],
+    principe: ['Course continue sur piste, avec des repères tous les 50 m.', 'Paliers de 2 minutes, +1 km/h à chaque palier, départ à 8 km/h (ou 9 ou 10 km/h, au choix).'],
     deroulement: [
       'Décompte, puis bip long de départ. Un bip à chaque repère de 50 m.',
       'Paliers de 2 minutes de 8 à 24 km/h (17 paliers). La voix annonce chaque palier validé et sa vitesse.',
       'L’élève s’arrête quand il ne peut plus suivre le rythme.',
       'Un départ à 9 km/h ou plus nécessite un échauffement préalable.',
     ],
-    resultat: 'VMA = vitesse du dernier palier atteint.',
+    resultat: 'VMA = vitesse du dernier palier validé. Un palier est validé quand on passe au suivant.',
     avantages: [
       'Test progressif et continu.',
       'Bonne validité et bonne fidélité.',
@@ -93,7 +93,7 @@ export const FICHES: Record<string, FicheTest> = {
     genre: 'Test progressif en navettes',
     fiabilite: '8',
     facilite: '9',
-    principe: ['Deux lignes distantes de 20 m : allers-retours en suivant la bande sonore.', 'Départ à 8 km/h, puis +0,5 km/h chaque minute.'],
+    principe: ['Deux lignes distantes de 20 m : allers-retours en suivant la bande sonore.', 'Départ à 8 km/h (ou de 8,5 à 10 km/h, au choix), puis +0,5 km/h chaque minute.'],
     deroulement: [
       'Décompte, puis bip long de départ. À chaque bip, l’élève doit être sur l’une des deux lignes.',
       'Paliers d’une minute de 8 à 20,5 km/h (26 paliers). La voix annonce chaque palier validé et sa vitesse.',

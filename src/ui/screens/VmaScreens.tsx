@@ -197,7 +197,7 @@ const FORMULES: Record<VmaTest, string> = {
   test3624: 'Vitesse brute = plots ÷ 10 (= vitesse moyenne active), puis divisée par le coefficient choisi. Pour saisir les 10 distances : « Calculateur 36/24 ».',
   'luc-leger': 'Vitesse du dernier palier validé en navette : elle diffère d’une VMA mesurée sur piste.',
   vameval: 'VMA = vitesse du dernier palier validé (palier 1 = 8 km/h, puis + 0,5 km/h par palier).',
-  'leger-boucher': 'VMA = vitesse du dernier palier atteint.',
+  'leger-boucher': 'VMA = vitesse du dernier palier validé. Un palier est validé quand on passe au suivant.',
   gacon: 'VMA = vitesse atteinte au dernier palier validé.',
   ift: 'VIFT = vitesse du dernier palier entièrement réussi. Ce n’est pas une VMA : les allures ci-dessous ne valent pas des allures de VMA sur piste.',
 };
@@ -250,7 +250,7 @@ export function VmaCalculScreen() {
           </>
         ) : palier ? (
           <div className="champ">
-            <label htmlFor="palier">Dernier palier {palier === 'leger-boucher' ? 'atteint' : palier === 'ift' ? 'réussi' : 'validé'}</label>
+            <label htmlFor="palier">Dernier palier {palier === 'ift' ? 'réussi' : 'validé'}</label>
             <Stepper id="palier" value={Math.min(PALIER_TESTS[palier].paliers, Math.max(1, parseInt(s.valeur, 10) || 1))} min={1} max={PALIER_TESTS[palier].paliers} label="le palier" onChange={(v) => set({ valeur: String(v) })} />
             <span className="aide">Le test compte {PALIER_TESTS[palier].paliers} paliers.</span>
           </div>
