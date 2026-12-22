@@ -9,6 +9,7 @@ import { LIMITS, type TimerModel } from '../../programs/types';
 import { SessionController, setActiveSession } from '../../session/sessionController';
 import { DurationField } from '../components/DurationField';
 import { ProgramBar, useEditorProgram } from '../components/ProgramBar';
+import { SoundOffNotice } from '../components/SoundOffNotice';
 import { StepChooser } from '../components/StepChooser';
 import { Stepper } from '../components/Stepper';
 import { TopBar } from '../components/TopBar';
@@ -98,6 +99,7 @@ export function TimerScreen() {
       <p className="aide" style={{ textAlign: 'center' }}>
         {total > 0 ? `Durée totale : ${formatDurationLabel(total)}` : ''}
       </p>
+      <SoundOffNotice />
       <button type="button" className="bouton bouton-primaire" style={{ minHeight: 72, fontSize: '1.4em' }} disabled={errors.length > 0} onClick={start}>
         Démarrer
       </button>

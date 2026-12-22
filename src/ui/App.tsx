@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { unlockAudio } from '../audio/player';
 import { formatCountdown } from '../engine/format';
 import { KEYS, remove } from '../platform/storage';
 import { installWakeLock } from '../platform/wakeLock';
@@ -43,6 +44,7 @@ export function App() {
 
   const resumeInterrupted = () => {
     if (!interrupted) return;
+    unlockAudio(); // ce toucher autorise le son et charge les voix
     const c = SessionController.restore(interrupted);
     setInterrupted(null);
     if (c) {
@@ -57,6 +59,23 @@ export function App() {
     setInterrupted(null);
     navigate('#/');
   };
+
+  if (interrupted && interrupted.engine.status === 'completed') {
+    return (
+      <div className="page">
+        <ConfirmModal
+          title="Retrouver les scores ?"
+          confirmLabel="Voir les scores"
+          cancelLabel="Effacer"
+          mustChoose
+          onConfirm={resumeInterrupted}
+          onCancel={dropInterrupted}
+        >
+          <p>Les scores de « {interrupted.meta.title} » n’ont pas été validés avec « Terminer ».</p>
+        </ConfirmModal>
+      </div>
+    );
+  }
 
   if (interrupted) {
     const phaseCount = interrupted.timeline.phases.length;

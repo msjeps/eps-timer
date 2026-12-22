@@ -10,6 +10,9 @@ import { FullscreenIcon } from '../components/FullscreenIcon';
 import { ConfirmModal } from '../components/Modal';
 import { TopBar } from '../components/TopBar';
 
+/** Durée pendant laquelle un « Stop » peut être annulé. */
+const UNDO_STOP_MS = 10_000;
+
 /** Un seul chronomètre pour l'appli : il continue si l'on quitte l'écran. */
 const stopwatch = new Stopwatch(systemClock);
 
@@ -21,6 +24,13 @@ export function StopwatchScreen() {
   const [confirmClear, setConfirmClear] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const stopped = snap.status === 'stopped';
+  const [canUndo, setCanUndo] = useState(false);
+  useEffect(() => {
+    if (!canUndo) return undefined;
+    const t = setTimeout(() => setCanUndo(false), UNDO_STOP_MS);
+    return () => clearTimeout(t);
+  }, [canUndo]);
+  const undoable = stopped && canUndo;
   const active = snap.status === 'running' || snap.status === 'paused';
 
   const exportLaps = async () => {
@@ -54,11 +64,11 @@ export function StopwatchScreen() {
   // Raccourcis clavier (ordinateur + vidéoprojecteur) : espace = départ/pause, T = tour.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.target instanceof HTMLInputElement) return;
+      if (e.target instanceof HTMLInputElement || document.querySelector('.modale-fond')) return;
       if (e.code === 'Space') {
         e.preventDefault();
-        mainAction();
-      } else if (e.key === 't' || e.key === 'T') {
+        if (!e.repeat) mainAction();
+      } else if ((e.key === 't' || e.key === 'T') && !e.repeat) {
         stopwatch.lap();
       }
     };
@@ -88,8 +98,8 @@ export function StopwatchScreen() {
           {stopped ? 'Chronomètre arrêté' : `Tour en cours : ${formatStopwatch(snap.currentLapMs, 1)}`}
         </div>
         <div className="rangee-boutons">
-          <button type="button" className="bouton bouton-primaire" style={{ minHeight: 72, fontSize: '1.3em' }} disabled={stopped} onClick={mainAction}>
-            {snap.status === 'running' ? 'Pause' : snap.status === 'paused' ? 'Reprendre' : 'Démarrer'}
+          <button type="button" className="bouton bouton-primaire" style={{ minHeight: 72, fontSize: '1.3em' }} disabled={stopped && !undoable} onClick={undoable ? () => stopwatch.undoStop() : mainAction}>
+            {undoable ? 'Annuler le stop' : snap.status === 'running' ? 'Pause' : snap.status === 'paused' ? 'Reprendre' : 'Démarrer'}
           </button>
           <button
             type="button"
@@ -105,7 +115,10 @@ export function StopwatchScreen() {
             className="bouton bouton-danger"
             style={{ minHeight: 72, fontSize: '1.3em' }}
             disabled={!active}
-            onClick={() => stopwatch.stop()}
+            onClick={() => {
+              stopwatch.stop();
+              setCanUndo(true);
+            }}
           >
             Stop
           </button>
@@ -116,7 +129,7 @@ export function StopwatchScreen() {
             disabled={snap.status === 'idle'}
             onClick={() => {
               setMessage(null);
-              if (snap.laps.length > 0) setConfirmReset(true);
+              if (active || snap.laps.length > 0) setConfirmReset(true);
               else stopwatch.reset();
             }}
           >
@@ -155,7 +168,7 @@ export function StopwatchScreen() {
             <ol className="liste-tours" aria-label="Temps intermédiaires">
               {laps.map((l) => (
                 <li key={l.number} className={snap.bestLap?.number === l.number && snap.laps.length > 1 ? 'meilleur' : ''}>
-                  <span>n° {l.number}</span>
+                  <span>{l.partial ? 'Reste' : `n° ${l.number}`}</span>
                   <span>{formatStopwatch(l.lapMs, 2)}</span>
                   <span>{formatStopwatch(l.totalMs, 2)}</span>
                 </li>
@@ -193,7 +206,9 @@ export function StopwatchScreen() {
             setConfirmReset(false);
           }}
         >
-          <p>Le temps et les {snap.laps.length} tours enregistrés seront effacés.</p>
+          <p>
+            Le temps{snap.laps.length > 0 ? ` et les ${snap.laps.length} tours enregistrés` : ''} seront effacés.
+          </p>
         </ConfirmModal>
       )}
     </div>

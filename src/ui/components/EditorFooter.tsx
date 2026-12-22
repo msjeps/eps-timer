@@ -1,4 +1,5 @@
 import { formatDurationLabel } from '../../engine/format';
+import { SoundOffNotice } from './SoundOffNotice';
 
 interface EditorFooterProps {
   totalMs: number;
@@ -12,6 +13,7 @@ export function EditorFooter({ totalMs, errors, onPreview, onStart }: EditorFoot
   const ok = errors.length === 0;
   return (
     <div className="pied-editeur">
+      <SoundOffNotice />
       <div className="pied-editeur-total" aria-live="polite">
         {ok ? (
           <>

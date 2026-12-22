@@ -55,7 +55,7 @@ await check('accueil : 8 rubriques, version, pied de page', async () => {
   await page.goto(BASE);
   await page.waitForSelector('.carte-mode');
   assert((await page.locator('.carte-mode').count()) === 8, '8 rubriques attendues');
-  assert(await page.getByText('Version 0.31').isVisible(), 'version absente');
+  assert(await page.getByText('Version 0.32').isVisible(), 'version absente');
   assert(await page.getByText('https://outils-eps.fr par Nathalie Prenois').isVisible(), 'pied de page absent');
   assert(await page.evaluate(() => document.body.classList.contains('mode-sombre')), 'thème sombre par défaut');
   await page.screenshot({ path: `${SHOTS}/accueil.png` });
@@ -862,6 +862,7 @@ await check('EMOM : exemple, minute par minute, exercices qui tournent', async (
   await page.getByRole('button', { name: 'Suivant' }).click();
   assert((await page.locator('.seance-nom-phase').textContent()) === '10 burpees', 'séance : exercice de la 1re minute');
   assert(await page.locator('.seance-infos small', { hasText: 'Minute' }).isVisible(), 'libellé « Minute » absent');
+  await page.waitForTimeout(550); // deux appuis trop rapprochés n’en font qu’un
   await page.getByRole('button', { name: 'Suivant' }).click();
   assert((await page.locator('.seance-nom-phase').textContent()) === '15 squats', 'séance : exercice de la 2e minute');
   await stopSession();

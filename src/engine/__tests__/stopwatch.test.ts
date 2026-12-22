@@ -123,3 +123,32 @@ describe('arrêt', () => {
     expect(sw.getSnapshot().status).toBe('running');
   });
 });
+
+describe('reste et annulation du « Stop »', () => {
+  it('un reste court n’est ni le meilleur ni le dernier tour', () => {
+    const { clock, sw } = setup();
+    sw.start();
+    clock.advance(40_000);
+    sw.lap();
+    clock.advance(1_600);
+    sw.stop();
+    const s = sw.getSnapshot();
+    expect(s.laps[1]?.partial).toBe(true);
+    expect(s.bestLap?.number).toBe(1);
+    expect(s.lastLap?.number).toBe(1);
+  });
+
+  it('annuler le « Stop » : le temps repart sans perte et sans tour ajouté', () => {
+    const { clock, sw } = setup();
+    sw.start();
+    clock.advance(4_000);
+    sw.lap();
+    clock.advance(6_000);
+    sw.stop();
+    clock.advance(2_000);
+    sw.undoStop();
+    expect(sw.getSnapshot().status).toBe('running');
+    expect(sw.elapsed()).toBe(12_000);
+    expect(sw.getSnapshot().laps).toHaveLength(1);
+  });
+});

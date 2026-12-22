@@ -12,6 +12,7 @@ import { ChoiceGroup } from '../components/ChoiceGroup';
 import { ConfirmModal } from '../components/Modal';
 import { useOpenInEditor } from '../components/OpenInEditor';
 import { ProgramForm } from '../components/ProgramForm';
+import { SoundOffNotice } from '../components/SoundOffNotice';
 import { TopBar } from '../components/TopBar';
 import { navigate } from '../router';
 import { copyProgram, loadReport, previewSaved, programStore, saveProgram, startSaved, usePrograms } from '../programs';
@@ -134,6 +135,7 @@ export function ProgramsScreen() {
   return (
     <div className="page">
       <TopBar title="Mes programmes" />
+      <SoundOffNotice />
 
       {!primaryOk && (
         <div className="section section-alerte" role="status">

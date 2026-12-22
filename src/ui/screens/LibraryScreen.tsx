@@ -4,6 +4,7 @@ import { CATEGORY_LABELS } from '../../programs/labels';
 import { LIBRARY } from '../../programs/library';
 import { CATEGORIES } from '../../programs/shape';
 import { useOpenInEditor } from '../components/OpenInEditor';
+import { SoundOffNotice } from '../components/SoundOffNotice';
 import { TopBar } from '../components/TopBar';
 import { copyProgram, saveProgram, startSaved, usePrograms } from '../programs';
 import { navigate } from '../router';
@@ -26,6 +27,7 @@ export function LibraryScreen() {
   return (
     <div className="page">
       <TopBar title="Bibliothèque" />
+      <SoundOffNotice />
       <p className="aide">
         Des programmes types, à lancer tels quels ou à adapter. « Modifier » ouvre le programme dans son éditeur ; « Copier » l’ajoute à Mes programmes.
       </p>

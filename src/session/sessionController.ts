@@ -34,6 +34,8 @@ interface StoredSession {
 
 const SAVE_EVERY_MS = 15_000;
 
+const hasScores = (counts: number[]) => counts.some((n) => n > 0);
+
 export class SessionController {
   readonly engine: SequenceEngine;
   readonly meta: SessionMeta;
@@ -133,6 +135,7 @@ export class SessionController {
   }
 
   start(): void {
+    this.counts = []; // « Recommencer » : les scores repartent de zéro.
     this.engine.start();
     this.pump();
   }
@@ -187,7 +190,8 @@ export class SessionController {
   save(): void {
     if (this.disposed) return;
     const status = this.engine.getStatus();
-    if (status === 'idle' || status === 'completed') {
+    // Séance finie avec des scores : on les garde jusqu'à « Terminer ».
+    if (status === 'idle' || (status === 'completed' && !hasScores(this.counts))) {
       this.clearSaved();
       return;
     }
@@ -218,6 +222,7 @@ export class SessionController {
       return null;
     }
     const s = stored.engine.status;
+    if (s === 'completed') return Array.isArray(stored.counts) && hasScores(stored.counts) ? stored : null;
     return s === 'preparing' || s === 'running' || s === 'paused' ? stored : null;
   }
 

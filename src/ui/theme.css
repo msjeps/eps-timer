@@ -1359,6 +1359,10 @@ body.mode-sombre .carte-mode {
   border-radius: var(--rayon);
   box-shadow: var(--ombre-forte);
   padding: 24px;
+  /* Petits écrans en paysage : la fenêtre défile au lieu de déborder. */
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
 }
 
 .modale h2 {
@@ -2237,3 +2241,47 @@ body.mode-sombre .carte-mode {
 .pyramide-barre { height: 18px; border-radius: 4px; background-color: var(--couleur-mode-fractionne); }
 .pyramide-valeurs { flex: 0 0 9.5em; text-align: right; font-variant-numeric: tabular-nums; }
 .pyramide-total { font-weight: 700; }
+
+/* Temps d'une heure ou plus (« 1:23:45 ») : chiffres réduits pour tenir dans l'écran. */
+.seance .seance-temps.long {
+  font-size: min(22vw, 48vh);
+}
+
+.seance.grand-ecran .seance-temps.long {
+  font-size: min(23vw, 56vh);
+}
+
+.seance {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* Scores de fin, corrigeables (AMRAP). */
+.seance-scores li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-column-gap: 12px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.seance-scores .bouton {
+  min-width: 56px;
+}
+
+.seance-fin {
+  max-height: 100%;
+  overflow-y: auto;
+}
+
+/* Rappel « son coupé » avant de lancer. */
+.son-coupe {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-column-gap: 12px;
+  align-items: center;
+  max-width: 560px;
+  margin: 0 auto 10px;
+  padding: 8px 12px;
+  border: 2px solid var(--couleur-primaire);
+  border-radius: var(--rayon);
+}

@@ -11,6 +11,9 @@ import { ConfirmModal } from '../components/Modal';
 import { navigate } from '../router';
 import { useEngineView } from '../useEngineView';
 
+/** Deux appuis plus rapprochés que ça sur « Suivant » ou « Recommencer » n’en font qu’un. */
+const DOUBLE_TAP_MS = 500;
+
 const KIND_LABEL: Record<PhaseKind, string> = {
   prepare: 'Préparation',
   work: 'Effort',
@@ -41,6 +44,9 @@ function SessionView({ session }: { session: SessionController }) {
   const [banner, setBanner] = useState<string | null>(null);
   const [, refreshCounter] = useState(0);
   const lastTap = useRef(0);
+  const lastJump = useRef(0);
+  // « Suivant » / « Recommencer » en attente de confirmation.
+  const [confirmJump, setConfirmJump] = useState<'skip' | 'restart' | null>(null);
 
   // Si le navigateur quitte le plein écran (bouton retour, Échap), les commandes reviennent.
   useEffect(() => onFullscreenChange(() => {
@@ -77,14 +83,25 @@ function SessionView({ session }: { session: SessionController }) {
     if (s.status === 'paused') session.resume();
     else if (s.status === 'preparing' || s.status === 'running') session.pause();
   };
-  const skip = () => {
+  const doJump = (kind: 'skip' | 'restart') => {
     unlockAudio();
-    session.skip();
+    if (kind === 'skip') session.skip();
+    else session.restartGroup();
   };
-  const restart = () => {
-    unlockAudio();
-    session.restartGroup();
+  // Un saut fausse un test (bande-son recalée) ou efface un score : on demande confirmation.
+  const jump = (kind: 'skip' | 'restart') => {
+    const now = Date.now();
+    if (now - lastJump.current < DOUBLE_TAP_MS) return;
+    lastJump.current = now;
+    const tl = session.engine.getTimeline();
+    const current = session.engine.getSnapshot().phase;
+    const isTest = (tl.tracks?.length ?? 0) > 0 || tl.labels?.group === 'Test';
+    const losesScore = kind === 'restart' && tl.counter !== undefined && session.getCount(current?.position.cycle ?? 0) > 0;
+    if ((isTest && current?.kind !== 'prepare') || losesScore) setConfirmJump(kind);
+    else doJump(kind);
   };
+  const skip = () => jump('skip');
+  const restart = () => jump('restart');
   const stop = () => {
     session.stop();
     setActiveSession(null);
@@ -105,10 +122,13 @@ function SessionView({ session }: { session: SessionController }) {
   keyRef.current = { togglePause, skip, exitBigScreen };
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      // Fenêtre ouverte : le clavier sert à la fenêtre, pas à la séance derrière.
+      if (document.querySelector('.modale-fond')) return;
       if (e.code === 'Space') {
         e.preventDefault();
+        if (e.repeat) return;
         keyRef.current.togglePause();
-      } else if (e.key === 'ArrowRight') {
+      } else if (e.key === 'ArrowRight' && !e.repeat) {
         keyRef.current.skip();
       } else if (e.key === 'Escape') {
         keyRef.current.exitBigScreen();
@@ -136,14 +156,15 @@ function SessionView({ session }: { session: SessionController }) {
   const background = completed ? 'var(--couleur-fin)' : (phase?.color ?? 'var(--couleur-seance)');
   const kindLabel = phase ? (phase.kindLabel ?? KIND_LABEL[phase.kind]) : '';
   const paused = s.status === 'paused';
+  const bigTime = phase?.countUp ? formatElapsed(s.phaseElapsedMs) : formatCountdown(s.phaseRemainingMs);
   const timeline = session.engine.getTimeline();
   const labels = timeline.labels ?? { group: 'Cycle', item: 'Répétition' };
   // Compteur (AMRAP) : un score par bloc, poussé pendant l'effort.
   const counter = timeline.counter;
   const block = phase?.position.cycle ?? 0;
   const counting = counter !== undefined && phase !== null && phase.kind === 'work' && block > 0;
-  const addRound = (delta: number) => {
-    session.addToCounter(block, delta);
+  const addRound = (delta: number, target = block) => {
+    session.addToCounter(target, delta);
     refreshCounter((n) => n + 1);
   };
 
@@ -178,12 +199,20 @@ function SessionView({ session }: { session: SessionController }) {
         {completed ? (
           <div className="seance-fin">
             {!timeline.plainEnd && <h2 className="titre-carte"><TuileTitre t="Séance terminée" />Séance terminée</h2>}
-            {counter && session.counts.some((n) => n > 0) && (
+            {counter && session.counts.length > 0 && (
               <ul className="seance-scores" aria-label="Scores">
                 {session.counts.map((n, i) => (
                   <li key={i}>
-                    {timeline.labels?.group ?? 'Bloc'} {i + 1} : <strong className="chiffres">{n}</strong> {counter.unit}
-                    {n > 1 ? 's' : ''}
+                    <button type="button" className="bouton bouton-ghost" aria-label={`Retirer un ${counter.unit} au bloc ${i + 1}`} onClick={() => addRound(-1, i + 1)}>
+                      {'−1'}
+                    </button>
+                    <span>
+                      {timeline.labels?.group ?? 'Bloc'} {i + 1} : <strong className="chiffres">{n}</strong> {counter.unit}
+                      {n > 1 ? 's' : ''}
+                    </span>
+                    <button type="button" className="bouton bouton-ghost" aria-label={`Ajouter un ${counter.unit} au bloc ${i + 1}`} onClick={() => addRound(1, i + 1)}>
+                      {'+1'}
+                    </button>
                   </li>
                 ))}
               </ul>
@@ -199,8 +228,8 @@ function SessionView({ session }: { session: SessionController }) {
           </div>
         ) : (
           <>
-            <div className="seance-temps chiffres" aria-live="off">
-              {phase?.countUp ? formatElapsed(s.phaseElapsedMs) : formatCountdown(s.phaseRemainingMs)}
+            <div className={`seance-temps chiffres${bigTime.length > 5 ? ' long' : ''}`} aria-live="off">
+              {bigTime}
             </div>
             <div className="seance-infos">
               <div>
@@ -284,6 +313,22 @@ function SessionView({ session }: { session: SessionController }) {
       )}
 
       {bigScreen && <div className="seance-aide-grand-ecran">Toucher deux fois l’écran pour afficher les commandes</div>}
+
+      {confirmJump && !completed && (
+        <ConfirmModal
+          title={confirmJump === 'skip' ? 'Passer à la phase suivante ?' : `Recommencer ${labels.restart ?? 'la série'} ?`}
+          confirmLabel={confirmJump === 'skip' ? 'Passer' : 'Recommencer'}
+          cancelLabel="Continuer"
+          danger
+          onCancel={() => setConfirmJump(null)}
+          onConfirm={() => {
+            doJump(confirmJump);
+            setConfirmJump(null);
+          }}
+        >
+          <p>{counter ? 'Le score de ce bloc repart de zéro.' : 'Le déroulement du test sera modifié pour tout le groupe.'}</p>
+        </ConfirmModal>
+      )}
 
       {confirmStop && (
         <ConfirmModal
