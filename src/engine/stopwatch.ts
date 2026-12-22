@@ -34,6 +34,17 @@ export interface StopwatchSnapshot {
 
 type Listener = () => void;
 
+/** État sauvegardé du chronomètre (survit au rechargement et à la mise à jour). */
+export interface PersistedStopwatch {
+  v: 1;
+  status: StopwatchStatus;
+  /** Temps écoulé au moment de la sauvegarde. */
+  elapsedMs: number;
+  savedAtWall: number;
+  laps: Lap[];
+  lapOffsetMs: number;
+}
+
 export class Stopwatch {
   private readonly clock: Clock;
   private status: StopwatchStatus = 'idle';
@@ -154,6 +165,30 @@ export class Stopwatch {
     this.lapOffsetMs = last.totalMs;
     this.laps = [];
     this.changed();
+  }
+
+  serialize(): PersistedStopwatch {
+    return { v: 1, status: this.status, elapsedMs: this.elapsed(), savedAtWall: this.clock.wallNow(), laps: this.laps, lapOffsetMs: this.lapOffsetMs };
+  }
+
+  /**
+   * Reprend un chronomètre sauvegardé. En marche, le temps passé appli fermée est
+   * ajouté ; si l'heure de la tablette a reculé, il revient en pause.
+   */
+  restore(saved: unknown): boolean {
+    const s = saved as Partial<PersistedStopwatch> | null;
+    const num = (n: unknown): n is number => typeof n === 'number' && Number.isFinite(n) && n >= 0;
+    if (!s || s.v !== 1 || !num(s.elapsedMs) || !num(s.savedAtWall) || !num(s.lapOffsetMs) || !Array.isArray(s.laps)) return false;
+    if (s.status !== 'running' && s.status !== 'paused' && s.status !== 'stopped') return false;
+    if (!s.laps.every((l) => l && num(l.number) && num(l.lapMs) && num(l.totalMs))) return false;
+    const away = this.clock.wallNow() - s.savedAtWall;
+    this.status = s.status === 'running' && away < 0 ? 'paused' : s.status;
+    this.accumulatedMs = s.elapsedMs + (this.status === 'running' ? away : 0);
+    this.startedAt = this.clock.now();
+    this.laps = s.laps;
+    this.lapOffsetMs = s.lapOffsetMs;
+    this.changed();
+    return true;
   }
 
   /** À appeler régulièrement pour rafraîchir l'affichage. */

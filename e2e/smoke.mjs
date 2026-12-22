@@ -55,7 +55,7 @@ await check('accueil : 8 rubriques, version, pied de page', async () => {
   await page.goto(BASE);
   await page.waitForSelector('.carte-mode');
   assert((await page.locator('.carte-mode').count()) === 8, '8 rubriques attendues');
-  assert(await page.getByText('Version 0.35').isVisible(), 'version absente');
+  assert(await page.getByText('Version 0.36').isVisible(), 'version absente');
   assert(await page.getByText('https://outils-eps.fr par Nathalie Prenois').isVisible(), 'pied de page absent');
   assert(await page.evaluate(() => document.body.classList.contains('mode-sombre')), 'thème sombre par défaut');
   await page.screenshot({ path: `${SHOTS}/accueil.png` });
@@ -969,6 +969,91 @@ await check('tablette Lenovo en paysage (1920×1200) et smartphone en portrait',
   );
   assert(outside.length === 0, `éléments coupés sur smartphone : ${outside.join(', ')}`);
   await phone.close();
+});
+
+// ------------------------------------------------------------------ fiabilité du chrono et du son
+const fresh = async (options = {}) => {
+  const c = await browser.newContext({ viewport: { width: 844, height: 390 }, ...options });
+  const q = await c.newPage();
+  q.on('pageerror', (e) => errors.push(e.message));
+  await q.goto(BASE);
+  await q.waitForSelector('.carte-mode');
+  return { c, q };
+};
+const seconds = (t) => t.split(/[:.,]/).reduce((a, x) => a * 60 + Number(x), 0);
+
+await check('veille simulée : la séance rattrape le temps écran verrouillé', async () => {
+  const { c, q } = await fresh();
+  await q.goto(`${BASE}#/minuteur`);
+  await q.getByRole('button', { name: 'Démarrer', exact: true }).click();
+  await q.waitForSelector('.seance-temps');
+  await q.evaluate(() => {
+    const real = Date.now.bind(Date);
+    Date.now = () => real() + 60_000; // l'heure avance, performance.now non
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await q.waitForTimeout(600);
+  const left = seconds(await q.locator('.seance-temps').textContent());
+  assert(left > 225 && left <= 250, `temps restant ${left} s`);
+  await q.screenshot({ path: `${SHOTS}/lot-b-seance-paysage.png` });
+  await c.close();
+});
+
+await check('chronomètre conservé après rechargement', async () => {
+  const { c, q } = await fresh();
+  await q.goto(`${BASE}#/chrono`);
+  await q.getByRole('button', { name: 'Démarrer' }).click();
+  await q.waitForTimeout(1100);
+  await q.getByRole('button', { name: 'Tour', exact: true }).click();
+  await q.reload();
+  await q.waitForSelector('.liste-tours li');
+  await q.waitForTimeout(300);
+  assert(await q.getByRole('button', { name: 'Pause' }).isVisible(), 'chrono arrêté après rechargement');
+  assert(seconds((await q.locator('.chrono-temps').textContent()).replace(/\.\d+$/, '')) >= 1, 'temps perdu');
+  await c.close();
+});
+
+await check('séance en cours : bandeau et confirmation avant remplacement', async () => {
+  const { c, q } = await fresh();
+  await q.goto(`${BASE}#/minuteur`);
+  await q.getByRole('button', { name: 'Démarrer', exact: true }).click();
+  await q.waitForSelector('.seance');
+  await q.goBack();
+  await q.waitForSelector('.bandeau-seance');
+  await q.getByRole('button', { name: 'Démarrer', exact: true }).click();
+  const box = q.getByRole('dialog', { name: 'Remplacer la séance en cours ?' });
+  assert(await box.isVisible(), 'pas de confirmation');
+  await box.getByRole('button', { name: 'Annuler' }).click();
+  await q.getByRole('button', { name: 'Revenir' }).click();
+  await q.waitForSelector('.seance');
+  await c.close();
+});
+
+await check('bande-son absente : le chrono ne part pas, message, puis lancement sans son possible', async () => {
+  const { c, q } = await fresh({ serviceWorkers: 'block' });
+  await q.route('**/*.m4a', (r) => r.fulfill({ status: 404, body: '' }));
+  await q.goto(`${BASE}#/vameval`);
+  await q.getByRole('button', { name: 'Démarrer', exact: true }).click();
+  await q.getByText('Bande-son introuvable').first().waitFor({ timeout: 8000 });
+  await q.screenshot({ path: `${SHOTS}/lot-b-bande-absente.png` });
+  await q.waitForTimeout(1500);
+  assert((await q.locator('.seance-temps').count()) === 0, 'le chrono est parti');
+  await q.getByRole('button', { name: 'Lancer sans son' }).click();
+  await q.waitForSelector('.seance-temps');
+  await c.close();
+});
+
+await check('écran : refus du maintien allumé signalé', async () => {
+  const c = await browser.newContext({ viewport: { width: 844, height: 390 } });
+  await c.addInitScript(() => {
+    Object.defineProperty(navigator, 'wakeLock', { value: { request: () => Promise.reject(new Error('non')) } });
+  });
+  const q = await c.newPage();
+  await q.goto(`${BASE}#/minuteur`);
+  await q.getByRole('button', { name: 'Démarrer', exact: true }).click();
+  await q.getByText('L’écran peut s’éteindre').waitFor({ timeout: 4000 });
+  await q.screenshot({ path: `${SHOTS}/lot-b-ecran-paysage.png` });
+  await c.close();
 });
 
 await check('aucune erreur JavaScript', async () => {

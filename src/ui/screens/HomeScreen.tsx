@@ -10,6 +10,7 @@ import { SettingsModal } from '../components/SettingsModal';
 import { navigate } from '../router';
 import { RUBRIQUES } from '../rubriques';
 import { APP_VERSION } from '../version';
+import { stopwatch } from '../stopwatches';
 
 interface HomeScreenProps {
   theme: 'sombre' | 'clair';
@@ -18,7 +19,8 @@ interface HomeScreenProps {
 
 export function HomeScreen({ theme, onToggleTheme }: HomeScreenProps) {
   const session = useSyncExternalStore(subscribeActiveSession, getActiveSession);
-  const sessionLive = session !== null && session.engine.getStatus() !== 'idle';
+  const sessionLive = session?.isLive() === true;
+  const stopwatchRunning = useSyncExternalStore(stopwatch.subscribe, stopwatch.getSnapshot).status === 'running';
   const [help, setHelp] = useState(false);
   const [settings, setSettings] = useState(false);
 
@@ -58,7 +60,7 @@ export function HomeScreen({ theme, onToggleTheme }: HomeScreenProps) {
         ))}
       </div>
 
-      <OfflinePanel sessionLive={sessionLive} />
+      <OfflinePanel sessionLive={sessionLive} stopwatchRunning={stopwatchRunning} />
 
       <Footer />
       {settings && (

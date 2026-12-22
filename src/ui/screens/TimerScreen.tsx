@@ -1,19 +1,17 @@
 import { TuileTitre } from '../components/TuileTitre';
 import { useState } from 'react';
-import { unlockAudio } from '../../audio/player';
 import { formatDurationLabel } from '../../engine/format';
 import { totalDurationMs } from '../../engine/timeline';
 import { KEYS, readJson, writeJson } from '../../platform/storage';
 import { compileTimer, validateTimer } from '../../programs/compile';
 import { LIMITS, type TimerModel } from '../../programs/types';
-import { SessionController, setActiveSession } from '../../session/sessionController';
 import { DurationField } from '../components/DurationField';
 import { ProgramBar, useEditorProgram } from '../components/ProgramBar';
 import { SoundOffNotice } from '../components/SoundOffNotice';
 import { StepChooser } from '../components/StepChooser';
 import { Stepper } from '../components/Stepper';
 import { TopBar } from '../components/TopBar';
-import { navigate } from '../router';
+import { startProgram } from '../launch';
 
 const DEFAULT: TimerModel = {
   hours: 0,
@@ -48,13 +46,9 @@ export function TimerScreen() {
 
   const start = () => {
     if (errors.length > 0) return;
-    unlockAudio(); // geste de l'utilisateur : autorise le son
     const auto = m.repeatCount > 1 ? `Minuteur ${formatDurationLabel(durationSec * 1000)} × ${m.repeatCount}` : `Minuteur ${formatDurationLabel(durationSec * 1000)}`;
     const title = prog.link ? prog.link.name : auto;
-    const session = new SessionController(compileTimer(m, title), { title, returnTo: '#/minuteur' });
-    setActiveSession(session);
-    session.start();
-    navigate('#/seance');
+    startProgram(compileTimer(m, title), { title, returnTo: '#/minuteur' });
   };
 
   return (

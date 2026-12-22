@@ -1,8 +1,7 @@
 import { TuileTitre } from '../components/TuileTitre';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { systemClock } from '../../engine/clock';
 import { formatStopwatch } from '../../engine/format';
-import { Stopwatch } from '../../engine/stopwatch';
+import { distanceStopwatch as chrono } from '../stopwatches';
 import { KEYS, readJson, writeJson } from '../../platform/storage';
 import { compileTempsVma } from '../../programs/tests';
 import {
@@ -289,9 +288,6 @@ function Reglages({ s, set }: { s: VmaState; set: (p: Partial<VmaState>) => void
 }
 
 // ------------------------------------------------------------------ 2. Distance à x % de la VMA : chrono départ / arrivée
-/** Un seul chronomètre pour ce calculateur : il continue si l'on quitte l'écran. */
-const chrono = new Stopwatch(systemClock);
-
 export function VmaDistanceScreen() {
   const [s, set] = useVma();
   const snap = useSyncExternalStore(chrono.subscribe, chrono.getSnapshot);

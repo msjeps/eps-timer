@@ -101,6 +101,19 @@ export class CueScheduler {
     this.cancelFuture(Number.NEGATIVE_INFINITY);
   }
 
+  /**
+   * Après une veille ou une interruption : tout ce qui était programmé est annulé,
+   * pour ne rien faire sonner en retard. Les signaux encore à venir seront
+   * reprogrammés au bon moment, les autres sont considérés comme passés.
+   */
+  flush(now = this.perfNow()): void {
+    this.pending.forEach((p, key) => {
+      p.handles.forEach((h) => h.cancel());
+      if (p.at <= now) this.done.add(key);
+    });
+    this.pending.clear();
+  }
+
   private play(cue: Cue, now: number, s: SoundSettings): void {
     const c = audioReady();
     if (!c) return;

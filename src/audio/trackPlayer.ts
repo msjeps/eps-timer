@@ -7,8 +7,22 @@ import type { Track } from '../engine/timeline';
  * depuis le cache hors ligne puis joué depuis une copie en mémoire : le saut à une position
  * (reprise, pause) ne dépend alors pas des requêtes « Range » du réseau.
  * La bande suit le moteur : pause avec lui, et se recale si l'écart dépasse 0,35 s.
+ *
+ * iPhone et iPad n'autorisent un élément audio que s'il a été lancé dans un toucher :
+ * le lecteur doit donc être créé dans le geste « Démarrer », où chaque élément joue
+ * un court silence.
  */
 const MAX_DRIFT_S = 0.35;
+const LOAD_TIMEOUT_MS = 10_000;
+/** Délai entre deux essais (chargement ou lecture refusée). */
+const RETRY_MS = 3000;
+const PLAY_RETRY_MS = 1000;
+
+/** 5 ms de silence (WAV). */
+const SILENCE = 'data:audio/wav;base64,UklGRkwAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YSgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';
+
+/** « bloquee » : l'appareil refuse la lecture tant que l'écran n'est pas touché. */
+export type TrackState = 'chargement' | 'prete' | 'echec' | 'bloquee';
 
 /** Position voulue dans le fichier (s) et passage muet, à l'instant `elapsedMs` de la séance. */
 export function trackPosition(track: Track, elapsedMs: number): { seconds: number; silent: boolean } {
@@ -20,32 +34,87 @@ export function trackPosition(track: Track, elapsedMs: number): { seconds: numbe
 }
 
 class OneTrack {
-  private audio: HTMLAudioElement | null = null;
+  private readonly audio = new Audio();
   private url: string | null = null;
-  private loading = false;
+  private loading: Promise<boolean> | null = null;
+  private failedAt = 0;
+  private refusedAt = 0;
+  private disposed = false;
+  state: TrackState = 'chargement';
 
-  constructor(private readonly track: Track) {}
+  constructor(
+    private readonly track: Track,
+    private readonly changed: () => void,
+  ) {
+    this.audio.preload = 'auto';
+    this.audio.src = SILENCE;
+    // Déblocage : à appeler sans attendre, pendant le toucher.
+    this.audio.play()?.then(
+      () => {
+        if (this.audio.src.indexOf('data:') === 0) this.audio.pause();
+      },
+      () => undefined,
+    );
+  }
 
-  load(): void {
-    if (this.audio || this.loading) return;
-    this.loading = true;
-    fetch(this.track.url)
-      .then((r) => (r.ok ? r.blob() : Promise.reject(new Error('introuvable'))))
-      .then((blob) => {
-        this.url = URL.createObjectURL(blob);
-        const a = new Audio(this.url);
-        a.preload = 'auto';
-        this.audio = a;
-      })
-      .catch(() => {
-        this.loading = false; // nouvel essai au prochain appel
+  private set(state: TrackState): void {
+    if (state === this.state) return;
+    this.state = state;
+    this.changed();
+  }
+
+  /** Charge la bande ; renvoie false si elle est inutilisable. */
+  load(): Promise<boolean> {
+    if (this.url && this.state !== 'echec') return Promise.resolve(true);
+    if (this.loading) return this.loading;
+    this.set('chargement');
+    this.loading = this.fetchAndOpen().then(
+      () => {
+        this.loading = null;
+        this.set('prete');
+        return true;
+      },
+      () => {
+        this.loading = null;
+        this.failedAt = Date.now();
+        this.set('echec');
+        return false;
+      },
+    );
+    return this.loading;
+  }
+
+  private async fetchAndOpen(): Promise<void> {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const timeout = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => reject(new Error('trop long')), LOAD_TIMEOUT_MS);
+    });
+    const open = async () => {
+      const r = await fetch(this.track.url);
+      // Un serveur ou un cache périmé peut répondre la page de l'appli à la place du son.
+      if (!r.ok || (r.headers.get('content-type') ?? '').indexOf('text/html') >= 0) throw new Error('introuvable');
+      const blob = await r.blob();
+      if (this.disposed) return;
+      if (this.url) URL.revokeObjectURL(this.url);
+      this.url = URL.createObjectURL(blob);
+      await new Promise<void>((resolve, reject) => {
+        this.audio.onloadedmetadata = () => resolve();
+        this.audio.onerror = () => reject(new Error('illisible'));
+        this.audio.src = this.url as string;
+        this.audio.load();
       });
+    };
+    try {
+      await Promise.race([open(), timeout]);
+    } finally {
+      clearTimeout(timer);
+    }
   }
 
   sync(running: boolean, elapsedMs: number, muted: boolean): void {
-    this.load();
+    if (this.state === 'echec' && Date.now() - this.failedAt >= RETRY_MS) void this.load();
+    if (this.state !== 'prete' && this.state !== 'bloquee') return;
     const a = this.audio;
-    if (!a) return;
     const { seconds: want, silent } = trackPosition(this.track, elapsedMs);
     a.muted = muted || silent;
     const dur = Number.isFinite(a.duration) ? a.duration : Infinity;
@@ -55,20 +124,27 @@ class OneTrack {
       return;
     }
     if (a.paused) {
+      if (Date.now() - this.refusedAt < PLAY_RETRY_MS) return;
       a.currentTime = want;
-      a.play().catch(() => undefined); // refusé sans geste de l'utilisateur : on réessaiera
+      a.play()?.then(
+        () => this.set('prete'),
+        (e: unknown) => {
+          this.refusedAt = Date.now();
+          if ((e as { name?: string } | null)?.name === 'NotAllowedError') this.set('bloquee');
+        },
+      );
     } else if (Math.abs(a.currentTime - want) > MAX_DRIFT_S) {
       a.currentTime = want;
     }
   }
 
   dispose(): void {
-    if (this.audio) {
-      this.audio.pause();
-      this.audio.removeAttribute('src');
-      this.audio.load();
-      this.audio = null;
-    }
+    this.disposed = true;
+    this.audio.onloadedmetadata = null;
+    this.audio.onerror = null;
+    this.audio.pause();
+    this.audio.removeAttribute('src');
+    this.audio.load();
     if (this.url) URL.revokeObjectURL(this.url);
     this.url = null;
   }
@@ -76,10 +152,26 @@ class OneTrack {
 
 export class TrackPlayer {
   private readonly tracks: OneTrack[];
+  private readonly listeners = new Set<() => void>();
 
   constructor(tracks: Track[]) {
-    this.tracks = tracks.map((t) => new OneTrack(t));
-    this.tracks.forEach((t) => t.load());
+    this.tracks = tracks.map((t) => new OneTrack(t, () => this.listeners.forEach((l) => l())));
+  }
+
+  subscribe(l: () => void): () => void {
+    this.listeners.add(l);
+    return () => this.listeners.delete(l);
+  }
+
+  /** La pire situation parmi les bandes. */
+  state(): TrackState {
+    const all = this.tracks.map((t) => t.state);
+    return all.includes('echec') ? 'echec' : all.includes('bloquee') ? 'bloquee' : all.includes('chargement') ? 'chargement' : 'prete';
+  }
+
+  /** Charge toutes les bandes ; false si l'une manque. */
+  load(): Promise<boolean> {
+    return Promise.all(this.tracks.map((t) => t.load())).then((r) => r.every(Boolean));
   }
 
   sync(status: EngineStatus, elapsedMs: number, muted: boolean): void {

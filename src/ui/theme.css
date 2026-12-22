@@ -1492,7 +1492,7 @@ body.mode-sombre .carte-mode {
   bottom: 0;
   left: 0;
   display: grid;
-  grid-template-rows: auto 1fr auto auto;
+  grid-template-rows: auto 1fr auto auto auto;
   color: var(--couleur-blanc);
   background: var(--couleur-seance);
   transition: background-color 0.3s ease;
@@ -1699,6 +1699,49 @@ body.mode-sombre .carte-mode {
   background: rgba(0, 0, 0, 0.35);
   font-weight: 600;
   text-align: center;
+}
+
+/* Attente ou échec de la bande-son avant le départ. */
+.seance-attente {
+  grid-template-rows: 1fr;
+  align-items: center;
+  overflow: auto;
+}
+
+.seance-attente-bloc {
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 16px;
+  box-sizing: border-box;
+  text-align: center;
+}
+
+.seance-attente-bloc .bouton {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+}
+
+/* Séance quittée : rappel en bas de chaque écran. */
+.bandeau-seance {
+  position: -webkit-sticky;
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  background: #0b1426;
+  color: #fff;
+  font-weight: 600;
+  border-top: 3px solid #fff;
+}
+
+.bandeau-seance .bouton {
+  margin-left: 12px;
+  flex: none;
 }
 
 /* Plein écran : aucun bouton, temps encore plus grand. */

@@ -1,20 +1,17 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { systemClock } from '../../engine/clock';
 import { formatStopwatch } from '../../engine/format';
 import { lapsCsv } from '../../engine/lapsCsv';
-import { Stopwatch } from '../../engine/stopwatch';
 import { saveTextFile } from '../../platform/files';
 import { fullscreenSupported, toggleFullscreen } from '../../platform/fullscreen';
 import { exportFileName } from '../../storage/exchange';
 import { FullscreenIcon } from '../components/FullscreenIcon';
 import { ConfirmModal } from '../components/Modal';
 import { TopBar } from '../components/TopBar';
+import { WakeNotice } from '../components/WakeNotice';
+import { stopwatch } from '../stopwatches';
 
 /** Durée pendant laquelle un « Stop » peut être annulé. */
 const UNDO_STOP_MS = 10_000;
-
-/** Un seul chronomètre pour l'appli : il continue si l'on quitte l'écran. */
-const stopwatch = new Stopwatch(systemClock);
 
 export function StopwatchScreen() {
   const snap = useSyncExternalStore(stopwatch.subscribe, stopwatch.getSnapshot);
@@ -90,6 +87,7 @@ export function StopwatchScreen() {
           ) : null
         }
       />
+      <WakeNotice />
       <div>
         <div ref={timeRef} className="chrono-temps chiffres" aria-live="off">
           {formatStopwatch(snap.elapsedMs, 2)}

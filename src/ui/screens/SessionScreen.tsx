@@ -10,6 +10,7 @@ import { getActiveSession, setActiveSession, subscribeActiveSession, type Sessio
 import { ConfirmModal } from '../components/Modal';
 import { navigate } from '../router';
 import { useEngineView } from '../useEngineView';
+import { WakeNotice } from '../components/WakeNotice';
 
 /** Deux appuis plus rapprochés que ça sur « Suivant » ou « Recommencer » n’en font qu’un. */
 const DOUBLE_TAP_MS = 500;
@@ -37,6 +38,8 @@ export function SessionScreen() {
 
 function SessionView({ session }: { session: SessionController }) {
   const s = useEngineView(session.engine);
+  const tracks = useSyncExternalStore(session.subscribeTracks, session.trackState);
+  const waiting = useSyncExternalStore(session.subscribeTracks, () => session.isWaiting());
   // Plein écran : plus aucun bouton, temps encore plus grand (vidéoprojecteur, tablette posée).
   const [bigScreen, setBigScreen] = useState(false);
   const [confirmStop, setConfirmStop] = useState(false);
@@ -104,6 +107,14 @@ function SessionView({ session }: { session: SessionController }) {
   };
   const skip = () => jump('skip');
   const restart = () => jump('restart');
+  const startSilent = () => {
+    unlockAudio();
+    session.run();
+  };
+  const retry = () => {
+    unlockAudio();
+    session.start();
+  };
   const stop = () => {
     session.stop();
     setActiveSession(null);
@@ -152,6 +163,34 @@ function SessionView({ session }: { session: SessionController }) {
     }
   };
 
+  if (waiting) {
+    return (
+      <div className="seance seance-attente" style={{ backgroundColor: 'var(--couleur-seance)' }}>
+        <div className="seance-attente-bloc" role="status">
+          {tracks === 'echec' ? (
+            <>
+              <h2>Bande-son introuvable</h2>
+              <p>Le chronomètre n’est pas parti. Connectez l’appareil au Wi-Fi puis réessayez, ou lancez sans les bips.</p>
+              <button type="button" className="bouton bouton-primaire" onClick={retry}>
+                Réessayer
+              </button>
+              <button type="button" className="bouton bouton-ghost" onClick={startSilent}>
+                Lancer sans son
+              </button>
+            </>
+          ) : (
+            <h2>Chargement de la bande-son…</h2>
+          )}
+          <button type="button" className="bouton bouton-ghost" onClick={stop}>
+            Annuler
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  const trackMessage =
+    tracks === 'echec' ? 'Bande-son introuvable : aucun bip.' : tracks === 'bloquee' && soundOn ? 'Son bloqué : touchez l’écran.' : null;
   const completed = s.status === 'completed';
   const phase: Phase | null = s.phase;
   // Le fond prend la couleur de la phase (bleu préparation, orange effort, vert récupération…) : lisible de loin.
@@ -294,7 +333,15 @@ function SessionView({ session }: { session: SessionController }) {
         )}
       </div>
 
-      {banner && !completed && <div className="seance-bandeau">{banner}</div>}
+      <div className="seance-alertes">
+        {banner && !completed && <div className="seance-bandeau">{banner}</div>}
+        {trackMessage && !completed && (
+          <div className="seance-bandeau" role="alert">
+            {trackMessage}
+          </div>
+        )}
+        {!completed && <WakeNotice />}
+      </div>
 
       {!completed && (
         <div

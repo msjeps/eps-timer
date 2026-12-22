@@ -121,4 +121,15 @@ describe('programmation des sons d’une séance', () => {
     // Échéance de la préparation : 10 s après le départ ; le son part 200 ms plus tôt.
     expect(go.target).toBeCloseTo(10_000 - 200, 0);
   });
+
+  it('après une veille, les sons en attente sont annulés et ceux à venir reprogrammés', () => {
+    const { engine, sched, step } = setup();
+    engine.start();
+    step(9800); // le bip de départ est programmé, pas encore joué
+    sched.flush();
+    expect(played.filter((p) => p.what === 'double-bip').every((p) => p.cancelled)).toBe(true);
+    step(50);
+    expect(played.filter((p) => p.what === 'double-bip' && !p.cancelled)).toHaveLength(1);
+    expect(played.filter((p) => p.what === 'voix:preparation')).toHaveLength(1);
+  });
 });

@@ -6,7 +6,9 @@ import { installWakeLock } from '../platform/wakeLock';
 import { applyTheme, loadTheme, type Theme } from '../platform/theme';
 import { SessionController, setActiveSession, type StoredSession } from '../session/sessionController';
 import { ConfirmModal } from './components/Modal';
-import { navigate, useRoute } from './router';
+import { SessionGuard } from './components/SessionGuard';
+import { installAudioRecovery } from '../audio/player';
+import { navigate, useRoute, type Route } from './router';
 import { AmrapScreen } from './editors/AmrapScreen';
 import { CollectifScreen } from './editors/CollectifScreen';
 import { Vma3624Screen, VmaCalculScreen, VmaDistanceScreen, VmaTempsScreen } from './screens/VmaScreens';
@@ -38,6 +40,7 @@ export function App() {
 
   useEffect(() => applyTheme(theme), [theme]);
   useEffect(() => installWakeLock(), []);
+  useEffect(() => installAudioRecovery(), []);
   useEffect(() => {
     void loadPrograms();
   }, []);
@@ -100,6 +103,15 @@ export function App() {
     );
   }
 
+  return (
+    <>
+      <Screen route={route} theme={theme} setTheme={setTheme} />
+      <SessionGuard route={route} />
+    </>
+  );
+}
+
+function Screen({ route, theme, setTheme }: { route: Route; theme: Theme; setTheme: (t: Theme) => void }) {
   switch (route) {
     case '#/chrono':
       return <StopwatchScreen />;

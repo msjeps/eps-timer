@@ -12,7 +12,8 @@ const TEXTS: Record<Exclude<OfflineState, 'indisponible'>, string> = {
  * Accueil : nouvelle version et état hors connexion. Pendant une
  * séance, la mise à jour est bloquée (elle recharge l'appli).
  */
-export function OfflinePanel({ sessionLive }: { sessionLive: boolean }) {
+export function OfflinePanel({ sessionLive, stopwatchRunning }: { sessionLive: boolean; stopwatchRunning: boolean }) {
+  const blocked = sessionLive || stopwatchRunning;
   const pwa = useSyncExternalStore(subscribePwa, getPwaView);
 
   return (
@@ -20,8 +21,14 @@ export function OfflinePanel({ sessionLive }: { sessionLive: boolean }) {
       {pwa.updateReady && (
         <div className="section section-effort bandeau-maj" role="status">
           <h2 className="titre-carte"><TuileTitre t="Nouvelle version prête" />Nouvelle version prête</h2>
-          <p>{sessionLive ? 'Terminez la séance en cours avant de mettre à jour.' : 'Vos programmes et réglages sont conservés.'}</p>
-          <button type="button" className="bouton bouton-primaire" disabled={sessionLive} onClick={applyUpdate}>
+          <p>
+            {sessionLive
+              ? 'Terminez la séance en cours avant de mettre à jour.'
+              : stopwatchRunning
+                ? 'Arrêtez le chronomètre avant de mettre à jour.'
+                : 'Vos programmes et réglages sont conservés.'}
+          </p>
+          <button type="button" className="bouton bouton-primaire" disabled={blocked} onClick={applyUpdate}>
             Mettre à jour
           </button>
         </div>

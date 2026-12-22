@@ -11,6 +11,14 @@ interface WindowWithWebkitAudio {
   webkitAudioContext?: typeof AudioContext;
 }
 
+const interruptions = new Set<() => void>();
+
+/** Prévient quand le son est interrompu par le système. */
+export function onAudioInterrupted(l: () => void): () => void {
+  interruptions.add(l);
+  return () => interruptions.delete(l);
+}
+
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
 
@@ -22,6 +30,11 @@ function context(): AudioContext | null {
     ctx = new Ctor();
     master = ctx.createGain();
     master.connect(ctx.destination);
+    const c = ctx;
+    c.onstatechange = () => {
+      // Appel, verrouillage… : les sons en attente sortiraient en retard à la reprise.
+      if (c.state !== 'running') interruptions.forEach((l) => l());
+    };
   } catch {
     ctx = null;
     master = null;
@@ -37,9 +50,26 @@ export function audioReady(): AudioContext | null {
 
 /** À appeler dans un gestionnaire de clic : autorise le son pour la suite et charge les clips. */
 export function unlockAudio(): void {
-  const c = context();
-  if (c && c.state === 'suspended') void c.resume();
+  context();
+  reviveAudio();
   void loadClips();
+}
+
+/** Relance un son déjà débloqué : « suspended », ou « interrupted » sur iPhone et iPad. */
+export function reviveAudio(): void {
+  if (!ctx || ctx.state === 'running' || ctx.state === 'closed') return;
+  void ctx.resume().catch(() => undefined);
+}
+
+let recovery = false;
+
+/** Après un appel ou un verrouillage : relance au retour et au premier toucher. */
+export function installAudioRecovery(): void {
+  if (recovery) return;
+  recovery = true;
+  document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && reviveAudio());
+  window.addEventListener('focus', reviveAudio);
+  document.addEventListener('pointerdown', reviveAudio, { passive: true });
 }
 
 /** Ce qu'il faut pour annuler un son programmé. */

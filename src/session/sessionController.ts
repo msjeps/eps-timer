@@ -1,4 +1,5 @@
-import { TrackPlayer } from '../audio/trackPlayer';
+import { TrackPlayer, type TrackState } from '../audio/trackPlayer';
+import { onAudioInterrupted } from '../audio/player';
 import { CueScheduler } from '../audio/cueScheduler';
 import { getActiveSettings } from '../audio/settings';
 import { systemClock, type Clock } from '../engine/clock';
@@ -49,10 +50,16 @@ export class SessionController {
   private readonly cues: CueScheduler;
   private readonly trackPlayer: TrackPlayer | null;
   private readonly onVisibility = () => {
-    this.save();
+    this.save(); // recale d'abord l'horloge après une veille
     if (document.visibilityState === 'visible') this.pump();
   };
   private readonly onPageHide = () => this.save();
+  private readonly clock: Clock;
+  private readonly offClock: () => void;
+  private readonly offAudio: () => void;
+  /** En attente de la bande-son : le chronomètre n'est pas encore parti. */
+  private waiting = false;
+  private readonly trackListeners = new Set<() => void>();
   /** Nombre de phases franchies lors du dernier rattrapage (bandeau d'information). */
   lastCatchUp = 0;
   /** Score de chaque bloc : counts[0] = bloc 1. Sauvegardé avec la séance. */
@@ -61,11 +68,18 @@ export class SessionController {
   constructor(timeline: Timeline, meta: SessionMeta, clock: Clock = systemClock) {
     this.timeline = timeline;
     this.meta = meta;
+    this.clock = clock;
     this.engine = new SequenceEngine(timeline, clock);
     this.trackPlayer = timeline.tracks && timeline.tracks.length > 0 ? new TrackPlayer(timeline.tracks) : null;
     // Avec une bande-son enregistrée, les bips sont dans le fichier : aucun son de synthèse en plus.
     this.cues = new CueScheduler(timeline, getActiveSettings, () => this.soundEnabled && !this.trackPlayer, () => clock.now());
     this.offEvents = this.engine.onEvents((events) => this.handleEvents(events));
+    // Veille rattrapée ou son interrompu : rien de ce qui était prévu ne doit sonner en retard.
+    this.offClock = clock.onJump(() => this.cues.flush());
+    this.offAudio = onAudioInterrupted(() => this.cues.flush());
+    this.trackPlayer?.subscribe(() => this.trackListeners.forEach((l) => l()));
+    window.addEventListener('pageshow', this.onVisibility);
+    window.addEventListener('focus', this.onVisibility);
     document.addEventListener('visibilitychange', this.onVisibility);
     window.addEventListener('pagehide', this.onPageHide);
     this.saveTimer = setInterval(() => this.save(), SAVE_EVERY_MS);
@@ -112,7 +126,7 @@ export class SessionController {
     this.timer = null;
     const deadline = this.engine.nextDeadline();
     if (deadline === null) return;
-    const delay = Math.max(0, deadline - performance.now()) + 5;
+    const delay = Math.max(0, deadline - this.clock.now()) + 5;
     this.timer = setTimeout(() => {
       this.timer = null;
       if (this.disposed) return;
@@ -134,10 +148,49 @@ export class SessionController {
     }
   }
 
+  /** Démarre. Avec une bande-son, seulement quand elle est chargée (sinon le test serait muet). */
   start(): void {
     this.counts = []; // « Recommencer » : les scores repartent de zéro.
+    if (!this.trackPlayer) {
+      this.run();
+      return;
+    }
+    this.waiting = true;
+    void this.trackPlayer.load().then((ok) => {
+      if (this.disposed || !this.waiting || !ok) return;
+      this.run();
+    });
+    this.trackListeners.forEach((l) => l());
+  }
+
+  /** Démarre sans attendre la bande-son (choix de l'utilisateur quand elle manque). */
+  run(): void {
+    this.waiting = false;
     this.engine.start();
     this.pump();
+    this.trackListeners.forEach((l) => l());
+  }
+
+  isWaiting(): boolean {
+    return this.waiting;
+  }
+
+  trackState = (): TrackState | null => this.trackPlayer?.state() ?? null;
+
+  subscribeTracks = (l: () => void): (() => void) => {
+    this.trackListeners.add(l);
+    return () => this.trackListeners.delete(l);
+  };
+
+  /** Séance finie dont les scores n'ont pas été validés avec « Terminer ». */
+  hasPendingScores(): boolean {
+    return this.engine.getStatus() === 'completed' && hasScores(this.counts);
+  }
+
+  /** Séance à ne pas écraser sans prévenir : en préparation, en cours ou en pause. */
+  isLive(): boolean {
+    const s = this.engine.getStatus();
+    return this.waiting || s === 'preparing' || s === 'running' || s === 'paused';
   }
 
   pause(): void {
@@ -180,6 +233,7 @@ export class SessionController {
 
   /** Arrête et oublie la séance. */
   stop(): void {
+    this.waiting = false;
     this.engine.stop();
     this.cues.dispose();
     this.trackPlayer?.dispose();
@@ -189,6 +243,7 @@ export class SessionController {
   /** Enregistre l'état pour une reprise après fermeture. */
   save(): void {
     if (this.disposed) return;
+    this.clock.resync();
     const status = this.engine.getStatus();
     // Séance finie avec des scores : on les garde jusqu'à « Terminer ».
     if (status === 'idle' || (status === 'completed' && !hasScores(this.counts))) {
@@ -211,6 +266,10 @@ export class SessionController {
     if (this.timer) clearTimeout(this.timer);
     if (this.saveTimer) clearInterval(this.saveTimer);
     this.offEvents();
+    this.offClock();
+    this.offAudio();
+    window.removeEventListener('pageshow', this.onVisibility);
+    window.removeEventListener('focus', this.onVisibility);
     document.removeEventListener('visibilitychange', this.onVisibility);
     window.removeEventListener('pagehide', this.onPageHide);
   }
