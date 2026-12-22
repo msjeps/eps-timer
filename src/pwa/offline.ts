@@ -40,6 +40,7 @@ let registration: ServiceWorkerRegistration | null = null;
 let installEvent: InstallPromptEvent | null = null;
 let reloadRequested = false;
 let verifying: Promise<void> | null = null;
+let retries = 0;
 
 function set(patch: Partial<PwaView>): void {
   view = { ...view, ...patch };
@@ -78,13 +79,21 @@ function ask(worker: ServiceWorker, repair: boolean): Promise<CacheReport | null
 /** Contrôle réel du cache (et réparation si le réseau est là). Un seul contrôle à la fois. */
 export function verifyOffline(): Promise<void> {
   const worker = registration?.active;
-  if (!worker || worker.state !== 'activated') return Promise.resolve();
+  // Pas d'attente de l'état « activated » : l'appli installée sur iPhone peut le
+  // laisser à « activating » après une mise à jour (message bloqué sur « préparation »).
+  if (!worker || worker.state === 'redundant') return Promise.resolve();
   if (!verifying) {
     verifying = ask(worker, navigator.onLine).then((report) => {
       verifying = null;
       // Pas de réponse : ne pas continuer d'affirmer « Prête ».
       const offline = !report ? 'preparation' : report.missing === 0 ? 'prete' : 'incomplete';
       set({ offline, progress: null });
+      // Pas de réponse (service worker endormi ou en cours de démarrage) : on redemande.
+      if (report) retries = 0;
+      else if (retries < 3) {
+        retries += 1;
+        setTimeout(() => void verifyOffline(), 3_000);
+      }
     });
   }
   return verifying;
@@ -156,7 +165,12 @@ export function startPwa(production: boolean): void {
   document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && lookAgain());
   window.addEventListener('online', lookAgain);
   setInterval(lookAgain, CHECK_EVERY_MS);
-  void register();
+  void register().then(() =>
+    navigator.serviceWorker.ready.then((reg) => {
+      registration = reg;
+      void verifyOffline();
+    }),
+  );
 }
 
 /** Bouton « Rechercher une mise à jour ». */
