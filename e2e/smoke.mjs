@@ -55,7 +55,7 @@ await check('accueil : 8 rubriques, version, pied de page', async () => {
   await page.goto(BASE);
   await page.waitForSelector('.carte-mode');
   assert((await page.locator('.carte-mode').count()) === 8, '8 rubriques attendues');
-  assert(await page.getByText('Version 0.39').isVisible(), 'version absente');
+  assert(await page.getByText('Version 0.40').isVisible(), 'version absente');
   assert(await page.getByText('https://outils-eps.fr par Nathalie Prenois').isVisible(), 'pied de page absent');
   assert(await page.evaluate(() => document.body.classList.contains('mode-sombre')), 'thème sombre par défaut');
   await page.screenshot({ path: `${SHOTS}/accueil.png` });
@@ -135,7 +135,8 @@ await check('minuteur : préparation → effort → fin de séance', async () =>
   await page.waitForFunction(() => document.querySelector('.badge-phase')?.textContent === 'Effort', null, { timeout: 4000 });
   await page.screenshot({ path: `${SHOTS}/seance-effort.png` });
   await page.waitForSelector('.seance-fin', { timeout: 6000 });
-  assert((await page.locator('.badge-phase').textContent()) === 'Terminé', 'fin du minuteur sans « séance »');
+  assert((await page.locator('.seance-termine').textContent()) === 'Terminé', 'fin du minuteur : « Terminé » en grand');
+  assert((await page.locator('.seance-outils').count()) === 0, 'boutons inutiles à la fin');
   await page.screenshot({ path: `${SHOTS}/seance-fin.png` });
   await page.getByRole('button', { name: 'Terminer' }).click();
   assert(page.url().endsWith('#/minuteur'), 'retour au minuteur');
@@ -156,7 +157,7 @@ await check('séance : fond coloré par phase, pause, suivant, plein écran, arr
   await page.getByRole('button', { name: 'Suivant' }).click();
   assert((await page.locator('.seance-nom-phase').textContent()).startsWith('Effort'), 'suivant en pause → effort en pause');
   assert((await page.locator('.seance-temps').textContent()) === '30', 'durée complète, secondes seules sous 1 min');
-  await page.getByRole('button', { name: 'Reprendre' }).click();
+  await page.getByRole('button', { name: 'Reprendre', exact: true }).click();
   await page.waitForTimeout(400); // fin du fondu de couleur (0,3 s)
   assert((await bg()) !== bgPrepa, `le fond ne change pas entre préparation et effort (${bgPrepa})`);
   await page.getByRole('button', { name: 'Plein écran' }).click();
@@ -182,7 +183,7 @@ await check('reprise après fermeture brutale (rechargement)', async () => {
   await page.mouse.click(5, 5);
   await page.keyboard.press('Escape');
   assert(await page.getByText('Reprendre la séance interrompue ?').isVisible(), 'toucher à côté ou Échap n’abandonne pas');
-  await page.getByRole('button', { name: 'Reprendre' }).click();
+  await page.getByRole('button', { name: 'Reprendre', exact: true }).click();
   await page.waitForSelector('.seance');
   const t = await page.locator('.seance-temps').textContent();
   assert(t === '38' || t === '37', `temps restant après reprise : ${t}`);
@@ -464,9 +465,9 @@ await check('durées : pas de 1 s, 36 s / 24 s, appui long, heures sans déborde
   // Minuteur à plus d'une heure : tient dans l'écran d'un smartphone.
   await page.setViewportSize({ width: 360, height: 740 });
   await page.goto(BASE + '#/minuteur');
-  await page.fill('#duree', '23:59:59');
+  await page.fill('#duree', '23:59:59'); // ramené à la limite de 6 h
   await page.press('#duree', 'Enter');
-  assert((await page.locator('#duree').inputValue()) === '23:59:59', 'heures saisies');
+  assert((await page.locator('#duree').inputValue()) === '6:00:00', 'heures saisies');
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
   assert(!overflow, 'le minuteur déborde de l’écran');
   await page.setViewportSize({ width: 1280, height: 800 });
@@ -562,7 +563,7 @@ await check('éditeur : son et annonce propres à une séquence, séance sonoris
   await page.getByRole('button', { name: 'Suivant' }).click();
   await page.waitForTimeout(500);
   await page.getByRole('button', { name: 'Pause' }).click();
-  await page.getByRole('button', { name: 'Reprendre' }).click();
+  await page.getByRole('button', { name: 'Reprendre', exact: true }).click();
   await stopSession();
 });
 
@@ -649,8 +650,8 @@ await check('Bibliothèque : 23 programmes, démarrer, copier, modifier avec con
   await page.waitForSelector('.seance');
   await stopSession();
   assert(page.url().endsWith('#/bibliotheque'), 'retour à la bibliothèque');
-  await card('VMA courte 30-30').getByRole('button', { name: /Copier/ }).click();
-  assert((await flash()).includes('copié'), 'message de copie absent');
+  await card('VMA courte 30-30').getByRole('button', { name: /Ajouter/ }).click();
+  assert((await flash()).includes('ajouté'), 'message d’ajout absent');
   // Le HIIT a un brouillon modifié (test « brouillon abîmé ») : confirmation demandée.
   await page.evaluate(() => localStorage.setItem('epstimer_draft_hiit', JSON.stringify({ prepareSec: 5, stations: [{ id: 'x1', name: 'Mon atelier' }], workSec: 30, restSec: 10, rounds: 1, restBetweenRoundsSec: 0 })));
   await card('Circuit cardio 5 ateliers').getByRole('button', { name: 'Modifier' }).click();
@@ -777,7 +778,9 @@ await check('Calculateur de VMA : test, allures, distance à x %, temps à x %',
   assert((await page.getByLabel('VMA de l\'élève', { exact: true }).inputValue()) === '15,0', 'VMA reprise');
   assert((await page.locator('.resultat-vma').first().textContent()).includes('4 min 26,7 s'), 'temps visé 1000 m à 90 %');
   await page.getByRole('button', { name: 'Départ' }).click();
-  await page.waitForTimeout(600);
+  await page.getByRole('button', { name: 'Arrivée' }).click(); // double appui : ignoré
+  assert((await page.getByRole('button', { name: 'Arrivée' }).count()) === 1, 'un double appui ne doit pas arrêter le chrono');
+  await page.waitForTimeout(1000);
   await page.getByRole('button', { name: 'Arrivée' }).click();
   const txt = await page.locator('.resultat-vma').nth(1).textContent();
   assert(txt.includes('plus rapide que l’allure visée'), `écart distance : ${txt}`);
@@ -896,7 +899,7 @@ await check('AMRAP : compteur de tours, score par bloc affiché à la fin', asyn
   assert(await page.locator('.seance-infos', { hasText: 'Tours' }).getByText('2', { exact: true }).isVisible(), 'compteur à 2');
   // Rechargement : le score est conservé avec la séance.
   await page.reload();
-  await page.getByRole('button', { name: 'Reprendre' }).click();
+  await page.getByRole('button', { name: 'Reprendre', exact: true }).click();
   await page.waitForSelector('.seance');
   assert(await page.locator('.seance-infos', { hasText: 'Tours' }).getByText('2', { exact: true }).isVisible(), 'score perdu au rechargement');
   // Attendre la fin (4 s) : score affiché.
@@ -1024,7 +1027,7 @@ await check('séance en cours : bandeau et confirmation avant remplacement', asy
   const box = q.getByRole('dialog', { name: 'Remplacer la séance en cours ?' });
   assert(await box.isVisible(), 'pas de confirmation');
   await box.getByRole('button', { name: 'Annuler' }).click();
-  await q.getByRole('button', { name: 'Revenir' }).click();
+  await q.getByRole('button', { name: 'Revenir', exact: true }).click();
   await q.waitForSelector('.seance');
   await c.close();
 });

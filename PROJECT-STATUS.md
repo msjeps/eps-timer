@@ -1,6 +1,6 @@
 # PROJECT STATUS — EPS TIMER
 
-**Dernière mise à jour : 22/12/2026 — version affichée 0.39**
+**Dernière mise à jour : 22/12/2026 — version affichée 0.40**
 
 ## Organisation
 - Dépôt git local : `~/AndroidStudioProjects/EPS TIMER` (Mac).
@@ -10,6 +10,7 @@
 Phase 6 terminée. Version 0.29 envoyée le 21/12/2026 ; 0.30 envoyée le 22/12/2026 ; 0.31 envoyée le 22/12/2026. À faire : essais sur tablette (dont le mode avion), puis phase 7 (APK) après validation.
 
 ## Terminé
+- 22/12/2026 (version 0.40, en local, pas encore envoyée) : lot E de l'audit, cohérence et confort (saisie et calculateurs, retours, noms, aide, CSV avec date / activité / nom, chronomètre 2 × 2, « Terminé » en grand, clavier, message au lieu d'une page blanche, reprise en pause, commandes écran verrouillé des tests). Minuteur limité à 6 h. 237 tests unitaires, parcours navigateur et hors connexion OK sur Mac ; à essayer sur iPhone et tablette. Restent : points 32, 33, 36 (réponses de Nathalie).
 - 22/12/2026 (version 0.39, envoyée le 22/12/2026) : retours de Nathalie sur l’encart iPhone / iPad. Icône « Partager » d’Apple, encart qu’on peut fermer, Safari et Google Chrome cités, étape 3 reformulée ; « Échanger avec une autre tablette » devient « Sauvegarder ou transférer ». Aucun lien direct possible vers « Sur l’écran d’accueil ». Bouton « Rechercher une mise à jour » remis sur l’accueil (il manquait à Nathalie).
 - 22/12/2026 (version 0.38, envoyée le 22/12/2026) : lot D de l'audit, hors réseau et données. Enregistrements sûrs (démarrage lent, deux onglets) ; fichiers contrôlés par empreinte ; « Prête » recontrôlé à chaque retour à l'accueil ; mise à jour limitée aux fichiers modifiés, avec progression ; consignes iPhone / iPad (installer, ouvrir l'icône en Wi-Fi, exporter). 234 tests unitaires, parcours navigateur et hors connexion OK sur Mac ; à essayer sur iPhone, iPad et tablette.
 - 22/12/2026 (version 0.37, envoyée le 22/12/2026) : lot C de l'audit, écran de séance. Couleurs assombries à l'affichage (`src/ui/screenColors.ts`, programmes inchangés), effort clair et récupération très foncée, mot de la phase en grand, secondes seules sous 1 min, temps ajusté à la place libre (`src/ui/useFitText.ts`), pause sur fond presque noir. 230 tests unitaires, parcours navigateur et hors connexion OK ; à essayer sur tablette et téléphone.

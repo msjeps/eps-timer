@@ -1,4 +1,3 @@
-import { TuileTitre } from '../components/TuileTitre';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { unlockAudio } from '../../audio/player';
 import { formatCountdown, formatElapsed } from '../../engine/format';
@@ -223,6 +222,9 @@ function SessionView({ session }: { session: SessionController }) {
   const labels = timeline.labels ?? { group: 'Cycle', item: 'Répétition' };
   // Compteur (AMRAP) : un score par bloc, poussé pendant l'effort.
   const counter = timeline.counter;
+  // « la série » seulement quand il y en a plusieurs.
+  const restartWhat = labels.restart ?? ((phase?.position.cycleCount ?? 0) > 1 ? 'la série' : '');
+  const restartLabel = restartWhat === '' ? 'Recommencer' : `Recommencer ${restartWhat}`;
   const block = phase?.position.cycle ?? 0;
   const counting = counter !== undefined && phase !== null && phase.kind === 'work' && block > 0;
   const addRound = (delta: number, target = block) => {
@@ -244,8 +246,8 @@ function SessionView({ session }: { session: SessionController }) {
               {phase.intensity && <div className="seance-intensite">Intensité : {INTENSITY_LABELS[phase.intensity].toLowerCase()}</div>}
             </>
           )}
-          {completed && <div className="badge-phase">{timeline.plainEnd ? 'Terminé' : 'Fin de séance'}</div>}
         </div>
+        {!completed && (
         <div className="seance-outils">
           <button type="button" className="bouton" onClick={() => setSoundOn(!soundOn)} aria-pressed={soundOn}>
             {soundOn ? 'Son : actif' : 'Son : inactif'}
@@ -255,12 +257,18 @@ function SessionView({ session }: { session: SessionController }) {
             <span>Plein écran</span>
           </button>
         </div>
+        )}
+      </div>
+
+      {/* Lecteurs d'écran : la phase est annoncée à chaque changement, pas chaque seconde. */}
+      <div className="lecteur-seul" role="status">
+        {completed ? 'Terminé' : paused ? 'Pause' : phase ? (phase.label === kindLabel ? kindLabel : `${kindLabel} : ${phase.label}`) : ''}
       </div>
 
       <div className="seance-centre">
         {completed ? (
           <div className="seance-fin">
-            {!timeline.plainEnd && <h2 className="titre-carte"><TuileTitre t="Séance terminée" />Séance terminée</h2>}
+            <h2 className="seance-termine">Terminé</h2>
             {counter && session.counts.length > 0 && (
               <ul className="seance-scores" aria-label="Scores">
                 {session.counts.map((n, i) => (
@@ -386,7 +394,7 @@ function SessionView({ session }: { session: SessionController }) {
           )}
           {!fixedPace && (
             <button type="button" className="bouton bouton-ghost" onClick={restart}>
-              Recommencer {labels.restart ?? 'la série'}
+              {restartLabel}
             </button>
           )}
           <button type="button" className="bouton bouton-danger" onClick={() => setConfirmStop(true)}>
@@ -396,12 +404,12 @@ function SessionView({ session }: { session: SessionController }) {
       )}
 
       {bigScreen && !fullscreenSupported() && !isInstalled() && (
-        <div className="seance-astuce">Pour masquer la barre d’adresse : Partager, puis « Sur l’écran d’accueil », et ouvre EPS TIMER depuis son icône.</div>
+        <div className="seance-astuce">Pour masquer la barre d’adresse : Partager, puis « Sur l’écran d’accueil », et ouvrez EPS TIMER depuis son icône.</div>
       )}
 
       {confirmJump && !completed && (
         <ConfirmModal
-          title={confirmJump === 'skip' ? 'Passer à la phase suivante ?' : `Recommencer ${labels.restart ?? 'la série'} ?`}
+          title={confirmJump === 'skip' ? 'Passer à la phase suivante ?' : `${restartLabel} ?`}
           confirmLabel={confirmJump === 'skip' ? 'Passer' : 'Recommencer'}
           cancelLabel="Continuer"
           danger

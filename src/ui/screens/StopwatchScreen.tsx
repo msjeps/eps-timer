@@ -20,6 +20,9 @@ export function StopwatchScreen() {
   const [confirmReset, setConfirmReset] = useState(false);
   const [confirmClear, setConfirmClear] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  // Pour le fichier exporté seulement : jamais enregistrés sur l'appareil.
+  const [activity, setActivity] = useState('');
+  const [who, setWho] = useState('');
   const stopped = snap.status === 'stopped';
   const [canUndo, setCanUndo] = useState(false);
   useEffect(() => {
@@ -31,9 +34,10 @@ export function StopwatchScreen() {
   const active = snap.status === 'running' || snap.status === 'paused';
 
   const exportLaps = async () => {
-    const name = exportFileName('Chronometre', new Date(), 'csv');
+    const now = new Date();
+    const name = exportFileName(['Chronometre', activity, who].filter((t) => t.trim() !== '').join(' '), now, 'csv');
     try {
-      const r = await saveTextFile(name, lapsCsv(snap.laps, stopwatch.elapsed()), 'text/csv;charset=utf-8');
+      const r = await saveTextFile(name, lapsCsv(snap.laps, stopwatch.elapsed(), { date: now, activity, name: who }), 'text/csv;charset=utf-8');
       if (r !== 'annule') setMessage(`Fichier créé : ${name}`);
     } catch {
       setMessage('Export impossible sur cet appareil.');
@@ -95,14 +99,13 @@ export function StopwatchScreen() {
         <div ref={lapRef} className="chrono-tour-en-cours chiffres">
           {stopped ? 'Chronomètre arrêté' : `Tour en cours : ${formatStopwatch(snap.currentLapMs, 1)}`}
         </div>
-        <div className="rangee-boutons">
-          <button type="button" className="bouton bouton-primaire" style={{ minHeight: 72, fontSize: '1.3em' }} disabled={stopped && !undoable} onClick={undoable ? () => stopwatch.undoStop() : mainAction}>
+        <div className="chrono-commandes">
+          <button type="button" className="bouton bouton-primaire chrono-depart" disabled={stopped && !undoable} onClick={undoable ? () => stopwatch.undoStop() : mainAction}>
             {undoable ? 'Annuler le stop' : snap.status === 'running' ? 'Pause' : snap.status === 'paused' ? 'Reprendre' : 'Démarrer'}
           </button>
           <button
             type="button"
-            className="bouton bouton-secondaire"
-            style={{ minHeight: 72, fontSize: '1.3em' }}
+            className="bouton bouton-secondaire chrono-tour"
             disabled={snap.status !== 'running'}
             onClick={() => stopwatch.lap()}
           >
@@ -110,8 +113,7 @@ export function StopwatchScreen() {
           </button>
           <button
             type="button"
-            className="bouton bouton-danger"
-            style={{ minHeight: 72, fontSize: '1.3em' }}
+            className="bouton bouton-danger chrono-stop"
             disabled={!active}
             onClick={() => {
               stopwatch.stop();
@@ -122,8 +124,7 @@ export function StopwatchScreen() {
           </button>
           <button
             type="button"
-            className="bouton bouton-discret"
-            style={{ minHeight: 72, fontSize: '1.3em' }}
+            className="bouton bouton-discret chrono-raz"
             disabled={snap.status === 'idle'}
             onClick={() => {
               setMessage(null);
@@ -136,6 +137,16 @@ export function StopwatchScreen() {
         </div>
         {(stopped || snap.laps.length > 0) && (
           <div className="chrono-export">
+            <div className="chrono-export-champs">
+              <label>
+                Activité (facultatif)
+                <input type="text" className="champ-texte" maxLength={30} autoComplete="off" value={activity} onChange={(e) => setActivity(e.target.value)} />
+              </label>
+              <label>
+                Nom ou groupe (facultatif)
+                <input type="text" className="champ-texte" maxLength={30} autoComplete="off" value={who} onChange={(e) => setWho(e.target.value)} />
+              </label>
+            </div>
             <button type="button" className="bouton bouton-discret" onClick={() => void exportLaps()}>
               Exporter les temps (CSV)
             </button>

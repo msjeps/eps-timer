@@ -77,7 +77,7 @@ export function IntervalScreen() {
         />
         <p className="aide">
           {repeat
-            ? 'Tu construis une série, puis tu choisis combien de fois elle se répète.'
+            ? 'Vous construisez une série, puis vous choisissez combien de fois elle se répète.'
             : 'Chaque série a ses propres répétitions, durées et récupérations.'}
         </p>
         {repeat && (
@@ -236,7 +236,7 @@ function CycleEditor({ cycle, lastRecovery, heading, what, tools, onChange, onDe
       <div className="champ">
         <label htmlFor={`${cycle.id}-nb`}>Nombre de répétitions</label>
         <Stepper id={`${cycle.id}-nb`} value={n} min={1} max={LIMITS.maxItems} label={`le nombre de répétitions : ${what}`} onChange={setCount} />
-        <p className="aide">Règle d’abord la répétition 1 : les cartes ajoutées la recopient.</p>
+        <p className="aide">Réglez d’abord la répétition 1 : les cartes ajoutées la recopient.</p>
       </div>
       <ol className="liste-etapes" aria-label={`Répétitions : ${what}`}>
         {seqs.map((s, i) => (

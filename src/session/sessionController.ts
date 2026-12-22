@@ -78,11 +78,36 @@ export class SessionController {
     this.offClock = clock.onJump(() => this.cues.flush());
     this.offAudio = onAudioInterrupted(() => this.cues.flush());
     this.trackPlayer?.subscribe(() => this.trackListeners.forEach((l) => l()));
+    if (this.trackPlayer) this.bindMediaControls(true);
     window.addEventListener('pageshow', this.onVisibility);
     window.addEventListener('focus', this.onVisibility);
     document.addEventListener('visibilitychange', this.onVisibility);
     window.addEventListener('pagehide', this.onPageHide);
     this.saveTimer = setInterval(() => this.save(), SAVE_EVERY_MS);
+  }
+
+  /**
+   * Boutons de l'écran verrouillé et des casques Bluetooth : lecture et pause
+   * agissent sur la séance. Avancer ou reculer dans la bande est neutralisé.
+   */
+  private bindMediaControls(on: boolean): void {
+    const media = typeof navigator === 'undefined' ? undefined : navigator.mediaSession;
+    if (!media) return;
+    const actions: [MediaSessionAction, () => void][] = [
+      ['play', () => this.engine.getStatus() === 'paused' && this.resume()],
+      ['pause', () => this.pause()],
+      ['seekbackward', () => undefined],
+      ['seekforward', () => undefined],
+      ['seekto', () => undefined],
+    ];
+    for (const [action, handler] of actions) {
+      try {
+        media.setActionHandler(action, on ? handler : null);
+      } catch {
+        // commande inconnue de ce navigateur
+      }
+    }
+    if (typeof MediaMetadata === 'function') media.metadata = on ? new MediaMetadata({ title: this.meta.title, artist: 'EPS TIMER' }) : null;
   }
 
   setSound(enabled: boolean): void {
@@ -260,6 +285,7 @@ export class SessionController {
 
   dispose(): void {
     this.disposed = true;
+    if (this.trackPlayer) this.bindMediaControls(false);
     this.cues.dispose();
     this.trackPlayer?.dispose();
     if (this.raf) cancelAnimationFrame(this.raf);
@@ -283,6 +309,14 @@ export class SessionController {
     const s = stored.engine.status;
     if (s === 'completed') return Array.isArray(stored.counts) && hasScores(stored.counts) ? stored : null;
     return s === 'preparing' || s === 'running' || s === 'paused' ? stored : null;
+  }
+
+  /** Temps qui resterait à la reprise, temps de fermeture décompté (null : inutilisable). */
+  static remainingAfterRestore(stored: StoredSession, clock: Clock = systemClock): number | null {
+    const engine = new SequenceEngine(stored.timeline, clock);
+    if (!engine.restore(stored.engine)) return null;
+    engine.tick();
+    return engine.getStatus() === 'completed' ? 0 : engine.getSnapshot().totalRemainingMs;
   }
 
   /** Recrée une séance à partir d'une sauvegarde. Renvoie null si elle est inutilisable. */

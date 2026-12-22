@@ -115,3 +115,11 @@ describe('AMRAP : affichage du temps', () => {
     expect(isAmrap({ ...defaultAmrap(), countUp: 'oui' })).toBe(false);
   });
 });
+
+describe('EMOM : un nom laissé vide garde sa place', () => {
+  it('la suite ne se décale pas', () => {
+    const exercises = ['Burpees', '', 'Squats'].map((name, i) => ({ id: `x${i}`, name }));
+    const t = compileEmom({ ...defaultEmom(), prepareSec: 0, workSec: 60, intervalSec: 60, rounds: 4, exercises });
+    expect(t.phases.map((p) => p.label)).toEqual(['Burpees', 'Minute 2', 'Squats', 'Burpees']);
+  });
+});

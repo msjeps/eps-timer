@@ -205,7 +205,7 @@ await check('deux onglets : chacun garde les programmes de l’autre', async () 
   await two.goto(BASE + '#/programmes');
   await page.goto(BASE + '#/bibliotheque');
   const before = await two.locator('.carte-programme').count();
-  await page.getByRole('button', { name: /Copier/ }).first().click();
+  await page.getByRole('button', { name: /^Ajouter « /  }).first().click();
   await two.waitForFunction((n) => document.querySelectorAll('.carte-programme').length === n + 1, before, { timeout: 5000 });
   await two.getByRole('button', { name: /en favori/ }).first().click();
   await two.reload();

@@ -1,8 +1,8 @@
 # EPS TIMER
 
-Application de chronométrage sportif pour l'Éducation Physique et Sportive : rapide, fiable, lisible à 15 mètres et **utilisable entièrement hors connexion**. Livrée en PWA (ordinateur, tablette, smartphone) et en APK Android (tablettes Lenovo de la flotte).
+Application de chronométrage sportif pour l'Éducation Physique et Sportive : rapide, fiable, lisible à 15 mètres et **utilisable entièrement hors connexion**. Livrée en PWA (ordinateur, tablette, smartphone). L’APK Android pour les tablettes Lenovo de la flotte n’est pas encore faite (phase 7).
 
-> **Statut : Phase 6 (installation, hors connexion, mises à jour) terminée. Version 0.39 sur la version web de test** (menu « Réglages » par la roue crantée ; chronomètre avec « Stop » et export CSV des temps ; séance collective sans voix, en temps de match ou de situation ; tests VMA et intermittents ; calculateur de VMA). Détail des versions : [PROJECT-STATUS.md](PROJECT-STATUS.md). Prochaine étape : APK Android (phase 7). Hors connexion : [docs/HORS-CONNEXION.md](docs/HORS-CONNEXION.md). Programmes : [docs/PROGRAMMES.md](docs/PROGRAMMES.md) · Sons : [docs/SONS.md](docs/SONS.md) · Phrases à enregistrer : [docs/VOIX.md](docs/VOIX.md). Conception : [docs/CONCEPTION.md](docs/CONCEPTION.md) · Moteur : [docs/MOTEUR.md](docs/MOTEUR.md).
+> **Statut : Phase 6 (installation, hors connexion, mises à jour) terminée. Version 0.40 en local (0.39 sur la version web de test)** (menu « Réglages » par la roue crantée ; chronomètre avec « Stop » et export CSV des temps ; séance collective sans voix, en temps de match ou de situation ; tests VMA et intermittents ; calculateur de VMA). Détail des versions : [PROJECT-STATUS.md](PROJECT-STATUS.md). Prochaine étape : APK Android (phase 7). Hors connexion : [docs/HORS-CONNEXION.md](docs/HORS-CONNEXION.md). Programmes : [docs/PROGRAMMES.md](docs/PROGRAMMES.md) · Sons : [docs/SONS.md](docs/SONS.md) · Phrases à enregistrer : [docs/VOIX.md](docs/VOIX.md). Conception : [docs/CONCEPTION.md](docs/CONCEPTION.md) · Moteur : [docs/MOTEUR.md](docs/MOTEUR.md).
 
 ## Développement
 Le développement se fait en local (dépôt git sur le Mac). Depuis le 30/11/2026, ce dépôt GitHub sert aussi de **version web de test** : chaque envoi sur `main` construit l'appli et la publie sur GitHub Pages (https://apps.outils-eps.fr/eps-timer/, workflow `.github/workflows/pages.yml`). Elle s'installe et fonctionne hors connexion (à partir de la version 0.6).
@@ -16,7 +16,7 @@ Le développement se fait en local (dépôt git sur le Mac). Depuis le 30/11/202
 - Bibliothèque de programmes (athlétisme, Laser Run, Tabata, HIIT, musculation), sauvegarde locale, export/import JSON.
 
 ## Technologies
-React 19 · TypeScript 5.9 strict · Vite 7 · Vitest 4 (en place) — service worker maison · IndexedDB (sans bibliothèque, avec copie de secours) · Web Audio API · Capacitor (Android) · Playwright (phases suivantes).
+React 19 · TypeScript 5.9 strict · Vite 7 · Vitest 4 (en place) — service worker maison · IndexedDB (sans bibliothèque, avec copie de secours) · Web Audio API · Capacitor (Android, prévu en phase 7) · Playwright (phases suivantes).
 
 ## Installation et lancement
 Prérequis : Node.js 24 LTS (sur le Mac : `brew install node@24` puis `brew link --overwrite --force node@24` ; Capacitor 8, prévu en phase 7, demande Node 22 minimum).

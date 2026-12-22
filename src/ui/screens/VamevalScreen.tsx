@@ -34,7 +34,7 @@ export function VamevalScreen() {
           <p className="aide">La consigne enregistrée annonce un départ à 8 km/h : elle n’est pas lue.</p>
         )}
         <p className="aide">
-          Durée totale : {formatDurationLabel(totalDurationMs(timeline))}. Mets le volume assez fort pour tout le groupe et évite de mettre en pause pendant
+          Durée totale : {formatDurationLabel(totalDurationMs(timeline))}. Mettez le volume assez fort pour tout le groupe et évitez de mettre en pause pendant
           le test.
         </p>
       </div>

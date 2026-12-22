@@ -90,7 +90,7 @@ describe('séance collective', () => {
   it('au départ, toutes les durées sont à 00:00 et il faut régler le temps de jeu', () => {
     const d = defaultCollectif();
     expect([d.prepareSec, d.playSec, d.recoverSec, d.changeSec]).toEqual([0, 0, 0, 0]);
-    expect(validateCollectif(d)).toEqual(['Règle la durée de jeu pour démarrer.']);
+    expect(validateCollectif(d)).toEqual(['Réglez la durée de jeu pour démarrer.']);
   });
 
   it('validation', () => {

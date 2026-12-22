@@ -1,5 +1,6 @@
 import { unlockAudio } from '../audio/player';
 import type { Timeline } from '../engine/timeline';
+import type { Program } from '../programs/types';
 import { SessionController, getActiveSession, setActiveSession, type SessionMeta } from '../session/sessionController';
 import { navigate } from './router';
 
@@ -12,6 +13,8 @@ import { navigate } from './router';
 export interface PendingProgram {
   timeline: Timeline;
   meta: SessionMeta;
+  /** Programme enregistré prévisualisé (« Modifier » l'ouvre dans son éditeur). */
+  source?: Program | undefined;
 }
 
 let pending: PendingProgram | null = null;
@@ -67,7 +70,7 @@ export function startProgram(timeline: Timeline, meta: SessionMeta): void {
   launch({ timeline, meta });
 }
 
-export function openPreview(timeline: Timeline, meta: SessionMeta): void {
-  pending = { timeline, meta };
+export function openPreview(timeline: Timeline, meta: SessionMeta, source?: Program): void {
+  pending = { timeline, meta, source };
   navigate('#/apercu');
 }

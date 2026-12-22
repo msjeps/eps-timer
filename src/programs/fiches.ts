@@ -40,6 +40,7 @@ export const FICHES: Record<string, FicheTest> = {
     deroulement: [
       'Consigne parlée (facultative), décompte, puis bip long de départ.',
       'Le premier palier dure 2 minutes (échauffement à 8 km/h), les suivants 1 minute, jusqu’à 20 km/h (25 paliers).',
+      'Numérotation des paliers dans cette appli : palier 1 = 8 km/h, palier 2 = 8,5 km/h, palier 3 = 9 km/h… palier 25 = 20 km/h (vitesse = 7,5 + palier ÷ 2). D’autres versions du VAMEVAL numérotent autrement : reportez la vitesse, pas seulement le palier.',
       'La voix annonce chaque palier validé et sa vitesse. L’élève s’arrête quand il ne parvient plus à suivre le rythme ; l’enseignant relève son dernier palier.',
       'Un départ à 9 km/h ou plus (à partir du palier 3) nécessite un échauffement préalable.',
     ],
@@ -99,7 +100,7 @@ export const FICHES: Record<string, FicheTest> = {
       'L’élève s’arrête quand il ne peut plus suivre le rythme.',
       'Un départ à 9 km/h ou plus (à partir du palier 3) nécessite un échauffement préalable.',
     ],
-    resultat: 'VMA = vitesse du dernier palier validé.',
+    resultat: 'Vitesse du dernier palier validé en navette. Les demi-tours la rendent différente d’une VMA mesurée sur piste : ne comparez pas les deux sans précaution.',
     avantages: [
       'Installation extrêmement simple.',
       'Très adapté aux groupes nombreux.',
@@ -176,7 +177,7 @@ export const FICHES: Record<string, FicheTest> = {
       'À chaque minute, un bip aigu puis la voix annonce le temps écoulé (audible de loin sur une piste de 400 m).',
       'Cinq bips courts avant la fin, puis un bip long : on relève la distance parcourue.',
     ],
-    resultat: 'Vitesse moyenne = distance en mètres × 0,012. Exemple : 1 000 m en 5 min = 12 km/h.',
+    resultat: 'Vitesse moyenne = distance en mètres × 0,012. Exemple : 1 000 m en 5 min = 12 km/h. C’est une vitesse de référence : si vous l’utilisez comme VMA, gardez en tête qu’elle peut en différer.',
     avantages: [
       'Aucun matériel spécifique.',
       'Toute la classe peut courir simultanément.',
@@ -249,7 +250,7 @@ export const FICHES: Record<string, FicheTest> = {
       'Bip court : nouveau départ. +0,5 km/h à chaque palier, jusqu’à 22 km/h (29 paliers).',
       'Le test s’arrête quand l’élève ne peut plus suivre le rythme, décide de s’arrêter, ou n’atteint pas la zone de 3 m lors de trois signaux consécutifs.',
     ],
-    resultat: 'VIFT = vitesse du dernier palier entièrement réussi (on parle de VIFT, et non simplement de VMA).',
+    resultat: 'VIFT = vitesse du dernier palier entièrement réussi (on parle de VIFT, et non simplement de VMA). Les allures calculées à partir d’une VIFT ne valent pas des allures de VMA sur piste.',
     avantages: [
       'Évalue plusieurs qualités utiles en sports collectifs.',
       'Format dynamique avec récupération, proche des efforts du jeu.',

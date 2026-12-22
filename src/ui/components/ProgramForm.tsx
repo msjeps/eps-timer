@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { CATEGORY_LABELS } from '../../programs/labels';
 import { CATEGORIES, MAX_NAME } from '../../programs/shape';
 import type { ProgramCategory } from '../../programs/types';
+import { usePrograms } from '../programs';
 import { ChoiceGroup } from './ChoiceGroup';
 
 interface ProgramFormProps {
@@ -9,16 +10,20 @@ interface ProgramFormProps {
   confirmLabel: string;
   initialName: string;
   initialCategory: ProgramCategory;
+  /** Programme renommé : son propre nom ne compte pas comme déjà pris. */
+  exceptId?: string;
   onSubmit: (name: string, category: ProgramCategory) => void;
   onCancel: () => void;
 }
 
 /** Fenêtre « nom + catégorie » (enregistrer, renommer, copier). */
-export function ProgramForm({ title, confirmLabel, initialName, initialCategory, onSubmit, onCancel }: ProgramFormProps) {
+export function ProgramForm({ title, confirmLabel, initialName, initialCategory, exceptId, onSubmit, onCancel }: ProgramFormProps) {
+  const { programs } = usePrograms();
   const [name, setName] = useState(initialName);
   const [category, setCategory] = useState<ProgramCategory>(initialCategory);
   const inputRef = useRef<HTMLInputElement>(null);
   const trimmed = name.trim();
+  const taken = programs.some((p) => p.id !== exceptId && p.name.toLocaleLowerCase('fr') === trimmed.toLocaleLowerCase('fr'));
 
   useEffect(() => {
     inputRef.current?.focus();
@@ -51,6 +56,11 @@ export function ProgramForm({ title, confirmLabel, initialName, initialCategory,
             autoComplete="off"
             onChange={(e) => setName(e.target.value)}
           />
+          {taken && (
+            <span className="texte-erreur" role="status">
+              Un programme porte déjà ce nom.
+            </span>
+          )}
         </div>
         <div className="champ">
           <span className="etiquette">Catégorie</span>

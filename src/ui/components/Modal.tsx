@@ -13,12 +13,14 @@ interface ConfirmModalProps {
    * pré-sélectionné est la confirmation. À utiliser quand « annuler » efface.
    */
   mustChoose?: boolean;
+  /** Troisième choix facultatif. */
+  extra?: { label: string; onClick: () => void } | undefined;
   onConfirm: () => void;
   onCancel: () => void;
 }
 
 /** Modale maison (jamais de confirm() natif : bloque le plein écran et la WebView). */
-export function ConfirmModal({ title, children, confirmLabel, cancelLabel = 'Annuler', danger = false, single = false, mustChoose = false, onConfirm, onCancel }: ConfirmModalProps) {
+export function ConfirmModal({ title, children, confirmLabel, cancelLabel = 'Annuler', danger = false, single = false, mustChoose = false, extra, onConfirm, onCancel }: ConfirmModalProps) {
   const cancelRef = useRef<HTMLButtonElement>(null);
   const confirmRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -40,6 +42,11 @@ export function ConfirmModal({ title, children, confirmLabel, cancelLabel = 'Ann
           {!single && (
             <button ref={cancelRef} type="button" className="bouton bouton-discret" onClick={onCancel}>
               {cancelLabel}
+            </button>
+          )}
+          {extra && (
+            <button type="button" className="bouton bouton-secondaire" onClick={extra.onClick}>
+              {extra.label}
             </button>
           )}
           <button ref={confirmRef} type="button" className={`bouton ${danger ? 'bouton-danger' : 'bouton-primaire'}`} onClick={onConfirm}>

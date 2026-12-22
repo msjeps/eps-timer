@@ -22,7 +22,7 @@ export function SteppedTestScreen({ test }: { test: SteppedTest }) {
         <h2 className="titre-carte"><TuileTitre t="Bande-son" />Bande-son</h2>
         <p className="aide">
           Voix de Nathalie : « Départ au signal long », décompte, bip long de départ, un bip à chaque repère, et l’annonce de chaque palier validé avec sa vitesse
-          (le palier est aussi écrit à l’écran). Mets le volume assez fort pour tout le groupe et évite de mettre en pause pendant le test.
+          (le palier est aussi écrit à l’écran). Mettez le volume assez fort pour tout le groupe et évitez de mettre en pause pendant le test.
         </p>
       </div>
       <EditorFooter

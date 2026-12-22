@@ -67,7 +67,7 @@ export function validateTimer(m: TimerModel): string[] {
   } else if (total < 1) {
     e.push("Minuteur : la durée doit être d'au moins 1 s.");
   } else if (total > LIMITS.maxTimerSec) {
-    e.push('Minuteur : 23 h 59 min 59 s au maximum.');
+    e.push('Minuteur : 6 h au maximum.');
   }
   checkDuration(e, 'Préparation', m.prepareSec, true);
   checkCount(e, 'Répétitions', m.repeatCount, 1, LIMITS.maxTimerRepeat);
@@ -91,7 +91,7 @@ function validateCycle(e: string[], cycle: IntervalCycle, label: string): void {
   checkItems(e, `${label} – répétitions`, cycle.sequences.length);
   cycle.sequences.forEach((s, i) => {
     const name = `${label}, répétition ${i + 1}`;
-    if (s.workSec === 0) e.push(`${name} : règle la durée de l’effort pour démarrer.`);
+    if (s.workSec === 0) e.push(`${name} : réglez la durée de l’effort pour démarrer.`);
     else checkDuration(e, `${name} (effort)`, s.workSec, false);
     checkDuration(e, `${name} (récupération)`, s.recoverSec, true);
   });
@@ -192,7 +192,7 @@ export function validateCollectif(m: CollectifModel): string[] {
   const e: string[] = [];
   checkDuration(e, 'Préparation', m.prepareSec, true);
   checkCount(e, 'Nombre de périodes', m.periods, 1, LIMITS.maxCollectifPeriods);
-  if (m.playSec === 0) e.push('Règle la durée de jeu pour démarrer.');
+  if (m.playSec === 0) e.push('Réglez la durée de jeu pour démarrer.');
   else checkDuration(e, 'Durée de jeu d’une période', m.playSec, false);
   checkDuration(e, 'Pause entre les périodes', m.recoverSec, true);
   checkDuration(e, 'Changement entre les périodes', m.changeSec, true);
@@ -352,12 +352,14 @@ export function compileEmom(m: EmomModel, name = 'EMOM'): Timeline {
   ensureValid(validateEmom(m));
   const b = new TimelineBuilder(name, { group: 'Série', item: m.intervalSec === 60 ? 'Minute' : 'Intervalle' });
   b.add('prepare', undefined, m.prepareSec);
-  const names = m.exercises.map((x) => x.name.trim()).filter((n) => n !== '');
+  // Une ligne sans nom garde sa place : la suite ne se décale pas.
+  const names = m.exercises.map((x) => x.name.trim());
+  const named = names.some((n) => n !== '');
   const unit = m.intervalSec === 60 ? 'Minute' : 'Intervalle';
   const work = m.workSec > 0 && m.workSec < m.intervalSec ? m.workSec : m.intervalSec;
   for (let i = 1; i <= m.rounds; i++) {
     const start = b.nextIndex;
-    const label = names.length > 0 ? (names[(i - 1) % names.length] as string) : `${unit} ${i}`;
+    const label = (named && names[(i - 1) % names.length]) || `${unit} ${i}`;
     const pos = { cycle: 1, cycleCount: 1, rep: i, repCount: m.rounds, groupStart: start };
     // Les bips des dernières secondes sonnent à la fin de CHAQUE intervalle : c'est le signal du suivant.
     const lastOfInterval = work === m.intervalSec;
@@ -384,7 +386,8 @@ export function compileCollectif(m: CollectifModel, name = 'Séance collective')
   const playLabel = situation ? 'Temps de situation' : 'Temps de match';
   const b = new TimelineBuilder(name, { group: 'Série', item, restart: situation ? 'la situation' : 'la période' });
   b.add('prepare', undefined, m.prepareSec);
-  const rot = rotationEnabled(m) ? m.rotation.map((x) => x.name.trim()).filter((n) => n !== '') : [];
+  const all = rotationEnabled(m) ? m.rotation.map((x) => x.name.trim()) : [];
+  const rot = all.some((n) => n !== '') ? all : []; // un nom vide garde sa place
   const a = m.roleA.trim();
   const c = m.roleB.trim();
   const roles = rolesEnabled(m) && a !== '' && c !== '';

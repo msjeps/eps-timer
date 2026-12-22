@@ -45,7 +45,7 @@ export function CollectifScreen() {
       <StepChooser />
 
       <p className="definition">
-        <strong>Sports collectifs</strong> : règle le temps de jeu, puis les pauses. Les rotations et les rôles sont en option.
+        <strong>Sports collectifs</strong> : réglez le temps de jeu, puis les pauses. Les rotations et les rôles sont en option.
       </p>
 
       <div className="section section-effort">
@@ -164,6 +164,7 @@ export function CollectifScreen() {
 
       <ErrorList errors={errors} />
       <ResetExample
+        blank
         what="la séance collective"
         onReset={() => {
           prog.detach();

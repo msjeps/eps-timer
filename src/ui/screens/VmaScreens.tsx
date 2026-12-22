@@ -26,8 +26,12 @@ import {
   vmaCooper12,
   vmaCooper6,
   vmaPalier,
+  vmaPlausible,
+  VMA_MAX,
+  VMA_MIN,
   type VmaTest,
 } from '../../programs/vma';
+import { ConfirmModal } from '../components/Modal';
 import { ChoiceGroup } from '../components/ChoiceGroup';
 import { DurationField } from '../components/DurationField';
 import { Stepper } from '../components/Stepper';
@@ -163,6 +167,14 @@ function TableauAllures({ vma, pctVise }: { vma: number; pctVise?: number }) {
   );
 }
 
+function HorsBornes({ quoi = 'Valeur' }: { quoi?: string }) {
+  return (
+    <p className="texte-erreur" role="alert">
+      {quoi} impossible : la vitesse doit être entre {VMA_MIN} et {VMA_MAX} km/h. Vérifiez la saisie.
+    </p>
+  );
+}
+
 // ------------------------------------------------------------------ 1. Calculer la VMA d'un test
 const LIBELLES: Record<VmaTest, string> = {
   vma: 'Je connais la VMA',
@@ -183,11 +195,11 @@ const FORMULES: Record<VmaTest, string> = {
   cooper6: 'VMA = distance en 6 min ÷ 100.',
   cooper5: 'Vitesse moyenne = distance en 5 min × 0,012 (vitesse de référence, pas une VMA rigoureuse).',
   test3624: 'Vitesse brute = plots ÷ 10 (= vitesse moyenne active), puis divisée par le coefficient choisi. Pour saisir les 10 distances : « Calculateur 36/24 ».',
-  'luc-leger': 'VMA = vitesse du dernier palier validé.',
-  vameval: 'VMA = vitesse du dernier palier validé.',
+  'luc-leger': 'Vitesse du dernier palier validé en navette : elle diffère d’une VMA mesurée sur piste.',
+  vameval: 'VMA = vitesse du dernier palier validé (palier 1 = 8 km/h, puis + 0,5 km/h par palier).',
   'leger-boucher': 'VMA = vitesse du dernier palier atteint.',
   gacon: 'VMA = vitesse atteinte au dernier palier validé.',
-  ift: 'VIFT = vitesse du dernier palier entièrement réussi (ce n’est pas une VMA pure).',
+  ift: 'VIFT = vitesse du dernier palier entièrement réussi. Ce n’est pas une VMA : les allures ci-dessous ne valent pas des allures de VMA sur piste.',
 };
 
 export function VmaCalculScreen() {
@@ -197,6 +209,8 @@ export function VmaCalculScreen() {
   let vma: number | null = null;
   if (palier) vma = vmaPalier(palier, Math.max(1, parseInt(s.valeur, 10) || 1));
   else if (n !== null && n > 0) vma = s.test === 'vma' ? n : s.test === 'cooper12' ? vmaCooper12(n) : s.test === 'cooper6' ? vmaCooper6(n) : s.test === 'cooper5' ? vitesseMoyenne5(n) : vma3624(n, s.coef3624);
+  const horsBornes = vma !== null && !vmaPlausible(vma);
+  if (horsBornes) vma = null;
   const utiliser = (route: '#/vma-distance' | '#/vma-temps') => {
     if (vma !== null) set({ vma: fmt(vma, 1) });
     navigate(route);
@@ -206,7 +220,7 @@ export function VmaCalculScreen() {
     <div className="page page-editeur">
       <TopBar title="Calculer la VMA" />
       <p className="definition">
-        Saisis directement la VMA de l’élève, ou choisis le test qu’il a passé et saisis son résultat : l’appli en tire la VMA estimée, puis les allures de 65 à 120 %. Rien n’est enregistré avec un nom d’élève.
+        Saisissez directement la VMA de l’élève, ou choisissez le test passé et saisissez le résultat : l’appli en tire la VMA estimée, puis les allures de 65 à 120 %. Rien n’est enregistré avec un nom d’élève.
       </p>
       <div className="section section-effort">
         <h2 className="titre-carte"><TuileTitre t="VMA ou test passé" />VMA ou test passé</h2>
@@ -264,7 +278,7 @@ export function VmaCalculScreen() {
           </div>
         </>
       ) : (
-        <p className="aide">Saisis la VMA ou le résultat du test pour voir les allures.</p>
+        horsBornes ? <HorsBornes quoi="Résultat" /> : <p className="aide">Saisissez la VMA ou le résultat du test pour voir les allures.</p>
       )}
     </div>
   );
@@ -292,10 +306,11 @@ export function VmaDistanceScreen() {
   const [s, set] = useVma();
   const snap = useSyncExternalStore(chrono.subscribe, chrono.getSnapshot);
   const timeRef = useRef<HTMLDivElement>(null);
+  const departA = useRef(0);
   const [vue, setVue] = useState(0);
   void vue;
   const vma = nombre(s.vma);
-  const ok = vma !== null && vma > 0;
+  const ok = vma !== null && vmaPlausible(vma);
   const vise = ok ? tempsPour(s.distanceM, vitesseVisee(vma, s.pct)) : 0;
 
   // Le grand chiffre est redessiné à chaque image tant que le chrono tourne.
@@ -313,8 +328,14 @@ export function VmaDistanceScreen() {
   const reel = fini ? chrono.elapsed() / 1000 : 0;
   const e = ok && fini && reel > 0 ? ecartDistance(vma, s.pct, s.distanceM, reel) : null;
   const action = () => {
-    if (snap.status === 'idle') chrono.start();
-    else if (snap.status === 'running') chrono.pause();
+    if (snap.status === 'idle') {
+      departA.current = Date.now();
+      chrono.start();
+    } else if (snap.status === 'running') {
+      // Double appui sur « Départ » : le second n'arrête pas la course.
+      if (Date.now() - departA.current < 800) return;
+      chrono.pause();
+    }
     setVue((v) => v + 1);
   };
 
@@ -336,7 +357,7 @@ export function VmaDistanceScreen() {
             <div className="aide">Soit {fmt(tempsPour(100, vitesseVisee(vma, s.pct)), 1)} s aux 100 m.</div>
           </div>
         ) : (
-          <p className="aide">Saisis la VMA de l’élève pour voir le temps visé.</p>
+          vma !== null ? <HorsBornes quoi="VMA" /> : <p className="aide">Saisissez la VMA de l’élève pour voir le temps visé.</p>
         )}
       </div>
 
@@ -382,7 +403,7 @@ export function VmaDistanceScreen() {
 export function VmaTempsScreen() {
   const [s, set] = useVma();
   const vma = nombre(s.vma);
-  const ok = vma !== null && vma > 0;
+  const ok = vma !== null && vmaPlausible(vma);
   const cible = ok ? distancePour(s.durationSec, vitesseVisee(vma, s.pct)) : 0;
   const reelle = nombre(s.reelleM);
   const e = ok && reelle !== null && reelle > 0 ? ecartTemps(vma, s.pct, s.durationSec, reelle) : null;
@@ -400,7 +421,7 @@ export function VmaTempsScreen() {
             <div className="gros chiffres">{Math.round(cible)} m</div>
           </div>
         ) : (
-          <p className="aide">Saisis la VMA de l’élève pour voir la distance à parcourir.</p>
+          vma !== null ? <HorsBornes quoi="VMA" /> : <p className="aide">Saisissez la VMA de l’élève pour voir la distance à parcourir.</p>
         )}
         <SoundOffNotice />
         <button
@@ -456,6 +477,7 @@ function lire3624(): State3624 {
 
 export function Vma3624Screen() {
   const [s, setState] = useState<State3624>(lire3624);
+  const [suivant, setSuivant] = useState(false);
   const set = (patch: Partial<State3624>) =>
     setState((prev) => {
       const next = { ...prev, ...patch };
@@ -483,6 +505,8 @@ export function Vma3624Screen() {
     vitesse = vitesse3624(totalSaisi);
   }
   const ok = totalM > 0;
+  const nulles = s.mode === 'detail' ? s.d.map((t, i) => (nombre(t) === 0 ? i + 1 : 0)).filter((i) => i > 0) : [];
+  const saisi = s.mode === 'detail' ? s.d.some((t) => t.trim() !== '') : s.total.trim() !== '';
   const coefs = (COEFFS_3624 as readonly number[]).filter((c) => s.coefs.indexOf(c) >= 0);
   const bascule = (c: number) => set({ coefs: s.coefs.indexOf(c) >= 0 ? s.coefs.filter((x) => x !== c) : [...s.coefs, c] });
   const utiliser = () => {
@@ -497,7 +521,7 @@ export function Vma3624Screen() {
     <div className="page page-editeur">
       <TopBar title="Calculateur 36/24" />
       <p className="definition">
-        Saisis les distances des 10 courses de 36 s (en mètres), ou seulement la distance totale : les indicateurs s’affichent tout de suite. Rien n’est enregistré avec un nom d’élève.
+        Saisissez les distances des 10 courses de 36 s (en mètres), ou seulement la distance totale : les indicateurs s’affichent tout de suite. Rien n’est enregistré avec un nom d’élève.
       </p>
       <div className="section section-effort">
         <h2 className="titre-carte"><TuileTitre t="Saisie" />Saisie</h2>
@@ -528,6 +552,11 @@ export function Vma3624Screen() {
           </div>
         ) : (
           <ChampNombre id="d3624-total" label="Distance totale des 10 courses" value={s.total} unit="m" placeholder="1500" pas={10} depart={1500} onChange={(t) => set({ total: t })} />
+        )}
+        {nulles.length > 0 && (
+          <p className="texte-erreur" role="alert">
+            Course {nulles.join(', ')} : 0 m. Si la distance n’a pas été relevée, laissez la case vide : un 0 fausse les indicateurs.
+          </p>
         )}
         <div className="champ">
           <span className="champ-titre">Coefficient (à cocher)</span>
@@ -565,15 +594,15 @@ export function Vma3624Screen() {
               {coefs.map((c) => (
                 <tr key={c}>
                   <th scope="row">Vitesse estimée (coefficient {c} %)</th>
-                  <td>{fmt(vmaDepuis3624(vitesse, c), 1)} km/h</td>
+                  <td>{vmaPlausible(vmaDepuis3624(vitesse, c)) ? `${fmt(vmaDepuis3624(vitesse, c), 1)} km/h` : 'impossible, vérifiez la saisie'}</td>
                 </tr>
               ))}
             </tbody>
           </table>
           {s.mode === 'detail' && n < 10 && <p className="aide">{n} course{n > 1 ? 's' : ''} saisie{n > 1 ? 's' : ''} sur 10 : la vitesse est calculée sur ces courses seulement.</p>}
-          {coefs.length === 0 && <p className="aide">Coche un coefficient pour voir la vitesse estimée.</p>}
+          {coefs.length === 0 && <p className="aide">Cochez un coefficient pour voir la vitesse estimée.</p>}
           <p className="aide">La vitesse moyenne active ne compte que les secondes de course (36 s), pas la marche de récupération.</p>
-          {coefs.length > 0 && (
+          {coefs.length > 0 && vmaPlausible(vmaDepuis3624(vitesse, coefs[0] as number)) && (
             <div className="rangee-boutons">
               <button type="button" className="bouton bouton-secondaire" onClick={utiliser}>
                 Voir les allures avec {fmt(vmaDepuis3624(vitesse, coefs[0] as number), 1)} km/h
@@ -582,7 +611,26 @@ export function Vma3624Screen() {
           )}
         </div>
       ) : (
-        <p className="aide">Saisis au moins une distance pour voir les indicateurs.</p>
+        <p className="aide">Saisissez au moins une distance pour voir les indicateurs.</p>
+      )}
+      <div className="rangee-boutons">
+        <button type="button" className="bouton bouton-discret" disabled={!saisi} onClick={() => setSuivant(true)}>
+          Élève suivant
+        </button>
+      </div>
+      {suivant && (
+        <ConfirmModal
+          title="Passer à l’élève suivant ?"
+          confirmLabel="Effacer les distances"
+          onCancel={() => setSuivant(false)}
+          onConfirm={() => {
+            set({ d: DEFAUT_3624.d, total: '' });
+            setSuivant(false);
+            window.scrollTo(0, 0);
+          }}
+        >
+          <p>Les distances saisies sont effacées. Notez d’abord le résultat.</p>
+        </ConfirmModal>
       )}
     </div>
   );

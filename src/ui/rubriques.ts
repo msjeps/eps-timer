@@ -29,13 +29,13 @@ export interface Rubrique {
 export const RUBRIQUES: Rubrique[] = [
   {
     title: 'Chronométrage classique',
-    text: 'Chronomètre et compte à rebours.',
+    text: 'Chronomètre et minuteur.',
     icone: 'chrono',
     couleur: 'chrono',
     route: '#/chronometrage',
     entrees: [
       { title: 'Chronomètre', text: 'Temps écoulé, tours, meilleur tour.', route: '#/chrono', icone: 'chrono', couleur: 'chrono' },
-      { title: 'Compte à rebours', text: 'Minuteur avec préparation et répétitions.', route: '#/minuteur', icone: 'minuteur', couleur: 'minuteur' },
+      { title: 'Minuteur', text: 'Compte à rebours avec préparation et répétitions.', route: '#/minuteur', icone: 'minuteur', couleur: 'minuteur' },
     ],
   },
   {
@@ -135,6 +135,8 @@ export const BACK_OF: Record<string, string> = {
   '#/amrap': '#/fitness',
   '#/fractionne': '#/fractionnes',
   '#/pyramidal': '#/fitness',
+  '#/hiit': '#/fitness',
+  '#/libre': '#/collectifs',
   '#/collectif': '#/collectifs',
   '#/vma-calcul': '#/calculateur',
   '#/vma-distance': '#/calculateur',
@@ -151,11 +153,13 @@ export const BACK_OF: Record<string, string> = {
   '#/test-ift': '#/tests',
 };
 
-/** Dernière rubrique ouverte parmi celles qui proposent le Pyramidal : le retour y ramène. */
-let rubriquePyramidal = '#/fitness';
-export function noterRubrique(route: string): void {
-  if (route === '#/fitness' || route === '#/fractionnes') rubriquePyramidal = route;
+/** Écran d'où un éditeur a été ouvert (rubrique, accueil, liste) : la flèche de retour y ramène. */
+const origines: Record<string, string> = {};
+
+export function noterOrigine(route: string, depuis: string): void {
+  origines[route] = depuis;
 }
-export function retourPyramidal(): string {
-  return rubriquePyramidal;
+
+export function retourDe(route: string): string {
+  return origines[route] ?? BACK_OF[route] ?? '#/';
 }

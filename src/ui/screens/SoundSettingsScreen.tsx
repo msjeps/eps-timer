@@ -56,7 +56,7 @@ export function SoundSettingsScreen() {
           }}
         />
         <p className="aide">
-          {PROFILES.find((p) => p.id === store.active)?.help} Tes modifications ci-dessous sont enregistrées dans le profil « {profileLabel} ».
+          {PROFILES.find((p) => p.id === store.active)?.help} Vos modifications ci-dessous sont enregistrées dans le profil « {profileLabel} ».
         </p>
       </div>
 

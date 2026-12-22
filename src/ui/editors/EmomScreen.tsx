@@ -41,7 +41,7 @@ export function EmomScreen() {
 
       <p className="definition">
         <strong>EMOM : Every Minute On the Minute</strong> (« chaque minute, à la minute »). Technique de CrossFit et de cross-training : un nombre
-        défini de répétitions à faire dans un temps donné ; le temps qui reste est dédié au repos. Plus tu vas vite, plus tu récupères.
+        défini de répétitions à faire dans un temps donné ; le temps qui reste est dédié au repos. Plus on va vite, plus on récupère.
       </p>
 
       <div className="section section-effort">
@@ -68,7 +68,7 @@ export function EmomScreen() {
           {m.workSec === 0 || m.workSec >= m.intervalSec
             ? `Toute la ${unit} est du travail : le signal d'un nouvel intervalle sonne au bout de chaque ${unit}.`
             : `Travail pendant ${m.workSec} s, repos jusqu'à la fin de la ${unit}.`}{' '}
-          Mets 00:00 pour garder tout l'intervalle.
+          Mettez 00:00 pour garder tout l'intervalle.
         </p>
       </div>
 
@@ -79,7 +79,7 @@ export function EmomScreen() {
           <span className="sous-titre">{ex.length === 0 ? 'aucun' : `${ex.length} au total`}</span>
         </h2>
         <p className="aide">
-          Le premier exercice est pour la 1<sup>re</sup> {unit}, le deuxième pour la 2<sup>e</sup>, puis on recommence. Sans exercice, l'écran affiche « {unit === 'minute' ? 'Minute' : 'Intervalle'} 1 »,
+          Le premier exercice est pour la 1<sup>re</sup> {unit}, le deuxième pour la 2<sup>e</sup>, puis on recommence. Une ligne laissée sans nom garde sa place (l'écran affiche alors le numéro). Sans exercice, l'écran affiche « {unit === 'minute' ? 'Minute' : 'Intervalle'} 1 »,
           « {unit === 'minute' ? 'Minute' : 'Intervalle'} 2 »…
         </p>
         <ol className="liste-etapes" aria-label="Exercices">

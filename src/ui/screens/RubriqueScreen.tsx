@@ -1,13 +1,12 @@
 import { ModeIcon } from '../components/ModeIcon';
 import { TopBar } from '../components/TopBar';
 import { navigate } from '../router';
-import { noterRubrique, RUBRIQUES, type Entree } from '../rubriques';
+import { noterOrigine, RUBRIQUES, type Entree } from '../rubriques';
 
 /** Page d'une rubrique : ses modes et tests, en cartes. Les entrées annoncées sont grisées. */
 export function RubriqueScreen({ route }: { route: string }) {
   const rub = RUBRIQUES.find((r) => r.route === route);
   if (!rub) return null;
-  noterRubrique(route);
 
   const groupes: { titre: string; entrees: Entree[] }[] = [];
   for (const e of rub.entrees) {
@@ -17,7 +16,9 @@ export function RubriqueScreen({ route }: { route: string }) {
   }
 
   const open = (e: Entree) => {
-    if (e.route) navigate(e.route);
+    if (!e.route) return;
+    noterOrigine(e.route, route);
+    navigate(e.route);
   };
 
   return (

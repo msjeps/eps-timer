@@ -3,10 +3,15 @@ import { useEffect } from 'react';
 import { formatDurationLabel, formatDurationShort } from '../../engine/format';
 import { INTENSITY_LABELS, totalDurationMs, type Phase } from '../../engine/timeline';
 import { DEFAULT_LABELS } from '../../programs/builder';
+import { useOpenInEditor } from '../components/OpenInEditor';
+import { MODE_ROUTES } from '../../programs/labels';
 import { TopBar } from '../components/TopBar';
 import { getPendingProgram, startProgram } from '../launch';
 import { SoundOffNotice } from '../components/SoundOffNotice';
 import { navigate } from '../router';
+
+/** Depuis ces écrans, on revient à des réglages modifiables. */
+const MODE_EDITORS: string[] = [...Object.values(MODE_ROUTES), '#/vameval', '#/luc-leger', '#/leger-boucher'];
 
 const EFFORT_KINDS = ['work', 'station'];
 
@@ -19,13 +24,14 @@ function endTimeLabel(totalMs: number): string {
 /** Aperçu du déroulé complet avant de démarrer (lecture seule). */
 export function PreviewScreen() {
   const pending = getPendingProgram();
+  const [requestOpen, confirmOpen] = useOpenInEditor();
   // Adresse rechargée sans programme en attente : retour à l'accueil.
   useEffect(() => {
     if (!getPendingProgram()) navigate('#/');
   }, []);
   if (!pending) return null;
 
-  const { timeline, meta } = pending;
+  const { timeline, meta, source } = pending;
   const groupLabel = timeline.labels?.group ?? 'Cycle';
   const total = totalDurationMs(timeline);
   const effort = timeline.phases.filter((p) => EFFORT_KINDS.indexOf(p.kind) >= 0).reduce((t, p) => t + p.durationMs, 0);
@@ -65,7 +71,7 @@ export function PreviewScreen() {
             <strong className="chiffres">{timeline.phases.length}</strong>
           </div>
         </div>
-        <p className="aide">Si tu démarres maintenant, la séance se termine vers {endTimeLabel(total)}.</p>
+        <p className="aide">Si vous démarrez maintenant, la séance se termine vers {endTimeLabel(total)}.</p>
       </div>
 
       <ol className="liste-apercu" aria-label="Déroulé de la séance">
@@ -95,14 +101,15 @@ export function PreviewScreen() {
       <div className="pied-editeur">
         <SoundOffNotice />
         <div className="rangee-boutons">
-          <button type="button" className="bouton bouton-secondaire" onClick={() => navigate(meta.returnTo)}>
-            Modifier
+          <button type="button" className="bouton bouton-secondaire" onClick={() => (source ? requestOpen(source, true) : navigate(meta.returnTo))}>
+            {source || MODE_EDITORS.indexOf(meta.returnTo) >= 0 ? 'Modifier' : 'Retour'}
           </button>
           <button type="button" className="bouton bouton-primaire" onClick={() => startProgram(timeline, meta)}>
             Démarrer
           </button>
         </div>
       </div>
+      {confirmOpen}
     </div>
   );
 }

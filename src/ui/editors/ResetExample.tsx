@@ -22,7 +22,7 @@ export function ResetExample({ what, onReset, blank = false }: { what: string; o
             window.scrollTo(0, 0);
           }}
         >
-          <p>{blank ? `Tes réglages actuels pour ${what} seront effacés.` : `Tes réglages actuels pour ${what} seront remplacés par l'exemple de départ.`}</p>
+          <p>{blank ? `Vos réglages actuels pour ${what} seront effacés.` : `Vos réglages actuels pour ${what} seront remplacés par l'exemple de départ.`}</p>
         </ConfirmModal>
       )}
     </>

@@ -107,14 +107,14 @@ export const LIBRARY: LibraryEntry[] = [
     program: {
       id: 'lib-cooper',
       schemaVersion: 1,
-      name: 'Test de Cooper 12 min',
+      name: 'Course 12 min (minuteur seul)',
       category: 'athletisme',
       mode: 'timer',
       data: { hours: 0, minutes: 12, seconds: 0, prepareSec: 10, repeatCount: 1, restBetweenSec: 30, countdownFrom: 10 },
       createdAt: STAMP,
       updatedAt: STAMP,
     },
-    description: 'Minuteur de 12 min avec les 10 dernières secondes bipées.',
+    description: 'Minuteur de 12 min avec les 10 dernières secondes bipées. Pour le test avec les annonces chaque minute : Tests physiques, « Cooper (12 min) ».',
   },
   // ------------------------------------------------------------ Laser Run
   freeflow(

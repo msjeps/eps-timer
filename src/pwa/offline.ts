@@ -10,7 +10,7 @@ export type OfflineState =
   | 'prete'
   | 'incomplete'; // fichiers effacés ou installation échouée
 
-export type UpdateCheck = 'idle' | 'recherche' | 'a-jour' | 'echec';
+export type UpdateCheck = 'idle' | 'recherche' | 'telechargement' | 'a-jour' | 'echec' | 'echec-telechargement';
 
 export interface PwaView {
   offline: OfflineState;
@@ -97,6 +97,8 @@ function watch(worker: ServiceWorker): void {
     if (worker.state === 'installed' && navigator.serviceWorker.controller) set({ updateReady: true, check: 'idle' });
     if (worker.state === 'activated') void verifyOffline();
     if (worker.state === 'redundant' && !registration?.active) set({ offline: 'incomplete' });
+    // La nouvelle version n'a pas pu se télécharger en entier.
+    if (worker.state === 'redundant' && view.check === 'telechargement') set({ check: 'echec-telechargement' });
   };
   worker.addEventListener('statechange', onState);
   onState();
@@ -165,7 +167,7 @@ export async function checkForUpdate(): Promise<void> {
     await registration.update();
     await verifyOffline();
     // Une version trouvée s'installe puis passe « en attente » (voir watch).
-    set({ check: registration.installing || registration.waiting ? 'idle' : 'a-jour' });
+    set({ check: registration.installing ? 'telechargement' : registration.waiting ? 'idle' : 'a-jour' });
   } catch {
     set({ check: 'echec' });
   }

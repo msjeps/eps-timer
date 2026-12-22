@@ -57,6 +57,13 @@ describe('cache hors ligne', () => {
     expect(await (await respond(f.env, `${SCOPE}voix/go.mp3`, false, network)).text()).toBe('son');
   });
 
+  it('adresse inconnue sans réseau : retour à l’accueil', async () => {
+    const f = fakeEnv();
+    const res = await respond(f.env, `${SCOPE}inconnue`, true, () => Promise.reject(new Error('hors ligne')));
+    expect(res.status).toBe(302);
+    expect(res.headers.get('location')).toBe(SCOPE);
+  });
+
   it('laisse passer au réseau ce qui n’est pas en cache', async () => {
     const f = fakeEnv();
     const res = await respond(f.env, `${SCOPE}autre.txt`, false, async () => new Response('réseau'));

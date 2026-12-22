@@ -8,7 +8,7 @@ import { ModeIcon } from '../components/ModeIcon';
 import { OfflinePanel } from '../components/OfflinePanel';
 import { SettingsModal } from '../components/SettingsModal';
 import { navigate } from '../router';
-import { RUBRIQUES } from '../rubriques';
+import { noterOrigine, RUBRIQUES } from '../rubriques';
 import { APP_VERSION } from '../version';
 import { stopwatch } from '../stopwatches';
 
@@ -49,7 +49,10 @@ export function HomeScreen({ theme, onToggleTheme }: HomeScreenProps) {
             key={m.title}
             type="button"
             className={`carte-mode carte-mode-${m.couleur}`}
-            onClick={() => navigate(m.route)}
+            onClick={() => {
+              noterOrigine(m.route, '#/');
+              navigate(m.route);
+            }}
           >
             <span className="carte-mode-tuile">
               <ModeIcon name={m.icone} />

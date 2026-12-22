@@ -276,6 +276,7 @@ export function ProgramsScreen() {
           confirmLabel="Valider"
           initialName={dialog.p.name}
           initialCategory={dialog.p.category}
+          exceptId={dialog.p.id}
           onCancel={() => setDialog(null)}
           onSubmit={(name, category) => {
             const p = dialog.p;

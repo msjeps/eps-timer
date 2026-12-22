@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { formatDurationField, parseDurationInput } from '../../engine/format';
+import { formatDurationField, formatDurationLabel, parseDurationInput } from '../../engine/format';
 import { nextDuration, repeatStep, useDurationStep } from '../durationStep';
 
 interface DurationControlProps {
@@ -69,6 +69,10 @@ export function DurationControl({ id, label, seconds, min, max, onChange }: Dura
     if (next !== seconds) onChange(next);
   };
 
+  // Pendant la saisie : ce que l'appli comprend (« 120 » = 1 min 20 s).
+  const read = parseDurationInput(text);
+  const reading = read === null ? 'Durée illisible' : `Compris : ${formatDurationLabel(Math.min(max, Math.max(min, read)) * 1000)}`;
+
   const holdProps = (direction: 1 | -1) => ({
     onPointerDown: (e: React.PointerEvent) => {
       if (e.button !== 0) return;
@@ -118,6 +122,11 @@ export function DurationControl({ id, label, seconds, min, max, onChange }: Dura
           +
         </button>
       </div>
+      {editing && text !== shown && (
+        <p className="duree-lecture" role="status">
+          {reading}
+        </p>
+      )}
     </div>
   );
 }

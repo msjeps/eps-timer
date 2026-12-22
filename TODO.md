@@ -9,6 +9,7 @@
 - [ ] Après audit : empêcher un enregistrement avant la fin du chargement des programmes (n° 20 de AUDIT-SUIVI.md).
 - [ ] Après audit : mesurer sur P22T « Mes programmes » avec 300 programmes.
 - [x] Phase 2 : accueil, chronomètre, minuteur, écran de séance, plein écran, reprise après fermeture, écran allumé (validée le 24/11/2026).
+- [ ] Lot E : répondre aux points 32, 33 et 36 (protocoles), puis essayer la 0.40 sur appareil (encoches, commandes écran verrouillé).
 - [ ] Ajouter ESLint (reporté : TypeScript strict fait déjà l'essentiel).
 - [ ] Deux fenêtres ouvertes sur l'appli : détecter via l'événement `storage` et cesser d'écrire dans la 2ᵉ (convention LECONS-TECHNIQUES).
 - [ ] Essai sur une vraie tablette P22T : lisibilité à 15 m, double toucher du mode plein écran, fluidité.

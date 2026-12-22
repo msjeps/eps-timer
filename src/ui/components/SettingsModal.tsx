@@ -70,6 +70,8 @@ export function SettingsModal({ theme, onToggleTheme, onHelp, onClose }: Setting
           <p role="status">
             {pwa.check === 'a-jour' && 'L’appli est à jour.'}
             {pwa.check === 'echec' && 'Recherche impossible : pas de connexion.'}
+                {pwa.check === 'telechargement' && 'Nouvelle version trouvée : téléchargement en cours, restez en Wi-Fi.'}
+                {pwa.check === 'echec-telechargement' && 'Le téléchargement a échoué. Réessayez avec une meilleure connexion.'}
             {pwa.updateReady && 'Nouvelle version prête : fermez ce menu pour l’installer.'}
           </p>
         </div>

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { currentRoute, navigate } from '../router';
-import { BACK_OF } from '../rubriques';
+import { retourDe } from '../rubriques';
 
 interface TopBarProps {
   title: string;
@@ -12,7 +12,7 @@ interface TopBarProps {
 export function TopBar({ title, back, right }: TopBarProps) {
   return (
     <div className="barre-haut">
-      <button type="button" className="bouton bouton-discret bouton-icone" aria-label="Retour" onClick={() => navigate(back ?? BACK_OF[currentRoute()] ?? '#/')}>
+      <button type="button" className="bouton bouton-discret bouton-icone" aria-label="Retour" onClick={() => navigate(back ?? retourDe(currentRoute()))}>
         {'←'}
       </button>
       <h1>{title}</h1>

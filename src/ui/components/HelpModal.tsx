@@ -26,10 +26,16 @@ export function HelpModal({ onClose }: { onClose: () => void }) {
           <p>Choisissez un mode sur l’accueil, réglez les durées, puis touchez « Démarrer ». « Aperçu du déroulé » montre toutes les phases avant de commencer.</p>
           <h3>Pendant la séance</h3>
           <p>« Plein écran » masque les boutons et agrandit le temps : touchez deux fois rapidement pour les faire revenir.</p>
+          <h3>Chronomètre</h3>
+          <p>« Démarrer », puis « Tour » à chaque passage. « Pause » suspend, « Stop » arrête définitivement (annulable pendant 10 secondes). « Exporter les temps (CSV) » crée un fichier pour le tableur, avec l’activité et le nom si vous les saisissez.</p>
+          <h3>Tests VMA et intermittents</h3>
+          <p>« Tests physiques » : chaque test a sa fiche et sa bande-son (bips et annonces). Choisissez la vitesse de départ quand elle est proposée, mettez le volume assez fort et gardez l’écran allumé. Les résultats se notent sur votre fiche : l’appli n’enregistre aucun élève.</p>
+          <h3>Calculateur de VMA</h3>
+          <p>VMA à partir d’un test ou saisie directement, tableau des allures, calculateur 36/24 (« Élève suivant » efface les distances), distance ou temps à un pourcentage de la VMA.</p>
           <h3>Sports collectifs</h3>
           <p>Séance collective : un temps de match ou de situation, et des pauses. Pour un temps mort, laissez courir le temps, ou touchez « Pause » puis « Reprendre » pour l’arrêter. Les rotations et les rôles (attaque / défense) s’activent au besoin.</p>
           <h3>Pyramidal</h3>
-          <p>Des efforts qui montent et/ou descendent par paliers réguliers (30, 45, 60, 45, 30 s par exemple). Tu règles la base, l’ajout à chaque palier, le nombre de paliers et la récupération (fixe, égale à l’effort ou en pourcentage). L’aperçu montre tous les paliers et la durée totale avant de lancer. La pyramide peut être rejouée plusieurs fois.</p>
+          <p>Des efforts qui montent et/ou descendent par paliers réguliers (30, 45, 60, 45, 30 s par exemple). Vous réglez la base, l’ajout à chaque palier, le nombre de paliers et la récupération (fixe, égale à l’effort ou en pourcentage). L’aperçu montre tous les paliers et la durée totale avant de lancer. La pyramide peut être rejouée plusieurs fois.</p>
           <h3>EMOM et AMRAP</h3>
           <p>EMOM : un exercice à chaque minute (ou intervalle), les exercices tournent. AMRAP : un maximum de tours dans le temps ; pendant la séance, « +1 tour » compte les tours et le score s’affiche à la fin. Le gros chiffre peut montrer le temps restant ou le temps écoulé (réglage de l’AMRAP).</p>
           <h3>Menu</h3>

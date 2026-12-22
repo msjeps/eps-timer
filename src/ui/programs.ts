@@ -7,7 +7,8 @@ import { KEYS, readJson, remove, writeJson } from '../platform/storage';
 import { askPersistentStorage, indexedDbBackend, localStorageBackend } from '../storage/backends';
 import { ProgramStore, type LoadReport } from '../storage/programStore';
 import { openPreview, startProgram } from './launch';
-import { navigate } from './router';
+import { noterOrigine } from './rubriques';
+import { currentRoute, navigate } from './router';
 
 /**
  * Lien entre l'interface et « Mes programmes » : la liste enregistrée,
@@ -143,6 +144,7 @@ export function editorHasUnsavedWork(mode: ProgramMode): boolean {
 export function openInEditor(p: Program, linked: boolean): void {
   writeJson(DRAFT_KEYS[p.mode], p.data);
   writeLink(p.mode, linked ? { id: p.id, name: p.name, category: p.category, saved: JSON.stringify(p.data) } : null);
+  noterOrigine(MODE_ROUTES[p.mode], currentRoute() === '#/apercu' ? '#/programmes' : currentRoute());
   navigate(MODE_ROUTES[p.mode]);
 }
 
@@ -151,5 +153,6 @@ export function startSaved(p: Program, returnTo: string): void {
 }
 
 export function previewSaved(p: Program, returnTo: string): void {
-  openPreview(compileProgram(p), { title: p.name, returnTo });
+  // « Modifier » dans l'aperçu ouvre ce programme dans son éditeur.
+  openPreview(compileProgram(p), { title: p.name, returnTo }, p);
 }

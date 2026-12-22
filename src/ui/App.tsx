@@ -6,6 +6,7 @@ import { installWakeLock } from '../platform/wakeLock';
 import { applyTheme, loadTheme, type Theme } from '../platform/theme';
 import { SessionController, setActiveSession, type StoredSession } from '../session/sessionController';
 import { ConfirmModal } from './components/Modal';
+import { installModalFocus } from './modalFocus';
 import { SessionGuard } from './components/SessionGuard';
 import { installAudioRecovery } from '../audio/player';
 import { navigate, useRoute, type Route } from './router';
@@ -40,17 +41,19 @@ export function App() {
 
   useEffect(() => applyTheme(theme), [theme]);
   useEffect(() => installWakeLock(), []);
+  useEffect(() => installModalFocus(), []);
   useEffect(() => installAudioRecovery(), []);
   useEffect(() => {
     void loadPrograms();
   }, []);
 
-  const resumeInterrupted = () => {
+  const resumeInterrupted = (paused = false) => {
     if (!interrupted) return;
     unlockAudio(); // ce toucher autorise le son et charge les voix
     const c = SessionController.restore(interrupted);
     setInterrupted(null);
     if (c) {
+      if (paused) c.pause();
       setActiveSession(c);
       navigate('#/seance');
     }
@@ -71,7 +74,7 @@ export function App() {
           confirmLabel="Voir les scores"
           cancelLabel="Effacer"
           mustChoose
-          onConfirm={resumeInterrupted}
+          onConfirm={() => resumeInterrupted()}
           onCancel={dropInterrupted}
         >
           <p>Les scores de « {interrupted.meta.title} » n’ont pas été validés avec « Terminer ».</p>
@@ -83,6 +86,8 @@ export function App() {
   if (interrupted) {
     const phaseCount = interrupted.timeline.phases.length;
     const state = interrupted.engine.status === 'paused' ? 'en pause' : 'en cours';
+    const left = SessionController.remainingAfterRestore(interrupted);
+    const wasPaused = interrupted.engine.status === 'paused';
     return (
       <div className="page">
         <ConfirmModal
@@ -90,13 +95,16 @@ export function App() {
           confirmLabel="Reprendre"
           cancelLabel="Abandonner"
           mustChoose
-          onConfirm={resumeInterrupted}
+          extra={wasPaused || left === 0 ? undefined : { label: 'Reprendre en pause', onClick: () => resumeInterrupted(true) }}
+          onConfirm={() => resumeInterrupted()}
           onCancel={dropInterrupted}
         >
           <p>
-            « {interrupted.meta.title} » était {state} (phase {interrupted.engine.index + 1} sur {phaseCount}, il restait{' '}
-            {formatCountdown(interrupted.engine.remainingMs)} dans cette phase).
-            {interrupted.engine.status !== 'paused' && ' Le temps écoulé pendant la fermeture est décompté.'}
+            « {interrupted.meta.title} » était {state} (phase {interrupted.engine.index + 1} sur {phaseCount}).
+            {left === 0
+              ? ' Elle s’est terminée pendant la fermeture.'
+              : left !== null && ` Il reste ${formatCountdown(left)} au total.`}
+            {!wasPaused && left !== 0 && ' Le temps écoulé pendant la fermeture est décompté.'}
           </p>
         </ConfirmModal>
       </div>

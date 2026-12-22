@@ -3,6 +3,8 @@
 Aucun bug connu (voir les limites ci-dessous).
 
 ## Points techniques à surveiller
+- Commandes écran verrouillé / casque (0.40) : tests à bande-son seulement, jamais essayées sur appareil.
+- Minuteur limité à 6 h (0.40) : un programme enregistré plus long apparaît « à corriger ».
 - Écran verrouillé : le temps est rattrapé au retour (0.36). La bande-son du VAMEVAL reste audible sur iPhone ; les bips de synthèse (Tabata, minuteur) ne sont pas garantis.
 - Veille : si l'heure de l'appareil est avancée à la main pendant qu'une séance est en arrière-plan, l'écart est compté comme une veille.
 - Cache hors ligne effaçable par les autres applis de la même adresse (docs/HORS-CONNEXION.md) : réparé au retour du réseau seulement.

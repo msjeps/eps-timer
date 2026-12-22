@@ -84,6 +84,8 @@ export function OfflinePanel({ sessionLive, stopwatchRunning }: { sessionLive: b
               <p role="status">
                 {pwa.check === 'a-jour' && 'L’appli est à jour.'}
                 {pwa.check === 'echec' && 'Recherche impossible : pas de connexion.'}
+                {pwa.check === 'telechargement' && 'Nouvelle version trouvée : téléchargement en cours, restez en Wi-Fi.'}
+                {pwa.check === 'echec-telechargement' && 'Le téléchargement a échoué. Réessayez avec une meilleure connexion.'}
               </p>
             </>
           )}

@@ -123,7 +123,10 @@ export async function verify(env: Env, entries: PrecacheEntry[], repair: boolean
 export async function respond(env: Env, url: string, isNavigation: boolean, network: () => Promise<Response>): Promise<Response> {
   const clean = url.split('#')[0]!.split('?')[0]!;
   const key = isNavigation && clean === env.scope ? `${env.scope}index.html` : clean;
-  return (await env.cache.match(key)) ?? network();
+  const local = await env.cache.match(key);
+  if (local) return local;
+  // Adresse inconnue dans l'appli, sans réseau : retour à l'accueil plutôt qu'une page d'erreur.
+  return isNavigation ? network().catch(() => Response.redirect(env.scope, 302)) : network();
 }
 
 /** Anciens caches de CETTE appli seulement : on ne touche jamais à ceux des voisines. */

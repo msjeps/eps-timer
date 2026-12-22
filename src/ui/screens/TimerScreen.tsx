@@ -7,11 +7,13 @@ import { compileTimer, validateTimer } from '../../programs/compile';
 import { LIMITS, type TimerModel } from '../../programs/types';
 import { DurationField } from '../components/DurationField';
 import { ProgramBar, useEditorProgram } from '../components/ProgramBar';
-import { SoundOffNotice } from '../components/SoundOffNotice';
+import { EditorFooter } from '../components/EditorFooter';
+import { ErrorList } from '../components/ErrorList';
+import { ResetExample } from '../editors/ResetExample';
 import { StepChooser } from '../components/StepChooser';
 import { Stepper } from '../components/Stepper';
 import { TopBar } from '../components/TopBar';
-import { startProgram } from '../launch';
+import { openPreview, startProgram } from '../launch';
 
 const DEFAULT: TimerModel = {
   hours: 0,
@@ -44,15 +46,17 @@ export function TimerScreen() {
   const errors = validateTimer(m);
   const total = errors.length === 0 ? totalDurationMs(compileTimer(m)) : 0;
 
-  const start = () => {
+  const launchWith = (go: typeof startProgram) => {
     if (errors.length > 0) return;
-    const auto = m.repeatCount > 1 ? `Minuteur ${formatDurationLabel(durationSec * 1000)} × ${m.repeatCount}` : `Minuteur ${formatDurationLabel(durationSec * 1000)}`;
-    const title = prog.link ? prog.link.name : auto;
-    startProgram(compileTimer(m, title), { title, returnTo: '#/minuteur' });
+    const base = `Minuteur ${formatDurationLabel(durationSec * 1000)}`;
+    const title = prog.link ? prog.link.name : m.repeatCount > 1 ? `${base} × ${m.repeatCount}` : base;
+    go(compileTimer(m, title), { title, returnTo: '#/minuteur' });
   };
+  const start = () => launchWith(startProgram);
+  const preview = () => launchWith(openPreview);
 
   return (
-    <div className="page">
+    <div className="page page-editeur">
       <TopBar title="Minuteur" />
       <ProgramBar mode="timer" model={m} prog={prog} />
       <StepChooser />
@@ -80,23 +84,15 @@ export function TimerScreen() {
         )}
       </div>
 
-      {errors.length > 0 && (
-        <div className="section" role="alert">
-          {errors.map((e) => (
-            <p key={e} style={{ margin: '0 0 6px' }}>
-              {e}
-            </p>
-          ))}
-        </div>
-      )}
-
-      <p className="aide" style={{ textAlign: 'center' }}>
-        {total > 0 ? `Durée totale : ${formatDurationLabel(total)}` : ''}
-      </p>
-      <SoundOffNotice />
-      <button type="button" className="bouton bouton-primaire" style={{ minHeight: 72, fontSize: '1.4em' }} disabled={errors.length > 0} onClick={start}>
-        Démarrer
-      </button>
+      <ErrorList errors={errors} />
+      <ResetExample
+        what="le minuteur"
+        onReset={() => {
+          prog.detach();
+          update(DEFAULT);
+        }}
+      />
+      <EditorFooter totalMs={total} errors={errors} onPreview={preview} onStart={start} />
     </div>
   );
 }

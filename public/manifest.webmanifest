@@ -3,6 +3,7 @@
   "short_name": "EPS TIMER",
   "description": "Chronométrage pour l'EPS, utilisable hors connexion.",
   "lang": "fr",
+  "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",

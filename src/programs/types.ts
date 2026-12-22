@@ -13,8 +13,8 @@ export const LIMITS = {
   /** Durée d'une phase : de 1 s à 60 min. */
   minPhaseSec: 1,
   maxPhaseSec: 60 * 60,
-  /** Minuteur : jusqu'à 23 h 59 min 59 s. */
-  maxTimerSec: 24 * 3600 - 1,
+  /** Minuteur : jusqu'à 6 h (au-delà, c'est une erreur de saisie). */
+  maxTimerSec: 6 * 3600,
   /** Répétitions du minuteur. */
   maxTimerRepeat: 99,
   /** Ateliers / étapes / séquences par cycle. */

@@ -15,7 +15,6 @@ import { Switch } from '../components/Switch';
 import { TopBar } from '../components/TopBar';
 import { TuileTitre } from '../components/TuileTitre';
 import { openPreview, startProgram } from '../launch';
-import { retourPyramidal } from '../rubriques';
 import { useDraft } from '../useDraft';
 import { ResetExample } from './ResetExample';
 
@@ -58,7 +57,7 @@ export function PyramidScreen() {
 
   return (
     <div className="page page-editeur">
-      <TopBar title="Pyramidal" back={retourPyramidal()} />
+      <TopBar title="Pyramidal" />
       <ProgramBar mode="pyramid" model={m} prog={prog} />
       <StepChooser />
 

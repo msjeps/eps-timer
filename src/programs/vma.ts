@@ -50,6 +50,14 @@ export function vmaPalier(test: keyof typeof PALIER_TESTS, palier: number): numb
   return t.v0 + t.pas * (p - 1);
 }
 
+/** En dehors de ces bornes (km/h), la valeur est une erreur de saisie. */
+export const VMA_MIN = 4;
+export const VMA_MAX = 26;
+
+export function vmaPlausible(vma: number): boolean {
+  return vma >= VMA_MIN && vma <= VMA_MAX;
+}
+
 /** Vitesse visée (km/h) à `pct` % de la VMA. */
 export function vitesseVisee(vma: number, pct: number): number {
   return (vma * pct) / 100;
