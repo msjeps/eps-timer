@@ -130,9 +130,9 @@ export function App() {
     case '#/bibliotheque':
       return <LibraryScreen />;
     case '#/luc-leger':
-      return <SteppedTestScreen test={STEPPED_TESTS['luc-leger']} />;
+      return <SteppedTestScreen key="luc-leger" test={STEPPED_TESTS['luc-leger']} />;
     case '#/leger-boucher':
-      return <SteppedTestScreen test={STEPPED_TESTS['leger-boucher']} />;
+      return <SteppedTestScreen key="leger-boucher" test={STEPPED_TESTS['leger-boucher']} />;
     case '#/vameval':
       return <VamevalScreen />;
     case '#/test-3624':

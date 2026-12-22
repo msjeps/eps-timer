@@ -10,6 +10,15 @@ import type { Track } from '../engine/timeline';
  */
 const MAX_DRIFT_S = 0.35;
 
+/** Position voulue dans le fichier (s) et passage muet, à l'instant `elapsedMs` de la séance. */
+export function trackPosition(track: Track, elapsedMs: number): { seconds: number; silent: boolean } {
+  const shift = track.jump && elapsedMs >= track.jump.atMs ? track.jump.shiftMs : 0;
+  return {
+    seconds: (elapsedMs - track.startMs + shift) / 1000,
+    silent: (track.mute ?? []).some(([from, to]) => elapsedMs >= from && elapsedMs < to),
+  };
+}
+
 class OneTrack {
   private audio: HTMLAudioElement | null = null;
   private url: string | null = null;
@@ -37,8 +46,8 @@ class OneTrack {
     this.load();
     const a = this.audio;
     if (!a) return;
-    a.muted = muted;
-    const want = (elapsedMs - this.track.startMs) / 1000;
+    const { seconds: want, silent } = trackPosition(this.track, elapsedMs);
+    a.muted = muted || silent;
     const dur = Number.isFinite(a.duration) ? a.duration : Infinity;
     if (!running || want < 0 || want >= dur) {
       if (!a.paused) a.pause();

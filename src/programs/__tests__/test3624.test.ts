@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { trackPosition } from '../../audio/trackPlayer';
 import { totalDurationMs } from '../../engine/timeline';
 import { INTERMITTENT, STEPPED_TESTS, compileCooper, compileGacon, compileIft, distanceGacon, traverseeIft, compileSteppedTest, compileTest3624, compileVameval, vamevalSpeed } from '../tests';
 
@@ -116,5 +117,40 @@ describe('Test de 5 min, Gacon 45-15, 30-15 IFT', () => {
     expect(totalDurationMs(t)).toBe(1_318_000);
     expect(traverseeIft(1)).toBeCloseTo(18, 6);
     expect(t.tracks).toEqual([{ url: './tests-vma/IFT3015_test.m4a', startMs: 0 }]);
+  });
+});
+
+describe('départ à une vitesse choisie', () => {
+  // Les bips du fichier : un tous les `plot` mètres depuis le signal de départ.
+  const distanceA = (kmh: (palier: number) => number, sec: (palier: number) => number, t: number) => {
+    let d = 0;
+    for (let p = 1; t > 0; p++) {
+      const dt = Math.min(t, sec(p));
+      d += (kmh(p) / 3.6) * dt;
+      t -= dt;
+    }
+    return d;
+  };
+
+  it.each([
+    ['VAMEVAL', 20, 9, (depuis: number) => compileVameval(false, depuis), vamevalSpeed, (p: number) => (p === 1 ? 120 : 60)],
+    ['Luc Léger', 20, 10, (depuis: number) => compileSteppedTest(STEPPED_TESTS['luc-leger'], depuis), (p: number) => 8 + 0.5 * (p - 1), () => 60],
+    ['Léger-Boucher', 50, 10, (depuis: number) => compileSteppedTest(STEPPED_TESTS['leger-boucher'], depuis), (p: number) => 8 + (p - 1), () => 120],
+  ] as const)('%s : premier bip un plot après le départ, fin du palier alignée sur le fichier', (_nom, plot, depart, compile, kmh, sec) => {
+    for (let depuis = 2; depuis <= 3; depuis++) {
+      const t = compile(depuis);
+      const track = t.tracks![0]!;
+      const departMs = depart * 1000;
+      const intervalle = plot / (kmh(depuis) / 3.6);
+      const fichier = trackPosition(track, departMs + intervalle * 1000).seconds - depart;
+      const plots = distanceA(kmh, sec, fichier) / plot;
+      expect(Math.abs(plots - Math.round(plots))).toBeLessThan(0.001);
+      const palier = t.phases.find((p) => p.kind === 'work')!;
+      expect(palier.position.cycle).toBe(depuis);
+      let finFichier = 0;
+      for (let p = 1; p <= depuis; p++) finFichier += sec(p);
+      expect(trackPosition(track, departMs + palier.durationMs).seconds - depart).toBeCloseTo(finFichier, 1);
+      expect(trackPosition(track, departMs + intervalle * 1000).silent).toBe(false);
+    }
   });
 });

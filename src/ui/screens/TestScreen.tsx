@@ -90,8 +90,7 @@ export function TestScreen({ id }: { id: TestId }) {
         <div className="section section-effort fiche-bloc">
           <h2 className="titre-carte"><TuileTitre t="Bande-son" />Bande-son</h2>
           <p className="aide">
-            Les bips et la voix sont dans la bande-son : l’appli n’ajoute aucun autre son. Mets le volume de la tablette assez fort pour tout le groupe et évite de
-            mettre en pause pendant le test.
+            Les bips et la voix sont dans la bande-son. Mets le volume assez fort pour tout le groupe et évite de mettre en pause pendant le test.
           </p>
         </div>
       )}

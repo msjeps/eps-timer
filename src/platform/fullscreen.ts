@@ -43,3 +43,9 @@ export function onFullscreenChange(cb: () => void): () => void {
     document.removeEventListener('webkitfullscreenchange', cb);
   };
 }
+
+/** Appli ouverte depuis son icône (sans barre d'adresse). */
+export function isInstalled(): boolean {
+  const n = navigator as Navigator & { standalone?: boolean };
+  return n.standalone === true || window.matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches;
+}

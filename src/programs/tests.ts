@@ -43,20 +43,55 @@ export function formatKmh(v: number): string {
   return `${String(v).replace('.', ',')} km/h`;
 }
 
-export function compileVameval(withConsigne: boolean): Timeline {
+/** Vitesses de départ proposées pour les tests à paliers (km/h). */
+export const VITESSES_DEPART = [8, 8.5, 9, 9.5, 10];
+
+/** Temps laissé au bip long de départ avant d'avancer dans le fichier. */
+const BIP_DEPART_MS = 1400;
+
+/**
+ * Départ au palier `palier` sans nouvelle bande-son. Les bips du fichier sont posés tous les
+ * `plotM` mètres depuis le tout début : on avance la lecture pour que le premier bip du palier
+ * tombe exactement un intervalle après le signal de départ. Le palier de départ dure donc
+ * quelques secondes de plus (`extraSec`), et l'annonce du palier non couru est muette.
+ */
+function departAuPalier(plotM: number, paliers: { kmh: number; sec: number }[], palier: number, departMs: number) {
+  const avant = paliers.slice(0, palier - 1);
+  const debut = avant.reduce((t, p) => t + p.sec, 0);
+  const distance = avant.reduce((d, p) => d + (p.kmh / 3.6) * p.sec, 0);
+  const vitesse = paliers[palier - 1]!.kmh / 3.6;
+  const intervalle = plotM / vitesse;
+  const premierBip = debut + ((Math.floor(distance / plotM + 1e-6) + 1) * plotM - distance) / vitesse;
+  const decalage = premierBip - intervalle;
+  const bip = departMs + intervalle * 1000;
+  return {
+    extraSec: debut - decalage,
+    jump: { atMs: departMs + BIP_DEPART_MS, shiftMs: Math.round(decalage * 1000) },
+    mute: [
+      [departMs + BIP_DEPART_MS, bip - 100],
+      [bip + 450, bip + intervalle * 1000 - 200],
+    ] as [number, number][],
+  };
+}
+
+export function compileVameval(withConsigne: boolean, depuis = 1): Timeline {
   const v = VAMEVAL;
-  const tracks: Track[] = [{ url: v.testUrl, startMs: withConsigne ? Math.round(v.consigneSec * 1000) : 0 }];
+  const debutTest = withConsigne ? Math.round(v.consigneSec * 1000) : 0;
+  const paliers = Array.from({ length: v.paliers }, (_, i) => ({ kmh: vamevalSpeed(i + 1), sec: i === 0 ? 120 : 60 }));
+  const saut = depuis > 1 ? departAuPalier(20, paliers, depuis, debutTest + v.departSec * 1000) : null;
+  const piste: Track = { url: v.testUrl, startMs: debutTest, ...(saut && { jump: saut.jump, mute: saut.mute }) };
+  const tracks: Track[] = [piste];
   if (withConsigne) tracks.unshift({ url: v.consigneUrl, startMs: 0 });
   const b = new TimelineBuilder('VAMEVAL', { group: 'Palier', item: 'Minute' }, undefined, tracks);
   if (withConsigne) b.add('prepare', 'Consigne', v.consigneSec, { note: 'Écoute la consigne, puis place-toi à un plot.' });
   b.add('prepare', 'Décompte', v.departSec, { note: 'Départ au signal long.' });
-  for (let p = 1; p <= v.paliers; p++) {
-    const sec = p === 1 ? 120 : 60;
+  for (let p = depuis; p <= v.paliers; p++) {
+    const sec = (p === 1 ? 120 : 60) + (saut && p === depuis ? saut.extraSec : 0);
     const label = p === 1 ? `Échauffement, palier 1 : ${formatKmh(vamevalSpeed(p))}` : `Palier ${p} : ${formatKmh(vamevalSpeed(p))}`;
     b.add('work', label, sec, { cycle: p, cycleCount: v.paliers, rep: 1, repCount: 1, note: 'Un bip tous les 20 m : sois au plot à chaque bip.' });
   }
   b.add('cooldown', 'Fin du test', v.finSec);
-  return b.build();
+  return { ...b.build(), fixedPace: true };
 }
 
 // ---------------------------------------------------------------- Tests à paliers, bande avec la voix de Nathalie
@@ -108,12 +143,15 @@ export const STEPPED_TESTS: Record<SteppedTestId, SteppedTest> = {
   },
 };
 
-export function compileSteppedTest(t: SteppedTest): Timeline {
-  const b = new TimelineBuilder(t.title, { group: 'Palier', item: 'Minute' }, undefined, [{ url: t.trackUrl, startMs: 0 }]);
+export function compileSteppedTest(t: SteppedTest, depuis = 1): Timeline {
+  const paliers = Array.from({ length: t.paliers }, (_, i) => ({ kmh: t.v0 + t.pas * i, sec: t.palierSec }));
+  const saut = depuis > 1 ? departAuPalier(t.plotM, paliers, depuis, 10_000) : null;
+  const piste: Track = { url: t.trackUrl, startMs: 0, ...(saut && { jump: saut.jump, mute: saut.mute }) };
+  const b = new TimelineBuilder(t.title, { group: 'Palier', item: 'Minute' }, undefined, [piste]);
   b.add('prepare', 'Décompte', 10, { note: 'Départ au bip long, après le décompte.' });
-  for (let p = 1; p <= t.paliers; p++) {
+  for (let p = depuis; p <= t.paliers; p++) {
     const v = t.v0 + t.pas * (p - 1);
-    b.add('work', `Palier ${p} : ${formatKmh(v)}`, t.palierSec, {
+    b.add('work', `Palier ${p} : ${formatKmh(v)}`, t.palierSec + (saut && p === depuis ? saut.extraSec : 0), {
       cycle: p,
       cycleCount: t.paliers,
       rep: 1,
@@ -122,7 +160,7 @@ export function compileSteppedTest(t: SteppedTest): Timeline {
     });
   }
   b.add('cooldown', 'Fin du test', 10);
-  return b.build();
+  return { ...b.build(), fixedPace: true };
 }
 
 // ---------------------------------------------------------------- Cooper, demi-Cooper et test de 5 minutes
