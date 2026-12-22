@@ -11,7 +11,7 @@
 - [x] Phase 2 : accueil, chronomètre, minuteur, écran de séance, plein écran, reprise après fermeture, écran allumé (validée le 24/11/2026).
 - [ ] Lot E : répondre au point 33 (départ Luc Léger), puis essayer la 0.40 sur appareil (encoches, commandes écran verrouillé).
 - [ ] Suivi en direct : essayer sur tablette, puis photos des élèves (étape 2, après accord droit à l’image) et listes de classe (F1).
-- [ ] Léger-Boucher : écouter la nouvelle bande (0.42) sur un appareil.
+- [ ] Léger-Boucher : écouter la bande au-delà du palier 3 sur un appareil.
 - [ ] Ajouter ESLint (reporté : TypeScript strict fait déjà l'essentiel).
 - [ ] Deux fenêtres ouvertes sur l'appli : détecter via l'événement `storage` et cesser d'écrire dans la 2ᵉ (convention LECONS-TECHNIQUES).
 - [ ] Essai sur une vraie tablette P22T : lisibilité à 15 m, double toucher du mode plein écran, fluidité.
