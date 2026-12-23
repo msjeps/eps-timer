@@ -44,9 +44,11 @@ describe('tests suivis en direct', () => {
     expect(lirePrenoms('Léa\nNoé\n\n')).toEqual(['Léa', 'Noé']);
     expect(lirePrenoms('Prenom,Classe\nAli,3B')).toEqual(['Ali']);
   });
-  it('numérote les cases sans prénom', () => {
-    expect(casesSuivies(['', ''])).toHaveLength(18);
-    expect(casesSuivies(['Léa', '', 'Noé'])).toEqual(['Léa', 'Noé']);
+  it('affiche autant de cases que d’élèves, numérotées sans prénom', () => {
+    expect(casesSuivies(['', ''], 6)).toHaveLength(6);
+    expect(casesSuivies(['Léa', '', 'Noé', 'Ali'], 3)).toEqual(['Léa', 'Élève 2', 'Noé']);
+    expect(casesSuivies([], 1)).toHaveLength(2);
+    expect(casesSuivies([], 40)).toHaveLength(18);
   });
   it('exporte aussi les élèves non relevés et neutralise les formules', () => {
     const csv = suiviCsv([{ id: 0, test: 'Léger-Boucher', noms: ['=1+1', 'Noé'], arrets: { 0: arretPendant(LB, 3, 105_000, 120_000) } }]);

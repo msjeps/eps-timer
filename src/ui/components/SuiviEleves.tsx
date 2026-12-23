@@ -1,8 +1,9 @@
 import { useRef, useState } from 'react';
 import { saveTextFile } from '../../platform/files';
-import { dateFr, lirePrenoms, MAX_SUIVIS, suiviCsv, vmaFr } from '../../programs/suivi';
+import { bornerNombre, dateFr, lirePrenoms, MAX_SUIVIS, MIN_SUIVIS, suiviCsv, vmaFr } from '../../programs/suivi';
 import { reglerSuivi, useSuivi } from '../suiviStore';
 import { ConfirmModal } from './Modal';
+import { Stepper } from './Stepper';
 import { TuileTitre } from './TuileTitre';
 
 /** Liste CSV d'Excel : UTF-8, sinon l'ancien codage Windows. */
@@ -36,7 +37,7 @@ export function SuiviEleves() {
         setMessage('Aucun prénom trouvé dans ce fichier.');
         return;
       }
-      reglerSuivi({ noms: Array.from({ length: MAX_SUIVIS }, (_, i) => prenoms[i] ?? '') });
+      reglerSuivi({ nombre: bornerNombre(prenoms.length), noms: Array.from({ length: MAX_SUIVIS }, (_, i) => prenoms[i] ?? '') });
       const enTrop = prenoms.length - MAX_SUIVIS;
       setMessage(enTrop > 0 ? `${MAX_SUIVIS} élèves importés, ${enTrop} laissés de côté (${MAX_SUIVIS} au maximum).` : `${prenoms.length} élèves importés.`);
     } catch {
@@ -58,15 +59,19 @@ export function SuiviEleves() {
       </h2>
       <label className="ligne-case">
         <input type="checkbox" checked={s.actif} onChange={(e) => reglerSuivi({ actif: e.target.checked })} />
-        <span>Afficher une case par élève pendant le test ({MAX_SUIVIS} au maximum)</span>
+        <span>Afficher une case par élève pendant le test</span>
       </label>
       {s.actif && (
         <>
           <p className="aide">
             Touchez la case d’un élève au moment où il décroche : sa VMA est calculée. Sans prénom, les cases sont numérotées. Les prénoms restent sur cet appareil.
           </p>
+          <div className="champ">
+            <label htmlFor="nombre-eleves">Nombre d’élèves (de {MIN_SUIVIS} à {MAX_SUIVIS})</label>
+            <Stepper id="nombre-eleves" value={s.nombre} min={MIN_SUIVIS} max={MAX_SUIVIS} label="le nombre d’élèves" onChange={(nombre) => reglerSuivi({ nombre })} />
+          </div>
           <div className="suivi-grille">
-            {s.noms.map((n, i) => (
+            {s.noms.slice(0, s.nombre).map((n, i) => (
               <input
                 key={i}
                 className="suivi-nom"

@@ -4,7 +4,10 @@
  * Module pur (ni React ni DOM).
  */
 
+export const MIN_SUIVIS = 2;
 export const MAX_SUIVIS = 18;
+
+export const bornerNombre = (n: number) => Math.min(MAX_SUIVIS, Math.max(MIN_SUIVIS, Math.round(n)));
 
 /** Paliers d'un test : vitesse du palier p = v0 + pas × (p − 1). */
 export interface PaliersSuivis {
@@ -49,10 +52,9 @@ export function arretApresFin(p: PaliersSuivis, dernier: number): Arret {
   return { palier: dernier, ms: 0, vma: p.v0 + p.pas * (dernier - 1) };
 }
 
-/** Cases affichées : les prénoms saisis, sinon 18 numéros. */
-export function casesSuivies(noms: readonly string[]): string[] {
-  const saisis = noms.map((n) => n.trim()).filter(Boolean).slice(0, MAX_SUIVIS);
-  return saisis.length > 0 ? saisis : Array.from({ length: MAX_SUIVIS }, (_, i) => `Élève ${i + 1}`);
+/** Cases affichées : une par élève, avec son prénom ou, à défaut, son numéro. */
+export function casesSuivies(noms: readonly string[], nombre: number): string[] {
+  return Array.from({ length: bornerNombre(nombre) }, (_, i) => noms[i]?.trim() || `Élève ${i + 1}`);
 }
 
 const sansAccents = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();

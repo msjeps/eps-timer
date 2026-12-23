@@ -1,19 +1,27 @@
 import { useSyncExternalStore } from 'react';
 import { KEYS, readJson, writeJson } from '../platform/storage';
-import { MAX_SUIVIS, type Arret, type Passation } from '../programs/suivi';
+import { bornerNombre, MAX_SUIVIS, type Arret, type Passation } from '../programs/suivi';
 
 /** Prénoms et temps relevés : gardés sur cet appareil seulement, jusqu'à effacement volontaire. */
 export interface Suivi {
   actif: boolean;
+  /** Nombre d’élèves qui passent le test. */
+  nombre: number;
   noms: string[];
   passations: Passation[];
 }
 
 function charger(): Suivi {
   const s = readJson<Partial<Suivi>>(KEYS.suivi);
+  const noms = Array.from({ length: MAX_SUIVIS }, (_, i) => (typeof s?.noms?.[i] === 'string' ? s.noms[i]! : ''));
+  // Avant le réglage du nombre : autant de cases que de prénoms saisis.
+  const saisis = noms.map((n) => n.trim()).filter(Boolean);
+  const ancien = s?.nombre === undefined;
   return {
     actif: s?.actif === true,
-    noms: Array.from({ length: MAX_SUIVIS }, (_, i) => (typeof s?.noms?.[i] === 'string' ? s.noms[i]! : '')),
+    nombre: typeof s?.nombre === 'number' ? bornerNombre(s.nombre) : saisis.length > 0 ? bornerNombre(saisis.length) : MAX_SUIVIS,
+    // Anciens prénoms saisis avec des trous : regroupés en tête pour rester affichés.
+    noms: ancien ? Array.from({ length: MAX_SUIVIS }, (_, i) => saisis[i] ?? '') : noms,
     passations: Array.isArray(s?.passations) ? s.passations : [],
   };
 }

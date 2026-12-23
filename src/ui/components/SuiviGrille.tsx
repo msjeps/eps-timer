@@ -10,7 +10,7 @@ export function SuiviGrille({ session }: { session: SessionController }) {
   const nonEnregistre = useSuiviNonEnregistre();
   const [aAnnuler, setAAnnuler] = useState<number | null>(null);
   const passation = s.passations.find((p) => p.id === session.debut);
-  const noms = passation?.noms ?? casesSuivies(s.noms);
+  const noms = passation?.noms ?? casesSuivies(s.noms, s.nombre);
   const timeline = session.engine.getTimeline();
   const paliers = timeline.suivi!;
   const test = session.meta.title;

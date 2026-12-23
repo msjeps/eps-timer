@@ -55,7 +55,7 @@ await check('accueil : 8 rubriques, version, pied de page', async () => {
   await page.goto(BASE);
   await page.waitForSelector('.carte-mode');
   assert((await page.locator('.carte-mode').count()) === 8, '8 rubriques attendues');
-  assert(await page.getByText('Version 0.43').isVisible(), 'version absente');
+  assert(await page.getByText('Version 0.45').isVisible(), 'version absente');
   assert(await page.getByText('https://outils-eps.fr par Nathalie Prenois').isVisible(), 'pied de page absent');
   assert(await page.evaluate(() => document.body.classList.contains('mode-sombre')), 'thème sombre par défaut');
   await page.screenshot({ path: `${SHOTS}/accueil.png` });
@@ -730,6 +730,30 @@ await check('import sur une 2e tablette, réimport sans doublon, fichier invalid
   await q.locator('.carte-programme').first().getByRole('button', { name: 'Démarrer' }).click();
   await q.waitForSelector('.seance');
   await other.close();
+});
+
+await check('Suivi des élèves : autant de cases que le nombre choisi', async () => {
+  await page.evaluate(() => localStorage.clear());
+  await page.goto(BASE + '#/vameval');
+  await page.getByLabel('Afficher une case par élève pendant le test').check();
+  assert((await page.locator('.suivi-nom').count()) === 18, '18 cases au départ');
+  const nombre = page.getByLabel(/^Nombre d’élèves/);
+  await nombre.fill('6');
+  await nombre.press('Enter');
+  assert((await page.locator('.suivi-nom').count()) === 6, '6 champs prénom');
+  await page.getByRole('button', { name: 'Diminuer le nombre d’élèves' }).click();
+  assert((await page.locator('.suivi-nom').count()) === 5, 'bouton −');
+  await page.locator('.suivi-nom').nth(1).fill('Noé');
+  await page.screenshot({ path: `${SHOTS}/suivi-reglage.png`, fullPage: true });
+  await page.getByRole('button', { name: 'Démarrer', exact: true }).click();
+  await page.waitForSelector('.suivi-case');
+  const cases = await page.locator('.suivi-case').allTextContents();
+  assert(cases.join('|') === 'Élève 1|Noé|Élève 3|Élève 4|Élève 5', `cases : ${cases.join('|')}`);
+  await page.screenshot({ path: `${SHOTS}/suivi-seance.png` });
+  await page.evaluate(() => localStorage.clear());
+  // Page rechargée : la séance lancée ici ne doit pas rester pour les parcours suivants.
+  await page.goto(BASE);
+  await page.reload();
 });
 
 await check('Calculateur de VMA : test, allures, distance à x %, temps à x %', async () => {

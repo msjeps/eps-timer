@@ -10,7 +10,7 @@
 - [ ] Après audit : mesurer sur P22T « Mes programmes » avec 300 programmes.
 - [x] Phase 2 : accueil, chronomètre, minuteur, écran de séance, plein écran, reprise après fermeture, écran allumé (validée le 24/11/2026).
 - [ ] Lot E : répondre au point 33 (départ Luc Léger), puis essayer la 0.40 sur appareil (encoches, commandes écran verrouillé).
-- [ ] Suivi en direct : essayer sur tablette, puis photos des élèves (étape 2, après accord droit à l’image) et listes de classe (F1).
+- [ ] Suivi en direct : essayer sur tablette, puis photos des élèves (étape 2, après accord droit à l’image).
 - [ ] Léger-Boucher : écouter la bande au-delà du palier 3 sur un appareil.
 - [ ] Ajouter ESLint (reporté : TypeScript strict fait déjà l'essentiel).
 - [ ] Deux fenêtres ouvertes sur l'appli : détecter via l'événement `storage` et cesser d'écrire dans la 2ᵉ (convention LECONS-TECHNIQUES).
@@ -67,7 +67,8 @@ Décisions de Nathalie : tests en bande-son seule (aucune donnée élève) ; int
 ## Ajustements demandés le 23/12/2026 (dans l'ordre, validation entre chaque)
 - [x] G1 : temps montant ou descendant, « Total écoulé », récupération finale du HIIT (0.44, à essayer sur appareil).
 - [x] G2 : bips des bandes de tests — bip actuel (A) gardé le 23/12/2026 ; essai en extérieur à faire plus tard (`TESTS VMA/extrait-bips.m4a`, local).
-- [ ] F1 : listes de classe importées avant le cours, puis F5 : tableau de classe et allures selon la VMA.
+- [x] Nombre d’élèves suivis au choix, de 2 à 18 (0.45, à essayer sur appareil). F1 (listes de classe) abandonné.
+- [ ] F5 : tableau de classe et allures selon la VMA.
 - [ ] G3 : éditeur « Muscu » pour un élève ou un groupe (séries en durée, répétitions ou jusqu'à l'échec ; charge en texte libre ; sans suivi par élève).
 - [ ] G4 : ambiance sonore par programme (Réglage général / Gymnase / Extérieur).
 
