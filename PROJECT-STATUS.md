@@ -7,10 +7,10 @@
 - 30/11/2026 : premier envoi sur GitHub à la demande de Nathalie, pour tester la version web sur les tablettes avant l'APK. Version de test publiée par GitHub Pages à chaque envoi sur `main` : https://apps.outils-eps.fr/eps-timer/ (utilisable hors connexion depuis la version 0.6).
 
 ## État actuel
-Phase 6 terminée. Version 0.52 en ligne (23/12/2026). À faire : essais sur appareil, ajustements restants du 23/12 (éditeur muscu G3, ambiance sonore par programme G4), puis phase 7 (APK) après validation.
+Phase 6 terminée. Version 0.53 en ligne (23/12/2026). À faire : essais sur appareil, ajustements restants du 23/12 (éditeur muscu G3, ambiance sonore par programme G4), puis phase 7 (APK) après validation.
 
 ## Terminé
-- 23/12/2026 (version 0.53, en local, pas encore envoyée) : calculateur de VMA, tableau des allures regroupé et coloré par zone travaillée ; sous l’allure visée (distance et temps) : filière, zone, intensité, % FC max. Source : tableur « reperes_vma_filieres_eps_lycee-v4 », onglet 1 (`src/programs/zones.ts`). Bornes partagées classées comme les couleurs de son onglet 2. Tests unitaires et parcours navigateur OK ; à essayer sur tablette.
+- 23/12/2026 (version 0.53, envoyée le 23/12/2026) : calculateur de VMA, tableau des allures regroupé et coloré par zone travaillée ; sous l’allure visée (distance et temps) : filière, zone, intensité, % FC max. Source : tableur « reperes_vma_filieres_eps_lycee-v4 », onglet 1 (`src/programs/zones.ts`). Bornes partagées classées comme les couleurs de son onglet 2. Tests unitaires et parcours navigateur OK ; à essayer sur tablette.
 - 23/12/2026 (version 0.52, envoyée le 23/12/2026) : bouton « ? » sur les écrans de préparation et les rubriques, et pendant la séance en pause seulement. Textes dans `src/ui/aides.ts`. 259 tests unitaires, parcours navigateur et hors connexion OK ; à essayer sur tablette.
 - 23/12/2026 (version 0.51, envoyée le 23/12/2026 avec la 0.52) : aide générale réécrite d’après les écrans actuels. Tests unitaires, parcours navigateur et hors connexion OK.
 - 23/12/2026 (version 0.50, envoyée le 23/12/2026) : allures de série, tout se coche en même temps : temps de passage (25, 50, 75, 100, 200, 400, 1000 m), vitesse en km/h et distance parcourue en un temps ; un tableau par pourcentage. 257 tests unitaires, parcours navigateur et hors connexion OK ; à essayer sur tablette.
