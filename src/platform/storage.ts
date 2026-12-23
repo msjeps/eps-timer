@@ -28,6 +28,8 @@ export const KEYS = {
   /** Calculateur de VMA : dernière VMA, pourcentage, distance et durée saisis (aucune donnée d'élève). */
   vmaCalc: 'epstimer_vma_calculateur',
   vma3624: 'epstimer_vma_3624',
+  /** Calculateur de VMI : test, valeur et coefficient saisis (aucune donnée d'élève). */
+  vmiCalc: 'epstimer_vmi_calculateur',
   /** Tests à paliers suivis en direct : prénoms et temps relevés (données d'élèves, jamais envoyées). */
   suivi: 'epstimer_suivi',
   /** Réglages des allures de série (aucune donnée d'élève). */

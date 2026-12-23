@@ -55,7 +55,7 @@ await check('accueil : 8 rubriques, version, pied de page', async () => {
   await page.goto(BASE);
   await page.waitForSelector('.carte-mode');
   assert((await page.locator('.carte-mode').count()) === 8, '8 rubriques attendues');
-  assert(await page.getByText('Version 0.54').isVisible(), 'version absente');
+  assert(await page.getByText('Version 0.55').isVisible(), 'version absente');
   assert(await page.getByText('https://outils-eps.fr par Nathalie Prenois').isVisible(), 'pied de page absent');
   assert(await page.evaluate(() => document.body.classList.contains('mode-sombre')), 'thème sombre par défaut');
   await page.screenshot({ path: `${SHOTS}/accueil.png` });
@@ -254,7 +254,7 @@ await check('rubriques : ordre, fitness, tests VMA, test 36/24, retour', async (
   const titres = await page.locator('.carte-mode strong').allTextContents();
   assert(
     JSON.stringify(titres) ===
-      JSON.stringify(['Chronométrage classique', 'Fractionnés', 'Fitness et préparation physique', 'Circuits et ateliers', 'Sports collectifs', 'Tests physiques', 'Calculateur de VMA', 'Programmation libre']),
+      JSON.stringify(['Chronométrage classique', 'Fractionnés', 'Fitness et préparation physique', 'Circuits et ateliers', 'Sports collectifs', 'Tests physiques', 'Calculateur VMA/VMI', 'Programmation libre']),
     `ordre des rubriques : ${titres.join(' | ')}`,
   );
   await page.getByRole('button', { name: /Fitness et préparation physique/ }).click();
@@ -273,10 +273,11 @@ await check('rubriques : ordre, fitness, tests VMA, test 36/24, retour', async (
   assert(await page.getByText('As Many Reps (ou Rounds) As Possible').isVisible(), 'définition AMRAP absente');
   await page.goto(BASE + '#/tests');
   assert((await page.locator('.carte-mode:disabled').count()) === 0, 'plus aucun test annoncé « bientôt »');
-  assert((await page.locator('.titre-groupe').allTextContents()).join('|') === 'Tests VMA|Tests intermittents', 'groupes VMA / intermittents');
+  assert((await page.locator('.titre-groupe').allTextContents()).join('|') === 'Tests VMA|Tests VMI', 'groupes VMA / VMI');
+  assert((await page.locator('.titre-groupe + .definition').count()) === 2, 'définitions VMA et VMI sous les titres');
   assert((await page.locator('.titre-groupe').nth(1).locator('xpath=following-sibling::div[1]//strong').first().textContent()) === 'Test 36/24 (Pradet)', '36/24 classé en intermittent');
   await page.getByRole('button', { name: /Test 36\/24/ }).click();
-  await page.waitForSelector('.definition');
+  await page.waitForSelector('h2:has-text("Avantages")');
   assert(await page.getByRole('heading', { name: 'Avantages' }).isVisible(), 'fiche : avantages');
   await page.getByRole('button', { name: 'Aperçu du déroulé' }).click();
   await page.waitForSelector('.liste-apercu li');
@@ -342,7 +343,7 @@ await check('tests à paliers : Luc Léger, Léger-Boucher, Cooper', async () =>
   assert((await totalText()).includes('35 min 33 s'), `Léger-Boucher : ${await totalText()}`);
   await page.goto(BASE + '#/tests');
   await page.getByRole('button', { name: /Cooper \(12 min\)/ }).click();
-  await page.waitForSelector('.definition');
+  await page.waitForSelector('text=5,5 / 10');
   assert(await page.getByText('5,5 / 10').isVisible(), 'fiche Cooper : fiabilité');
   await sansConsigne();
   await page.getByRole('button', { name: 'Aperçu du déroulé' }).click();
@@ -884,8 +885,8 @@ await check('Suivi des élèves : autant de cases que le nombre choisi', async (
 await check('Calculateur de VMA : test, allures, distance à x %, temps à x %', async () => {
   await page.evaluate(() => localStorage.clear());
   await page.goto(BASE);
-  await page.getByRole('button', { name: /^Calculateur de VMA/ }).click();
-  await page.waitForSelector('h1:has-text("Calculateur de VMA")');
+  await page.getByRole('button', { name: /^Calculateur VMA\/VMI/ }).click();
+  await page.waitForSelector('h1:has-text("Calculateur VMA/VMI")');
   assert((await page.locator('.carte-mode:disabled').count()) === 0, 'entrée du calculateur désactivée');
   await page.getByRole('button', { name: /^Calculer la VMA/ }).click();
   await page.waitForSelector('h1:has-text("Calculer la VMA")');
@@ -910,23 +911,12 @@ await check('Calculateur de VMA : test, allures, distance à x %, temps à x %',
   assert(!deborde, 'le tableau des zones déborde sur un téléphone');
   await page.locator('.tableau-allures').screenshot({ path: `${SHOTS}/zones-tableau.png` });
   await page.setViewportSize(format);
-  await page.getByRole('radio', { name: 'Demi-Cooper 6 min' }).click();
-  await page.getByRole('radio', { name: 'Test 36/24' }).click();
-  await page.getByRole('textbox', { name: /Nombre total de plots/ }).fill('150');
-  assert((await page.locator('.resultat-vma').first().textContent()).includes('13,0 km/h'), '36/24 : 150 plots, 115 %');
-  await page.getByRole('radio', { name: '100 % (brut)' }).click();
-  assert((await page.locator('.resultat-vma').first().textContent()).includes('15,0 km/h'), '36/24 : résultat brut');
-  await page.getByRole('radio', { name: '110 %' }).click();
-  assert((await page.locator('.resultat-vma').first().textContent()).includes('13,6 km/h'), '36/24 : 110 %');
+  for (const retire of ['Test 36/24', 'Gacon 45-15', '30-15 IFT']) assert((await page.getByRole('radio', { name: retire }).count()) === 0, `${retire} encore dans la VMA`);
   await page.getByRole('radio', { name: 'VAMEVAL' }).click();
   assert((await page.locator('.resultat-vma').first().textContent()).includes('8,0 km/h'), 'VAMEVAL palier 1');
   await page.getByRole('radio', { name: 'Test de 5 min' }).click();
   await page.getByRole('textbox', { name: /Distance parcourue en 5 min/ }).fill('1000');
   assert((await page.locator('.resultat-vma').first().textContent()).includes('12,0 km/h'), '5 min : 1000 m');
-  await page.getByRole('radio', { name: 'Gacon 45-15' }).click();
-  assert((await page.locator('.resultat-vma').first().textContent()).includes('8,0 km/h'), 'Gacon palier 1');
-  await page.getByRole('radio', { name: '30-15 IFT' }).click();
-  assert((await page.locator('.resultat-vma').first().textContent()).includes('VIFT'), 'IFT : résultat appelé VIFT');
   await page.getByRole('radio', { name: 'Demi-Cooper 6 min' }).click();
   await page.getByRole('textbox', { name: /Distance parcourue en 6 min/ }).fill('1500');
   await page.getByRole('button', { name: /^Distance à x % de la VMA/ }).click();
@@ -953,6 +943,36 @@ await check('Calculateur de VMA : test, allures, distance à x %, temps à x %',
   await page.getByRole('button', { name: 'Lancer le chrono' }).click();
   await page.waitForSelector('.seance');
   await stopSession();
+});
+
+await check('Calculateur de VMI : 36/24 (VMA estimée), Gacon, IFT', async () => {
+  await page.evaluate(() => localStorage.clear());
+  await page.goto(BASE + '#/calculateur');
+  await page.getByRole('button', { name: /^Calculer la VMI/ }).click();
+  await page.waitForSelector('h1:has-text("Calculer la VMI")');
+  const resultat = () => page.locator('.resultat-vma').first().textContent();
+  await page.getByRole('textbox', { name: /Nombre total de plots/ }).fill('150');
+  assert((await resultat()).includes('15,0 km/h') && (await resultat()).includes('13,0 km/h'), '36/24 : VMI 15, VMA estimée à 115 %');
+  await page.getByRole('radio', { name: '110 %' }).click();
+  assert((await resultat()).includes('13,6 km/h'), '36/24 : 110 %');
+  assert((await page.locator('.tableau-allures tbody tr').count()) === 12, 'allures de la VMI');
+  assert((await page.locator('.tableau-allures .ligne-zone').count()) === 0, 'pas de zones de VMA sur une VMI');
+  const format = page.viewportSize();
+  await page.setViewportSize({ width: 360, height: 740 });
+  assert(!(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)), 'la VMI déborde sur un téléphone');
+  await page.screenshot({ path: `${SHOTS}/vmi.png`, fullPage: true });
+  await page.setViewportSize(format);
+  await page.getByRole('button', { name: /^Distance à x % de la VMA/ }).click();
+  await page.waitForSelector('h1:has-text("Distance à x % de la VMA")');
+  assert((await page.getByLabel('VMA de l\'élève', { exact: true }).inputValue()) === '13,6', 'VMA estimée reprise');
+  await page.goto(BASE + '#/vmi-calcul');
+  await page.getByRole('radio', { name: 'Gacon 45-15' }).click();
+  assert((await resultat()).includes('8,0 km/h'), 'Gacon palier 1');
+  await page.getByRole('radio', { name: '30-15 IFT' }).click();
+  assert((await resultat()).includes('VIFT'), 'IFT : VIFT');
+  assert((await page.getByRole('button', { name: /de la VMA/ }).count()) === 0, 'pas de séance VMA à partir d’une VIFT');
+  await page.goto(BASE + '#/tests');
+  await page.screenshot({ path: `${SHOTS}/tests-vma-vmi.png` });
 });
 
 await check('Calculateur 36/24 : 10 distances, total, coefficients', async () => {
@@ -1095,7 +1115,7 @@ await check('Pyramidal : exemple, aperçu des paliers, séance, accès depuis de
 await check('éditeurs sur smartphone : rien ne dépasse', async () => {
   const phone = await browser.newContext({ viewport: { width: 360, height: 780 }, deviceScaleFactor: 1 });
   const q = await phone.newPage();
-  for (const route of ['#/tabata', '#/fractionne', '#/hiit', '#/libre', '#/emom', '#/amrap', '#/pyramidal', '#/fractionnes', '#/collectif', '#/calculateur', '#/vma-calcul', '#/vma-distance', '#/vma-temps', '#/vma-3624', '#/tests', '#/test-gacon', '#/test-ift', '#/test-cooper5', '#/luc-leger', '#/vameval', '#/sons', '#/programmes', '#/bibliotheque']) {
+  for (const route of ['#/tabata', '#/fractionne', '#/hiit', '#/libre', '#/emom', '#/amrap', '#/pyramidal', '#/fractionnes', '#/collectif', '#/calculateur', '#/vma-calcul', '#/vmi-calcul', '#/vma-distance', '#/vma-temps', '#/vma-3624', '#/tests', '#/test-gacon', '#/test-ift', '#/test-cooper5', '#/luc-leger', '#/vameval', '#/sons', '#/programmes', '#/bibliotheque']) {
     await q.goto(BASE + route);
     await q.waitForSelector('.barre-haut');
     const wide = await q.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);

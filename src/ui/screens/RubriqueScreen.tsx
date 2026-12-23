@@ -8,10 +8,10 @@ export function RubriqueScreen({ route }: { route: string }) {
   const rub = RUBRIQUES.find((r) => r.route === route);
   if (!rub) return null;
 
-  const groupes: { titre: string; entrees: Entree[] }[] = [];
+  const groupes: { titre: string; texte: string | undefined; entrees: Entree[] }[] = [];
   for (const e of rub.entrees) {
     const dernier = groupes[groupes.length - 1];
-    if (e.groupe || !dernier) groupes.push({ titre: e.groupe ?? '', entrees: [e] });
+    if (e.groupe || !dernier) groupes.push({ titre: e.groupe ?? '', texte: e.groupeTexte, entrees: [e] });
     else dernier.entrees.push(e);
   }
 
@@ -28,6 +28,7 @@ export function RubriqueScreen({ route }: { route: string }) {
       {groupes.map((g, i) => (
         <section key={g.titre ?? i}>
           {g.titre && <h2 className="titre-groupe">{g.titre}</h2>}
+          {g.texte && <p className="definition">{g.texte}</p>}
           <div className="grille-modes">
             {g.entrees.map((e) => (
               <button

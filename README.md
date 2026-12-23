@@ -9,7 +9,7 @@ Le développement se fait en local (dépôt git sur le Mac). Depuis le 30/11/202
 
 ## Fonctionnalités
 - 9 modes : Chronomètre (tours), Minuteur, Tabata, Fractionné personnalisé (série répétée ou séries différentes, avec intensités), HIIT / circuit, EMOM, AMRAP (avec compteur de tours), Pyramidal (paliers qui montent et descendent), Enchaînement libre d'ateliers.
-- Tests VMA, avec suivi de 2 à 18 élèves sur les tests à paliers, allures de toute la série et export Excel ou CSV ; calculateur de VMA.
+- Tests VMA, avec suivi de 2 à 18 élèves sur les tests à paliers, allures de toute la série et export Excel ou CSV ; calculateurs de VMA et de VMI (0.55, pas encore envoyée).
 - Aide générale, et bouton « ? » sur les écrans de préparation et en séance en pause.
 - Moteur temporel indépendant de l'interface, sans dérive (horloge monotone, échéances absolues).
 - 15 sons générés localement (Web Audio), programmés à l'avance sur l'horloge audio ; annonces vocales enregistrées ; profils Gymnase / Extérieur modifiables ; son et annonce par séquence.

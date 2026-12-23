@@ -50,16 +50,14 @@ interface VmaState {
   distanceM: number;
   durationSec: number;
   test: VmaTest;
-  /** Valeur saisie pour le test choisi (distance, plots ou palier). */
+  /** Valeur saisie pour le test choisi (VMA, distance ou palier). */
   valeur: string;
   /** Distance réellement parcourue saisie après une course sur temps. */
   reelleM: string;
-  /** Coefficient du 36/24 : 100 (brut), 110 ou 115. */
-  coef3624: number;
 }
 
-const TESTS: VmaTest[] = ['vma', 'cooper12', 'cooper6', 'cooper5', 'test3624', 'luc-leger', 'vameval', 'leger-boucher', 'gacon', 'ift'];
-const DEFAUT: VmaState = { vma: '', pct: 90, distanceM: 1000, durationSec: 360, test: 'cooper12', valeur: '', reelleM: '', coef3624: 115 };
+const TESTS: VmaTest[] = ['vma', 'cooper12', 'cooper6', 'cooper5', 'luc-leger', 'vameval', 'leger-boucher'];
+const DEFAUT: VmaState = { vma: '', pct: 90, distanceM: 1000, durationSec: 360, test: 'cooper12', valeur: '', reelleM: '' };
 
 function lire(): VmaState {
   const s = readJson<Partial<VmaState>>(KEYS.vmaCalc) ?? {};
@@ -69,9 +67,9 @@ function lire(): VmaState {
     distanceM: typeof s.distanceM === 'number' && s.distanceM >= 10 && s.distanceM <= 20000 ? Math.round(s.distanceM) : DEFAUT.distanceM,
     durationSec: typeof s.durationSec === 'number' && s.durationSec >= 5 && s.durationSec <= 3600 ? Math.round(s.durationSec) : DEFAUT.durationSec,
     test: TESTS.indexOf(s.test as VmaTest) >= 0 ? (s.test as VmaTest) : DEFAUT.test,
-    valeur: typeof s.valeur === 'string' ? s.valeur.slice(0, 8) : DEFAUT.valeur,
+    // Une valeur saisie pour un test retiré d'ici (36/24, Gacon, IFT) n'a plus de sens : elle est vidée.
+    valeur: typeof s.valeur === 'string' && (s.test === undefined || TESTS.indexOf(s.test) >= 0) ? s.valeur.slice(0, 8) : DEFAUT.valeur,
     reelleM: typeof s.reelleM === 'string' ? s.reelleM.slice(0, 8) : DEFAUT.reelleM,
-    coef3624: (COEFFS_3624 as readonly number[]).indexOf(s.coef3624 as number) >= 0 ? (s.coef3624 as number) : DEFAUT.coef3624,
   };
 }
 
@@ -164,43 +162,77 @@ function RepereZone({ pct }: { pct: number }) {
   );
 }
 
-function TableauAllures({ vma, pctVise }: { vma: number; pctVise?: number }) {
+function LigneAllure({ a, visee }: { a: Allure; visee?: boolean }) {
+  return (
+    <tr className={visee ? 'ligne-visee' : undefined}>
+      <th scope="row">{a.pct} %</th>
+      <td>{fmt(a.kmh, 1)}</td>
+      <td>{fmt(a.sec100, 1)} s</td>
+      <td>{fmtTemps(a.sec400)}</td>
+      <td>{Math.round(a.m60)} m</td>
+    </tr>
+  );
+}
+
+/** Les zones de travail sont définies en % de VMA : un tableau de VMI n'en affiche pas. */
+function TableauAllures({ vma, pctVise, mesure = 'VMA' }: { vma: number; pctVise?: number; mesure?: 'VMA' | 'VMI' }) {
   return (
     <div className="section">
       <h2 className="titre-carte">
         <TuileTitre t="Allures" />
         Allures
-        <span className="sous-titre">VMA {fmt(vma, 1)} km/h</span>
+        <span className="sous-titre">
+          {mesure} {fmt(vma, 1)} km/h
+        </span>
       </h2>
       <table className="tableau-allures">
         <thead>
           <tr>
-            <th scope="col">% VMA</th>
+            <th scope="col">% {mesure}</th>
             <th scope="col">km/h</th>
             <th scope="col">100 m</th>
             <th scope="col">Tour de 400 m</th>
             <th scope="col">En 1 min</th>
           </tr>
         </thead>
-        {parZone(allures(vma)).map(([zone, lignes]) => (
-          <tbody key={zone.zone} className="groupe-zone" style={{ background: zone.couleur }}>
-            <tr className="ligne-zone">
-              <th scope="rowgroup" colSpan={5}>
-                {zone.zone}
-              </th>
-            </tr>
-            {lignes.map((a) => (
-              <tr key={a.pct} className={a.pct === pctVise ? 'ligne-visee' : undefined}>
-                <th scope="row">{a.pct} %</th>
-                <td>{fmt(a.kmh, 1)}</td>
-                <td>{fmt(a.sec100, 1)} s</td>
-                <td>{fmtTemps(a.sec400)}</td>
-                <td>{Math.round(a.m60)} m</td>
-              </tr>
+        {mesure === 'VMI' ? (
+          <tbody>
+            {allures(vma).map((a) => (
+              <LigneAllure key={a.pct} a={a} />
             ))}
           </tbody>
-        ))}
+        ) : (
+          parZone(allures(vma)).map(([zone, lignes]) => (
+            <tbody key={zone.zone} className="groupe-zone" style={{ background: zone.couleur }}>
+              <tr className="ligne-zone">
+                <th scope="rowgroup" colSpan={5}>
+                  {zone.zone}
+                </th>
+              </tr>
+              {lignes.map((a) => (
+                <LigneAllure key={a.pct} a={a} visee={a.pct === pctVise} />
+              ))}
+            </tbody>
+          ))
+        )}
       </table>
+    </div>
+  );
+}
+
+/** Boutons vers les deux séances construites sur une VMA. */
+function PreparerSeance({ onChoisir }: { onChoisir: (route: '#/vma-distance' | '#/vma-temps') => void }) {
+  return (
+    <div className="section">
+      <h2 className="titre-carte"><TuileTitre t="Préparer une séance avec cette VMA" />Préparer une séance avec cette VMA</h2>
+      <div className="rangee-boutons">
+        <button type="button" className="bouton bouton-primaire" onClick={() => onChoisir('#/vma-distance')}>
+          Distance à x % de la VMA
+        </button>
+        <button type="button" className="bouton bouton-secondaire" onClick={() => onChoisir('#/vma-temps')}>
+          Temps à x % de la VMA
+        </button>
+      </div>
     </div>
   );
 }
@@ -232,21 +264,42 @@ const FORMULES: Record<VmaTest, string> = {
   cooper12: 'Formule de Cooper : VMA = (distance − 504,9) ÷ 44,73 ÷ 3,5.',
   cooper6: 'VMA = distance en 6 min ÷ 100.',
   cooper5: 'Vitesse moyenne = distance en 5 min × 0,012 (vitesse de référence, pas une VMA rigoureuse).',
-  test3624: 'Vitesse brute = plots ÷ 10 (= vitesse moyenne active), puis divisée par le coefficient choisi. Pour saisir les 10 distances : « Calculateur 36/24 ».',
+  test3624: 'VMI = vitesse moyenne active = plots ÷ 10. La VMA est estimée en divisant par le coefficient choisi. Pour saisir les 10 distances : « Calculateur 36/24 ».',
   'luc-leger': 'Vitesse du dernier palier validé en navette : elle diffère d’une VMA mesurée sur piste.',
   vameval: 'VMA = vitesse du dernier palier validé (palier 1 = 8 km/h, puis + 0,5 km/h par palier).',
   'leger-boucher': 'VMA = vitesse du dernier palier validé. Un palier est validé quand on passe au suivant.',
-  gacon: 'VMA = vitesse atteinte au dernier palier validé.',
-  ift: 'VIFT = vitesse du dernier palier entièrement réussi. Ce n’est pas une VMA : les allures ci-dessous ne valent pas des allures de VMA sur piste.',
+  gacon: 'VMI = vitesse atteinte au dernier palier validé.',
+  ift: 'VIFT = vitesse du dernier palier entièrement réussi. C’est la VMI du 30-15 IFT, pas une VMA.',
 };
+
+type TestPalier = keyof typeof PALIER_TESTS;
+
+function estPalier(test: string): test is TestPalier {
+  return Object.prototype.hasOwnProperty.call(PALIER_TESTS, test);
+}
+
+/** Numéro de palier lu dans le texte saisi, borné au test. */
+function palierSaisi(test: TestPalier, valeur: string): number {
+  return Math.min(PALIER_TESTS[test].paliers, Math.max(1, parseInt(valeur, 10) || 1));
+}
+
+function ChampPalier({ test, valeur, onChange }: { test: TestPalier; valeur: string; onChange: (v: string) => void }) {
+  return (
+    <div className="champ">
+      <label htmlFor="palier">Dernier palier {test === 'ift' ? 'réussi' : 'validé'}</label>
+      <Stepper id="palier" value={palierSaisi(test, valeur)} min={1} max={PALIER_TESTS[test].paliers} label="le palier" onChange={(v) => onChange(String(v))} />
+      <span className="aide">Le test compte {PALIER_TESTS[test].paliers} paliers.</span>
+    </div>
+  );
+}
 
 export function VmaCalculScreen() {
   const [s, set] = useVma();
-  const palier = s.test === 'luc-leger' || s.test === 'vameval' || s.test === 'leger-boucher' || s.test === 'gacon' || s.test === 'ift' ? s.test : null;
+  const palier = estPalier(s.test) ? s.test : null;
   const n = nombre(s.valeur);
   let vma: number | null = null;
-  if (palier) vma = vmaPalier(palier, Math.max(1, parseInt(s.valeur, 10) || 1));
-  else if (n !== null && n > 0) vma = s.test === 'vma' ? n : s.test === 'cooper12' ? vmaCooper12(n) : s.test === 'cooper6' ? vmaCooper6(n) : s.test === 'cooper5' ? vitesseMoyenne5(n) : vma3624(n, s.coef3624);
+  if (palier) vma = vmaPalier(palier, palierSaisi(palier, s.valeur));
+  else if (n !== null && n > 0) vma = s.test === 'vma' ? n : s.test === 'cooper12' ? vmaCooper12(n) : s.test === 'cooper6' ? vmaCooper6(n) : vitesseMoyenne5(n);
   const horsBornes = vma !== null && !vmaPlausible(vma);
   if (horsBornes) vma = null;
   const utiliser = (route: '#/vma-distance' | '#/vma-temps') => {
@@ -267,31 +320,8 @@ export function VmaCalculScreen() {
           <ChampNombre id="vma-directe" label="VMA de l'élève" value={s.valeur} unit="km/h" placeholder="14,1" pas={0.1} depart={14} onChange={(v) => set({ valeur: v })} />
         ) : s.test === 'cooper12' || s.test === 'cooper6' || s.test === 'cooper5' ? (
           <ChampNombre id="dist" label={`Distance parcourue en ${s.test === 'cooper12' ? 12 : s.test === 'cooper5' ? 5 : 6} min`} value={s.valeur} unit="m" placeholder="2400" pas={10} depart={s.test === 'cooper12' ? 2400 : s.test === 'cooper5' ? 1000 : 1200} onChange={(v) => set({ valeur: v })} />
-        ) : s.test === 'test3624' ? (
-          <>
-            <ChampNombre id="plots" label="Nombre total de plots (de 10 m, sur les 10 courses)" value={s.valeur} unit="plots" placeholder="150" pas={1} depart={150} onChange={(v) => set({ valeur: v })} />
-            <ChoiceGroup
-              label="Correction appliquée"
-              value={String(s.coef3624)}
-              options={[
-                { value: '100', label: '100 % (brut)' },
-                { value: '110', label: '110 %' },
-                { value: '115', label: '115 %' },
-              ]}
-              onChange={(c) => set({ coef3624: Number(c) })}
-            />
-            <p className="aide">
-              100 % : résultat brut, sans correction. C’est la vitesse moyenne réellement tenue pendant les courses, utile pour comparer d’une séance à l’autre.
-              110 % ou 115 % : on suppose que cette vitesse représente environ 110 ou 115 % de la VMA, car des courses de 36 s avec récupération permettent d’aller plus vite que la VMA tenue en continu ; la VMA estimée est donc la vitesse divisée par le coefficient. Ce coefficient est un paramètre expérimental, pas une validation physiologique.
-            </p>
-            {n !== null && n > 0 && <p className="aide">Vitesse brute : {fmt(brute3624(n), 1)} km/h.</p>}
-          </>
         ) : palier ? (
-          <div className="champ">
-            <label htmlFor="palier">Dernier palier {palier === 'ift' ? 'réussi' : 'validé'}</label>
-            <Stepper id="palier" value={Math.min(PALIER_TESTS[palier].paliers, Math.max(1, parseInt(s.valeur, 10) || 1))} min={1} max={PALIER_TESTS[palier].paliers} label="le palier" onChange={(v) => set({ valeur: String(v) })} />
-            <span className="aide">Le test compte {PALIER_TESTS[palier].paliers} paliers.</span>
-          </div>
+          <ChampPalier test={palier} valeur={s.valeur} onChange={(v) => set({ valeur: v })} />
         ) : null}
         <p className="aide">{FORMULES[s.test]}</p>
       </div>
@@ -299,24 +329,110 @@ export function VmaCalculScreen() {
       {vma !== null ? (
         <>
           <div className="resultat-vma" role="status">
-            <div>{s.test === 'vma' ? 'VMA saisie' : s.test === 'ift' ? 'VIFT' : s.test === 'cooper5' ? 'Vitesse de référence' : 'VMA estimée'}</div>
+            <div>{s.test === 'vma' ? 'VMA saisie' : s.test === 'cooper5' ? 'Vitesse de référence' : 'VMA estimée'}</div>
             <div className="gros chiffres">{fmt(vma, 1)} km/h</div>
           </div>
           <TableauAllures vma={vma} />
-          <div className="section">
-            <h2 className="titre-carte"><TuileTitre t="Préparer une séance avec cette VMA" />Préparer une séance avec cette VMA</h2>
-            <div className="rangee-boutons">
-              <button type="button" className="bouton bouton-primaire" onClick={() => utiliser('#/vma-distance')}>
-                Distance à x % de la VMA
-              </button>
-              <button type="button" className="bouton bouton-secondaire" onClick={() => utiliser('#/vma-temps')}>
-                Temps à x % de la VMA
-              </button>
-            </div>
-          </div>
+          <PreparerSeance onChoisir={utiliser} />
         </>
       ) : (
         horsBornes ? <HorsBornes quoi="Résultat" /> : <p className="aide">Saisissez la VMA ou le résultat du test pour voir les allures.</p>
+      )}
+    </div>
+  );
+}
+
+// ------------------------------------------------------------------ 1 bis. Calculer la VMI d'un test intermittent
+const TESTS_VMI = ['vmi', 'test3624', 'gacon', 'ift'] as const;
+type TestVmi = (typeof TESTS_VMI)[number];
+
+interface VmiState {
+  test: TestVmi;
+  /** VMI, plots ou palier, selon le test. */
+  valeur: string;
+  /** Coefficient du 36/24 pour estimer la VMA : 100 (brut), 110 ou 115. */
+  coef3624: number;
+}
+
+function lireVmi(): VmiState {
+  const s = readJson<Partial<VmiState>>(KEYS.vmiCalc) ?? {};
+  const connu = TESTS_VMI.indexOf(s.test as TestVmi) >= 0;
+  return {
+    test: connu ? (s.test as TestVmi) : 'test3624',
+    valeur: connu && typeof s.valeur === 'string' ? s.valeur.slice(0, 8) : '',
+    coef3624: (COEFFS_3624 as readonly number[]).indexOf(s.coef3624 as number) >= 0 ? (s.coef3624 as number) : 115,
+  };
+}
+
+export function VmiCalculScreen() {
+  const [s, setState] = useState<VmiState>(lireVmi);
+  const set = (patch: Partial<VmiState>) =>
+    setState((prev) => {
+      const next = { ...prev, ...patch };
+      writeJson(KEYS.vmiCalc, next);
+      return next;
+    });
+  const palier = estPalier(s.test) ? s.test : null;
+  const n = nombre(s.valeur);
+  let vmi: number | null = null;
+  if (palier) vmi = vmaPalier(palier, palierSaisi(palier, s.valeur));
+  else if (n !== null && n > 0) vmi = s.test === 'test3624' ? brute3624(n) : n;
+  const horsBornes = vmi !== null && !vmaPlausible(vmi);
+  if (horsBornes) vmi = null;
+  const estimee = vmi !== null && s.test === 'test3624' && n !== null ? vma3624(n, s.coef3624) : null;
+  const vmaEstimee = estimee !== null && vmaPlausible(estimee) ? estimee : null;
+  const utiliser = (route: '#/vma-distance' | '#/vma-temps') => {
+    if (vmaEstimee === null) return;
+    writeJson(KEYS.vmaCalc, { ...(readJson<Partial<VmaState>>(KEYS.vmaCalc) ?? {}), vma: fmt(vmaEstimee, 1) });
+    navigate(route);
+  };
+
+  return (
+    <div className="page page-editeur">
+      <TopBar title="Calculer la VMI" />
+      <p className="definition">
+        Saisissez directement la VMI de l’élève, ou choisissez le test intermittent passé et saisissez le résultat : l’appli en tire la VMI, puis les allures de 65 à 120 %. Rien n’est enregistré avec un nom d’élève.
+      </p>
+      <div className="section section-effort">
+        <h2 className="titre-carte"><TuileTitre t="VMI ou test passé" />VMI ou test passé</h2>
+        <ChoiceGroup label="Test passé" value={s.test} options={TESTS_VMI.map((t) => ({ value: t, label: t === 'vmi' ? 'Je connais la VMI' : LIBELLES[t] }))} onChange={(t) => set({ test: t, valeur: '' })} />
+        {s.test === 'vmi' ? (
+          <ChampNombre id="vmi-directe" label="VMI de l'élève" value={s.valeur} unit="km/h" placeholder="15" pas={0.1} depart={15} onChange={(v) => set({ valeur: v })} />
+        ) : s.test === 'test3624' ? (
+          <>
+            <ChampNombre id="plots" label="Nombre total de plots (de 10 m, sur les 10 courses)" value={s.valeur} unit="plots" placeholder="150" pas={1} depart={150} onChange={(v) => set({ valeur: v })} />
+            <ChoiceGroup
+              label="Coefficient pour estimer la VMA"
+              value={String(s.coef3624)}
+              options={COEFFS_3624.map((c) => ({ value: String(c), label: c === 100 ? '100 % (brut)' : `${c} %` }))}
+              onChange={(c) => set({ coef3624: Number(c) })}
+            />
+            <p className="aide">
+              La VMI est la vitesse réellement tenue pendant les courses. Pour estimer la VMA, on suppose que cette vitesse représente environ 110 ou 115 % de la VMA (100 % : aucune correction). Ce coefficient est un paramètre expérimental, pas une validation physiologique.
+            </p>
+          </>
+        ) : palier ? (
+          <ChampPalier test={palier} valeur={s.valeur} onChange={(v) => set({ valeur: v })} />
+        ) : null}
+        <p className="aide">{s.test === 'vmi' ? 'La VMI saisie sert directement au calcul des allures, sans test.' : FORMULES[s.test]}</p>
+      </div>
+
+      {vmi !== null ? (
+        <>
+          <div className="resultat-vma" role="status">
+            <div>{s.test === 'vmi' ? 'VMI saisie' : s.test === 'ift' ? 'VMI (VIFT)' : 'VMI'}</div>
+            <div className="gros chiffres">{fmt(vmi, 1)} km/h</div>
+            {vmaEstimee !== null && (
+              <div>
+                VMA estimée (coefficient {s.coef3624} %) : <strong>{fmt(vmaEstimee, 1)} km/h</strong>
+              </div>
+            )}
+          </div>
+          <TableauAllures vma={vmi} mesure="VMI" />
+          {vmaEstimee !== null && <PreparerSeance onChoisir={utiliser} />}
+        </>
+      ) : (
+        horsBornes ? <HorsBornes quoi="Résultat" /> : <p className="aide">Saisissez la VMI ou le résultat du test pour voir les allures.</p>
       )}
     </div>
   );

@@ -29,6 +29,7 @@ export const AIDES: Record<string, string[]> = {
   '#/test-gacon': ['Lisez la fiche (le tableau des paliers y est), puis « Démarrer ». La bande-son donne les bips et les annonces.', 'Notez le dernier palier réussi par chaque élève.'],
   '#/test-ift': ['Lisez la fiche (le tableau des paliers y est), puis « Démarrer ». La bande-son donne les bips et les annonces.', 'Notez le dernier palier réussi par chaque élève.'],
   '#/vma-calcul': ['Choisissez « Je connais la VMA » ou le test passé, puis saisissez le résultat : le tableau des allures s’affiche.', 'Les couleurs du tableau indiquent la zone travaillée (65 à 120 % de la VMA).'],
+  '#/vmi-calcul': ['Choisissez « Je connais la VMI » ou le test passé, puis saisissez le résultat : la VMI et ses allures s’affichent.', 'Avec le 36/24, le coefficient choisi donne aussi une VMA estimée.'],
   '#/vma-distance': ['Saisissez la VMA, l’allure et la distance : le temps visé s’affiche.', 'Sous l’allure : filière dominante, zone travaillée, intensité et % de la fréquence cardiaque maximale.', '« Départ » puis « Arrivée » pour mesurer l’écart.'],
   '#/vma-temps': ['Saisissez la VMA, l’allure et le temps : la distance à parcourir s’affiche.', 'Sous l’allure : filière dominante, zone travaillée, intensité et % de la fréquence cardiaque maximale.', '« Lancer le chrono », puis saisissez la distance réellement parcourue pour voir l’écart.'],
   '#/vma-3624': ['Saisissez les 10 distances ou le total, et cochez un ou plusieurs coefficients.', '« Élève suivant » efface les distances : notez d’abord le résultat.'],
