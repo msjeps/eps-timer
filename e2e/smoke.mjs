@@ -55,7 +55,7 @@ await check('accueil : 8 rubriques, version, pied de page', async () => {
   await page.goto(BASE);
   await page.waitForSelector('.carte-mode');
   assert((await page.locator('.carte-mode').count()) === 8, '8 rubriques attendues');
-  assert(await page.getByText('Version 0.47').isVisible(), 'version absente');
+  assert(await page.getByText('Version 0.48').isVisible(), 'version absente');
   assert(await page.getByText('https://outils-eps.fr par Nathalie Prenois').isVisible(), 'pied de page absent');
   assert(await page.evaluate(() => document.body.classList.contains('mode-sombre')), 'thème sombre par défaut');
   await page.screenshot({ path: `${SHOTS}/accueil.png` });
@@ -739,6 +739,7 @@ await check('Suivi des élèves : autant de cases que le nombre choisi', async (
   const taille = page.viewportSize();
   await page.evaluate(() => localStorage.clear());
   await page.goto(BASE + '#/vameval');
+  assert(await page.getByText(/En cas d’erreur, touchez de nouveau sa case/).isVisible(), 'consigne visible sans cocher');
   await page.getByLabel('Afficher une case par élève pendant le test').check();
   assert((await page.locator('.suivi-nom').count()) === 18, '18 cases au départ');
   const nombre = page.getByLabel(/^Nombre d’élèves/);

@@ -59,15 +59,17 @@ export function SuiviEleves() {
         <TuileTitre t="Élèves" />
         Suivi des élèves
       </h2>
+      <p className="aide">
+        Touchez la case d’un élève au moment où il décroche : sa VMA est calculée. En cas d’erreur, touchez de nouveau sa case, puis « Annuler l’arrêt ». Sans
+        prénom, les cases sont numérotées. Les prénoms restent sur cet appareil. À la fin du test, les résultats s’affichent ici, en dessous, avec les boutons
+        d’export.
+      </p>
       <label className="ligne-case">
         <input type="checkbox" checked={s.actif} onChange={(e) => reglerSuivi({ actif: e.target.checked })} />
         <span>Afficher une case par élève pendant le test</span>
       </label>
       {s.actif && (
         <>
-          <p className="aide">
-            Touchez la case d’un élève au moment où il décroche : sa VMA est calculée. Sans prénom, les cases sont numérotées. Les prénoms restent sur cet appareil. À la fin du test, les résultats s’affichent ici, en dessous, avec les boutons d’export.
-          </p>
           <div className="champ">
             <label htmlFor="nombre-eleves">Nombre d’élèves (de {MIN_SUIVIS} à {MAX_SUIVIS})</label>
             <Stepper id="nombre-eleves" value={s.nombre} min={MIN_SUIVIS} max={MAX_SUIVIS} label="le nombre d’élèves" onChange={(nombre) => reglerSuivi({ nombre })} />
