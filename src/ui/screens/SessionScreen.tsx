@@ -59,7 +59,7 @@ function SessionView({ session }: { session: SessionController }) {
   const [, refreshCounter] = useState(0);
   const lastTap = useRef(0);
   const lastJump = useRef(0);
-  const suiviActif = useSuivi().actif;
+  const { actif: suiviActif, passations } = useSuivi();
   // « Suivant » / « Recommencer » en attente de confirmation.
   const [confirmJump, setConfirmJump] = useState<'skip' | 'restart' | null>(null);
 
@@ -231,6 +231,10 @@ function SessionView({ session }: { session: SessionController }) {
   const restartLabel = restartWhat === '' ? 'Recommencer' : `Recommencer ${restartWhat}`;
   const block = phase?.position.cycle ?? 0;
   const suivi = timeline.suivi !== undefined && suiviActif;
+  const passation = suivi ? passations.find((p) => p.id === session.debut) : undefined;
+  const releves = passation ? Object.keys(passation.arrets).length : 0;
+  const tousReleves = passation !== undefined && releves === passation.noms.length;
+  const ouResultats = 'à voir et à exporter sur l’écran du test, en bas, sous « Suivi des élèves »';
   const counting = counter !== undefined && phase !== null && phase.kind === 'work' && block > 0;
   const addRound = (delta: number, target = block) => {
     session.addToCounter(target, delta);
@@ -366,6 +370,12 @@ function SessionView({ session }: { session: SessionController }) {
       {suivi && <SuiviGrille session={session} />}
 
       <div className="seance-alertes">
+        {tousReleves && (
+          <div className="seance-bandeau" role="status">
+            Tous les élèves sont relevés. Résultats {ouResultats}
+            {completed ? '.' : ' : touchez « Arrêter ».'}
+          </div>
+        )}
         {banner && !completed && <div className="seance-bandeau">{banner}</div>}
         {trackMessage && !completed && (
           <div className="seance-bandeau" role="alert">
@@ -443,6 +453,13 @@ function SessionView({ session }: { session: SessionController }) {
           }}
         >
           <p>Le chronométrage s’arrête définitivement. Les réglages du programme sont conservés.</p>
+          {releves > 0 && (
+            <p>
+              <strong>
+                {tousReleves ? 'Tous les temps sont' : 'Les temps relevés sont'} {ouResultats}.
+              </strong>
+            </p>
+          )}
         </ConfirmModal>
       )}
     </div>

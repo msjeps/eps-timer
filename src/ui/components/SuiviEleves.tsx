@@ -66,7 +66,7 @@ export function SuiviEleves() {
       {s.actif && (
         <>
           <p className="aide">
-            Touchez la case d’un élève au moment où il décroche : sa VMA est calculée. Sans prénom, les cases sont numérotées. Les prénoms restent sur cet appareil.
+            Touchez la case d’un élève au moment où il décroche : sa VMA est calculée. Sans prénom, les cases sont numérotées. Les prénoms restent sur cet appareil. À la fin du test, les résultats s’affichent ici, en dessous, avec les boutons d’export.
           </p>
           <div className="champ">
             <label htmlFor="nombre-eleves">Nombre d’élèves (de {MIN_SUIVIS} à {MAX_SUIVIS})</label>

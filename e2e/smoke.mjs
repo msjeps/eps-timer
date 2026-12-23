@@ -55,7 +55,7 @@ await check('accueil : 8 rubriques, version, pied de page', async () => {
   await page.goto(BASE);
   await page.waitForSelector('.carte-mode');
   assert((await page.locator('.carte-mode').count()) === 8, '8 rubriques attendues');
-  assert(await page.getByText('Version 0.46').isVisible(), 'version absente');
+  assert(await page.getByText('Version 0.47').isVisible(), 'version absente');
   assert(await page.getByText('https://outils-eps.fr par Nathalie Prenois').isVisible(), 'pied de page absent');
   assert(await page.evaluate(() => document.body.classList.contains('mode-sombre')), 'thème sombre par défaut');
   await page.screenshot({ path: `${SHOTS}/accueil.png` });
@@ -781,6 +781,21 @@ await check('Suivi des élèves : autant de cases que le nombre choisi', async (
   await page.screenshot({ path: `${SHOTS}/reprise-tel.png` });
   await page.getByRole('dialog').getByRole('button', { name: 'Abandonner' }).click();
   await page.setViewportSize(taille);
+  // Toutes les cases touchées : on dit où retrouver les résultats.
+  await page.waitForSelector('.carte-mode');
+  await page.goto(BASE + '#/vameval');
+  await page.getByLabel('Écouter la consigne').uncheck();
+  await page.getByRole('button', { name: 'Démarrer', exact: true }).click();
+  const tous = page.locator('.suivi-case');
+  await tous.first().waitFor();
+  for (let i = 0; i < (await tous.count()); i++) await tous.nth(i).click();
+  await page.getByText(/Tous les élèves sont relevés/).waitFor();
+  await page.screenshot({ path: `${SHOTS}/suivi-complet.png` });
+  await page.getByRole('button', { name: 'Arrêter', exact: true }).click();
+  await page.getByRole('dialog').getByText(/Tous les temps sont à voir et à exporter/).waitFor();
+  await page.screenshot({ path: `${SHOTS}/suivi-arreter.png` });
+  await page.getByRole('dialog').getByRole('button', { name: 'Arrêter' }).click();
+  await page.evaluate(() => localStorage.clear());
   await page.evaluate(() => localStorage.clear());
   // Page rechargée : la séance lancée ici ne doit pas rester pour les parcours suivants.
   await page.goto(BASE);
