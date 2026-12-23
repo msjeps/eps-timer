@@ -24,4 +24,4 @@ Aucun bug connu (voir les limites ci-dessous).
 - Export JSON : téléchargement classique dans le navigateur, partage sur iPhone/iPad ; ne marchera pas tel quel dans l'APK (phase 7 : Filesystem + Share).
 - Import : sur certaines tablettes Android, le sélecteur de fichiers peut griser les .json venant de Drive (type inconnu) : aucun filtre de type n'est imposé pour l'éviter.
 
-- 23/12/2026 : le parcours hors connexion « deux onglets : chacun garde les programmes de l’autre » échoue par moments (délai de 5 s dépassé). Aussi sur la 0.49, donc pas dû aux allures. Cause non cherchée : test fragile ou vrai problème de mise à jour entre onglets (`src/ui/programs.ts`).
+- 23/12/2026 (corrigé) : le parcours « deux onglets » échouait par moments parce que le test comptait les programmes avant la fin de leur chargement. L’appli n’était pas en cause.

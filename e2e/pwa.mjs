@@ -204,6 +204,8 @@ await check('deux onglets : chacun garde les programmes de l’autre', async () 
   const two = await ctx.newPage();
   await two.goto(BASE + '#/programmes');
   await page.goto(BASE + '#/bibliotheque');
+  // La liste se charge après la page : compter trop tôt donnerait 0.
+  await two.locator('.carte-programme').first().waitFor({ timeout: 5000 });
   const before = await two.locator('.carte-programme').count();
   await page.getByRole('button', { name: /^Ajouter « /  }).first().click();
   await two.waitForFunction((n) => document.querySelectorAll('.carte-programme').length === n + 1, before, { timeout: 5000 });
