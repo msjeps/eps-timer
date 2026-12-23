@@ -66,7 +66,7 @@ Décisions de Nathalie : tests en bande-son seule (aucune donnée élève) ; int
 
 ## Ajustements demandés le 23/12/2026 (dans l'ordre, validation entre chaque)
 - [x] G1 : temps montant ou descendant, « Total écoulé », récupération finale du HIIT (0.44, à essayer sur appareil).
-- [ ] G2 : bips des bandes de tests — choix A, B ou C à faire sur `TESTS VMA/extrait-bips.m4a` (local).
+- [x] G2 : bips des bandes de tests — bip actuel (A) gardé le 23/12/2026 ; essai en extérieur à faire plus tard (`TESTS VMA/extrait-bips.m4a`, local).
 - [ ] F1 : listes de classe importées avant le cours, puis F5 : tableau de classe et allures selon la VMA.
 - [ ] G3 : éditeur « Muscu » pour un élève ou un groupe (séries en durée, répétitions ou jusqu'à l'échec ; charge en texte libre ; sans suivi par élève).
 - [ ] G4 : ambiance sonore par programme (Réglage général / Gymnase / Extérieur).
