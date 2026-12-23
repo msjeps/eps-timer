@@ -1,5 +1,5 @@
 /**
- * Enregistrer / ouvrir un fichier texte.
+ * Enregistrer / ouvrir un fichier.
  * - Navigateur et PWA Android : lien de téléchargement.
  * - iPhone / iPad : feuille de partage (le téléchargement n'enregistre rien
  *   dans une appli installée : LECONS-TECHNIQUES, CO EPS).
@@ -26,8 +26,12 @@ function download(name: string, blob: Blob): void {
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
 
-export async function saveTextFile(name: string, text: string, type = 'application/json'): Promise<SaveResult> {
-  const blob = new Blob([text], { type });
+export function saveTextFile(name: string, text: string, type = 'application/json'): Promise<SaveResult> {
+  return saveFile(name, text, type);
+}
+
+export async function saveFile(name: string, data: BlobPart, type: string): Promise<SaveResult> {
+  const blob = new Blob([data], { type });
   if (isIos() && typeof File === 'function' && typeof navigator.canShare === 'function') {
     const file = new File([blob], name, { type });
     if (navigator.canShare({ files: [file] })) {

@@ -315,6 +315,20 @@ body {
   grid-column-gap: 12px;
 }
 
+/* Trois boutons ou des libellés longs : passer à la ligne plutôt que déborder. */
+.modale .rangee-boutons,
+.rangee-boutons.enroulee {
+  display: flex;
+  flex-wrap: wrap;
+  margin-left: -6px;
+  margin-right: -6px;
+}
+.modale .rangee-boutons > .bouton,
+.rangee-boutons.enroulee > .bouton {
+  flex: 1 1 140px;
+  margin: 6px;
+}
+
 /* ------------------------------------------------------------------ accueil */
 
 /*

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { lapsCsv } from '../lapsCsv';
+import { lapsCsv, lapsXlsx } from '../lapsCsv';
 
 describe('export des temps intermédiaires', () => {
   it('BOM, point-virgule, virgule décimale et temps total', () => {
@@ -16,5 +16,18 @@ describe('export : date, activité et nom', () => {
     expect(csv).toContain('Date;22/12/2026 09:05\r\n');
     expect(csv).toContain('Activité;Demi-fond 400 m\r\n');
     expect(csv).toContain("Nom;'=Groupe A\r\n");
+  });
+});
+
+describe('export Excel', () => {
+  // Zip non compressé : le contenu des feuilles est lisible tel quel.
+  const texte = (o: Uint8Array) => new TextDecoder().decode(o);
+  it('accents en UTF-8, durées en fraction de jour, saisie jamais lue comme formule ni balise', () => {
+    const f = texte(lapsXlsx([{ number: 1, lapMs: 62_345, totalMs: 62_345 }], 75_000, { date: new Date(2026, 11, 23, 10, 0), name: '=<Élève>' }));
+    expect(f.startsWith('PK')).toBe(true);
+    expect(f).toContain('=&lt;Élève&gt;');
+    expect(f).not.toContain('<f>');
+    expect(f).toContain(`<v>${62_340 / 86_400_000}</v>`);
+    expect(f).toContain('<v>62.34</v>');
   });
 });

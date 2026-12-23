@@ -27,10 +27,10 @@ export function HelpModal({ onClose }: { onClose: () => void }) {
           <h3>Pendant la séance</h3>
           <p>« Plein écran » masque les boutons et agrandit le temps : touchez deux fois rapidement pour les faire revenir.</p>
           <h3>Chronomètre</h3>
-          <p>« Démarrer », puis « Tour » à chaque passage. « Pause » suspend, « Stop » arrête définitivement (annulable pendant 10 secondes). « Exporter les temps (CSV) » crée un fichier pour le tableur, avec l’activité et le nom si vous les saisissez.</p>
+          <p>« Démarrer », puis « Tour » à chaque passage. « Pause » suspend, « Stop » arrête définitivement (annulable pendant 10 secondes). « Exporter les temps (Excel / Sheets) » crée un fichier pour le tableur, avec l’activité et le nom si vous les saisissez ; le CSV reste disponible.</p>
           <h3>Tests VMA et intermittents</h3>
           <p>« Tests physiques » : chaque test a sa fiche et sa bande-son (bips et annonces). Choisissez la vitesse de départ quand elle est proposée, mettez le volume assez fort et gardez l’écran allumé. </p>
-          <p>VAMEVAL, Luc Léger, Léger-Boucher : cochez « Afficher une case par élève », réglez le nombre d’élèves (2 à 18 ; prénoms facultatifs, saisis ou importés d’une liste CSV), puis touchez la case au moment où l’élève décroche. La VMA est calculée avec le temps couru dans le palier ; un second appui permet d’annuler. Résultats exportables en CSV. Prénoms et résultats restent sur cet appareil jusqu’à « Effacer », et ne sont pas dans la sauvegarde des programmes.</p>
+          <p>VAMEVAL, Luc Léger, Léger-Boucher : cochez « Afficher une case par élève », réglez le nombre d’élèves (2 à 18 ; prénoms facultatifs, saisis ou importés d’une liste CSV), puis touchez la case au moment où l’élève décroche. La VMA est calculée avec le temps couru dans le palier ; un second appui permet d’annuler. Résultats exportables pour Excel ou Sheets (accents et temps toujours justes) ou en CSV. Prénoms et résultats restent sur cet appareil jusqu’à « Effacer », et ne sont pas dans la sauvegarde des programmes.</p>
           <h3>Calculateur de VMA</h3>
           <p>VMA à partir d’un test ou saisie directement, tableau des allures, calculateur 36/24 (« Élève suivant » efface les distances), distance ou temps à un pourcentage de la VMA.</p>
           <h3>Sports collectifs</h3>

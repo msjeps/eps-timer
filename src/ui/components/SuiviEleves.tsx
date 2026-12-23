@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
-import { saveTextFile } from '../../platform/files';
-import { bornerNombre, dateFr, lirePrenoms, MAX_SUIVIS, MIN_SUIVIS, suiviCsv, vmaFr } from '../../programs/suivi';
+import { saveFile, saveTextFile } from '../../platform/files';
+import { bornerNombre, dateFr, lirePrenoms, MAX_SUIVIS, MIN_SUIVIS, suiviCsv, suiviXlsx, vmaFr } from '../../programs/suivi';
+import { XLSX_TYPE } from '../../engine/xlsx';
 import { reglerSuivi, useSuivi } from '../suiviStore';
 import { ConfirmModal } from './Modal';
 import { Stepper } from './Stepper';
@@ -44,11 +45,12 @@ export function SuiviEleves() {
       setMessage('Fichier illisible.');
     }
   };
-  const exporter = () => {
+  const exporter = (ext: 'xlsx' | 'csv') => {
     const d = new Date();
     const deux = (n: number) => String(n).padStart(2, '0');
-    const nom = `EPS-TIMER_VMA_${deux(d.getDate())}-${deux(d.getMonth() + 1)}-${d.getFullYear()}_${deux(d.getHours())}h${deux(d.getMinutes())}.csv`;
-    void saveTextFile(nom, suiviCsv(s.passations), 'text/csv;charset=utf-8');
+    const nom = `EPS-TIMER_VMA_${deux(d.getDate())}-${deux(d.getMonth() + 1)}-${d.getFullYear()}_${deux(d.getHours())}h${deux(d.getMinutes())}.${ext}`;
+    if (ext === 'xlsx') void saveFile(nom, suiviXlsx(s.passations), XLSX_TYPE);
+    else void saveTextFile(nom, suiviCsv(s.passations), 'text/csv;charset=utf-8');
   };
 
   return (
@@ -136,8 +138,11 @@ export function SuiviEleves() {
               </tbody>
             </table>
           ))}
-          <div className="rangee-boutons">
-            <button type="button" className="bouton bouton-primaire" onClick={exporter}>
+          <div className="rangee-boutons enroulee">
+            <button type="button" className="bouton bouton-primaire" onClick={() => exporter('xlsx')}>
+              Exporter les résultats (Excel / Sheets)
+            </button>
+            <button type="button" className="bouton bouton-secondaire" onClick={() => exporter('csv')}>
               Exporter les résultats (CSV)
             </button>
             <button type="button" className="bouton bouton-ghost" onClick={() => setAEffacer('resultats')}>

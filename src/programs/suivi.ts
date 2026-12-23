@@ -3,6 +3,7 @@
  * VMA = vitesse du dernier palier validé + part courue du palier suivant.
  * Module pur (ni React ni DOM).
  */
+import { dateHeure, duree, xlsx } from '../engine/xlsx';
 
 export const MIN_SUIVIS = 2;
 export const MAX_SUIVIS = 18;
@@ -88,7 +89,7 @@ export const vmaFr = (v: number) => (Math.round(v * 10) / 10).toFixed(1).replace
 
 /** CSV pour Excel français ; les élèves non relevés restent dans la liste, cases vides. */
 export function suiviCsv(passations: readonly Passation[]): string {
-  const rows = [['Date', 'Test', 'Élève', 'Dernier palier validé', 'Temps dans le palier suivant', 'VMA (km/h)']];
+  const rows = [[...COLONNES]];
   for (const p of passations) {
     p.noms.forEach((nom, i) => {
       const a = p.arrets[i];
@@ -96,4 +97,24 @@ export function suiviCsv(passations: readonly Passation[]): string {
     });
   }
   return `\uFEFF${rows.map((r) => r.join(';')).join('\r\n')}\r\n`;
+}
+
+const COLONNES = ['Date', 'Test', 'Élève', 'Dernier palier validé', 'Temps dans le palier suivant', 'VMA (km/h)'];
+
+/** Mêmes colonnes que le CSV, avec de vrais nombres, durées et dates. */
+export function suiviXlsx(passations: readonly Passation[]): Uint8Array<ArrayBuffer> {
+  const lignes = passations.flatMap((p) =>
+    p.noms.map((nom, i) => {
+      const a = p.arrets[i];
+      return [
+        dateHeure(new Date(p.id)),
+        p.test,
+        nom,
+        a ? a.palier : null,
+        a ? duree(Math.floor(a.ms / 1000) * 1000) : null,
+        a ? { n: Math.round(a.vma * 10) / 10, format: 'dixieme' as const } : null,
+      ];
+    }),
+  );
+  return xlsx('VMA', [COLONNES.map((titre) => ({ titre })), ...lignes], [17, 16, 18, 22, 28, 12]);
 }

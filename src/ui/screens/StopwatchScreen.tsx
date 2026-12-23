@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { formatStopwatch } from '../../engine/format';
-import { lapsCsv } from '../../engine/lapsCsv';
-import { saveTextFile } from '../../platform/files';
+import { lapsCsv, lapsXlsx } from '../../engine/lapsCsv';
+import { XLSX_TYPE } from '../../engine/xlsx';
+import { saveFile, saveTextFile } from '../../platform/files';
 import { fullscreenSupported, toggleFullscreen } from '../../platform/fullscreen';
 import { exportFileName } from '../../storage/exchange';
 import { FullscreenIcon } from '../components/FullscreenIcon';
@@ -33,11 +34,15 @@ export function StopwatchScreen() {
   const undoable = stopped && canUndo;
   const active = snap.status === 'running' || snap.status === 'paused';
 
-  const exportLaps = async () => {
+  const exportLaps = async (ext: 'xlsx' | 'csv') => {
     const now = new Date();
-    const name = exportFileName(['Chronometre', activity, who].filter((t) => t.trim() !== '').join(' '), now, 'csv');
+    const name = exportFileName(['Chronometre', activity, who].filter((t) => t.trim() !== '').join(' '), now, ext);
     try {
-      const r = await saveTextFile(name, lapsCsv(snap.laps, stopwatch.elapsed(), { date: now, activity, name: who }), 'text/csv;charset=utf-8');
+      const info = { date: now, activity, name: who };
+      const r =
+        ext === 'xlsx'
+          ? await saveFile(name, lapsXlsx(snap.laps, stopwatch.elapsed(), info), XLSX_TYPE)
+          : await saveTextFile(name, lapsCsv(snap.laps, stopwatch.elapsed(), info), 'text/csv;charset=utf-8');
       if (r !== 'annule') setMessage(`Fichier créé : ${name}`);
     } catch {
       setMessage('Export impossible sur cet appareil.');
@@ -147,9 +152,14 @@ export function StopwatchScreen() {
                 <input type="text" className="champ-texte" maxLength={30} autoComplete="off" value={who} onChange={(e) => setWho(e.target.value)} />
               </label>
             </div>
-            <button type="button" className="bouton bouton-discret" onClick={() => void exportLaps()}>
-              Exporter les temps (CSV)
-            </button>
+            <div className="rangee-boutons enroulee">
+              <button type="button" className="bouton bouton-secondaire" onClick={() => void exportLaps('xlsx')}>
+                Exporter les temps (Excel / Sheets)
+              </button>
+              <button type="button" className="bouton bouton-discret" onClick={() => void exportLaps('csv')}>
+                Exporter les temps (CSV)
+              </button>
+            </div>
             {message && <p className="aide" role="status">{message}</p>}
           </div>
         )}

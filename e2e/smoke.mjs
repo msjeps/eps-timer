@@ -55,7 +55,7 @@ await check('accueil : 8 rubriques, version, pied de page', async () => {
   await page.goto(BASE);
   await page.waitForSelector('.carte-mode');
   assert((await page.locator('.carte-mode').count()) === 8, '8 rubriques attendues');
-  assert(await page.getByText('Version 0.45').isVisible(), 'version absente');
+  assert(await page.getByText('Version 0.46').isVisible(), 'version absente');
   assert(await page.getByText('https://outils-eps.fr par Nathalie Prenois').isVisible(), 'pied de page absent');
   assert(await page.evaluate(() => document.body.classList.contains('mode-sombre')), 'thème sombre par défaut');
   await page.screenshot({ path: `${SHOTS}/accueil.png` });
@@ -100,6 +100,9 @@ await check('chronomètre : départ, tours, pause, réinitialisation', async () 
   assert(await page.getByRole('button', { name: 'Démarrer' }).isDisabled(), 'pas de redémarrage après Stop');
   const [fichier] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Exporter les temps (CSV)' }).click()]);
   assert(/^EPS-TIMER_Chronometre_\d{2}-\d{2}-\d{4}_\d{2}h\d{2}\.csv$/.test(fichier.suggestedFilename()), fichier.suggestedFilename());
+  const [classeur] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Exporter les temps (Excel / Sheets)' }).click()]);
+  assert(classeur.suggestedFilename().endsWith('.xlsx'), classeur.suggestedFilename());
+  await classeur.saveAs(`${SHOTS}/chrono.xlsx`);
   await page.screenshot({ path: `${SHOTS}/chrono.png` });
   await page.getByRole('button', { name: 'Effacer les tours' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Annuler' }).click();
@@ -733,6 +736,7 @@ await check('import sur une 2e tablette, réimport sans doublon, fichier invalid
 });
 
 await check('Suivi des élèves : autant de cases que le nombre choisi', async () => {
+  const taille = page.viewportSize();
   await page.evaluate(() => localStorage.clear());
   await page.goto(BASE + '#/vameval');
   await page.getByLabel('Afficher une case par élève pendant le test').check();
@@ -750,6 +754,33 @@ await check('Suivi des élèves : autant de cases que le nombre choisi', async (
   const cases = await page.locator('.suivi-case').allTextContents();
   assert(cases.join('|') === 'Élève 1|Noé|Élève 3|Élève 4|Élève 5', `cases : ${cases.join('|')}`);
   await page.screenshot({ path: `${SHOTS}/suivi-seance.png` });
+  // Un résultat posé directement : exporter en Excel sans attendre un palier.
+  await page.evaluate(() => {
+    const s = JSON.parse(localStorage.getItem('epstimer_suivi'));
+    s.passations = [{ id: Date.now(), test: 'VAMEVAL', noms: ['Élève 1', 'Noé'], arrets: { 0: { palier: 3, ms: 21000, vma: 9.175 } } }];
+    localStorage.setItem('epstimer_suivi', JSON.stringify(s));
+  });
+  await page.goto(BASE + '#/vameval');
+  await page.reload();
+  await page.getByRole('dialog').getByRole('button', { name: 'Abandonner' }).click();
+  await page.waitForSelector('.carte-mode');
+  await page.goto(BASE + '#/vameval');
+  const [excel] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Exporter les résultats (Excel / Sheets)' }).click()]);
+  assert(/^EPS-TIMER_VMA_\d\d-\d\d-\d{4}_\d\dh\d\d\.xlsx$/.test(excel.suggestedFilename()), `nom : ${excel.suggestedFilename()}`);
+  await excel.saveAs(`${SHOTS}/suivi.xlsx`);
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.getByRole('button', { name: 'Exporter les résultats (CSV)' }).scrollIntoViewIfNeeded();
+  await page.screenshot({ path: `${SHOTS}/suivi-export-tel.png` });
+  await page.getByRole('button', { name: 'Démarrer', exact: true }).click();
+  await page.waitForSelector('.suivi-case');
+  await page.reload();
+  await page.getByRole('dialog').waitFor();
+  // Les trois choix de reprise restent entiers, même sur un téléphone.
+  const coupes = await page.getByRole('dialog').evaluate((m) => [...m.querySelectorAll('button')].filter((b) => b.getBoundingClientRect().right > m.getBoundingClientRect().right).length);
+  assert(coupes === 0, 'bouton coupé dans la fenêtre de reprise');
+  await page.screenshot({ path: `${SHOTS}/reprise-tel.png` });
+  await page.getByRole('dialog').getByRole('button', { name: 'Abandonner' }).click();
+  await page.setViewportSize(taille);
   await page.evaluate(() => localStorage.clear());
   // Page rechargée : la séance lancée ici ne doit pas rester pour les parcours suivants.
   await page.goto(BASE);
