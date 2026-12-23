@@ -29,8 +29,10 @@ import {
   vmaPlausible,
   VMA_MAX,
   VMA_MIN,
+  type Allure,
   type VmaTest,
 } from '../../programs/vma';
+import { zoneDe, type Zone } from '../../programs/zones';
 import { ConfirmModal } from '../components/Modal';
 import { ChoiceGroup } from '../components/ChoiceGroup';
 import { DurationField } from '../components/DurationField';
@@ -133,6 +135,35 @@ function ChampNombre({ id, label, value, unit, placeholder, pas, depart, onChang
   );
 }
 
+/** Les allures regroupées par zone de travail, dans l'ordre des pourcentages. */
+function parZone(liste: Allure[]): [Zone, Allure[]][] {
+  const groupes: [Zone, Allure[]][] = [];
+  for (const a of liste) {
+    const zone = zoneDe(a.pct);
+    const dernier = groupes[groupes.length - 1];
+    if (dernier && dernier[0] === zone) dernier[1].push(a);
+    else groupes.push([zone, [a]]);
+  }
+  return groupes;
+}
+
+/** Repères de la zone correspondant au pourcentage choisi. */
+function RepereZone({ pct }: { pct: number }) {
+  const z = zoneDe(pct);
+  return (
+    <dl className="repere-zone" style={{ background: z.couleur }} aria-label={`Repères à ${pct} % de la VMA`}>
+      <dt>Filière dominante</dt>
+      <dd>{z.filiere}</dd>
+      <dt>Zone travaillée</dt>
+      <dd>{z.zone}</dd>
+      <dt>Intensité</dt>
+      <dd>{z.intensite}</dd>
+      <dt>% FC max</dt>
+      <dd>{z.fcm}</dd>
+    </dl>
+  );
+}
+
 function TableauAllures({ vma, pctVise }: { vma: number; pctVise?: number }) {
   return (
     <div className="section">
@@ -151,17 +182,24 @@ function TableauAllures({ vma, pctVise }: { vma: number; pctVise?: number }) {
             <th scope="col">En 1 min</th>
           </tr>
         </thead>
-        <tbody>
-          {allures(vma).map((a) => (
-            <tr key={a.pct} className={a.pct === pctVise ? 'ligne-visee' : undefined}>
-              <th scope="row">{a.pct} %</th>
-              <td>{fmt(a.kmh, 1)}</td>
-              <td>{fmt(a.sec100, 1)} s</td>
-              <td>{fmtTemps(a.sec400)}</td>
-              <td>{Math.round(a.m60)} m</td>
+        {parZone(allures(vma)).map(([zone, lignes]) => (
+          <tbody key={zone.zone} className="groupe-zone" style={{ background: zone.couleur }}>
+            <tr className="ligne-zone">
+              <th scope="rowgroup" colSpan={5}>
+                {zone.zone}
+              </th>
             </tr>
-          ))}
-        </tbody>
+            {lignes.map((a) => (
+              <tr key={a.pct} className={a.pct === pctVise ? 'ligne-visee' : undefined}>
+                <th scope="row">{a.pct} %</th>
+                <td>{fmt(a.kmh, 1)}</td>
+                <td>{fmt(a.sec100, 1)} s</td>
+                <td>{fmtTemps(a.sec400)}</td>
+                <td>{Math.round(a.m60)} m</td>
+              </tr>
+            ))}
+          </tbody>
+        ))}
       </table>
     </div>
   );
@@ -296,6 +334,7 @@ function Reglages({ s, set }: { s: VmaState; set: (p: Partial<VmaState>) => void
         <span className="aide">
           {s.pct} % de la VMA{vma && vma > 0 ? ` = ${fmt(vitesseVisee(vma, s.pct), 1)} km/h` : ''}
         </span>
+        <RepereZone pct={s.pct} />
       </div>
     </>
   );

@@ -49,3 +49,4 @@ Faits à retenir entre les sessions de travail.
 - `TESTS VMA/VAMEVAL/départ après signal long.m4a` est utilisé par les scripts de bandes : ne pas supprimer (il paraît « non suivi » dans la copie publique à cause de l'encodage des accents).
 - 23/12/2026 : 0.49 = allures de toute la série (`src/programs/alluresSerie.ts`), calculées depuis le suivi, sans import de fichier. Décision de Nathalie : le choix du test (Luc Léger compris) revient à l’enseignant, pas d’avertissement sur les écarts entre tests.
 - 23/12/2026 : 0.52 = « ? » par écran (préparation + séance en pause, choix de Nathalie). Quand un écran change, mettre à jour `src/ui/aides.ts` et `HelpModal.tsx`.
+- 23/12/2026 : 0.53 = zones travaillées (tableur v4, onglet 1) dans le calculateur de VMA, `src/programs/zones.ts`. Bornes partagées classées comme les couleurs de l'onglet 2 ; à confirmer par Nathalie.

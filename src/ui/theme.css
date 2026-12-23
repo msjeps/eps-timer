@@ -2193,11 +2193,57 @@ body.mode-sombre .carte-mode {
 
 .tableau-allures .ligne-visee {
   font-weight: 700;
-  background: var(--couleur-champ);
 }
 
 .tableau-allures thead th:first-child {
   text-align: left;
+}
+
+/* Zones de travail : fonds pastel du tableur, texte foncé même en thème sombre */
+.tableau-allures .groupe-zone,
+.repere-zone {
+  color: #1a1a1a;
+}
+
+.tableau-allures .groupe-zone th,
+.tableau-allures .groupe-zone td {
+  border-bottom-color: #9aa5b1;
+}
+
+.tableau-allures .groupe-zone th[scope='row'] {
+  white-space: nowrap;
+}
+
+.tableau-allures .ligne-zone th {
+  padding-top: 10px;
+  font-weight: 700;
+  text-align: left;
+}
+
+.tableau-allures .groupe-zone .ligne-visee th,
+.tableau-allures .groupe-zone .ligne-visee td {
+  border-top: 3px solid #1a1a1a;
+  border-bottom: 3px solid #1a1a1a;
+}
+
+.repere-zone {
+  margin: 8px 0 0;
+  padding: 10px 12px;
+  border: 2px solid var(--couleur-bordure);
+  border-radius: 12px;
+}
+
+.repere-zone dt {
+  font-size: 0.85em;
+}
+
+.repere-zone dd {
+  margin: 0 0 6px;
+  font-weight: 700;
+}
+
+.repere-zone dd:last-child {
+  margin-bottom: 0;
 }
 
 /* Barre du haut : bouton d'écran et « ? » côte à côte */

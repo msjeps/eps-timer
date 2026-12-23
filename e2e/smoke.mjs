@@ -55,7 +55,7 @@ await check('accueil : 8 rubriques, version, pied de page', async () => {
   await page.goto(BASE);
   await page.waitForSelector('.carte-mode');
   assert((await page.locator('.carte-mode').count()) === 8, '8 rubriques attendues');
-  assert(await page.getByText('Version 0.52').isVisible(), 'version absente');
+  assert(await page.getByText('Version 0.53').isVisible(), 'version absente');
   assert(await page.getByText('https://outils-eps.fr par Nathalie Prenois').isVisible(), 'pied de page absent');
   assert(await page.evaluate(() => document.body.classList.contains('mode-sombre')), 'thème sombre par défaut');
   await page.screenshot({ path: `${SHOTS}/accueil.png` });
@@ -863,7 +863,7 @@ await check('Calculateur de VMA : test, allures, distance à x %, temps à x %',
   await page.getByRole('radio', { name: 'Demi-Cooper 6 min' }).click();
   await page.getByRole('textbox', { name: /Distance parcourue en 6 min/ }).fill('1500');
   assert((await page.locator('.resultat-vma').first().textContent()).includes('15,0 km/h'), 'demi-Cooper 1500 m');
-  assert((await page.locator('.tableau-allures tbody tr').count()) === 12, 'tableau des allures de 65 à 120 %');
+  assert((await page.locator('.tableau-allures tbody tr:not(.ligne-zone)').count()) === 12, 'tableau des allures de 65 à 120 %');
   await page.getByRole('radio', { name: 'Je connais la VMA' }).click();
   await page.getByLabel('VMA de l\'élève', { exact: true }).fill('14,1');
   await page.getByRole('button', { name: 'Augmenter : VMA de l\'élève' }).click();
@@ -872,6 +872,13 @@ await check('Calculateur de VMA : test, allures, distance à x %, temps à x %',
   assert((await page.locator('.resultat-vma').first().textContent()).includes('14,1 km/h'), 'VMA saisie directement');
   const l90 = await page.locator('.tableau-allures tbody tr', { hasText: '90 %' }).textContent();
   assert(l90.includes('12,7'), `ligne 90 % de 14,1 : ${l90}`);
+  assert((await page.locator('.tableau-allures .ligne-zone').count()) === 6, 'six zones travaillées dans le tableau');
+  const format = page.viewportSize();
+  await page.setViewportSize({ width: 360, height: 740 });
+  const deborde = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+  assert(!deborde, 'le tableau des zones déborde sur un téléphone');
+  await page.locator('.tableau-allures').screenshot({ path: `${SHOTS}/zones-tableau.png` });
+  await page.setViewportSize(format);
   await page.getByRole('radio', { name: 'Demi-Cooper 6 min' }).click();
   await page.getByRole('radio', { name: 'Test 36/24' }).click();
   await page.getByRole('textbox', { name: /Nombre total de plots/ }).fill('150');
@@ -895,6 +902,9 @@ await check('Calculateur de VMA : test, allures, distance à x %, temps à x %',
   await page.waitForSelector('h1:has-text("Distance à x % de la VMA")');
   assert((await page.getByLabel('VMA de l\'élève', { exact: true }).inputValue()) === '15,0', 'VMA reprise');
   assert((await page.locator('.resultat-vma').first().textContent()).includes('4 min 26,7 s'), 'temps visé 1000 m à 90 %');
+  const repere = await page.locator('.repere-zone').textContent();
+  for (const t of ['Aérobie', 'Capacité aérobie haute', 'Forte / Difficile', '88 – 92 %']) assert(repere.includes(t), `repères à 90 % : ${repere}`);
+  await page.locator('.section-effort').screenshot({ path: `${SHOTS}/zones-repere.png` });
   await page.getByRole('button', { name: 'Départ' }).click();
   await page.getByRole('button', { name: 'Arrivée' }).click(); // double appui : ignoré
   assert((await page.getByRole('button', { name: 'Arrivée' }).count()) === 1, 'un double appui ne doit pas arrêter le chrono');
@@ -906,6 +916,7 @@ await check('Calculateur de VMA : test, allures, distance à x %, temps à x %',
   await page.goto(BASE + '#/vma-temps');
   await page.waitForSelector('h1:has-text("Temps à x % de la VMA")');
   assert((await page.locator('.resultat-vma').first().textContent()).includes('1350 m'), 'distance visée 6 min à 90 %');
+  assert((await page.locator('.repere-zone').textContent()).includes('Capacité aérobie haute'), 'repères sur l’écran du temps');
   await page.getByRole('textbox', { name: 'Distance réellement parcourue' }).fill('1400');
   assert((await page.locator('.resultat-vma').nth(1).textContent()).includes('+50 m'), 'écart de distance');
   await page.getByRole('button', { name: 'Lancer le chrono' }).click();

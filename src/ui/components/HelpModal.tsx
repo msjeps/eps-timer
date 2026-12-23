@@ -56,7 +56,7 @@ export function HelpModal({ onClose }: { onClose: () => void }) {
       <h3>Allures de toute la série</h3>
       <p>Sous les résultats, « Calculer les allures » : cochez les séries, les pourcentages de VMA, les temps de passage (25 à 1000 m), la vitesse et, au besoin, la distance parcourue en un temps donné. Un tableau par pourcentage, à exporter.</p>
       <h3>Calculateur de VMA (un élève)</h3>
-      <p>« Calculer la VMA » : à partir d’un test ou d’une VMA connue, avec le tableau des allures. « Calculateur 36/24 » : les 10 distances ou le total (« Élève suivant » les efface). « Distance à x % » donne le temps visé et le chronomètre ; « Temps à x % » donne la distance à parcourir.</p>
+      <p>« Calculer la VMA » : à partir d’un test ou d’une VMA connue, avec le tableau des allures, regroupé et coloré par zone travaillée. Sous l’allure visée : filière, zone, intensité et % de la FC max. « Calculateur 36/24 » : les 10 distances ou le total (« Élève suivant » les efface). « Distance à x % » donne le temps visé et le chronomètre ; « Temps à x % » donne la distance à parcourir.</p>
       <h3>Programmes</h3>
       <p>« Enregistrer » garde un réglage dans « Mes programmes » : vous pouvez le mettre en favori, le renommer, le dupliquer ou le supprimer. « Exporter tout » puis « Importer un fichier » pour le sauvegarder ou le passer sur un autre appareil. « Bibliothèque » propose des programmes types.</p>
       <h3>Menu</h3>
