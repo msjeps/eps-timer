@@ -2214,13 +2214,19 @@ body.mode-sombre .carte-mode {
   min-width: 6em;
 }
 
+.allures-defile caption {
+  text-align: left;
+  font-weight: 700;
+  padding: 4px 0;
+}
+
 .allures-defile {
   overflow-x: auto;
   margin-bottom: 12px;
 }
 
 .allures-defile td,
-.allures-defile tbody th {
+.allures-defile th {
   white-space: nowrap;
 }
 

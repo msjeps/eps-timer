@@ -55,7 +55,7 @@ await check('accueil : 8 rubriques, version, pied de page', async () => {
   await page.goto(BASE);
   await page.waitForSelector('.carte-mode');
   assert((await page.locator('.carte-mode').count()) === 8, '8 rubriques attendues');
-  assert(await page.getByText('Version 0.49').isVisible(), 'version absente');
+  assert(await page.getByText('Version 0.50').isVisible(), 'version absente');
   assert(await page.getByText('https://outils-eps.fr par Nathalie Prenois').isVisible(), 'pied de page absent');
   assert(await page.evaluate(() => document.body.classList.contains('mode-sombre')), 'thème sombre par défaut');
   await page.screenshot({ path: `${SHOTS}/accueil.png` });
@@ -770,9 +770,12 @@ await check('Suivi des élèves : autant de cases que le nombre choisi', async (
   assert(/^EPS-TIMER_VMA_\d\d-\d\d-\d{4}_\d\dh\d\d\.xlsx$/.test(excel.suggestedFilename()), `nom : ${excel.suggestedFilename()}`);
   await excel.saveAs(`${SHOTS}/suivi.xlsx`);
   await page.getByRole('button', { name: 'Calculer les allures' }).click();
-  assert((await page.locator('.allures-serie tbody tr').count()) === 2, 'les deux séries réunies');
+  assert((await page.locator('.allures-serie tbody tr').count()) === 6, 'les deux séries réunies, à 3 pourcentages');
+  for (const nom of ['25 m', '1000 m', 'Distance parcourue en un temps donné']) await page.locator('.allures-serie').getByText(nom, { exact: true }).first().click();
+  const colonnes = await page.locator('.allures-serie table').first().locator('thead th').allTextContents();
+  assert(colonnes.join('|') === 'Élève|VMA|km/h|En 30 s|25 m|100 m|400 m|1000 m', `colonnes : ${colonnes.join('|')}`);
   await page.setViewportSize({ width: 1200, height: 1600 });
-  await page.locator('.allures-serie .allures-defile').scrollIntoViewIfNeeded();
+  await page.locator('.allures-serie .allures-defile').first().scrollIntoViewIfNeeded();
   await page.screenshot({ path: `${SHOTS}/allures.png`, fullPage: true });
   const [allures] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Exporter les allures (Excel / Sheets)' }).click()]);
   assert(/^EPS-TIMER_Allures_\d\d-\d\d-\d{4}_\d\dh\d\d\.xlsx$/.test(allures.suggestedFilename()), `nom : ${allures.suggestedFilename()}`);
