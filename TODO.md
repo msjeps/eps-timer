@@ -64,6 +64,13 @@ Décisions de Nathalie : tests en bande-son seule (aucune donnée élève) ; int
 - [ ] Lot D, tests à durée fixe : demi-Cooper (6 min), Cooper (12 min).
 - [ ] Avant les lots C et D : fiche de chaque protocole (source, vitesses, paliers, plots, bips) validée par Nathalie.
 
+## Ajustements demandés le 23/12/2026 (dans l'ordre, validation entre chaque)
+- [x] G1 : temps montant ou descendant, « Total écoulé », récupération finale du HIIT (0.44, à essayer sur appareil).
+- [ ] G2 : bips des bandes de tests — choix A, B ou C à faire sur `TESTS VMA/extrait-bips.m4a` (local).
+- [ ] F1 : listes de classe importées avant le cours, puis F5 : tableau de classe et allures selon la VMA.
+- [ ] G3 : éditeur « Muscu » pour un élève ou un groupe (séries en durée, répétitions ou jusqu'à l'échec ; charge en texte libre ; sans suivi par élève).
+- [ ] G4 : ambiance sonore par programme (Réglage général / Gymnase / Extérieur).
+
 ## Audit (détail et priorités : AUDIT-SUIVI.md, non versionné)
 - [x] Lot A (0.32) et lot B (0.36).
 - [ ] Essais 0.36 : appel reçu pendant un Tabata, Tabata écran verrouillé, tablettes Android.

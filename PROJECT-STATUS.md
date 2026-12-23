@@ -1,13 +1,13 @@
 # PROJECT STATUS — EPS TIMER
 
-**Dernière mise à jour : 22/12/2026 — version affichée 0.44**
+**Dernière mise à jour : 23/12/2026 — version affichée 0.44**
 
 ## Organisation
 - Dépôt git local : `~/AndroidStudioProjects/EPS TIMER` (Mac).
 - 30/11/2026 : premier envoi sur GitHub à la demande de Nathalie, pour tester la version web sur les tablettes avant l'APK. Version de test publiée par GitHub Pages à chaque envoi sur `main` : https://apps.outils-eps.fr/eps-timer/ (utilisable hors connexion depuis la version 0.6).
 
 ## État actuel
-Phase 6 terminée. Version 0.29 envoyée le 21/12/2026 ; 0.30 envoyée le 22/12/2026 ; 0.31 envoyée le 22/12/2026. À faire : essais sur tablette (dont le mode avion), puis phase 7 (APK) après validation.
+Phase 6 terminée. Version 0.44 en ligne (23/12/2026). À faire : essais sur appareil, ajustements du 23/12 (bips des tests, listes de classe, muscu, ambiance sonore par programme), puis phase 7 (APK) après validation.
 
 ## Terminé
 - 23/12/2026 (version 0.44, envoyée le 23/12/2026) : HIIT, Tabata, EMOM, Pyramidal (et AMRAP) : gros chiffre montant ou descendant sur les efforts, « Total écoulé » affiché ; récupération finale facultative au HIIT. 250 tests unitaires, parcours navigateur et hors connexion OK ; à essayer sur appareil.
