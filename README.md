@@ -2,14 +2,14 @@
 
 Application de chronométrage sportif pour l'Éducation Physique et Sportive : rapide, fiable, lisible à 15 mètres et **utilisable entièrement hors connexion**. Livrée en PWA (ordinateur, tablette, smartphone). L’APK Android pour les tablettes Lenovo de la flotte n’est pas encore faite (phase 7).
 
-> **Statut : Phase 6 (installation, hors connexion, mises à jour) terminée. Version 0.54 sur la version web de test (consignes parlées facultatives des tests)** (menu « Réglages » par la roue crantée ; chronomètre avec « Stop » et export CSV des temps ; séance collective sans voix, en temps de match ou de situation ; tests VMA et intermittents ; calculateur de VMA). Détail des versions : [PROJECT-STATUS.md](PROJECT-STATUS.md). Prochaine étape : APK Android (phase 7). Hors connexion : [docs/HORS-CONNEXION.md](docs/HORS-CONNEXION.md). Programmes : [docs/PROGRAMMES.md](docs/PROGRAMMES.md) · Sons : [docs/SONS.md](docs/SONS.md) · Phrases à enregistrer : [docs/VOIX.md](docs/VOIX.md). Conception : [docs/CONCEPTION.md](docs/CONCEPTION.md) · Moteur : [docs/MOTEUR.md](docs/MOTEUR.md).
+> **Statut : Phase 6 (installation, hors connexion, mises à jour) terminée. Version 0.55 sur la version web de test (calculateur VMI / VIFT)** (menu « Réglages » par la roue crantée ; chronomètre avec « Stop » et export CSV des temps ; séance collective sans voix, en temps de match ou de situation ; tests VMA et intermittents ; calculateur de VMA). Détail des versions : [PROJECT-STATUS.md](PROJECT-STATUS.md). Prochaine étape : APK Android (phase 7). Hors connexion : [docs/HORS-CONNEXION.md](docs/HORS-CONNEXION.md). Programmes : [docs/PROGRAMMES.md](docs/PROGRAMMES.md) · Sons : [docs/SONS.md](docs/SONS.md) · Phrases à enregistrer : [docs/VOIX.md](docs/VOIX.md). Conception : [docs/CONCEPTION.md](docs/CONCEPTION.md) · Moteur : [docs/MOTEUR.md](docs/MOTEUR.md).
 
 ## Développement
 Le développement se fait en local (dépôt git sur le Mac). Depuis le 30/11/2026, ce dépôt GitHub sert aussi de **version web de test** : chaque envoi sur `main` construit l'appli et la publie sur GitHub Pages (https://apps.outils-eps.fr/eps-timer/, workflow `.github/workflows/pages.yml`). Elle s'installe et fonctionne hors connexion (à partir de la version 0.6).
 
 ## Fonctionnalités
 - 9 modes : Chronomètre (tours), Minuteur, Tabata, Fractionné personnalisé (série répétée ou séries différentes, avec intensités), HIIT / circuit, EMOM, AMRAP (avec compteur de tours), Pyramidal (paliers qui montent et descendent), Enchaînement libre d'ateliers.
-- Tests VMA, avec suivi de 2 à 18 élèves sur les tests à paliers, allures de toute la série et export Excel ou CSV ; calculateurs de VMA et de VMI (0.55, pas encore envoyée).
+- Tests VMA, avec suivi de 2 à 18 élèves sur les tests à paliers, allures de toute la série et export Excel ou CSV ; calculateurs de VMA et de VMI (0.55).
 - Aide générale, et bouton « ? » sur les écrans de préparation et en séance en pause.
 - Moteur temporel indépendant de l'interface, sans dérive (horloge monotone, échéances absolues).
 - 15 sons générés localement (Web Audio), programmés à l'avance sur l'horloge audio ; annonces vocales enregistrées ; profils Gymnase / Extérieur modifiables ; son et annonce par séquence.
