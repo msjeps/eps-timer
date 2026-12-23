@@ -126,6 +126,7 @@ export function validateHiit(m: HiitModel): string[] {
   checkDuration(e, 'Récupération entre ateliers', m.restSec, true);
   checkCount(e, 'Tours', m.rounds, LIMITS.minCycles, LIMITS.maxCycles);
   checkDuration(e, 'Pause entre tours', m.restBetweenRoundsSec, true);
+  if (m.finalRecoverySec !== undefined) checkDuration(e, 'Récupération finale', m.finalRecoverySec, true);
   return e;
 }
 
@@ -242,7 +243,7 @@ export function compileTabata(m: TabataModel, name = 'Tabata'): Timeline {
     const setStart = b.nextIndex;
     for (let r = 1; r <= m.reps; r++) {
       const pos = { cycle: s, cycleCount: m.sets, rep: r, repCount: m.reps, groupStart: setStart };
-      b.add('work', 'Effort', m.workSec, pos);
+      b.add('work', 'Effort', m.workSec, { ...pos, ...(m.countUp ? { countUp: true } : {}) });
       if (r < m.reps) b.add('recover', 'Récupération', m.restSec, pos);
     }
     if (s < m.sets) {
@@ -253,7 +254,7 @@ export function compileTabata(m: TabataModel, name = 'Tabata'): Timeline {
       });
     }
   }
-  return b.build();
+  return { ...b.build(), showElapsed: true };
 }
 
 export function compileInterval(m: IntervalModel, name = 'Fractionné'): Timeline {
@@ -304,7 +305,7 @@ export function compileHiit(m: HiitModel, name = 'HIIT'): Timeline {
         ...(st.endSound !== undefined ? { endSound: st.endSound } : {}),
         ...(st.voice !== undefined ? { voice: st.voice } : {}),
       };
-      b.add('station', st.name || `Atelier ${i + 1}`, st.workSec ?? m.workSec, { ...pos, ...style });
+      b.add('station', st.name || `Atelier ${i + 1}`, st.workSec ?? m.workSec, { ...pos, ...style, ...(m.countUp ? { countUp: true } : {}) });
       if (i < n - 1) b.add('recover', 'Récupération', m.restSec, pos);
     });
     if (r < m.rounds) {
@@ -315,7 +316,8 @@ export function compileHiit(m: HiitModel, name = 'HIIT'): Timeline {
       });
     }
   }
-  return b.build();
+  b.add('cooldown', undefined, m.finalRecoverySec ?? 0);
+  return { ...b.build(), showElapsed: true };
 }
 
 export function compileFreeflow(m: FreeflowModel, name = 'Enchaînement libre'): Timeline {
@@ -363,10 +365,10 @@ export function compileEmom(m: EmomModel, name = 'EMOM'): Timeline {
     const pos = { cycle: 1, cycleCount: 1, rep: i, repCount: m.rounds, groupStart: start };
     // Les bips des dernières secondes sonnent à la fin de CHAQUE intervalle : c'est le signal du suivant.
     const lastOfInterval = work === m.intervalSec;
-    b.add('work', label, work, { ...pos, ...(lastOfInterval ? { countdownFrom: m.countdownFrom } : {}) });
+    b.add('work', label, work, { ...pos, ...(m.countUp ? { countUp: true } : {}), ...(lastOfInterval ? { countdownFrom: m.countdownFrom } : {}) });
     if (!lastOfInterval) b.add('recover', 'Repos', m.intervalSec - work, { ...pos, countdownFrom: m.countdownFrom });
   }
-  return b.build();
+  return { ...b.build(), showElapsed: true };
 }
 
 /** Rotations activées ? Les anciens programmes (sans le réglage) les activent s'ils ont des noms. */
@@ -428,14 +430,14 @@ export function compilePyramid(m: PyramidModel, name = 'Pyramidal'): Timeline {
     const start = b.nextIndex;
     steps.forEach((work, i) => {
       const pos = { cycle: c, cycleCount: m.cycles, rep: i + 1, repCount: steps.length, groupStart: start };
-      b.add('work', `Effort ${pyramidLabel(work)}`, work, { ...pos, countdownFrom: m.countdownFrom });
+      b.add('work', `Effort ${pyramidLabel(work)}`, work, { ...pos, countdownFrom: m.countdownFrom, ...(m.countUp ? { countUp: true } : {}) });
       // Après le dernier effort d'une pyramide, la pause entre pyramides remplace la récupération ; après le tout dernier, rien.
       const lastOfPyramid = i === steps.length - 1;
       if (!lastOfPyramid || (c < m.cycles && m.restBetweenCyclesSec === 0)) b.add('recover', 'Récupération', pyramidRecovery(m, work), pos);
     });
     if (c < m.cycles) b.add('rest', 'Pause entre les pyramides', m.restBetweenCyclesSec, { cycleCount: m.cycles, groupStart: start });
   }
-  return b.build();
+  return { ...b.build(), showElapsed: true };
 }
 
 export function compileAmrap(m: AmrapModel, name = 'AMRAP'): Timeline {
@@ -454,7 +456,7 @@ export function compileAmrap(m: AmrapModel, name = 'AMRAP'): Timeline {
     });
     if (k < m.blocks) b.add('rest', 'Repos entre les blocs', m.restBetweenSec, { cycleCount: m.blocks, groupStart: start });
   }
-  return b.build();
+  return { ...b.build(), showElapsed: true };
 }
 
 /** Compile n'importe quel programme enregistré. */

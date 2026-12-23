@@ -99,6 +99,8 @@ export interface Timeline {
   counter?: { label: string; unit: string };
   /** Bandes-son enregistrées : les bips et annonces sont dans les fichiers, l'appli ne joue alors aucun son de synthèse. */
   tracks?: Track[];
+  /** Fitness : la séance affiche aussi le temps total écoulé depuis le départ. */
+  showElapsed?: boolean;
   /** Test à allure imposée : ni « Suivant » ni « Recommencer » (seule la consigne se passe). */
   fixedPace?: boolean;
   /** Test à paliers : les élèves peuvent être suivis en direct (vitesse du palier p = v0 + pas × (p − 1)). */

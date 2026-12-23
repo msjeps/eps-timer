@@ -217,9 +217,10 @@ function SessionView({ session }: { session: SessionController }) {
   const bigTime = timeText(s);
   const timeline = session.engine.getTimeline();
   const fixedPace = timeline.fixedPace === true;
-  // Tests à paliers : temps depuis le signal de départ, tous paliers confondus.
-  const testElapsedMs =
-    timeline.labels?.group === 'Palier'
+  // Tests à paliers et fitness : temps depuis le signal de départ, préparation non comprise.
+  const paliers = timeline.labels?.group === 'Palier';
+  const totalElapsedMs =
+    paliers || timeline.showElapsed
       ? Math.max(0, s.totalElapsedMs - timeline.phases.reduce((t, p) => t + (p.kind === 'prepare' ? p.durationMs : 0), 0))
       : null;
   const labels = timeline.labels ?? { group: 'Cycle', item: 'Répétition' };
@@ -309,7 +310,7 @@ function SessionView({ session }: { session: SessionController }) {
             </div>
             <div className="seance-infos">
               <div>
-                <small>{phase?.countUp ? 'Temps restant' : testElapsedMs === null ? 'Temps écoulé' : 'Écoulé (palier)'}</small>
+                <small>{phase?.countUp ? 'Temps restant' : !paliers ? 'Temps écoulé' : 'Écoulé (palier)'}</small>
                 <span className="chiffres">{phase?.countUp ? formatCountdown(s.phaseRemainingMs) : formatElapsed(s.phaseElapsedMs)}</span>
               </div>
               {phase && phase.position.cycle > 0 && phase.position.cycleCount > 1 && (
@@ -334,10 +335,10 @@ function SessionView({ session }: { session: SessionController }) {
                   <span className="chiffres">{session.getCount(block)}</span>
                 </div>
               )}
-              {testElapsedMs !== null && (
+              {totalElapsedMs !== null && (
                 <div>
-                  <small>Temps total écoulé</small>
-                  <span className="chiffres">{formatElapsed(testElapsedMs)}</span>
+                  <small>Total écoulé</small>
+                  <span className="chiffres">{formatElapsed(totalElapsedMs)}</span>
                 </div>
               )}
               <div>

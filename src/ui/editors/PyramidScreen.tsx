@@ -12,6 +12,7 @@ import { ProgramBar, useEditorProgram } from '../components/ProgramBar';
 import { StepChooser } from '../components/StepChooser';
 import { Stepper } from '../components/Stepper';
 import { Switch } from '../components/Switch';
+import { TimeChoice } from '../components/TimeChoice';
 import { TopBar } from '../components/TopBar';
 import { TuileTitre } from '../components/TuileTitre';
 import { openPreview, startProgram } from '../launch';
@@ -149,6 +150,7 @@ export function PyramidScreen() {
           <span className="aide">{m.countdownFrom === 0 ? 'Aucun bip.' : `Un bip par seconde pendant les ${m.countdownFrom} dernières secondes.`}</span>
         </div>
         <DurationField id="prepa" label="Décompte avant le premier effort" seconds={m.prepareSec} maxSeconds={600} onChange={(v) => update({ prepareSec: v })} />
+        <TimeChoice countUp={m.countUp} onChange={(countUp) => update({ countUp })} />
       </div>
 
       <ErrorList errors={errors} />

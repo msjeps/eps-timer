@@ -5,13 +5,13 @@ import { compileAmrap, validateAmrap } from '../../programs/compile';
 import { defaultAmrap } from '../../programs/defaults';
 import { isAmrap } from '../../programs/shape';
 import { LIMITS, type AmrapModel } from '../../programs/types';
-import { ChoiceGroup } from '../components/ChoiceGroup';
 import { DurationField } from '../components/DurationField';
 import { EditorFooter } from '../components/EditorFooter';
 import { ErrorList } from '../components/ErrorList';
 import { ProgramBar, useEditorProgram } from '../components/ProgramBar';
 import { StepChooser } from '../components/StepChooser';
 import { Stepper } from '../components/Stepper';
+import { TimeChoice } from '../components/TimeChoice';
 import { TopBar } from '../components/TopBar';
 import { openPreview, startProgram } from '../launch';
 import { useDraft } from '../useDraft';
@@ -49,18 +49,6 @@ export function AmrapScreen() {
           <Stepper id="blocs" value={m.blocks} min={LIMITS.minCycles} max={LIMITS.maxCycles} label="le nombre de blocs" onChange={(v) => update({ blocks: v })} />
           <span className="aide">1 = un seul AMRAP. Plusieurs blocs : un score par bloc, avec un repos entre chaque.</span>
         </div>
-        <div className="champ">
-          <ChoiceGroup
-            label="Affichage du temps"
-            value={m.countUp ? 'up' : 'down'}
-            options={[
-              { value: 'down', label: 'Temps restant' },
-              { value: 'up', label: 'Temps écoulé' },
-            ]}
-            onChange={(v) => update({ countUp: v === 'up' })}
-          />
-          <span className="aide">Le gros chiffre compte à rebours jusqu'à 00:00, ou monte depuis 00:00 ; l'autre temps reste affiché en petit.</span>
-        </div>
         {m.blocks > 1 && (
           <DurationField id="repos" label="Repos entre les blocs" seconds={m.restBetweenSec} maxSeconds={LIMITS.maxPhaseSec} onChange={(v) => update({ restBetweenSec: v })} />
         )}
@@ -90,6 +78,7 @@ export function AmrapScreen() {
           <Stepper id="bips" value={m.countdownFrom} min={0} max={LIMITS.maxCountdown} label="le nombre de bips" onChange={(v) => update({ countdownFrom: v })} />
         </div>
         <DurationField id="prepa" label="Décompte avant le départ" seconds={m.prepareSec} maxSeconds={600} onChange={(v) => update({ prepareSec: v })} />
+        <TimeChoice countUp={m.countUp} onChange={(countUp) => update({ countUp })} />
       </div>
 
       <ErrorList errors={errors} />

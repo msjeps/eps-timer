@@ -12,6 +12,7 @@ import { ItemTools } from '../components/ItemTools';
 import { ProgramBar, useEditorProgram } from '../components/ProgramBar';
 import { StepChooser } from '../components/StepChooser';
 import { Stepper } from '../components/Stepper';
+import { TimeChoice } from '../components/TimeChoice';
 import { TopBar } from '../components/TopBar';
 import { UndoBar } from '../components/UndoBar';
 import { openPreview, startProgram } from '../launch';
@@ -129,6 +130,7 @@ export function EmomScreen() {
           <span className="aide">{m.countdownFrom === 0 ? 'Aucun bip.' : `Un bip par seconde pendant les ${m.countdownFrom} dernières secondes.`}</span>
         </div>
         <DurationField id="prepa" label="Décompte avant le premier intervalle" seconds={m.prepareSec} maxSeconds={600} onChange={(v) => update({ prepareSec: v })} />
+        <TimeChoice countUp={m.countUp} onChange={(countUp) => update({ countUp })} />
       </div>
 
       <ErrorList errors={errors} />

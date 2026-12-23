@@ -12,6 +12,7 @@ import { ErrorList } from '../components/ErrorList';
 import { ProgramBar, useEditorProgram } from '../components/ProgramBar';
 import { StepChooser } from '../components/StepChooser';
 import { Stepper } from '../components/Stepper';
+import { TimeChoice } from '../components/TimeChoice';
 import { TopBar } from '../components/TopBar';
 import { UndoBar } from '../components/UndoBar';
 import { openPreview, startProgram } from '../launch';
@@ -133,11 +134,20 @@ export function HiitScreen() {
             onChange={(v) => update({ restBetweenRoundsSec: v })}
           />
         )}
+        <DurationField
+          id="recup-finale"
+          label="Récupération finale (facultative)"
+          seconds={m.finalRecoverySec ?? 0}
+          maxSeconds={LIMITS.maxPhaseSec}
+          onChange={(v) => update({ finalRecoverySec: v })}
+        />
+        <p className="aide">Étirements, marche, hydratation… après le dernier tour. À 00:00 : aucune.</p>
       </div>
 
       <div className="section">
         <h2 className="titre-carte"><TuileTitre t="Préparation" />Préparation</h2>
         <DurationField id="prepa" label="Décompte avant le premier atelier" seconds={m.prepareSec} maxSeconds={600} onChange={(v) => update({ prepareSec: v })} />
+        <TimeChoice countUp={m.countUp} onChange={(countUp) => update({ countUp })} />
       </div>
 
       <ErrorList errors={errors} />

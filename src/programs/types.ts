@@ -73,6 +73,8 @@ export interface TabataModel {
   /** Nombre de séries. */
   sets: number;
   restBetweenSetsSec: number;
+  /** Affichage seul : pendant l'effort, le gros chiffre montre le temps écoulé. Absent = décroissant. */
+  countUp?: boolean;
 }
 
 // ----------------------------------------------------------------- Fractionné
@@ -123,6 +125,10 @@ export interface HiitModel {
   restSec: number;
   rounds: number;
   restBetweenRoundsSec: number;
+  /** Récupération finale facultative (absente ou 0 = aucune). */
+  finalRecoverySec?: number;
+  /** Affichage seul : pendant l'effort, le gros chiffre montre le temps écoulé. Absent = décroissant. */
+  countUp?: boolean;
 }
 
 // ----------------------------------------------------------------- EMOM
@@ -144,6 +150,8 @@ export interface EmomModel {
   exercises: EmomExercise[];
   /** Bips des dernières secondes de chaque intervalle. */
   countdownFrom: number;
+  /** Affichage seul : pendant l'effort, le gros chiffre montre le temps écoulé. Absent = décroissant. */
+  countUp?: boolean;
 }
 
 // ----------------------------------------------------------------- AMRAP
@@ -195,6 +203,8 @@ export interface PyramidModel {
   restBetweenCyclesSec: number;
   /** Bips des dernières secondes de chaque effort. */
   countdownFrom: number;
+  /** Affichage seul : pendant l'effort, le gros chiffre montre le temps écoulé. Absent = décroissant. */
+  countUp?: boolean;
 }
 
 // ----------------------------------------------------------------- Séance collective

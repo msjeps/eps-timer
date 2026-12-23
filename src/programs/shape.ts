@@ -20,6 +20,7 @@ const isStr = (v: unknown): v is string => typeof v === 'string';
 const isId = (v: unknown): v is string => isStr(v) && /^[A-Za-z0-9_-]{1,64}$/.test(v);
 const nums = (o: Obj, keys: string[]) => keys.every((k) => isNum(o[k]));
 const COLOR = /^#[0-9A-Fa-f]{6}$/;
+const countUpOk = (o: Obj) => o.countUp === undefined || typeof o.countUp === 'boolean';
 
 function styleOk(o: Obj): boolean {
   return (
@@ -34,7 +35,7 @@ const SEQ_KINDS = ['work', 'recover', 'rest', 'transition'];
 const STEP_KINDS = ['work', 'recover', 'rest', 'transition', 'station'];
 
 export function isTabata(v: unknown): v is TabataModel {
-  return isObj(v) && nums(v, ['prepareSec', 'workSec', 'restSec', 'reps', 'sets', 'restBetweenSetsSec']);
+  return isObj(v) && nums(v, ['prepareSec', 'workSec', 'restSec', 'reps', 'sets', 'restBetweenSetsSec']) && countUpOk(v);
 }
 
 function isSequence(v: unknown): v is Sequence {
@@ -62,6 +63,8 @@ export function isHiit(v: unknown): v is HiitModel {
   return (
     isObj(v) &&
     nums(v, ['prepareSec', 'workSec', 'restSec', 'rounds', 'restBetweenRoundsSec']) &&
+    (v.finalRecoverySec === undefined || isNum(v.finalRecoverySec)) &&
+    countUpOk(v) &&
     Array.isArray(v.stations) &&
     v.stations.every(
       (s) => isObj(s) && isId(s.id) && isStr(s.name) && (s.workSec === undefined || isNum(s.workSec)) && styleOk(s as StepStyle as Obj),
@@ -88,6 +91,7 @@ export function isEmom(v: unknown): v is EmomModel {
   return (
     isObj(v) &&
     nums(v, ['prepareSec', 'intervalSec', 'rounds', 'workSec', 'countdownFrom']) &&
+    countUpOk(v) &&
     Array.isArray(v.exercises) &&
     v.exercises.every((e) => isObj(e) && isId(e.id) && isStr(e.name))
   );
@@ -108,13 +112,14 @@ export function isCollectif(v: unknown): v is CollectifModel {
 }
 
 export function isAmrap(v: unknown): v is AmrapModel {
-  return isObj(v) && nums(v, ['prepareSec', 'durationSec', 'blocks', 'restBetweenSec', 'countdownFrom']) && isStr(v.note) && (v.countUp === undefined || typeof v.countUp === 'boolean');
+  return isObj(v) && nums(v, ['prepareSec', 'durationSec', 'blocks', 'restBetweenSec', 'countdownFrom']) && isStr(v.note) && countUpOk(v);
 }
 
 export function isPyramid(v: unknown): v is PyramidModel {
   return (
     isObj(v) &&
     nums(v, ['prepareSec', 'baseSec', 'stepSec', 'levels', 'recoverSec', 'recoverPercent', 'cycles', 'restBetweenCyclesSec', 'countdownFrom']) &&
+    countUpOk(v) &&
     (v.shape === 'up' || v.shape === 'down' || v.shape === 'updown') &&
     (v.recoveryMode === 'fixed' || v.recoveryMode === 'equal' || v.recoveryMode === 'ratio') &&
     typeof v.peakTwice === 'boolean'

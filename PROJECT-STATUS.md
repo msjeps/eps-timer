@@ -1,6 +1,6 @@
 # PROJECT STATUS — EPS TIMER
 
-**Dernière mise à jour : 22/12/2026 — version affichée 0.43**
+**Dernière mise à jour : 22/12/2026 — version affichée 0.44**
 
 ## Organisation
 - Dépôt git local : `~/AndroidStudioProjects/EPS TIMER` (Mac).
@@ -10,6 +10,7 @@
 Phase 6 terminée. Version 0.29 envoyée le 21/12/2026 ; 0.30 envoyée le 22/12/2026 ; 0.31 envoyée le 22/12/2026. À faire : essais sur tablette (dont le mode avion), puis phase 7 (APK) après validation.
 
 ## Terminé
+- 23/12/2026 (version 0.44, pas encore envoyée) : HIIT, Tabata, EMOM, Pyramidal (et AMRAP) : gros chiffre montant ou descendant sur les efforts, « Total écoulé » affiché ; récupération finale facultative au HIIT. 250 tests unitaires, parcours navigateur et hors connexion OK ; à essayer sur appareil.
 - 22/12/2026, retours d’essai de Nathalie sur iPhone : export du suivi (0.41) correct ; bande Léger-Boucher (0.42) sans décalage jusqu’au palier 3 ; « Prête » revenue en fermant puis rouvrant l’appli.
 - 22/12/2026 (version 0.43, envoyée) : sur iPhone installé, le message restait sur « préparation en cours » après une mise à jour (reproduit au simulateur iOS 27). La vérification n’attend plus l’état « activated » et redemande en cas de silence. Corrigé et vérifié au simulateur ; reste à voir sur le vrai iPhone.
 - 22/12/2026 (version 0.42, envoyée) : bande Léger-Boucher refaite, chaque palier (2 min environ) se termine sur un plot, fins de palier identiques au tableau de Nathalie (2:15, 4:15, 6:21… 31:08) ; VMA au décrochage calculée comme ce tableau.

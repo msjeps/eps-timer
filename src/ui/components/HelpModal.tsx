@@ -38,7 +38,8 @@ export function HelpModal({ onClose }: { onClose: () => void }) {
           <h3>Pyramidal</h3>
           <p>Des efforts qui montent et/ou descendent par paliers réguliers (30, 45, 60, 45, 30 s par exemple). Vous réglez la base, l’ajout à chaque palier, le nombre de paliers et la récupération (fixe, égale à l’effort ou en pourcentage). L’aperçu montre tous les paliers et la durée totale avant de lancer. La pyramide peut être rejouée plusieurs fois.</p>
           <h3>EMOM et AMRAP</h3>
-          <p>EMOM : un exercice à chaque minute (ou intervalle), les exercices tournent. AMRAP : un maximum de tours dans le temps ; pendant la séance, « +1 tour » compte les tours et le score s’affiche à la fin. Le gros chiffre peut montrer le temps restant ou le temps écoulé (réglage de l’AMRAP).</p>
+          <p>EMOM : un exercice à chaque minute (ou intervalle), les exercices tournent. AMRAP : un maximum de tours dans le temps ; pendant la séance, « +1 tour » compte les tours et le score s’affiche à la fin.</p>
+          <p>HIIT, Tabata, EMOM, Pyramidal et AMRAP : le gros chiffre de l’effort peut montrer le temps restant ou le temps écoulé, et le temps total écoulé reste affiché. Le HIIT accepte une récupération finale.</p>
           <h3>Menu</h3>
           <p>La roue crantée, en haut à droite de l’accueil, ouvre : Mes programmes, Bibliothèque, Réglages sonores, Aide, mode clair ou sombre et mise à jour.</p>
           <h3>Programmes</h3>

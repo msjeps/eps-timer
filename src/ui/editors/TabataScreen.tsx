@@ -11,6 +11,7 @@ import { ErrorList } from '../components/ErrorList';
 import { ProgramBar, useEditorProgram } from '../components/ProgramBar';
 import { StepChooser } from '../components/StepChooser';
 import { Stepper } from '../components/Stepper';
+import { TimeChoice } from '../components/TimeChoice';
 import { TopBar } from '../components/TopBar';
 import { openPreview, startProgram } from '../launch';
 import { useDraft } from '../useDraft';
@@ -66,6 +67,7 @@ export function TabataScreen() {
       <div className="section">
         <h2 className="titre-carte"><TuileTitre t="Préparation" />Préparation</h2>
         <DurationField id="prepa" label="Décompte avant le premier effort" seconds={m.prepareSec} maxSeconds={600} onChange={(v) => update({ prepareSec: v })} />
+        <TimeChoice countUp={m.countUp} onChange={(countUp) => update({ countUp })} />
       </div>
 
       <ErrorList errors={errors} />
