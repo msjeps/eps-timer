@@ -55,7 +55,7 @@ await check('accueil : 8 rubriques, version, pied de page', async () => {
   await page.goto(BASE);
   await page.waitForSelector('.carte-mode');
   assert((await page.locator('.carte-mode').count()) === 8, '8 rubriques attendues');
-  assert(await page.getByText('Version 0.50').isVisible(), 'version absente');
+  assert(await page.getByText('Version 0.51').isVisible(), 'version absente');
   assert(await page.getByText('https://outils-eps.fr par Nathalie Prenois').isVisible(), 'pied de page absent');
   assert(await page.evaluate(() => document.body.classList.contains('mode-sombre')), 'thème sombre par défaut');
   await page.screenshot({ path: `${SHOTS}/accueil.png` });
@@ -67,6 +67,11 @@ await check('aide : ouverture et fermeture', async () => {
   await page.getByRole('button', { name: 'Aide' }).click();
   assert(await page.getByRole('dialog', { name: 'Aide' }).isVisible(), 'aide absente');
   await page.screenshot({ path: `${SHOTS}/aide.png` });
+  assert(await page.getByRole('dialog').getByRole('heading', { name: 'Allures de toute la série' }).count() === 1, 'aide pas à jour');
+  const taille = page.viewportSize();
+  await page.setViewportSize({ width: 800, height: 3000 });
+  await page.screenshot({ path: `${SHOTS}/aide-complete.png` });
+  await page.setViewportSize(taille);
   await page.getByRole('button', { name: 'Fermer' }).click();
   assert((await page.getByRole('dialog').count()) === 0, 'aide non fermée');
 });
