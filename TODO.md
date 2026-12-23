@@ -10,6 +10,7 @@
 - [ ] Après audit : mesurer sur P22T « Mes programmes » avec 300 programmes.
 - [x] Phase 2 : accueil, chronomètre, minuteur, écran de séance, plein écran, reprise après fermeture, écran allumé (validée le 24/11/2026).
 - [ ] Lot E : répondre au point 33 (départ Luc Léger), puis essayer la 0.40 sur appareil (encoches, commandes écran verrouillé).
+- [ ] Allures de toute la série (0.49) : essayer sur tablette. Import CSV (séries faites sur deux appareils) : non construit, à voir selon l’usage.
 - [ ] Suivi en direct : essayer sur tablette, puis photos des élèves (étape 2, après accord droit à l’image).
 - [ ] Léger-Boucher : écouter la bande au-delà du palier 3 sur un appareil.
 - [ ] Ajouter ESLint (reporté : TypeScript strict fait déjà l'essentiel).

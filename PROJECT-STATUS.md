@@ -1,6 +1,6 @@
 # PROJECT STATUS — EPS TIMER
 
-**Dernière mise à jour : 23/12/2026 — version affichée 0.48**
+**Dernière mise à jour : 23/12/2026 — version affichée 0.49**
 
 ## Organisation
 - Dépôt git local : `~/AndroidStudioProjects/EPS TIMER` (Mac).
@@ -10,6 +10,7 @@
 Phase 6 terminée. Version 0.48 en ligne (23/12/2026). À faire : essais sur appareil, ajustements du 23/12 (bips des tests, muscu, ambiance sonore par programme), puis phase 7 (APK) après validation.
 
 ## Terminé
+- 23/12/2026 (version 0.49, **pas encore envoyée**) : « Calculer les allures » sous les résultats d’un test suivi : toutes les séries, pourcentages de VMA au choix, temps sur une distance, distance en un temps ou vitesse ; export Excel et CSV. 256 tests unitaires, parcours navigateur et hors connexion OK ; à essayer sur tablette.
 - 23/12/2026 (version 0.48, envoyée le 23/12/2026) : consigne du suivi visible sans cocher la case, avec la correction d’une erreur (retoucher la case, « Annuler l’arrêt »).
 - 23/12/2026 (version 0.47, envoyée le 23/12/2026) : suivi des élèves, on dit où apparaissent les résultats (écran du test, fenêtre « Arrêter », bandeau quand tous les élèves sont relevés). Export Excel 0.46 ouvert avec Sheets sur la tablette Android : accents corrects.
 - 23/12/2026 (version 0.46, envoyée le 23/12/2026) : export Excel (.xlsx) du suivi des élèves et du chronomètre. Sheets sur tablette Android lisait le CSV avec le mauvais encodage et prenait « 0:21 » pour 21 minutes. CSV conservé. Boutons de la fenêtre « Reprendre la séance » qui débordaient : corrigé. 251 tests unitaires, parcours navigateur et hors connexion OK ; à essayer sur tablette.

@@ -74,7 +74,7 @@ export function lirePrenoms(texte: string): string[] {
 }
 
 /** Texte libre dans une cellule : sans séparateur ni formule que le tableur exécuterait. */
-function cell(text: string): string {
+export function cell(text: string): string {
   const clean = text.replace(/[;\r\n\t"]+/g, ' ').trim();
   return /^[=+\-@]/.test(clean) ? `'${clean}` : clean;
 }

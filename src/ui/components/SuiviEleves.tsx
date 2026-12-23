@@ -1,8 +1,9 @@
 import { useRef, useState } from 'react';
-import { saveFile, saveTextFile } from '../../platform/files';
+import { nomExport, saveFile, saveTextFile } from '../../platform/files';
 import { bornerNombre, dateFr, lirePrenoms, MAX_SUIVIS, MIN_SUIVIS, suiviCsv, suiviXlsx, vmaFr } from '../../programs/suivi';
 import { XLSX_TYPE } from '../../engine/xlsx';
 import { reglerSuivi, useSuivi } from '../suiviStore';
+import { AlluresSerie } from './AlluresSerie';
 import { ConfirmModal } from './Modal';
 import { Stepper } from './Stepper';
 import { TuileTitre } from './TuileTitre';
@@ -29,6 +30,7 @@ export function SuiviEleves() {
   const s = useSuivi();
   const fichier = useRef<HTMLInputElement>(null);
   const [message, setMessage] = useState('');
+  const [allures, setAllures] = useState(false);
   const [aEffacer, setAEffacer] = useState<'noms' | 'resultats' | null>(null);
 
   const importer = async (file: File) => {
@@ -46,9 +48,7 @@ export function SuiviEleves() {
     }
   };
   const exporter = (ext: 'xlsx' | 'csv') => {
-    const d = new Date();
-    const deux = (n: number) => String(n).padStart(2, '0');
-    const nom = `EPS-TIMER_VMA_${deux(d.getDate())}-${deux(d.getMonth() + 1)}-${d.getFullYear()}_${deux(d.getHours())}h${deux(d.getMinutes())}.${ext}`;
+    const nom = nomExport('EPS-TIMER_VMA', ext);
     if (ext === 'xlsx') void saveFile(nom, suiviXlsx(s.passations), XLSX_TYPE);
     else void saveTextFile(nom, suiviCsv(s.passations), 'text/csv;charset=utf-8');
   };
@@ -151,6 +151,12 @@ export function SuiviEleves() {
               Effacer les résultats
             </button>
           </div>
+          <div className="rangee-boutons">
+            <button type="button" className="bouton bouton-secondaire" aria-expanded={allures} onClick={() => setAllures(!allures)}>
+              {allures ? 'Masquer les allures' : 'Calculer les allures'}
+            </button>
+          </div>
+          {allures && <AlluresSerie passations={s.passations} />}
         </>
       )}
       {aEffacer && (

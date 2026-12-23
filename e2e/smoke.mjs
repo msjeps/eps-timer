@@ -55,7 +55,7 @@ await check('accueil : 8 rubriques, version, pied de page', async () => {
   await page.goto(BASE);
   await page.waitForSelector('.carte-mode');
   assert((await page.locator('.carte-mode').count()) === 8, '8 rubriques attendues');
-  assert(await page.getByText('Version 0.48').isVisible(), 'version absente');
+  assert(await page.getByText('Version 0.49').isVisible(), 'version absente');
   assert(await page.getByText('https://outils-eps.fr par Nathalie Prenois').isVisible(), 'pied de page absent');
   assert(await page.evaluate(() => document.body.classList.contains('mode-sombre')), 'thème sombre par défaut');
   await page.screenshot({ path: `${SHOTS}/accueil.png` });
@@ -758,7 +758,7 @@ await check('Suivi des élèves : autant de cases que le nombre choisi', async (
   // Un résultat posé directement : exporter en Excel sans attendre un palier.
   await page.evaluate(() => {
     const s = JSON.parse(localStorage.getItem('epstimer_suivi'));
-    s.passations = [{ id: Date.now(), test: 'VAMEVAL', noms: ['Élève 1', 'Noé'], arrets: { 0: { palier: 3, ms: 21000, vma: 9.175 } } }];
+    s.passations = [{ id: Date.now(), test: 'VAMEVAL', noms: ['Élève 1', 'Noé'], arrets: { 0: { palier: 3, ms: 21000, vma: 9.175 } } }, { id: Date.now() + 1, test: 'Luc Léger', noms: ['Léa'], arrets: { 0: { palier: 7, ms: 0, vma: 11 } } }];
     localStorage.setItem('epstimer_suivi', JSON.stringify(s));
   });
   await page.goto(BASE + '#/vameval');
@@ -769,7 +769,18 @@ await check('Suivi des élèves : autant de cases que le nombre choisi', async (
   const [excel] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Exporter les résultats (Excel / Sheets)' }).click()]);
   assert(/^EPS-TIMER_VMA_\d\d-\d\d-\d{4}_\d\dh\d\d\.xlsx$/.test(excel.suggestedFilename()), `nom : ${excel.suggestedFilename()}`);
   await excel.saveAs(`${SHOTS}/suivi.xlsx`);
+  await page.getByRole('button', { name: 'Calculer les allures' }).click();
+  assert((await page.locator('.allures-serie tbody tr').count()) === 2, 'les deux séries réunies');
+  await page.setViewportSize({ width: 1200, height: 1600 });
+  await page.locator('.allures-serie .allures-defile').scrollIntoViewIfNeeded();
+  await page.screenshot({ path: `${SHOTS}/allures.png`, fullPage: true });
+  const [allures] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Exporter les allures (Excel / Sheets)' }).click()]);
+  assert(/^EPS-TIMER_Allures_\d\d-\d\d-\d{4}_\d\dh\d\d\.xlsx$/.test(allures.suggestedFilename()), `nom : ${allures.suggestedFilename()}`);
+  await allures.saveAs(`${SHOTS}/allures.xlsx`);
   await page.setViewportSize({ width: 360, height: 740 });
+  await page.locator('.allures-serie').screenshot({ path: `${SHOTS}/allures-tel.png` });
+  const debord = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  assert(debord <= 0, `la page déborde de ${debord} px`);
   await page.getByRole('button', { name: 'Exporter les résultats (CSV)' }).scrollIntoViewIfNeeded();
   await page.screenshot({ path: `${SHOTS}/suivi-export-tel.png` });
   await page.getByRole('button', { name: 'Démarrer', exact: true }).click();

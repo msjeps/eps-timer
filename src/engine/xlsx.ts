@@ -8,12 +8,12 @@
 export const XLSX_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
 /** Formats, dans l'ordre des styles du fichier (0 : sans format, 1 : titre en gras). */
-const FORMATS = { date: 'dd/mm/yyyy hh:mm', duree: '[mm]:ss', centiemes: '[mm]:ss.00', dixieme: '0.0', centieme: '0.00' };
+const FORMATS = { date: 'dd/mm/yyyy hh:mm', duree: '[mm]:ss', centiemes: '[mm]:ss.00', dixieme: '0.0', centieme: '0.00', dixiemes: '[mm]:ss.0' };
 
 export type Cellule = string | number | null | { n: number; format: keyof typeof FORMATS } | { titre: string };
 
 /** Durée en millisecondes (une durée Excel est une fraction de jour). */
-export const duree = (ms: number, format: 'duree' | 'centiemes' = 'duree'): Cellule => ({ n: ms / 86_400_000, format });
+export const duree = (ms: number, format: 'duree' | 'centiemes' | 'dixiemes' = 'duree'): Cellule => ({ n: ms / 86_400_000, format });
 
 /** Date et heure locales, à la minute. */
 export const dateHeure = (d: Date): Cellule => ({

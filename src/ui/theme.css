@@ -2200,6 +2200,37 @@ body.mode-sombre .carte-mode {
   text-align: left;
 }
 
+/* Allures de toute une série */
+.allures-serie h3 {
+  margin: 16px 0 8px;
+}
+
+.allures-pcts {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.allures-pcts .ligne-case {
+  min-width: 6em;
+}
+
+.allures-defile {
+  overflow-x: auto;
+  margin-bottom: 12px;
+}
+
+.allures-defile td,
+.allures-defile tbody th {
+  white-space: nowrap;
+}
+
+.allures-origine {
+  display: block;
+  font-size: 0.75em;
+  font-weight: 400;
+  color: var(--couleur-texte-doux);
+}
+
 /* ---- Fiches des tests physiques ---- */
 .fiche-notes {
   display: flex;

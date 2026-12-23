@@ -26,6 +26,12 @@ function download(name: string, blob: Blob): void {
   setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
 
+/** Nom d'un export : date et heure, pour qu'un second export n'écrase pas le premier. */
+export function nomExport(prefixe: string, ext: string, d = new Date()): string {
+  const deux = (n: number) => String(n).padStart(2, '0');
+  return `${prefixe}_${deux(d.getDate())}-${deux(d.getMonth() + 1)}-${d.getFullYear()}_${deux(d.getHours())}h${deux(d.getMinutes())}.${ext}`;
+}
+
 export function saveTextFile(name: string, text: string, type = 'application/json'): Promise<SaveResult> {
   return saveFile(name, text, type);
 }
