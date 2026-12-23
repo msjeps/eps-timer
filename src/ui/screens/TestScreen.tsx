@@ -1,4 +1,7 @@
+import { useState } from 'react';
 import { TuileTitre } from '../components/TuileTitre';
+import { CaseConsigne } from '../components/CaseConsigne';
+import { avecConsigne, type ConsigneId } from '../../programs/consignes';
 import { totalDurationMs, type Timeline } from '../../engine/timeline';
 import { INTERMITTENT, compileCooper, compileGacon, compileIft, compileTest3624, distanceGacon, nombreFr, traverseeIft, vitessePalier } from '../../programs/tests';
 import { FICHES } from '../../programs/fiches';
@@ -35,6 +38,14 @@ function timelineOf(id: TestId): Timeline {
       return compileIft();
   }
 }
+
+const CONSIGNE_DE: Partial<Record<TestId, ConsigneId>> = {
+  cooper5: 'COOPER_5',
+  cooper6: 'COOPER_6',
+  cooper12: 'COOPER_12',
+  gacon: 'GACON',
+  ift: 'IFT3015',
+};
 
 function Paliers({ colonnes, valeur }: { colonnes: string[]; valeur: (p: number) => string[] }) {
   const lignes = Array.from({ length: INTERMITTENT.paliers }, (_, i) => i + 1);
@@ -79,7 +90,10 @@ function Tableau({ id }: { id: 'gacon' | 'ift' }) {
 
 /** Fiche d'un test lançable (Cooper, 5 min, 36/24, Gacon, 30-15 IFT) avec Aperçu et Lancer. */
 export function TestScreen({ id }: { id: TestId }) {
-  const timeline = timelineOf(id);
+  const [consigne, setConsigne] = useState(true);
+  const idConsigne = CONSIGNE_DE[id];
+  const bande = timelineOf(id);
+  const timeline = consigne && idConsigne ? avecConsigne(bande, idConsigne, 'Écoute la consigne, puis place-toi sur la ligne de départ.') : bande;
   const fiche = FICHES[id]!;
   const meta = { title: fiche.title, returnTo: TEST_ROUTES[id] };
   return (
@@ -89,6 +103,7 @@ export function TestScreen({ id }: { id: TestId }) {
       {timeline.tracks && timeline.tracks.length > 0 && (
         <div className="section section-effort fiche-bloc">
           <h2 className="titre-carte"><TuileTitre t="Bande-son" />Bande-son</h2>
+          {idConsigne && <CaseConsigne id={idConsigne} coche={consigne} onChange={setConsigne} />}
           <p className="aide">
             Les bips et la voix sont dans la bande-son. Mettez le volume assez fort pour tout le groupe et évitez de mettre en pause pendant le test.
           </p>

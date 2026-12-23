@@ -10,6 +10,7 @@
 - [ ] Après audit : mesurer sur P22T « Mes programmes » avec 300 programmes.
 - [x] Phase 2 : accueil, chronomètre, minuteur, écran de séance, plein écran, reprise après fermeture, écran allumé (validée le 24/11/2026).
 - [ ] Lot E : répondre au point 33 (départ Luc Léger), puis essayer la 0.40 sur appareil (encoches, commandes écran verrouillé).
+- [ ] Consignes parlées (0.54) : les écouter en entier, essayer sur tablette et iPhone (enchaînement consigne puis bande, « Passer la consigne »).
 - [ ] Zones travaillées du calculateur de VMA (0.53) : valider le classement des bornes, essayer sur tablette.
 - [ ] Aide « ? » par écran (0.52) : relire les textes et essayer sur tablette.
 - [ ] Allures de toute la série (0.50) : essayer sur tablette. Import CSV (séries faites sur deux appareils) : non construit, à voir selon l’usage.

@@ -55,7 +55,7 @@ await check('accueil : 8 rubriques, version, pied de page', async () => {
   await page.goto(BASE);
   await page.waitForSelector('.carte-mode');
   assert((await page.locator('.carte-mode').count()) === 8, '8 rubriques attendues');
-  assert(await page.getByText('Version 0.53').isVisible(), 'version absente');
+  assert(await page.getByText('Version 0.54').isVisible(), 'version absente');
   assert(await page.getByText('https://outils-eps.fr par Nathalie Prenois').isVisible(), 'pied de page absent');
   assert(await page.evaluate(() => document.body.classList.contains('mode-sombre')), 'thème sombre par défaut');
   await page.screenshot({ path: `${SHOTS}/accueil.png` });
@@ -290,6 +290,29 @@ await check('rubriques : ordre, fitness, tests VMA, test 36/24, retour', async (
   await stopSession();
 });
 
+await check('Consigne facultative sur chaque test à bande-son, à toutes les vitesses', async () => {
+  for (const route of ['vameval', 'luc-leger', 'leger-boucher', 'test-cooper5', 'test-cooper6', 'test-cooper12', 'test-gacon', 'test-ift']) {
+    await page.goto(`${BASE}#/${route}`);
+    const avec = async () => {
+      await page.getByRole('checkbox', { name: /consigne/ }).check();
+      await page.getByRole('button', { name: 'Aperçu du déroulé' }).click();
+      await page.waitForSelector('.liste-apercu li');
+      assert((await page.locator('.liste-apercu li').first().textContent()).includes('Consigne'), `${route} : consigne absente`);
+      await page.getByRole('button', { name: 'Démarrer', exact: true }).click();
+      await page.getByRole('button', { name: 'Passer la consigne' }).waitFor();
+      await stopSession();
+    };
+    await avec();
+  }
+  await page.goto(BASE + '#/vameval');
+  await page.getByRole('radio', { name: '9 km/h' }).click();
+  await page.getByRole('button', { name: 'Démarrer', exact: true }).click();
+  await page.waitForSelector('.seance');
+  await page.getByRole('button', { name: 'Passer la consigne' }).click();
+  await page.getByText('Départ au signal long.').first().waitFor();
+  await stopSession();
+});
+
 await check('VAMEVAL : bande-son avec ou sans consigne, aucun bip de synthèse', async () => {
   await page.goto(BASE + '#/tests');
   await page.getByRole('button', { name: /^VAMEVAL/ }).click();
@@ -308,28 +331,34 @@ await check('VAMEVAL : bande-son avec ou sans consigne, aucun bip de synthèse',
 });
 
 await check('tests à paliers : Luc Léger, Léger-Boucher, Cooper', async () => {
+  const sansConsigne = () => page.getByRole('checkbox', { name: /consigne/ }).uncheck();
   await page.goto(BASE + '#/luc-leger');
   await page.waitForSelector('.definition');
+  await sansConsigne();
   assert((await totalText()).includes('26 min 20 s'), `Luc Léger : ${await totalText()}`);
   await page.goto(BASE + '#/leger-boucher');
   await page.waitForSelector('.definition');
+  await sansConsigne();
   assert((await totalText()).includes('35 min 33 s'), `Léger-Boucher : ${await totalText()}`);
   await page.goto(BASE + '#/tests');
   await page.getByRole('button', { name: /Cooper \(12 min\)/ }).click();
   await page.waitForSelector('.definition');
   assert(await page.getByText('5,5 / 10').isVisible(), 'fiche Cooper : fiabilité');
+  await sansConsigne();
   await page.getByRole('button', { name: 'Aperçu du déroulé' }).click();
   await page.waitForSelector('.liste-apercu li');
   const dur = await page.locator('.apercu-resume .chiffres').first().textContent();
   assert(dur.includes('12 min 13 s'), `Cooper : ${dur}`);
   await page.goto(BASE + '#/tests');
   await page.getByRole('button', { name: /1\/2 Cooper/ }).click();
+  await sansConsigne();
   await page.getByRole('button', { name: 'Aperçu du déroulé' }).click();
   await page.waitForSelector('.liste-apercu li');
   const d2 = await page.locator('.apercu-resume .chiffres').first().textContent();
   assert(d2.includes('6 min 13 s'), `demi-Cooper : ${d2}`);
   await page.goto(BASE + '#/tests');
   await page.getByRole('button', { name: /Test de 5 min/ }).click();
+  await sansConsigne();
   await page.getByRole('button', { name: 'Aperçu du déroulé' }).click();
   await page.waitForSelector('.liste-apercu li');
   const d5 = await page.locator('.apercu-resume .chiffres').first().textContent();
@@ -337,6 +366,7 @@ await check('tests à paliers : Luc Léger, Léger-Boucher, Cooper', async () =>
   await page.goto(BASE + '#/tests');
   await page.getByRole('button', { name: /Gacon 45-15/ }).click();
   await page.waitForSelector('.definition');
+  await sansConsigne();
   assert((await totalText()).includes('29 min 13 s'), `Gacon : ${await totalText()}`);
   await page.getByText('Tableau des distances par palier').click();
   assert(await page.getByText('106,25 m').isVisible(), 'Gacon : palier 2 = 106,25 m');
@@ -344,6 +374,7 @@ await check('tests à paliers : Luc Léger, Léger-Boucher, Cooper', async () =>
   await page.goto(BASE + '#/tests');
   await page.getByRole('button', { name: /30-15 IFT/ }).click();
   await page.waitForSelector('.definition');
+  await sansConsigne();
   assert((await totalText()).includes('21 min 58 s'), `30-15 IFT : ${await totalText()}`);
 });
 

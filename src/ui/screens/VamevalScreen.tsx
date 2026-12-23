@@ -1,8 +1,10 @@
+import { CaseConsigne } from '../components/CaseConsigne';
 import { TuileTitre } from '../components/TuileTitre';
 import { useState } from 'react';
 import { StartSpeed } from '../components/StartSpeed';
 import { totalDurationMs } from '../../engine/timeline';
 import { compileVameval } from '../../programs/tests';
+import type { ConsigneId } from '../../programs/consignes';
 import { formatDurationLabel } from '../../engine/format';
 import { EditorFooter } from '../components/EditorFooter';
 import { TestFiche } from '../components/TestFiche';
@@ -16,8 +18,8 @@ const META = { title: 'VAMEVAL', returnTo: '#/vameval' };
 export function VamevalScreen() {
   const [consigne, setConsigne] = useState(true);
   const [depart, setDepart] = useState(8);
-  // La consigne annonce un départ à 8 km/h : elle n'est proposée que dans ce cas.
-  const timeline = compileVameval(consigne && depart === 8, (depart - 8) / 0.5 + 1);
+  const timeline = compileVameval(consigne, (depart - 8) / 0.5 + 1);
+  const idConsigne = (depart === 8 ? 'VAMEVAL_1' : `VAMEVAL_${depart}`) as ConsigneId;
 
   return (
     <div className="page page-editeur">
@@ -26,14 +28,7 @@ export function VamevalScreen() {
       <StartSpeed value={depart} v0={8} pas={0.5} onChange={setDepart} />
       <div className="section section-effort fiche-bloc">
         <h2 className="titre-carte"><TuileTitre t="Bande-son" />Bande-son</h2>
-        {depart === 8 ? (
-          <label className="ligne-case">
-            <input type="checkbox" checked={consigne} onChange={(e) => setConsigne(e.target.checked)} />
-            <span>Écouter la consigne avant de démarrer le test (environ 48 s)</span>
-          </label>
-        ) : (
-          <p className="aide">La consigne enregistrée annonce un départ à 8 km/h : elle n’est pas lue.</p>
-        )}
+        <CaseConsigne id={idConsigne} coche={consigne} onChange={setConsigne} />
         <p className="aide">
           Durée totale : {formatDurationLabel(totalDurationMs(timeline))}. Mettez le volume assez fort pour tout le groupe et évitez de mettre en pause pendant
           le test.

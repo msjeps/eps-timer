@@ -1,6 +1,6 @@
 # PROJECT STATUS — EPS TIMER
 
-**Dernière mise à jour : 23/12/2026 — version affichée 0.53**
+**Dernière mise à jour : 23/12/2026 — version affichée 0.54 (en local)**
 
 ## Organisation
 - Dépôt git local : `~/AndroidStudioProjects/EPS TIMER` (Mac).
@@ -10,6 +10,7 @@
 Phase 6 terminée. Version 0.53 en ligne (23/12/2026). À faire : essais sur appareil, ajustements restants du 23/12 (éditeur muscu G3, ambiance sonore par programme G4), puis phase 7 (APK) après validation.
 
 ## Terminé
+- 23/12/2026 (version 0.54, en local, non envoyée) : consigne parlée facultative sur tous les tests à bande-son, adaptée à la vitesse de départ (`src/programs/consignes.ts`, fichiers fabriqués par `TESTS VMA/generer-consignes.py`). 265 tests et parcours navigateur OK. Consignes à écouter et à essayer sur tablette.
 - 23/12/2026 (version 0.53, envoyée le 23/12/2026) : calculateur de VMA, tableau des allures regroupé et coloré par zone travaillée ; sous l’allure visée (distance et temps) : filière, zone, intensité, % FC max. Source : tableur « reperes_vma_filieres_eps_lycee-v4 », onglet 1 (`src/programs/zones.ts`). Bornes partagées classées comme les couleurs de son onglet 2. Tests unitaires et parcours navigateur OK ; à essayer sur tablette.
 - 23/12/2026 (version 0.52, envoyée le 23/12/2026) : bouton « ? » sur les écrans de préparation et les rubriques, et pendant la séance en pause seulement. Textes dans `src/ui/aides.ts`. 259 tests unitaires, parcours navigateur et hors connexion OK ; à essayer sur tablette.
 - 23/12/2026 (version 0.51, envoyée le 23/12/2026 avec la 0.52) : aide générale réécrite d’après les écrans actuels. Tests unitaires, parcours navigateur et hors connexion OK.

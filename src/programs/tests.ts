@@ -1,5 +1,6 @@
 import type { Timeline, Track } from '../engine/timeline';
 import { TimelineBuilder } from './builder';
+import { avecConsigne, type ConsigneId } from './consignes';
 
 /**
  * Test VMA 36/24 (dit aussi test de Pradet) : 10 courses de 36 s, chacune suivie de 24 s de marche
@@ -23,15 +24,13 @@ export function compileTest3624(): Timeline {
 /**
  * VAMEVAL : bande-son enregistrée (bips tous les 20 m, annonces des paliers par la voix de Nathalie).
  * Fichier du test : le signal de départ sonne à 9 s ; 2 min à 8 km/h (palier 1), puis +0,5 km/h chaque
- * minute jusqu'au palier 25 (20 km/h), puis 40 s de fin de bande. La consigne (47,79 s) est facultative
- * et passe avant le test. Les bips sont dans les fichiers : l'appli n'en ajoute aucun.
+ * minute jusqu'au palier 25 (20 km/h), puis 40 s de fin de bande. La consigne (`consignes.ts`) est
+ * facultative et passe avant le test. Les bips sont dans les fichiers : l'appli n'en ajoute aucun.
  */
 export const VAMEVAL = {
-  consigneSec: 47.79,
   departSec: 9,
   paliers: 25,
   finSec: 40,
-  consigneUrl: './tests-vma/VAMEVAL_1_consigne.m4a',
   testUrl: './tests-vma/VAMEVAL_2_test.m4a',
 } as const;
 
@@ -76,14 +75,10 @@ function departAuPalier(plotM: number, paliers: { kmh: number; sec: number }[], 
 
 export function compileVameval(withConsigne: boolean, depuis = 1): Timeline {
   const v = VAMEVAL;
-  const debutTest = withConsigne ? Math.round(v.consigneSec * 1000) : 0;
   const paliers = Array.from({ length: v.paliers }, (_, i) => ({ kmh: vamevalSpeed(i + 1), sec: i === 0 ? 120 : 60 }));
-  const saut = depuis > 1 ? departAuPalier(20, paliers, depuis, debutTest + v.departSec * 1000) : null;
-  const piste: Track = { url: v.testUrl, startMs: debutTest, ...(saut && { jump: saut.jump, mute: saut.mute }) };
-  const tracks: Track[] = [piste];
-  if (withConsigne) tracks.unshift({ url: v.consigneUrl, startMs: 0 });
-  const b = new TimelineBuilder('VAMEVAL', { group: 'Palier', item: 'Minute' }, undefined, tracks);
-  if (withConsigne) b.add('prepare', 'Consigne', v.consigneSec, { note: 'Écoute la consigne, puis place-toi à un plot.' });
+  const saut = depuis > 1 ? departAuPalier(20, paliers, depuis, v.departSec * 1000) : null;
+  const piste: Track = { url: v.testUrl, startMs: 0, ...(saut && { jump: saut.jump, mute: saut.mute }) };
+  const b = new TimelineBuilder('VAMEVAL', { group: 'Palier', item: 'Minute' }, undefined, [piste]);
   b.add('prepare', 'Décompte', v.departSec, { note: 'Départ au signal long.' });
   for (let p = depuis; p <= v.paliers; p++) {
     const sec = (p === 1 ? 120 : 60) + (saut && p === depuis ? saut.extraSec : 0);
@@ -91,7 +86,11 @@ export function compileVameval(withConsigne: boolean, depuis = 1): Timeline {
     b.add('work', label, sec, { cycle: p, cycleCount: v.paliers, rep: 1, repCount: 1, note: 'Un bip tous les 20 m : sois au plot à chaque bip.' });
   }
   b.add('cooldown', 'Fin du test', v.finSec);
-  return { ...b.build(), fixedPace: true, suivi: { v0: vamevalSpeed(1), pas: 0.5 } };
+  const test: Timeline = { ...b.build(), fixedPace: true, suivi: { v0: vamevalSpeed(1), pas: 0.5 } };
+  if (!withConsigne) return test;
+  const kmh = vamevalSpeed(depuis);
+  const id = (kmh === 8 ? 'VAMEVAL_1' : `VAMEVAL_${kmh}`) as ConsigneId;
+  return avecConsigne(test, id, 'Écoute la consigne, puis place-toi à un plot.');
 }
 
 // ---------------------------------------------------------------- Tests à paliers, bande avec la voix de Nathalie

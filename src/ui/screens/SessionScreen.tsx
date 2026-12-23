@@ -414,7 +414,7 @@ function SessionView({ session }: { session: SessionController }) {
           </button>
           {(!fixedPace || phase?.label === 'Consigne') && (
             <button type="button" className="bouton bouton-ghost" onClick={skip}>
-              {fixedPace ? 'Passer la consigne' : 'Suivant'}
+              {phase?.label === 'Consigne' ? 'Passer la consigne' : 'Suivant'}
             </button>
           )}
           {!fixedPace && (

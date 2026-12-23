@@ -50,3 +50,4 @@ Faits à retenir entre les sessions de travail.
 - 23/12/2026 : 0.49 = allures de toute la série (`src/programs/alluresSerie.ts`), calculées depuis le suivi, sans import de fichier. Décision de Nathalie : le choix du test (Luc Léger compris) revient à l’enseignant, pas d’avertissement sur les écarts entre tests.
 - 23/12/2026 : 0.52 = « ? » par écran (préparation + séance en pause, choix de Nathalie). Quand un écran change, mettre à jour `src/ui/aides.ts` et `HelpModal.tsx`.
 - 23/12/2026 : 0.53 = zones travaillées (tableur v4, onglet 1) dans le calculateur de VMA, `src/programs/zones.ts`. Bornes partagées classées comme les couleurs de l'onglet 2 ; à confirmer par Nathalie.
+- 23/12/2026 : 0.54 = consignes parlées facultatives, cochées au départ (`consignes.ts`, `TESTS VMA/generer-consignes.py`). VAMEVAL 8 km/h garde l’enregistrement d’origine. Luc Léger monte de 0,5 km/h par minute (et non 1).

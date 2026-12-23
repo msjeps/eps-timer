@@ -1,0 +1,95 @@
+CONSIGNES À ENREGISTRER (tests VMA et intermittents)
+====================================================
+
+Conseils (les mêmes que pour le VAMEVAL) :
+- Un seul enregistrement (Dictaphone du téléphone), pièce calme, micro à 15-20 cm.
+- Lisez les phrases DANS L'ORDRE, d'une voix forte et nette.
+- Entre deux phrases numérotées, silence COMPLET d'au moins 2 secondes.
+- Dans une même phrase numérotée, pas de pause longue.
+- Ne lisez pas les numéros ni les titres.
+- Une phrase ratée : continuez, on la refera à part.
+- Nom du fichier : "CONSIGNES TESTS.m4a", dans le dossier TESTS VMA.
+
+Il y a 39 phrases. La consigne du VAMEVAL à 8 km/h est déjà faite.
+Chaque phrase n'est dite qu'une fois : les consignes complètes seront assemblées ensuite.
+
+
+-- A. Vitesse de départ (VAMEVAL, Luc Léger, Léger-Boucher, Gacon, IFT) --
+
+ 1. Le départ se fait à 8 km/h.
+ 2. Le départ se fait à 8,5 km/h.
+ 3. Le départ se fait à 9 km/h.
+ 4. Le départ se fait à 9,5 km/h.
+ 5. Le départ se fait à 10 km/h.
+ 6. Vous devez vous être échauffés avant de commencer ce test.
+
+-- B. Phrases communes --
+
+ 7. Votre but est de tenir le plus longtemps possible, en allant à la limite de vos possibilités physiques.
+ 8. L'allure augmente ensuite de 0,5 km/h toutes les minutes.
+ 9. Le palier est validé lorsque la voix l'annonce.
+
+-- C. VAMEVAL (départs autres que 8 km/h) --
+
+10. Test VAMEVAL.
+11. À chaque bip, vous devez être au plot suivant. Les plots sont placés tous les 20 mètres.
+12. Trouvez le bon rythme. Si vous êtes en retard de plus de 3 mètres sur 2 plots d'affilée, l'observateur notera votre dernier palier validé.
+13. Placez-vous à un plot.
+
+-- D. Luc Léger --
+
+14. Test Luc Léger en navettes.
+15. Vous devez réaliser le plus grand nombre d'allers-retours entre deux lignes distantes de 20 mètres, à des vitesses progressivement accélérées.
+16. À chaque bip, vous devez ajuster votre vitesse pour être sur la ligne suivante dans les temps.
+17. Vous devez passer un pied derrière la ligne, puis amorcer le retour avec un demi-tour.
+18. Vous vous arrêterez lorsque vous n'êtes plus capable de suivre le rythme, ou si vous êtes à plus de 2 mètres de la ligne au bip.
+19. Placez-vous sur la ligne de départ.
+      (cette phrase 19 sert aussi aux tests Cooper, Gacon et IFT)
+
+-- E. Léger-Boucher --
+
+20. Test Léger-Boucher.
+21. À chaque bip, vous devez être au plot suivant. Les plots sont placés tous les 50 mètres.
+22. L'allure augmente ensuite de 1 km/h toutes les 2 minutes environ.
+
+-- F. Cooper, demi-Cooper et test de 5 minutes --
+
+23. Test de Cooper. Vous avez 12 minutes.
+24. Test du demi-Cooper. Vous avez 6 minutes.
+25. Test de 5 minutes.
+26. Votre but est de parcourir la plus grande distance possible. Gérez votre allure : ne partez pas trop vite.
+27. La voix vous annonce chaque minute écoulée.
+28. Cinq bips courts annoncent la fin. Au bip long, arrêtez-vous et relevez votre distance.
+
+-- G. Gacon 45-15 --
+
+29. Test Gacon 45-15. Vous courez 45 secondes pour atteindre le plot du palier (exemple le Plot 1), puis vous récupérez 15 secondes en marchant jusqu'au plot suivant (plot 2). Le retour se fait du plot 2 jusqu'à la ligne de départ et ainsi de suite.
+30. Vous devez atteindre le plot avant ou au bip long.
+31. L'allure augmente de 0,5 km/h à chaque palier.
+      (cette phrase 31 sert aussi au 30-15 IFT)
+32. Cela fait 6,25 mètres de plus à courir à chaque palier de 45 secondes.
+33. Quand vous n'atteignez plus le plot à temps, votre test est terminé et le dernier palier validé sera retenu.
+
+-- H. 30-15 IFT --
+
+34. Test 30-15. Vous courez 30 secondes, puis vous récupérez 15 secondes en marchant.
+35. Vous courez en navette sur 40 mètres. À chaque bip, vous devez être dans la zone de 3 mètres.
+36. Au bip long, marchez jusqu'à la ligne située devant vous.
+37. Au bip court, repartez.
+38. Si vous manquez la zone trois fois de suite, votre test est terminé.
+
+-- I. Fin --
+
+39. Bon test à tous.
+
+
+ASSEMBLAGE (rien à enregistrer ici)
+-----------------------------------
+VAMEVAL 8 km/h      : consigne actuelle, inchangée.
+VAMEVAL 8,5         : 10, 7, 2, 8, 11, 12, 9, observateurs, 13
+VAMEVAL 9 / 9,5 / 10: 10, 7, 3 ou 4 ou 5, 6, 8, 11, 12, 9, observateurs, 13
+Luc Léger           : 14, 15, 16, 17, (1 à 5), [6 à partir de 9], 8, 18, 9, 19
+Léger-Boucher       : 20, 7, (1, 3 ou 5), [6 à partir de 9], 22, 21, 12, 9, 13
+Cooper / demi / 5   : 23, 24 ou 25, puis 26, 27, 28, 19, 39
+Gacon               : 29, 1, allure (avec les 6,25 m), 30, 33, 19
+IFT                 : 34, 1, 31, 35, 36, 37, 38, 19
