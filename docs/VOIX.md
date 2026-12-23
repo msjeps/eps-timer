@@ -49,3 +49,6 @@ parce que les annonces sont programmées à l'instant près : un blanc retardera
 
 État au 30/11/2026 : les 12 phrases sont enregistrées et installées (0,4 à 1,1 s chacune), au même volume perçu ; « go » réenregistré et validé le 30/11/2026. Pour refaire une phrase : remplacer le fichier dans `sons/` puis relancer le script.
 Pour en refaire une : la réenregistrer sous le même nom dans `sons/`, relancer le script.
+
+## Consignes des tests (0.54)
+Consignes parlées facultatives des tests à bande-son : texte dans `TESTS VMA/consignes-a-enregistrer.txt`, fichiers fabriqués par `TESTS VMA/generer-consignes.py` dans `public/tests-vma/`, choix selon la vitesse de départ dans `src/programs/consignes.ts`.

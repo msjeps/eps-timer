@@ -1,13 +1,13 @@
 # PROJECT STATUS — EPS TIMER
 
-**Dernière mise à jour : 23/12/2026 — version affichée 0.56**
+**Dernière mise à jour : 24/12/2026 — version affichée 0.56**
 
 ## Organisation
 - Dépôt git local : `~/AndroidStudioProjects/EPS TIMER` (Mac).
 - 30/11/2026 : premier envoi sur GitHub à la demande de Nathalie, pour tester la version web sur les tablettes avant l'APK. Version de test publiée par GitHub Pages à chaque envoi sur `main` : https://apps.outils-eps.fr/eps-timer/ (utilisable hors connexion depuis la version 0.6).
 
 ## État actuel
-Phase 6 terminée. Version 0.55 en ligne (23/12/2026). À faire : essais sur appareil, ajustements restants du 23/12 (éditeur muscu G3, ambiance sonore par programme G4), puis phase 7 (APK) après validation.
+Phase 6 terminée. Version 0.56 en ligne (24/12/2026). À faire : essais sur appareil (dont VMA / VMI et fiches des tests intermittents), ajustements restants du 23/12 (éditeur muscu G3, ambiance sonore par programme G4), puis phase 7 (APK) après validation.
 
 ## Terminé
 - 24/12/2026 (version 0.56, envoyée le 24/12/2026) : fiches Gacon et 36/24 reprises d’après les textes de Nathalie ; résultat en VMI ou VIFT (dernier palier atteint) ; note de fiabilité retirée ; consignes à l’écran du Gacon selon aller ou retour. À essayer sur tablette.

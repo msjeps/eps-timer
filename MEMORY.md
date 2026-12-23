@@ -52,3 +52,4 @@ Faits à retenir entre les sessions de travail.
 - 23/12/2026 : 0.52 = « ? » par écran (préparation + séance en pause, choix de Nathalie). Quand un écran change, mettre à jour `src/ui/aides.ts` et `HelpModal.tsx`.
 - 23/12/2026 : 0.53 = zones travaillées (tableur v4, onglet 1) dans le calculateur de VMA, `src/programs/zones.ts`. Bornes partagées classées comme les couleurs de l'onglet 2 ; à confirmer par Nathalie.
 - 23/12/2026 : 0.54 = consignes parlées facultatives, cochées au départ (`consignes.ts`, `TESTS VMA/generer-consignes.py`). VAMEVAL 8 km/h garde l’enregistrement d’origine. Luc Léger monte de 0,5 km/h par minute (et non 1).
+- 24/12/2026 (0.55, 0.56) : le 30-15 IFT donne une VIFT, pas une VMI (libellés « VMI / VIFT »). Tests intermittents : résultat au dernier palier atteint, pas de note de fiabilité. Gacon : paliers impairs à l’aller, pairs au retour (plots tous les 6,25 m à partir de 100 m). Fiches = textes de Nathalie (`src/programs/fiches.ts`).

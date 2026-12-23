@@ -11,6 +11,7 @@
 - [x] Phase 2 : accueil, chronomètre, minuteur, écran de séance, plein écran, reprise après fermeture, écran allumé (validée le 24/11/2026).
 - [ ] Lot E : répondre au point 33 (départ Luc Léger), puis essayer la 0.40 sur appareil (encoches, commandes écran verrouillé).
 - [ ] VMA / VMI (0.55) : relire les textes et essayer sur tablette.
+- [ ] Fiches des tests intermittents (0.56) : relire sur tablette ; pendant le Gacon, vérifier l’alternance « Aller » / « Retour ».
 - [ ] Consignes parlées (0.54) : les écouter en entier, essayer sur tablette et iPhone (enchaînement consigne puis bande, « Passer la consigne »).
 - [ ] Zones travaillées du calculateur de VMA (0.53) : valider le classement des bornes, essayer sur tablette.
 - [ ] Aide « ? » par écran (0.52) : relire les textes et essayer sur tablette.
@@ -62,7 +63,7 @@ Décisions de Nathalie : tests en bande-son seule (aucune donnée élève) ; int
 - [x] Chronomètre : temps et tours conservés au rechargement (0.36).
 - [x] Sports collectifs : séance collective (périodes, pauses, changement, rotations, rôles ; temps morts retirés en 0.18) faite le 21/12/2026 (en ligne en 0.18, à essayer sur tablette).
 - [x] Calculateur de VMA (calcul depuis un test, allures, distance à x %, temps à x %) fait le 21/12/2026 (en ligne, à essayer sur tablette, formules à valider).
-- [ ] Notes de fiabilité / facilité à fournir pour 36/24 et 30-15 IFT ; relire les fiches de tous les tests (`src/programs/fiches.ts`). Essai sur tablette des bandes Gacon et 30-15 IFT (rythme des bips à écouter).
+- [ ] Notes de fiabilité retirées des tests intermittents (décision du 24/12/2026) ; relire les fiches des tests VMA (`src/programs/fiches.ts`). Essai sur tablette des bandes Gacon et 30-15 IFT (rythme des bips à écouter).
 - [ ] Test 36/24 : tableau de comparaison avec le VAMEVAL (`TESTS VMA/Comparatif_VMA_36-24_VAMEVAL.xlsx`, coefficient 0,87 en multiplication) ; compteur de plots saisis à l'écran ? (décision à prendre).
 - [ ] Essayer EMOM et AMRAP sur un vrai TB-X606F (la Lenovo branchée au Mac est une TB125FU, trop récente pour juger la fluidité).
 - [x] Lot C, tests à paliers : Luc Léger, VAMEVAL, Léger-Boucher, Gacon 45-15, 30-15 IFT, « 36/24 » (protocole à préciser).
