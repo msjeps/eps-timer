@@ -62,15 +62,15 @@ Décisions de Nathalie : tests en bande-son seule (aucune donnée élève) ; int
 - [ ] Notes de fiabilité / facilité à fournir pour 36/24 et 30-15 IFT ; relire les fiches de tous les tests (`src/programs/fiches.ts`). Essai sur tablette des bandes Gacon et 30-15 IFT (rythme des bips à écouter).
 - [ ] Test 36/24 : tableau de comparaison avec le VAMEVAL (`TESTS VMA/Comparatif_VMA_36-24_VAMEVAL.xlsx`, coefficient 0,87 en multiplication) ; compteur de plots saisis à l'écran ? (décision à prendre).
 - [ ] Essayer EMOM et AMRAP sur un vrai TB-X606F (la Lenovo branchée au Mac est une TB125FU, trop récente pour juger la fluidité).
-- [ ] Lot C, tests à paliers : Luc Léger, VAMEVAL, Léger-Boucher, Gacon 45-15, 30-15 IFT, « 36/24 » (protocole à préciser).
-- [ ] Lot D, tests à durée fixe : demi-Cooper (6 min), Cooper (12 min).
-- [ ] Avant les lots C et D : fiche de chaque protocole (source, vitesses, paliers, plots, bips) validée par Nathalie.
+- [x] Lot C, tests à paliers : Luc Léger, VAMEVAL, Léger-Boucher, Gacon 45-15, 30-15 IFT, « 36/24 » (protocole à préciser).
+- [x] Lot D, tests à durée fixe : demi-Cooper (6 min), Cooper (12 min).
+- [x] Avant les lots C et D : fiche de chaque protocole (source, vitesses, paliers, plots, bips) validée par Nathalie.
 
 ## Ajustements demandés le 23/12/2026 (dans l'ordre, validation entre chaque)
 - [x] G1 : temps montant ou descendant, « Total écoulé », récupération finale du HIIT (0.44, à essayer sur appareil).
 - [x] G2 : bips des bandes de tests — bip actuel (A) gardé le 23/12/2026 ; essai en extérieur à faire plus tard (`TESTS VMA/extrait-bips.m4a`, local).
 - [x] Nombre d’élèves suivis au choix, de 2 à 18 (0.45, à essayer sur appareil). F1 (listes de classe) abandonné.
-- [ ] F5 : tableau de classe et allures selon la VMA.
+- [x] F5 : tableau des allures selon la VMA pour toute la série (0.49, 0.50 ; à essayer sur tablette).
 - [ ] G3 : éditeur « Muscu » pour un élève ou un groupe (séries en durée, répétitions ou jusqu'à l'échec ; charge en texte libre ; sans suivi par élève).
 - [ ] G4 : ambiance sonore par programme (Réglage général / Gymnase / Extérieur).
 

@@ -7,7 +7,7 @@
 - 30/11/2026 : premier envoi sur GitHub à la demande de Nathalie, pour tester la version web sur les tablettes avant l'APK. Version de test publiée par GitHub Pages à chaque envoi sur `main` : https://apps.outils-eps.fr/eps-timer/ (utilisable hors connexion depuis la version 0.6).
 
 ## État actuel
-Phase 6 terminée. Version 0.52 en ligne (23/12/2026). À faire : essais sur appareil, ajustements du 23/12 (bips des tests, muscu, ambiance sonore par programme), puis phase 7 (APK) après validation.
+Phase 6 terminée. Version 0.52 en ligne (23/12/2026). À faire : essais sur appareil, ajustements restants du 23/12 (éditeur muscu G3, ambiance sonore par programme G4), puis phase 7 (APK) après validation.
 
 ## Terminé
 - 23/12/2026 (version 0.52, envoyée le 23/12/2026) : bouton « ? » sur les écrans de préparation et les rubriques, et pendant la séance en pause seulement. Textes dans `src/ui/aides.ts`. 259 tests unitaires, parcours navigateur et hors connexion OK ; à essayer sur tablette.

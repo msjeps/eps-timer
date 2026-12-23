@@ -7,8 +7,10 @@ Application de chronométrage sportif pour l'Éducation Physique et Sportive : r
 ## Développement
 Le développement se fait en local (dépôt git sur le Mac). Depuis le 30/11/2026, ce dépôt GitHub sert aussi de **version web de test** : chaque envoi sur `main` construit l'appli et la publie sur GitHub Pages (https://apps.outils-eps.fr/eps-timer/, workflow `.github/workflows/pages.yml`). Elle s'installe et fonctionne hors connexion (à partir de la version 0.6).
 
-## Fonctionnalités prévues
-- 8 modes : Chronomètre (tours), Minuteur, Tabata, Fractionné personnalisé (série répétée ou séries différentes, avec intensités), HIIT / circuit, EMOM, AMRAP (avec compteur de tours), Pyramidal (paliers qui montent et descendent), Enchaînement libre d'ateliers.
+## Fonctionnalités
+- 9 modes : Chronomètre (tours), Minuteur, Tabata, Fractionné personnalisé (série répétée ou séries différentes, avec intensités), HIIT / circuit, EMOM, AMRAP (avec compteur de tours), Pyramidal (paliers qui montent et descendent), Enchaînement libre d'ateliers.
+- Tests VMA, avec suivi de 2 à 18 élèves sur les tests à paliers, allures de toute la série et export Excel ou CSV ; calculateur de VMA.
+- Aide générale, et bouton « ? » sur les écrans de préparation et en séance en pause.
 - Moteur temporel indépendant de l'interface, sans dérive (horloge monotone, échéances absolues).
 - 15 sons générés localement (Web Audio), programmés à l'avance sur l'horloge audio ; annonces vocales enregistrées ; profils Gymnase / Extérieur modifiables ; son et annonce par séquence.
 - Fond de séance aux couleurs de la phase, pour la reconnaître de loin : bleu = préparation, orange = effort, vert = récupération, gris = repos, violet = transition, bleu-vert = récupération finale.
@@ -16,7 +18,7 @@ Le développement se fait en local (dépôt git sur le Mac). Depuis le 30/11/202
 - Bibliothèque de programmes (athlétisme, Laser Run, Tabata, HIIT, musculation), sauvegarde locale, export/import JSON.
 
 ## Technologies
-React 19 · TypeScript 5.9 strict · Vite 7 · Vitest 4 (en place) — service worker maison · IndexedDB (sans bibliothèque, avec copie de secours) · Web Audio API · Capacitor (Android, prévu en phase 7) · Playwright (phases suivantes).
+React 19 · TypeScript 5.9 strict · Vite 7 · Vitest 4 (en place) — service worker maison · IndexedDB (sans bibliothèque, avec copie de secours) · Web Audio API · Capacitor (Android, prévu en phase 7) · Playwright (parcours navigateur).
 
 ## Installation et lancement
 Prérequis : Node.js 24 LTS (sur le Mac : `brew install node@24` puis `brew link --overwrite --force node@24` ; Capacitor 8, prévu en phase 7, demande Node 22 minimum).
