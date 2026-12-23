@@ -268,8 +268,8 @@ const FORMULES: Record<VmaTest, string> = {
   'luc-leger': 'Vitesse du dernier palier validé en navette : elle diffère d’une VMA mesurée sur piste.',
   vameval: 'VMA = vitesse du dernier palier validé (palier 1 = 8 km/h, puis + 0,5 km/h par palier).',
   'leger-boucher': 'VMA = vitesse du dernier palier validé. Un palier est validé quand on passe au suivant.',
-  gacon: 'VMI = vitesse atteinte au dernier palier validé.',
-  ift: 'VIFT = vitesse du dernier palier entièrement réussi. Ce n’est ni une VMA ni la VMI d’un autre test.',
+  gacon: 'VMI = vitesse au dernier palier atteint.',
+  ift: 'VIFT = vitesse au dernier palier atteint, réalisé en entier. Ce n’est ni une VMA ni la VMI d’un autre test.',
 };
 
 type TestPalier = keyof typeof PALIER_TESTS;
@@ -286,7 +286,7 @@ function palierSaisi(test: TestPalier, valeur: string): number {
 function ChampPalier({ test, valeur, onChange }: { test: TestPalier; valeur: string; onChange: (v: string) => void }) {
   return (
     <div className="champ">
-      <label htmlFor="palier">Dernier palier {test === 'ift' ? 'réussi' : 'validé'}</label>
+      <label htmlFor="palier">Dernier palier {test === 'ift' || test === 'gacon' ? 'atteint' : 'validé'}</label>
       <Stepper id="palier" value={palierSaisi(test, valeur)} min={1} max={PALIER_TESTS[test].paliers} label="le palier" onChange={(v) => onChange(String(v))} />
       <span className="aide">Le test compte {PALIER_TESTS[test].paliers} paliers.</span>
     </div>

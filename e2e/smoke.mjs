@@ -55,7 +55,7 @@ await check('accueil : 8 rubriques, version, pied de page', async () => {
   await page.goto(BASE);
   await page.waitForSelector('.carte-mode');
   assert((await page.locator('.carte-mode').count()) === 8, '8 rubriques attendues');
-  assert(await page.getByText('Version 0.55').isVisible(), 'version absente');
+  assert(await page.getByText('Version 0.56').isVisible(), 'version absente');
   assert(await page.getByText('https://outils-eps.fr par Nathalie Prenois').isVisible(), 'pied de page absent');
   assert(await page.evaluate(() => document.body.classList.contains('mode-sombre')), 'thème sombre par défaut');
   await page.screenshot({ path: `${SHOTS}/accueil.png` });
@@ -972,6 +972,12 @@ await check('Calculateur de VMI : 36/24 (VMA estimée), Gacon, IFT', async () =>
   assert((await resultat()).includes('VIFT') && !(await resultat()).includes('VMI'), 'IFT : VIFT seule');
   assert((await page.locator('.tableau-allures thead th').first().textContent()) === '% VIFT', 'allures en % de VIFT');
   assert((await page.getByRole('button', { name: /de la VMA/ }).count()) === 0, 'pas de séance VMA à partir d’une VIFT');
+  for (const route of ['test-3624', 'test-gacon', 'test-ift']) {
+    await page.goto(BASE + '#/' + route);
+    await page.waitForSelector('h2:has-text("Avantages")');
+    assert((await page.getByText('Fiabilité').count()) === 0, `${route} : fiabilité encore affichée`);
+    await page.screenshot({ path: `${SHOTS}/fiche-${route}.png`, fullPage: true });
+  }
   await page.goto(BASE + '#/tests');
   await page.screenshot({ path: `${SHOTS}/tests-vma-vmi.png` });
 });

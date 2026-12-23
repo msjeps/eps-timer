@@ -237,9 +237,10 @@ export function compileGacon(): Timeline {
     const pos = { cycle: p, cycleCount: n, rep: 1, repCount: 1, groupStart: b.nextIndex };
     b.add('work', `Palier ${p} : ${formatKmh(v)}`, GACON.runSec, {
       ...pos,
-      note: `Plot à ${nombreFr(distanceGacon(p))} m : cours jusqu’au plot, bip long à 45 s.`,
+      // Paliers impairs : aller ; paliers pairs : retour vers la ligne de départ.
+      note: p % 2 === 1 ? `Aller : du départ jusqu’au plot à ${nombreFr(distanceGacon(p))} m, bip long à 45 s.` : `Retour : du plot à ${nombreFr(distanceGacon(p))} m jusqu’au départ, bip long à 45 s.`,
     });
-    b.add('recover', 'Récupération', GACON.restSec, { ...pos, note: `Palier ${p} validé à ${formatKmh(v)}. Bip court : départ du palier suivant.` });
+    b.add('recover', 'Récupération', GACON.restSec, { ...pos, note: `Palier ${p} validé à ${formatKmh(v)}. ${p % 2 === 1 ? 'Marche jusqu’au plot suivant. ' : ''}Bip court : départ du palier suivant.` });
   }
   b.add('cooldown', 'Fin du test', 3);
   return b.build();
