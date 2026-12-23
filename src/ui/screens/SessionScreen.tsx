@@ -8,6 +8,8 @@ import { FullscreenIcon } from '../components/FullscreenIcon';
 import { KEYS, readJson, writeJson } from '../../platform/storage';
 import { getActiveSession, setActiveSession, subscribeActiveSession, type SessionController } from '../../session/sessionController';
 import { ConfirmModal } from '../components/Modal';
+import { ScreenHelpModal } from '../components/ScreenHelp';
+import { aidePause } from '../aides';
 import { navigate } from '../router';
 import { screenColor } from '../screenColors';
 import { useEngineView } from '../useEngineView';
@@ -54,6 +56,7 @@ function SessionView({ session }: { session: SessionController }) {
   // Plein écran : plus aucun bouton, temps encore plus grand (vidéoprojecteur, tablette posée).
   const [bigScreen, setBigScreen] = useState(false);
   const [confirmStop, setConfirmStop] = useState(false);
+  const [aide, setAide] = useState(false);
   const [soundOn, setSoundOn] = useState(() => readJson<boolean>(KEYS.soundOn) !== false);
   const [banner, setBanner] = useState<string | null>(null);
   const [, refreshCounter] = useState(0);
@@ -265,6 +268,11 @@ function SessionView({ session }: { session: SessionController }) {
             <FullscreenIcon />
             <span>Plein écran</span>
           </button>
+          {paused && (
+            <button type="button" className="bouton" aria-label="Aide de cet écran" onClick={() => setAide(true)}>
+              ?
+            </button>
+          )}
         </div>
         )}
       </div>
@@ -439,6 +447,8 @@ function SessionView({ session }: { session: SessionController }) {
           <p>{counter ? 'Le score de ce bloc repart de zéro.' : 'Le déroulement du test sera modifié pour tout le groupe.'}</p>
         </ConfirmModal>
       )}
+
+      {aide && paused && <ScreenHelpModal titre="séance en pause" lignes={aidePause(fixedPace, suivi)} onClose={() => setAide(false)} />}
 
       {confirmStop && (
         <ConfirmModal

@@ -55,10 +55,38 @@ await check('accueil : 8 rubriques, version, pied de page', async () => {
   await page.goto(BASE);
   await page.waitForSelector('.carte-mode');
   assert((await page.locator('.carte-mode').count()) === 8, '8 rubriques attendues');
-  assert(await page.getByText('Version 0.51').isVisible(), 'version absente');
+  assert(await page.getByText('Version 0.52').isVisible(), 'version absente');
   assert(await page.getByText('https://outils-eps.fr par Nathalie Prenois').isVisible(), 'pied de page absent');
   assert(await page.evaluate(() => document.body.classList.contains('mode-sombre')), 'thème sombre par défaut');
   await page.screenshot({ path: `${SHOTS}/accueil.png` });
+});
+
+await check('aide de chaque écran : bouton « ? », puis en pause seulement', async () => {
+  for (const route of ['fitness', 'tabata', 'fractionne', 'vameval', 'test-ift', 'vma-calcul', 'chrono', 'sons']) {
+    await page.goto(BASE + '#/' + route);
+    await page.getByRole('button', { name: 'Aide de cet écran' }).click();
+    assert((await page.getByRole('dialog').locator('p').count()) > 0, `aide vide : ${route}`);
+    await page.getByRole('dialog').getByRole('button', { name: 'Fermer' }).click();
+  }
+  const taille = page.viewportSize();
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto(BASE + '#/chrono');
+  await page.screenshot({ path: `${SHOTS}/aide-chrono-tel.png` });
+  const bord = await page.getByRole('button', { name: 'Aide de cet écran' }).evaluate((b) => b.getBoundingClientRect().right - window.innerWidth);
+  assert(bord <= -8, '« ? » collé ou hors de l’écran');
+  await page.goto(BASE + '#/tabata');
+  await page.getByRole('button', { name: 'Démarrer', exact: true }).click();
+  assert((await page.getByRole('button', { name: 'Aide de cet écran' }).count()) === 0, '« ? » pendant que le chrono tourne');
+  await page.getByRole('button', { name: 'Pause', exact: true }).click();
+  await page.screenshot({ path: `${SHOTS}/aide-pause-tel.png` });
+  await page.getByRole('button', { name: 'Aide de cet écran' }).click();
+  await page.screenshot({ path: `${SHOTS}/aide-pause-ouverte.png` });
+  await page.getByRole('dialog').getByRole('button', { name: 'Fermer' }).click();
+  await page.getByRole('button', { name: 'Arrêter', exact: true }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Arrêter' }).click();
+  await page.setViewportSize(taille);
+  await page.evaluate(() => localStorage.clear());
+  await page.goto(BASE + '#/');
 });
 
 await check('aide : ouverture et fermeture', async () => {

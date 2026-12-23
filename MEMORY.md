@@ -48,3 +48,4 @@ Faits à retenir entre les sessions de travail.
 - 23/12/2026 : sur tablette Android, Sheets lit le CSV (UTF-8 avec BOM) en Latin-1 et prend les « m:ss » pour des « h:mm ». D’où l’export .xlsx (`src/engine/xlsx.ts`, sans bibliothèque) en 0.46.
 - `TESTS VMA/VAMEVAL/départ après signal long.m4a` est utilisé par les scripts de bandes : ne pas supprimer (il paraît « non suivi » dans la copie publique à cause de l'encodage des accents).
 - 23/12/2026 : 0.49 = allures de toute la série (`src/programs/alluresSerie.ts`), calculées depuis le suivi, sans import de fichier. Décision de Nathalie : le choix du test (Luc Léger compris) revient à l’enseignant, pas d’avertissement sur les écarts entre tests.
+- 23/12/2026 : 0.52 = « ? » par écran (préparation + séance en pause, choix de Nathalie). Quand un écran change, mettre à jour `src/ui/aides.ts` et `HelpModal.tsx`.

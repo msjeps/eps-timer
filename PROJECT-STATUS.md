@@ -1,6 +1,6 @@
 # PROJECT STATUS — EPS TIMER
 
-**Dernière mise à jour : 23/12/2026 — version affichée 0.51**
+**Dernière mise à jour : 23/12/2026 — version affichée 0.52**
 
 ## Organisation
 - Dépôt git local : `~/AndroidStudioProjects/EPS TIMER` (Mac).
@@ -10,6 +10,7 @@
 Phase 6 terminée. Version 0.50 en ligne (23/12/2026). À faire : essais sur appareil, ajustements du 23/12 (bips des tests, muscu, ambiance sonore par programme), puis phase 7 (APK) après validation.
 
 ## Terminé
+- 23/12/2026 (version 0.52, **pas encore envoyée**) : bouton « ? » sur les écrans de préparation et les rubriques, et pendant la séance en pause seulement. Textes dans `src/ui/aides.ts`. 259 tests unitaires, parcours navigateur et hors connexion OK ; à essayer sur tablette.
 - 23/12/2026 (version 0.51, **pas encore envoyée**) : aide générale réécrite d’après les écrans actuels. Tests unitaires, parcours navigateur et hors connexion OK.
 - 23/12/2026 (version 0.50, envoyée le 23/12/2026) : allures de série, tout se coche en même temps : temps de passage (25, 50, 75, 100, 200, 400, 1000 m), vitesse en km/h et distance parcourue en un temps ; un tableau par pourcentage. 257 tests unitaires, parcours navigateur et hors connexion OK ; à essayer sur tablette.
 - 23/12/2026 (version 0.49, envoyée le 23/12/2026) : « Calculer les allures » sous les résultats d’un test suivi : toutes les séries, pourcentages de VMA au choix, temps sur une distance, distance en un temps ou vitesse ; export Excel et CSV. 256 tests unitaires, parcours navigateur et hors connexion OK ; à essayer sur tablette.
