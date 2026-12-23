@@ -175,7 +175,7 @@ function LigneAllure({ a, visee }: { a: Allure; visee?: boolean }) {
 }
 
 /** Les zones de travail sont définies en % de VMA : un tableau de VMI n'en affiche pas. */
-function TableauAllures({ vma, pctVise, mesure = 'VMA' }: { vma: number; pctVise?: number; mesure?: 'VMA' | 'VMI' }) {
+function TableauAllures({ vma, pctVise, mesure = 'VMA' }: { vma: number; pctVise?: number; mesure?: 'VMA' | 'VMI' | 'VIFT' }) {
   return (
     <div className="section">
       <h2 className="titre-carte">
@@ -195,7 +195,7 @@ function TableauAllures({ vma, pctVise, mesure = 'VMA' }: { vma: number; pctVise
             <th scope="col">En 1 min</th>
           </tr>
         </thead>
-        {mesure === 'VMI' ? (
+        {mesure !== 'VMA' ? (
           <tbody>
             {allures(vma).map((a) => (
               <LigneAllure key={a.pct} a={a} />
@@ -269,7 +269,7 @@ const FORMULES: Record<VmaTest, string> = {
   vameval: 'VMA = vitesse du dernier palier validé (palier 1 = 8 km/h, puis + 0,5 km/h par palier).',
   'leger-boucher': 'VMA = vitesse du dernier palier validé. Un palier est validé quand on passe au suivant.',
   gacon: 'VMI = vitesse atteinte au dernier palier validé.',
-  ift: 'VIFT = vitesse du dernier palier entièrement réussi. C’est la VMI du 30-15 IFT, pas une VMA.',
+  ift: 'VIFT = vitesse du dernier palier entièrement réussi. Ce n’est ni une VMA ni la VMI d’un autre test.',
 };
 
 type TestPalier = keyof typeof PALIER_TESTS;
@@ -389,12 +389,12 @@ export function VmiCalculScreen() {
 
   return (
     <div className="page page-editeur">
-      <TopBar title="Calculer la VMI" />
+      <TopBar title="Calculer la VMI / VIFT" />
       <p className="definition">
-        Saisissez directement la VMI de l’élève, ou choisissez le test intermittent passé et saisissez le résultat : l’appli en tire la VMI, puis les allures de 65 à 120 %. Rien n’est enregistré avec un nom d’élève.
+        Saisissez directement la VMI de l’élève, ou choisissez le test intermittent passé et saisissez le résultat : l’appli en tire la VMI (ou la VIFT pour le 30-15 IFT), puis les allures de 65 à 120 %. Rien n’est enregistré avec un nom d’élève.
       </p>
       <div className="section section-effort">
-        <h2 className="titre-carte"><TuileTitre t="VMI ou test passé" />VMI ou test passé</h2>
+        <h2 className="titre-carte"><TuileTitre t="VMI / VIFT ou test passé" />VMI / VIFT ou test passé</h2>
         <ChoiceGroup label="Test passé" value={s.test} options={TESTS_VMI.map((t) => ({ value: t, label: t === 'vmi' ? 'Je connais la VMI' : LIBELLES[t] }))} onChange={(t) => set({ test: t, valeur: '' })} />
         {s.test === 'vmi' ? (
           <ChampNombre id="vmi-directe" label="VMI de l'élève" value={s.valeur} unit="km/h" placeholder="15" pas={0.1} depart={15} onChange={(v) => set({ valeur: v })} />
@@ -420,7 +420,7 @@ export function VmiCalculScreen() {
       {vmi !== null ? (
         <>
           <div className="resultat-vma" role="status">
-            <div>{s.test === 'vmi' ? 'VMI saisie' : s.test === 'ift' ? 'VMI (VIFT)' : 'VMI'}</div>
+            <div>{s.test === 'vmi' ? 'VMI saisie' : s.test === 'ift' ? 'VIFT' : 'VMI'}</div>
             <div className="gros chiffres">{fmt(vmi, 1)} km/h</div>
             {vmaEstimee !== null && (
               <div>
@@ -428,7 +428,7 @@ export function VmiCalculScreen() {
               </div>
             )}
           </div>
-          <TableauAllures vma={vmi} mesure="VMI" />
+          <TableauAllures vma={vmi} mesure={s.test === 'ift' ? 'VIFT' : 'VMI'} />
           {vmaEstimee !== null && <PreparerSeance onChoisir={utiliser} />}
         </>
       ) : (

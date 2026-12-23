@@ -273,7 +273,7 @@ await check('rubriques : ordre, fitness, tests VMA, test 36/24, retour', async (
   assert(await page.getByText('As Many Reps (ou Rounds) As Possible').isVisible(), 'définition AMRAP absente');
   await page.goto(BASE + '#/tests');
   assert((await page.locator('.carte-mode:disabled').count()) === 0, 'plus aucun test annoncé « bientôt »');
-  assert((await page.locator('.titre-groupe').allTextContents()).join('|') === 'Tests VMA|Tests VMI', 'groupes VMA / VMI');
+  assert((await page.locator('.titre-groupe').allTextContents()).join('|') === 'Tests VMA|Tests VMI / VIFT', 'groupes VMA / VMI');
   assert((await page.locator('.titre-groupe + .definition').count()) === 2, 'définitions VMA et VMI sous les titres');
   assert((await page.locator('.titre-groupe').nth(1).locator('xpath=following-sibling::div[1]//strong').first().textContent()) === 'Test 36/24 (Pradet)', '36/24 classé en intermittent');
   await page.getByRole('button', { name: /Test 36\/24/ }).click();
@@ -948,8 +948,8 @@ await check('Calculateur de VMA : test, allures, distance à x %, temps à x %',
 await check('Calculateur de VMI : 36/24 (VMA estimée), Gacon, IFT', async () => {
   await page.evaluate(() => localStorage.clear());
   await page.goto(BASE + '#/calculateur');
-  await page.getByRole('button', { name: /^Calculer la VMI/ }).click();
-  await page.waitForSelector('h1:has-text("Calculer la VMI")');
+  await page.getByRole('button', { name: /^Calculer la VMI \/ VIFT/ }).click();
+  await page.waitForSelector('h1:has-text("Calculer la VMI / VIFT")');
   const resultat = () => page.locator('.resultat-vma').first().textContent();
   await page.getByRole('textbox', { name: /Nombre total de plots/ }).fill('150');
   assert((await resultat()).includes('15,0 km/h') && (await resultat()).includes('13,0 km/h'), '36/24 : VMI 15, VMA estimée à 115 %');
@@ -969,7 +969,8 @@ await check('Calculateur de VMI : 36/24 (VMA estimée), Gacon, IFT', async () =>
   await page.getByRole('radio', { name: 'Gacon 45-15' }).click();
   assert((await resultat()).includes('8,0 km/h'), 'Gacon palier 1');
   await page.getByRole('radio', { name: '30-15 IFT' }).click();
-  assert((await resultat()).includes('VIFT'), 'IFT : VIFT');
+  assert((await resultat()).includes('VIFT') && !(await resultat()).includes('VMI'), 'IFT : VIFT seule');
+  assert((await page.locator('.tableau-allures thead th').first().textContent()) === '% VIFT', 'allures en % de VIFT');
   assert((await page.getByRole('button', { name: /de la VMA/ }).count()) === 0, 'pas de séance VMA à partir d’une VIFT');
   await page.goto(BASE + '#/tests');
   await page.screenshot({ path: `${SHOTS}/tests-vma-vmi.png` });

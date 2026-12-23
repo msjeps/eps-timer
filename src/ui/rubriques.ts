@@ -99,7 +99,7 @@ export const RUBRIQUES: Rubrique[] = [
       { title: '1/2 Cooper (6 min)', text: 'Distance maximale en 6 minutes.', route: '#/test-cooper6', icone: 'tests', couleur: 'minuteur' },
       { title: 'Cooper (12 min)', text: 'Distance maximale en 12 minutes.', route: '#/test-cooper12', icone: 'tests', couleur: 'minuteur' },
       { title: 'Test de 5 min', text: 'Distance maximale en 5 minutes. Vitesse = distance × 0,012.', route: '#/test-cooper5', icone: 'tests', couleur: 'minuteur' },
-      { groupe: 'Tests VMI', groupeTexte: 'Ils mesurent la Vitesse Maximale Intermittente : la vitesse maximale qu’un athlète peut soutenir lors d’efforts répétés alternant phases intenses et courtes récupérations.', title: 'Test 36/24 (Pradet)', text: '10 courses de 36 s, 24 s de marche. Calculateur dédié.', route: '#/test-3624', icone: 'tests', couleur: 'minuteur' },
+      { groupe: 'Tests VMI / VIFT', groupeTexte: 'Ils mesurent la Vitesse Maximale Intermittente : la vitesse maximale qu’un athlète peut soutenir lors d’efforts répétés alternant phases intenses et courtes récupérations. Le 30-15 IFT donne la VIFT (vitesse en fin de test) : elle dépend aussi de la récupération et des changements de direction, et ne se compare pas à la VMI d’un autre test.', title: 'Test 36/24 (Pradet)', text: '10 courses de 36 s, 24 s de marche. Calculateur dédié.', route: '#/test-3624', icone: 'tests', couleur: 'minuteur' },
       { title: 'Gacon 45-15', text: '45 s de course, 15 s de récupération, 8 à 22 km/h.', route: '#/test-gacon', icone: 'tests', couleur: 'minuteur' },
       { title: '30-15 IFT', text: 'Navette de 40 m, 30 s de course, 15 s de marche, 8 à 22 km/h.', route: '#/test-ift', icone: 'tests', couleur: 'minuteur' },
     ],
@@ -113,7 +113,7 @@ export const RUBRIQUES: Rubrique[] = [
     intro: 'Aucune donnée d’élève n’est enregistrée : seuls les derniers chiffres saisis sont gardés sur la tablette.',
     entrees: [
       { title: 'Calculer la VMA', text: 'À partir d’un Cooper, d’un test de 5 ou 6 min ou d’un palier (Luc Léger, VAMEVAL, Léger-Boucher). Avec les allures.', route: '#/vma-calcul', icone: 'calcul', couleur: 'libre' },
-      { title: 'Calculer la VMI', text: 'À partir du 36/24, du Gacon 45-15 ou du 30-15 IFT. Avec les allures ; VMA estimée pour le 36/24.', route: '#/vmi-calcul', icone: 'calcul', couleur: 'libre' },
+      { title: 'Calculer la VMI / VIFT', text: 'À partir du 36/24, du Gacon 45-15 ou du 30-15 IFT. Avec les allures ; VMA estimée pour le 36/24.', route: '#/vmi-calcul', icone: 'calcul', couleur: 'libre' },
       { title: 'Calculateur 36/24', text: 'Les 10 distances (ou le total) : écart, vitesse moyenne active, vitesse estimée.', route: '#/vma-3624', icone: 'calcul', couleur: 'libre' },
       { title: 'Distance à x % de la VMA', text: 'Temps visé, chrono départ / arrivée, écart à l’allure.', route: '#/vma-distance', icone: 'calcul', couleur: 'libre' },
       { title: 'Temps à x % de la VMA', text: 'Distance à parcourir, chrono, écart avec la distance réelle.', route: '#/vma-temps', icone: 'calcul', couleur: 'libre' },
