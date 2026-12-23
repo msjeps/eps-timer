@@ -1,16 +1,16 @@
 # PROJECT STATUS — EPS TIMER
 
-**Dernière mise à jour : 23/12/2026 — version affichée 0.47 (pas encore envoyée)**
+**Dernière mise à jour : 23/12/2026 — version affichée 0.47**
 
 ## Organisation
 - Dépôt git local : `~/AndroidStudioProjects/EPS TIMER` (Mac).
 - 30/11/2026 : premier envoi sur GitHub à la demande de Nathalie, pour tester la version web sur les tablettes avant l'APK. Version de test publiée par GitHub Pages à chaque envoi sur `main` : https://apps.outils-eps.fr/eps-timer/ (utilisable hors connexion depuis la version 0.6).
 
 ## État actuel
-Phase 6 terminée. Version 0.46 en ligne (23/12/2026). À faire : essais sur appareil, ajustements du 23/12 (bips des tests, muscu, ambiance sonore par programme), puis phase 7 (APK) après validation.
+Phase 6 terminée. Version 0.47 en ligne (23/12/2026). À faire : essais sur appareil, ajustements du 23/12 (bips des tests, muscu, ambiance sonore par programme), puis phase 7 (APK) après validation.
 
 ## Terminé
-- 23/12/2026 (version 0.47, pas envoyée) : suivi des élèves, on dit où apparaissent les résultats (écran du test, fenêtre « Arrêter », bandeau quand tous les élèves sont relevés). Export Excel 0.46 ouvert avec Sheets sur la tablette Android : accents corrects.
+- 23/12/2026 (version 0.47, envoyée le 23/12/2026) : suivi des élèves, on dit où apparaissent les résultats (écran du test, fenêtre « Arrêter », bandeau quand tous les élèves sont relevés). Export Excel 0.46 ouvert avec Sheets sur la tablette Android : accents corrects.
 - 23/12/2026 (version 0.46, envoyée le 23/12/2026) : export Excel (.xlsx) du suivi des élèves et du chronomètre. Sheets sur tablette Android lisait le CSV avec le mauvais encodage et prenait « 0:21 » pour 21 minutes. CSV conservé. Boutons de la fenêtre « Reprendre la séance » qui débordaient : corrigé. 251 tests unitaires, parcours navigateur et hors connexion OK ; à essayer sur tablette.
 - 23/12/2026 (version 0.45, envoyée le 23/12/2026) : suivi des élèves, réglage du nombre d’élèves (2 à 18) ; autant de cases, numérotées sans prénom. Listes de classe (F1) abandonnées. 250 tests unitaires, parcours navigateur et hors connexion OK ; à essayer sur appareil.
 - 23/12/2026 (version 0.44, envoyée le 23/12/2026) : HIIT, Tabata, EMOM, Pyramidal (et AMRAP) : gros chiffre montant ou descendant sur les efforts, « Total écoulé » affiché ; récupération finale facultative au HIIT. 250 tests unitaires, parcours navigateur et hors connexion OK ; à essayer sur appareil.
