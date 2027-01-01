@@ -272,31 +272,47 @@ def test_3624():
 
 
 def gacon():
-    accel = 6
+    """Paliers 1 à 4 : aller au plot 1, marche au plot 2, retour ; aller au plot 3, marche au plot 4, retour."""
+    accel = 8
     run, rest = 45 / accel, 15 / accel
-    dur = 2 * (run + rest)
-    depart, p1, p2 = 90, 520, 620  # schéma non à l'échelle
-    t1, t2, t3 = run, run + rest, 2 * run + rest
+    dur = 4 * (run + rest)
+    depart = 70
+    plots = [420, 490, 560, 630]  # schéma non à l'échelle
+    metres = ['100 m', '106,25 m', '112,5 m', '118,75 m']
+    departs = [i * (run + rest) for i in range(4)]
+    fins = [d + run for d in departs]
     corps = [f'<rect x="{depart}" y="140" width="{660 - depart}" height="100" fill="{SOL}"/>']
     corps.append(f'<line x1="{depart}" y1="132" x2="{depart}" y2="248" stroke="{BLANC}" stroke-width="3"/>')
     corps.append(texte(depart, 122, 'Départ', 14, BLANC, True))
-    for x, nom, m in ((p1, 'Plot 1', '100 m'), (p2, 'Plot 2', '106,25 m')):
+    for i, (x, m) in enumerate(zip(plots, metres)):
         corps.append(f'<line x1="{x}" y1="140" x2="{x}" y2="240" stroke="{JAUNE}" stroke-width="2" stroke-dasharray="6 6"/>')
         corps.append(plot(x, 240))
-        corps.append(texte(x, 122, nom, 14, BLANC, True))
+        corps.append(texte(x, 122, f'Plot {i + 1}', 14, BLANC, True))
         corps.append(texte(x, 266, m))
-    corps.append(bip(305, 100, dur, [0, t2], duree=0.4, r=20))
-    corps.append(bip(305, 100, dur, [t1, t3], 'BIIIP', duree=1, r=28))
+    corps.append(bip(245, 100, dur, departs, duree=0.4, r=20))
+    corps.append(bip(245, 100, dur, fins, 'BIIIP', duree=0.8, r=28))
+    p1, p2, p3, p4 = plots
+    positions = [depart, p1, p2, depart, depart, p3, p4, depart, depart]
+    temps = [0]
+    for d in departs:
+        temps += [d + run, d + run + rest]
+    couleurs = [(0, ORANGE)]
+    for i, fin in enumerate(fins):
+        couleurs.append((fin, VERT))
+        if i < 3:
+            couleurs.append((departs[i + 1], ORANGE))
     corps.append(f'<circle cx="{depart}" cy="190" r="15" fill="{ORANGE}" stroke="{BLANC}" stroke-width="3">'
-                 + deplacement('cx', dur, [(0, depart), (t1, p1), (t2, p2), (t3, depart), (dur, depart)])
-                 + paliers('fill', dur, [(0, ORANGE), (t1, VERT), (t2, ORANGE), (t3, VERT)]) + '</circle>')
-    corps.append(legende(dur, [(0, t1)], 'Palier 1 (8 km/h) : aller, 45 s', y=320))
-    corps.append(legende(dur, [(t1, t2)], 'Récupération 15 s : marcher jusqu’au plot 2', VERT, y=320))
-    corps.append(legende(dur, [(t2, t3)], 'Palier 2 (8,5 km/h) : retour, 45 s', y=320))
-    corps.append(legende(dur, [(t3, dur)], 'Récupération 15 s au départ', VERT, y=320))
-    corps.append(texte(360, 354, 'Puis départ → plot 3, marche au plot 4, retour, etc.', 16, BLANC))
-    svg('gacon', 'Gacon 45-15 : paliers 1 et 2', f'Animation accélérée {accel} fois',
-        'Animation des deux premiers paliers : 45 secondes de course jusqu’au plot 1, 15 secondes de marche jusqu’au plot 2, puis retour au départ en 45 secondes.',
+                 + deplacement('cx', dur, list(zip(temps, positions))) + paliers('fill', dur, couleurs) + '</circle>')
+    textes = [('Palier 1 (8 km/h) : départ → plot 1', 'Récupération 15 s : marcher jusqu’au plot 2'),
+              ('Palier 2 (8,5 km/h) : plot 2 → départ', 'Récupération 15 s au départ'),
+              ('Palier 3 (9 km/h) : départ → plot 3', 'Récupération 15 s : marcher jusqu’au plot 4'),
+              ('Palier 4 (9,5 km/h) : plot 4 → départ', 'Récupération 15 s au départ')]
+    for d, (course, recup) in zip(departs, textes):
+        corps.append(legende(dur, [(d, d + run)], course, y=320))
+        corps.append(legende(dur, [(d + run, d + run + rest)], recup, VERT, y=320))
+    corps.append(texte(360, 354, 'Chaque course dure 45 s : à chaque palier, il faut aller plus vite.', 16, BLANC))
+    svg('gacon', 'Gacon 45-15 : paliers 1 à 4', f'Animation accélérée {accel} fois',
+        'Animation des quatre premiers paliers avec quatre plots : 45 secondes du départ au plot 1, 15 secondes de marche au plot 2, retour au départ, puis départ au plot 3, marche au plot 4 et retour au départ.',
         corps, 'Schéma non à l’échelle : les plots sont espacés de 6,25 m.')
 
 
