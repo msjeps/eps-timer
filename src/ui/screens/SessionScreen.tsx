@@ -378,7 +378,7 @@ function SessionView({ session }: { session: SessionController }) {
       </div>
 
       {suivi && <SuiviGrille session={session} />}
-      {testTours && <ToursGrille session={session} test={testTours} />}
+      {testTours && <ToursGrille session={session} test={testTours} son={soundOn} />}
 
       <div className="seance-alertes">
         {tousReleves && (

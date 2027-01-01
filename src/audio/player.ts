@@ -142,6 +142,13 @@ export function previewSound(id: LibrarySoundId, repeat = 1, beepMs = 150): void
   if (c) scheduleSound(id, c.currentTime + 0.02, repeat, beepMs);
 }
 
+/** « Tic » très bref et aigu : un toucher a été pris en compte. Distinct des bips d’un test. */
+export function playTick(): void {
+  reviveAudio();
+  const c = context();
+  if (c) scheduleTones([{ freq: 2600, duration: 0.05, type: 'triangle', volume: 0.6 }], c.currentTime + 0.01);
+}
+
 // ------------------------------------------------------------------ clips de voix
 
 const buffers = new Map<ClipId, AudioBuffer>();

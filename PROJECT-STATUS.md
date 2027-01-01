@@ -1,6 +1,6 @@
 # PROJECT STATUS — EPS TIMER
 
-**Dernière mise à jour : 01/01/2027 — version affichée 0.70**
+**Dernière mise à jour : 01/01/2027 — version affichée 0.71**
 
 ## Organisation
 - Dépôt git local : `~/AndroidStudioProjects/EPS TIMER` (Mac).
@@ -10,6 +10,7 @@
 Phase 6 terminée. Version 0.70 en ligne (01/01/2027). Le 01/01/2027 : audit scientifique ciblé (fichier local `audit-v2/`), puis 30-15 IFT refait (0.57), palier entamé (0.58), consigne complétée (0.59), départ au choix (0.60) et suivi des élèves au Gacon et au 30-15 IFT (0.61). À faire : essais sur appareil (dont le 30-15 IFT sur trois lignes et à 10 km/h, le suivi au Gacon et au 30-15 IFT, VMA / VMI et fiches des tests intermittents), points restants de l’audit (TODO.md), ajustements restants du 23/12 (éditeur muscu G3, ambiance sonore par programme G4), puis phase 7 (APK) après validation.
 
 ## Terminé
+- 01/01/2027 (version 0.71, en local, pas encore envoyée) : comptage des tours, réponse à chaque toucher (« tic », case verte ; « déjà compté » en orange), délai contre le double toucher ramené de 5 à 3 s. À essayer sur tablette et iPhone.
 - 01/01/2027 (version 0.70, envoyée le 01/01/2027) : saisie et suivi à partir de 1 ; bloc renommé « Résultats du ou des coureurs testés » ; Cooper, demi-Cooper et 5 min : cases « +1 tour » sur l’écran de course (double toucher ignoré 5 s, annulation). À essayer sur tablette.
 - 01/01/2027 (version 0.69, envoyée le 01/01/2027) : saisie des résultats d’un groupe (2 à 36 élèves) sur les fiches Cooper, demi-Cooper, 5 min (tours + mètres, longueur du tour réglable) et 36/24 (plots) ; vitesses, allures, export Excel / CSV. Une série par test, gardée jusqu’à « Effacer ». À essayer sur tablette.
 - 01/01/2027 (version 0.68, envoyée le 01/01/2027) : textes de la carte et de la page « Tests physiques » mis à jour (animation, suivi des élèves).

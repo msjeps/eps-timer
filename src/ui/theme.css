@@ -3032,6 +3032,19 @@ body {
   margin-bottom: 4px;
 }
 
+/* Réponse au toucher : enfoncée sous le doigt, verte si le tour est compté, orange s’il l’était déjà. */
+.suivi-case.case-tour:active:not(:disabled) {
+  transform: scale(0.94);
+  background: #cfe0ff;
+}
+.suivi-case.case-tour.comptee {
+  color: #fff;
+  background: #146c3a;
+}
+.suivi-case.case-tour.doublon {
+  background: #ffd27a;
+}
+
 /* Schéma animé d'un test (fiche). */
 .schema-test {
   display: block;
