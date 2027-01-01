@@ -128,17 +128,56 @@ def coureur_piste(dur, course=None, tours=1):
             f'<animateMotion dur="{nb(dur)}s" repeatCount="indefinite" path="{chemin(tours)}"{extra}/></circle>')
 
 
-def test_a_plots(nom, titre, aria, nb_plots, plot_m, accel, bas):
-    """VAMEVAL et Léger-Boucher : un bip à chaque plot, palier 1 à 8 km/h."""
+# ------------------------------------------------------------------ Piste de 400 m
+# Proportions d'une piste d'athlétisme (couloir 1) : lignes droites de 84,39 m, virages de rayon 36,5 m.
+# Départ habituel : la ligne d'arrivée, au bout de la ligne droite du bas, puis sens inverse des aiguilles d'une montre.
+ECHELLE = 2.9  # pixels par mètre
+P_RAYON, P_DROITE = 36.5 * ECHELLE, 84.39 * ECHELLE
+P_HAUT = 90
+P_BAS = P_HAUT + 2 * P_RAYON
+P_X1, P_X2 = 360 - P_DROITE / 2, 360 + P_DROITE / 2
+P_VIRAGE = 3.14159265 * P_RAYON
+P_TOUR = 2 * P_DROITE + 2 * P_VIRAGE
+
+
+def point_400(m):
+    """Position (x, y) à m mètres de la ligne de départ."""
+    import math
+    d = (m * P_TOUR / 400) % P_TOUR
+    if d <= P_VIRAGE:
+        a = d / P_RAYON
+        return P_X2 + P_RAYON * math.sin(a), P_HAUT + P_RAYON + P_RAYON * math.cos(a)
+    d -= P_VIRAGE
+    if d <= P_DROITE:
+        return P_X2 - d, P_HAUT
+    d -= P_DROITE
+    if d <= P_VIRAGE:
+        a = d / P_RAYON
+        return P_X1 - P_RAYON * math.sin(a), P_HAUT + P_RAYON - P_RAYON * math.cos(a)
+    return P_X1 + (d - P_VIRAGE), P_BAS
+
+
+def test_a_plots(nom, titre, aria, plot_m, accel, bas):
+    """VAMEVAL et Léger-Boucher : piste de 400 m, un bip à chaque plot, départ à 8 km/h."""
+    nb_plots = 400 // plot_m
     entre = plot_m / (8 / 3.6) / accel
     dur = entre * nb_plots
-    instants = [entre * i for i in range(1, nb_plots)] + [0]
-    corps = [piste()]
-    corps += [plot(*point_piste(TOUR * i / nb_plots)) for i in range(nb_plots)]
-    corps.append(texte(360, 190, f'Plots tous les {plot_m} m', 18, BLANC, True))
-    corps.append(texte(360, 214, f'Piste de {nb_plots * plot_m} m'))
-    corps.append(bip(360, 250, dur, sorted(instants), duree=0.4))
-    corps.append(coureur_piste(dur))
+    r = nb(P_RAYON)
+    trace = (f'M{nb(P_X2)} {nb(P_BAS)} A{r} {r} 0 0 0 {nb(P_X2)} {P_HAUT} L{nb(P_X1)} {P_HAUT} '
+             f'A{r} {r} 0 0 0 {nb(P_X1)} {nb(P_BAS)} L{nb(P_X2)} {nb(P_BAS)}')
+    corps = [f'<path d="{trace}" fill="none" stroke="{SOL}" stroke-width="28"/>',
+             f'<line x1="{nb(P_X2)}" y1="{nb(P_BAS - 14)}" x2="{nb(P_X2)}" y2="{nb(P_BAS + 14)}" stroke="{BLANC}" stroke-width="4"/>',
+             texte(P_X2, P_BAS - 24, 'Départ', 16, BLANC, True)]
+    corps += [plot(*point_400(plot_m * i), r=6) for i in range(nb_plots)]
+    # Repères de distance, à l'extérieur de la piste.
+    for m, dx, dy, ancre in ((100, 22, 0, 'start'), (200, 0, -20, 'middle'), (300, -22, 0, 'end')):
+        x, y = point_400(m)
+        corps.append(texte(x + dx, y + dy + 5, f'{m} m', 14, GRIS, ancre=ancre))
+    corps.append(texte(360, 172, f'Plots tous les {plot_m} m', 18, BLANC, True))
+    corps.append(texte(360, 196, f'Piste de 400 m : {nb_plots} plots'))
+    corps.append(bip(360, 232, dur, [entre * i for i in range(nb_plots)], duree=min(0.4, entre / 2)))
+    corps.append(f'<circle r="13" fill="{ORANGE}" stroke="{BLANC}" stroke-width="3">'
+                 f'<animateMotion dur="{nb(dur)}s" repeatCount="indefinite" calcMode="paced" path="{trace}"/></circle>')
     corps.append(texte(360, 358, 'À chaque bip, être au plot suivant', 20, ORANGE, True))
     svg(nom, titre, f'Animation accélérée {accel} fois', aria, corps, bas)
 
@@ -249,12 +288,12 @@ def gacon():
 
 def main():
     SORTIE.mkdir(parents=True, exist_ok=True)
-    test_a_plots('vameval', 'VAMEVAL : palier 1 (8 km/h)',
-                 'Animation du palier 1 : course continue sur une piste de 200 mètres, un bip à chaque plot tous les 20 mètres.',
-                 10, 20, 6, '+0,5 km/h chaque minute : les bips se rapprochent.')
-    test_a_plots('leger-boucher', 'Léger-Boucher : palier 1 (8 km/h)',
-                 'Animation du palier 1 : course continue sur une piste de 200 mètres, un bip à chaque plot tous les 50 mètres.',
-                 4, 50, 6, '+1 km/h toutes les 2 minutes environ.')
+    test_a_plots('vameval', 'VAMEVAL : départ à 8 km/h',
+                 'Animation : un tour de piste de 400 mètres depuis la ligne de départ, un bip à chaque plot tous les 20 mètres.',
+                 20, 12, '+0,5 km/h chaque minute : les bips se rapprochent.')
+    test_a_plots('leger-boucher', 'Léger-Boucher : départ à 8 km/h',
+                 'Animation : un tour de piste de 400 mètres depuis la ligne de départ, un bip à chaque plot tous les 50 mètres.',
+                 50, 12, '+1 km/h toutes les 2 minutes environ.')
     luc_leger()
     test_distance('cooper5', 'Test de 5 minutes', 5, 20, 3, 'Vitesse moyenne = distance × 0,012',
                   'Animation : courir 5 minutes le plus loin possible, un bip à chaque minute, puis relever la distance.')

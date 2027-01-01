@@ -60,3 +60,4 @@ Faits à retenir entre les sessions de travail.
 - 01/01/2027 : audit scientifique ciblé dans `audit-v2/` (local, non versionné). Le document `EPS_Timer_V2.md` de Nathalie (cahier d’audit V2) reste local aussi.
 - 01/01/2027 : 0.62, décisions de Nathalie sur l'audit scientifique : Cooper = afficher la moyenne et avertir ; Luc Léger = « VMA estimée à partir du test Luc Léger » ; 36/24 = 100 % par défaut ; notes sur 10 retirées, zones « repères indicatifs ».
 - 01/01/2027 : 0.63, à la demande de Nathalie, animations pour tous les tests VMA et VMI, sur le modèle du 30-15 IFT (`scripts/generer-schemas.py`, liste dans `src/programs/schemas.ts`).
+- 01/01/2027 : 0.64, VAMEVAL et Léger-Boucher sur piste de 400 m depuis la ligne de départ habituelle ; animation agrandie au toucher, « × » pour fermer.

@@ -1,7 +1,7 @@
 /** Animation de chaque fiche de test (fichiers de public/schemas, produits par scripts/generer-schemas.py). */
 export const SCHEMAS: Record<string, { src: string; alt: string }> = {
-  vameval: { src: './schemas/vameval.svg', alt: 'Animation du palier 1 : course continue sur une piste de 200 mètres, un bip à chaque plot tous les 20 mètres.' },
-  'leger-boucher': { src: './schemas/leger-boucher.svg', alt: 'Animation du palier 1 : course continue sur une piste de 200 mètres, un bip à chaque plot tous les 50 mètres.' },
+  vameval: { src: './schemas/vameval.svg', alt: 'Animation : un tour de piste de 400 mètres depuis la ligne de départ, un bip à chaque plot tous les 20 mètres.' },
+  'leger-boucher': { src: './schemas/leger-boucher.svg', alt: 'Animation : un tour de piste de 400 mètres depuis la ligne de départ, un bip à chaque plot tous les 50 mètres.' },
   'luc-leger': { src: './schemas/luc-leger.svg', alt: 'Animation du palier 1 : allers-retours entre deux lignes distantes de 20 mètres, un bip à chaque ligne.' },
   cooper5: { src: './schemas/cooper5.svg', alt: 'Animation : courir 5 minutes le plus loin possible, un bip à chaque minute, puis relever la distance.' },
   cooper6: { src: './schemas/cooper6.svg', alt: 'Animation : courir 6 minutes le plus loin possible, un bip à chaque minute, puis relever la distance.' },

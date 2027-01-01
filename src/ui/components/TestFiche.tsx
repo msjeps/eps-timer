@@ -2,6 +2,7 @@ import { TuileTitre } from './TuileTitre';
 import type { ReactNode } from 'react';
 import { FICHES } from '../../programs/fiches';
 import { SCHEMAS } from '../../programs/schemas';
+import { AnimationTest } from './AnimationTest';
 
 function Liste({ titre, items }: { titre: string; items: string[] }) {
   return (
@@ -28,7 +29,7 @@ export function TestFiche({ id, extra }: { id: string; extra?: ReactNode }) {
       </p>
       <Liste titre="Principe" items={f.principe} />
       <Liste titre="Déroulement" items={f.deroulement} />
-      {schema && <img className="schema-test" src={schema.src} width={720} height={420} alt={schema.alt} />}
+      {schema && <AnimationTest key={id} src={schema.src} alt={schema.alt} />}
       {extra}
       <div className="section section-effort fiche-bloc">
         <h2 className="titre-carte"><TuileTitre t="Résultat" />Résultat</h2>

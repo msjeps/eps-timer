@@ -1,6 +1,6 @@
 # PROJECT STATUS — EPS TIMER
 
-**Dernière mise à jour : 01/01/2027 — version affichée 0.63**
+**Dernière mise à jour : 01/01/2027 — version affichée 0.64**
 
 ## Organisation
 - Dépôt git local : `~/AndroidStudioProjects/EPS TIMER` (Mac).
@@ -10,6 +10,7 @@
 Phase 6 terminée. Version 0.62 en ligne (01/01/2027). Le 01/01/2027 : audit scientifique ciblé (fichier local `audit-v2/`), puis 30-15 IFT refait (0.57), palier entamé (0.58), consigne complétée (0.59), départ au choix (0.60) et suivi des élèves au Gacon et au 30-15 IFT (0.61). À faire : essais sur appareil (dont le 30-15 IFT sur trois lignes et à 10 km/h, le suivi au Gacon et au 30-15 IFT, VMA / VMI et fiches des tests intermittents), points restants de l’audit (TODO.md), ajustements restants du 23/12 (éditeur muscu G3, ambiance sonore par programme G4), puis phase 7 (APK) après validation.
 
 ## Terminé
+- 01/01/2027 (version 0.64, en local, pas encore envoyée) : animations VAMEVAL et Léger-Boucher sur une piste de 400 m (départ à la ligne d’arrivée, repères à 100, 200 et 300 m) ; toute animation s’ouvre en grand au toucher, « × » pour fermer. À essayer sur tablette.
 - 01/01/2027 (version 0.63, en local, pas encore envoyée) : une animation dans la fiche de chaque test VMA et VMI (VAMEVAL, Léger-Boucher, Luc Léger, 5 min, demi-Cooper, Cooper, 36/24, Gacon ; 30-15 IFT inchangé). Fichiers produits par `scripts/generer-schemas.py`. À regarder sur tablette.
 - 01/01/2027 (version 0.62, envoyée le 01/01/2027) : suites de l'audit scientifique. Cooper : vitesse moyenne affichée et avertissement sous environ 2 324 m ; « VMA estimée à partir du test Luc Léger » ; 36/24 à 100 % par défaut (l'ancien choix mémorisé n'est pas repris) ; notes de fiabilité / facilité retirées ; filières et zones annoncées comme repères indicatifs.
 - 01/01/2027 (version 0.61, envoyée le 01/01/2027) : suivi en direct des élèves au Gacon (VMI) et au 30-15 IFT (VIFT). Arrêt pendant une course : palier validé + part courue ; pendant la récupération : le palier fini est validé. Les allures en % de VMA excluent les séries en VMI / VIFT. À essayer sur tablette.
