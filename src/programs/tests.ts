@@ -293,12 +293,18 @@ export function compileGacon(): Timeline {
   return b.build();
 }
 
-export function compileIft(): Timeline {
+/**
+ * `depuis` : palier de départ (1 à 5, soit 8 à 10 km/h, tous partant de la ligne A). La bande joue le
+ * décompte puis saute les paliers précédents : chaque palier y occupe 45 s.
+ */
+export function compileIft(depuis = 1): Timeline {
   const n = INTERMITTENT.paliers;
-  const b = new TimelineBuilder('30-15 IFT', { group: 'Palier', item: 'Course' }, undefined, [{ url: IFT.trackUrl, startMs: 0 }]);
+  const saut = (depuis - 1) * (IFT.runSec + IFT.restSec) * 1000;
+  const piste: Track = { url: IFT.trackUrl, startMs: 0, ...(saut > 0 && { jump: { atMs: INTERMITTENT.prepareSec * 1000 + BIP_DEPART_MS, shiftMs: saut } }) };
+  const b = new TimelineBuilder('30-15 IFT', { group: 'Palier', item: 'Course' }, undefined, [piste]);
   b.add('prepare', 'Décompte', INTERMITTENT.prepareSec, { note: 'Départ de la ligne A au bip long. Lignes tous les 20 m, zones de 3 m.' });
-  deroulementIft().forEach((d, i) => {
-    const p = i + 1;
+  deroulementIft().slice(depuis - 1).forEach((d, i) => {
+    const p = depuis + i;
     const v = vitessePalier(p);
     const pos = { cycle: p, cycleCount: n, rep: 1, repCount: 1, groupStart: b.nextIndex };
     b.add('work', `Palier ${p} : ${formatKmh(v)}`, IFT.runSec, {

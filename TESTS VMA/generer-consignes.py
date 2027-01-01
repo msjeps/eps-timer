@@ -76,7 +76,9 @@ def consignes():
     for minutes, titre in ((12, 23), (6, 24), (5, 25)):
         res[f"COOPER_{minutes}"] = [titre, 26, 27, 28, 19, 39]
     res["GACON"] = [29, 1, "allure-gacon", 30, 33, 19]
-    res["IFT3015"] = [34, 1, 31, 35, "milieu", 36, 37, 38, 19]
+    for v in (8, 8.5, 9, 9.5, 10):
+        nom = "IFT3015" if v == 8 else f"IFT3015_{v:g}"
+        res[nom] = [34, *depart(v), 31, 35, "milieu", 36, 37, 38, 19]
     return res
 
 

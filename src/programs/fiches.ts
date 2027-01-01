@@ -250,7 +250,7 @@ export const FICHES: Record<string, FicheTest> = {
       'Les distances à courir tiennent compte du temps des demi-tours (0,7 s chacun).',
     ],
     deroulement: [
-      'Départ de la ligne A à 8 km/h. Course de 30 s : à chaque bip (tous les 20 m), l’élève doit être dans la zone de la ligne.',
+      'Départ de la ligne A à 8 km/h (ou de 8,5 à 10 km/h, au choix : réglage « Vitesse de départ »). Course de 30 s : à chaque bip (tous les 20 m), l’élève doit être dans la zone de la ligne.',
       'Bip long à 30 s : récupération de 15 s en marchant vers l’avant jusqu’à la ligne suivante (A, B ou C), sans revenir en arrière. Le palier suivant part de cette ligne. La voix annonce le palier validé et sa vitesse.',
       'Bip court : nouveau départ. +0,5 km/h à chaque palier, jusqu’à 22 km/h (29 paliers).',
       'Le test s’arrête quand l’élève ne peut plus suivre le rythme, décide de s’arrêter, ou n’atteint pas la zone de 3 m lors de trois signaux consécutifs.',

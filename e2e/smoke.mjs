@@ -55,7 +55,7 @@ await check('accueil : 8 rubriques, version, pied de page', async () => {
   await page.goto(BASE);
   await page.waitForSelector('.carte-mode');
   assert((await page.locator('.carte-mode').count()) === 8, '8 rubriques attendues');
-  assert(await page.getByText('Version 0.59').isVisible(), 'version absente');
+  assert(await page.getByText('Version 0.60').isVisible(), 'version absente');
   assert(await page.getByText('https://outils-eps.fr par Nathalie Prenois').isVisible(), 'pied de page absent');
   assert(await page.evaluate(() => document.body.classList.contains('mode-sombre')), 'thème sombre par défaut');
   await page.screenshot({ path: `${SHOTS}/accueil.png` });
@@ -305,6 +305,12 @@ await check('Consigne facultative sur chaque test à bande-son, à toutes les vi
     };
     await avec();
   }
+  await page.goto(BASE + '#/test-ift');
+  await page.getByRole('radio', { name: '10 km/h' }).click();
+  await page.getByRole('button', { name: 'Démarrer', exact: true }).click();
+  await page.getByRole('button', { name: 'Passer la consigne' }).click();
+  await page.getByText('Palier 5 : 10 km/h').first().waitFor();
+  await stopSession();
   await page.goto(BASE + '#/vameval');
   await page.getByRole('radio', { name: '9 km/h' }).click();
   await page.getByRole('button', { name: 'Démarrer', exact: true }).click();

@@ -165,3 +165,12 @@ describe('départ à une vitesse choisie', () => {
     }
   });
 });
+
+describe('30-15 IFT : vitesse de départ', () => {
+  it('à 10 km/h : palier 5, ligne A, la bande saute 4 paliers de 45 s', () => {
+    const t = compileIft(5);
+    expect(t.phases[1]!.label).toBe('Palier 5 : 10 km/h');
+    expect(t.tracks?.[0]?.jump).toEqual({ atMs: 11_400, shiftMs: 180_000 });
+    expect(deroulementIft().slice(0, 5).map((p) => p.depart)).toEqual(['A', 'A', 'A', 'A', 'A']);
+  });
+});

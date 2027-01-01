@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { StartSpeed } from '../components/StartSpeed';
 import { TuileTitre } from '../components/TuileTitre';
 import { CaseConsigne } from '../components/CaseConsigne';
 import { avecConsigne, type ConsigneId } from '../../programs/consignes';
@@ -92,8 +93,10 @@ function Tableau({ id }: { id: 'gacon' | 'ift' }) {
 /** Fiche d'un test lançable (Cooper, 5 min, 36/24, Gacon, 30-15 IFT) avec Aperçu et Lancer. */
 export function TestScreen({ id }: { id: TestId }) {
   const [consigne, setConsigne] = useState(true);
-  const idConsigne = CONSIGNE_DE[id];
-  const bande = timelineOf(id);
+  const [depart, setDepart] = useState<number>(INTERMITTENT.v0);
+  const autreDepart = id === 'ift' && depart !== INTERMITTENT.v0;
+  const idConsigne = autreDepart ? (`IFT3015_${depart}` as ConsigneId) : CONSIGNE_DE[id];
+  const bande = autreDepart ? compileIft((depart - INTERMITTENT.v0) / INTERMITTENT.pas + 1) : timelineOf(id);
   const timeline = consigne && idConsigne ? avecConsigne(bande, idConsigne, 'Écoute la consigne, puis place-toi sur la ligne de départ.') : bande;
   const fiche = FICHES[id]!;
   const meta = { title: fiche.title, returnTo: TEST_ROUTES[id] };
@@ -113,6 +116,7 @@ export function TestScreen({ id }: { id: TestId }) {
           ) : undefined
         }
       />
+      {id === 'ift' && <StartSpeed value={depart} v0={INTERMITTENT.v0} pas={INTERMITTENT.pas} onChange={setDepart} />}
       {timeline.tracks && timeline.tracks.length > 0 && (
         <div className="section section-effort fiche-bloc">
           <h2 className="titre-carte"><TuileTitre t="Bande-son" />Bande-son</h2>
