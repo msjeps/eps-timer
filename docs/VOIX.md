@@ -52,3 +52,5 @@ Pour en refaire une : la réenregistrer sous le même nom dans `sons/`, relancer
 
 ## Consignes des tests (0.54)
 Consignes parlées facultatives des tests à bande-son : texte dans `TESTS VMA/consignes-a-enregistrer.txt`, fichiers fabriqués par `TESTS VMA/generer-consignes.py` dans `public/tests-vma/`, choix selon la vitesse de départ dans `src/programs/consignes.ts`.
+
+01/01/2027 (0.59) : phrase ajoutée à la consigne du 30-15 IFT (`TESTS VMA/ligne-milieu.m4a`) : « Il y a trois lignes : au départ, à vingt mètres et à quarante mètres. À chaque bip, vous devez être à la ligne suivante. » Après un changement de consigne, reporter sa durée dans `consignes.ts`.

@@ -25,3 +25,7 @@ Aucun bug connu (voir les limites ci-dessous).
 - Import : sur certaines tablettes Android, le sélecteur de fichiers peut griser les .json venant de Drive (type inconnu) : aucun filtre de type n'est imposé pour l'éviter.
 
 - 23/12/2026 (corrigé) : le parcours « deux onglets » échouait par moments parce que le test comptait les programmes avant la fin de leur chargement. L’appli n’était pas en cause.
+- 30-15 IFT (0.57) : bande reconstruite d’après le protocole de Buchheit (0,7 s par demi-tour ajoutée après la ligne), pas copiée du fichier officiel : le placement des bips autour des demi-tours peut différer légèrement. Les VIFT relevées avec les versions 0.16 à 0.56 ne sont pas comparables.
+- 30-15 IFT : la VIFT de l’appli compte le palier entamé (choix de Nathalie), la VIFT publiée seulement les paliers entiers.
+- Animation du 30-15 IFT : textes petits sur un téléphone en portrait.
+- 30-15 IFT : `deroulementIft` (tests.ts) et la bande (`generer-bandes-voix.py`) font le même calcul en double : les modifier ensemble.

@@ -7,7 +7,7 @@
 - 30/11/2026 : premier envoi sur GitHub à la demande de Nathalie, pour tester la version web sur les tablettes avant l'APK. Version de test publiée par GitHub Pages à chaque envoi sur `main` : https://apps.outils-eps.fr/eps-timer/ (utilisable hors connexion depuis la version 0.6).
 
 ## État actuel
-Phase 6 terminée. Version 0.59 en ligne (01/01/2027). À faire : essais sur appareil (dont VMA / VMI et fiches des tests intermittents), ajustements restants du 23/12 (éditeur muscu G3, ambiance sonore par programme G4), puis phase 7 (APK) après validation.
+Phase 6 terminée. Version 0.59 en ligne (01/01/2027). Le 01/01/2027 : audit scientifique ciblé (fichier local `audit-v2/`), puis 30-15 IFT refait (0.57), palier entamé (0.58) et consigne complétée (0.59). À faire : essais sur appareil (dont le 30-15 IFT sur trois lignes, VMA / VMI et fiches des tests intermittents), points restants de l’audit (TODO.md), ajustements restants du 23/12 (éditeur muscu G3, ambiance sonore par programme G4), puis phase 7 (APK) après validation.
 
 ## Terminé
 - 01/01/2027 (version 0.59, envoyée le 01/01/2027) : consigne parlée du 30-15 IFT complétée avec la phrase de Nathalie sur la ligne du milieu (43 s au lieu de 34). À écouter.

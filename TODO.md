@@ -5,12 +5,18 @@
 - [x] Phase 1 : squelette Vite/TS strict, moteur temporel, compilateurs de programmes, tests Vitest avec horloge simulée (24/11/2026).
 
 ## Priorité 2 (MVP)
-- [ ] 30-15 IFT (0.57) : écouter la bande, essayer avec les trois lignes, comparer si possible au fichier officiel (30-15ift.com) ; en ligne depuis le 01/01/2027.
+- [ ] 30-15 IFT (0.57 à 0.59, en ligne) : écouter la consigne et la bande, essayer avec les trois lignes, comparer si possible au fichier officiel (30-15ift.com) ; voir l’animation sur tablette.
+- [ ] Palier entamé (0.58) : essayer la saisie du temps dans les deux calculateurs.
+- [ ] Audit scientifique, Cooper : sous 2 324 m la « VMA » calculée est inférieure à la vitesse moyenne du test ; avertir ou afficher la moyenne (à décider).
+- [ ] Audit scientifique, vocabulaire : Luc Léger (navettes) nommé « VMA » ; proposition « V Luc Léger » (à décider).
+- [ ] Audit scientifique, 36/24 : coefficient 115 % coché d’office ; proposition 100 % (à décider).
+- [ ] Audit scientifique : notes « fiabilité / facilité » sur 10, filières et % FC max sans source (à sourcer, nuancer ou retirer).
+- [ ] Calculateur VMI / VIFT : compléter (distances pour 10 à 60 s, temps sur 50, 100, 200 m, lancer une séance). Pour la VIFT, plage 85 à 100 % (Buchheit).
 - [x] Après audit (01/12/2026) : confirmer avant de remplacer une séance en cours (0.36).
 - [ ] Après audit : empêcher un enregistrement avant la fin du chargement des programmes (n° 20 de AUDIT-SUIVI.md).
 - [ ] Après audit : mesurer sur P22T « Mes programmes » avec 300 programmes.
 - [x] Phase 2 : accueil, chronomètre, minuteur, écran de séance, plein écran, reprise après fermeture, écran allumé (validée le 24/11/2026).
-- [ ] Lot E : répondre au point 33 (départ Luc Léger), puis essayer la 0.40 sur appareil (encoches, commandes écran verrouillé).
+- [ ] Lot E : essayer la 0.40 sur appareil (encoches, commandes écran verrouillé). Départ du Luc Léger à 8 km/h confirmé le 22/12/2026.
 - [ ] VMA / VMI (0.55) : relire les textes et essayer sur tablette.
 - [ ] Fiches des tests intermittents (0.56) : relire sur tablette ; pendant le Gacon, vérifier l’alternance « Aller » / « Retour ».
 - [ ] Consignes parlées (0.54) : les écouter en entier, essayer sur tablette et iPhone (enchaînement consigne puis bande, « Passer la consigne »).
