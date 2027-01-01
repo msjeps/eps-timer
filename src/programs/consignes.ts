@@ -22,7 +22,7 @@ export const CONSIGNES = {
   'COOPER_6': 27.92,
   'COOPER_5': 25.68,
   'GACON': 47.54,
-  'IFT3015': 33.97,
+  'IFT3015': 42.81,
 } as const;
 
 export type ConsigneId = keyof typeof CONSIGNES;
