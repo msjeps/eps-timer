@@ -87,9 +87,28 @@ export const dateFr = (ms: number) => {
 const minSec = (ms: number) => `${Math.floor(ms / 60000)}:${deux(Math.floor(ms / 1000) % 60)}`;
 export const vmaFr = (v: number) => (Math.round(v * 10) / 10).toFixed(1).replace('.', ',');
 
+/** Ce que mesure un test suivi, d'après son titre : le Gacon donne une VMI, le 30-15 une VIFT. */
+export type Mesure = 'VMA' | 'VMI' | 'VIFT';
+export const mesureDe = (test: string): Mesure => (test.indexOf('IFT') >= 0 ? 'VIFT' : test.indexOf('Gacon') >= 0 ? 'VMI' : 'VMA');
+
+/** Mesure commune à toutes les passations, ou null si elles en mêlent plusieurs. */
+export function mesureUnique(passations: readonly Passation[]): Mesure | null {
+  const m = passations.length > 0 ? mesureDe(passations[0]!.test) : 'VMA';
+  return passations.every((p) => mesureDe(p.test) === m) ? m : null;
+}
+
+const colonnes = (passations: readonly Passation[]) => [
+  'Date',
+  'Test',
+  'Élève',
+  'Dernier palier validé',
+  'Temps dans le palier suivant',
+  `${mesureUnique(passations) ?? 'VMA / VMI / VIFT'} (km/h)`,
+];
+
 /** CSV pour Excel français ; les élèves non relevés restent dans la liste, cases vides. */
 export function suiviCsv(passations: readonly Passation[]): string {
-  const rows = [[...COLONNES]];
+  const rows = [colonnes(passations)];
   for (const p of passations) {
     p.noms.forEach((nom, i) => {
       const a = p.arrets[i];
@@ -98,8 +117,6 @@ export function suiviCsv(passations: readonly Passation[]): string {
   }
   return `\uFEFF${rows.map((r) => r.join(';')).join('\r\n')}\r\n`;
 }
-
-const COLONNES = ['Date', 'Test', 'Élève', 'Dernier palier validé', 'Temps dans le palier suivant', 'VMA (km/h)'];
 
 /** Mêmes colonnes que le CSV, avec de vrais nombres, durées et dates. */
 export function suiviXlsx(passations: readonly Passation[]): Uint8Array<ArrayBuffer> {
@@ -116,5 +133,5 @@ export function suiviXlsx(passations: readonly Passation[]): Uint8Array<ArrayBuf
       ];
     }),
   );
-  return xlsx('VMA', [COLONNES.map((titre) => ({ titre })), ...lignes], [17, 16, 18, 22, 28, 12]);
+  return xlsx(mesureUnique(passations) ?? 'Suivi', [colonnes(passations).map((titre) => ({ titre })), ...lignes], [17, 16, 18, 22, 28, 12]);
 }

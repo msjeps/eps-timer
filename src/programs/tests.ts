@@ -290,7 +290,7 @@ export function compileGacon(): Timeline {
     b.add('recover', 'Récupération', GACON.restSec, { ...pos, note: `Palier ${p} validé à ${formatKmh(v)}. ${p % 2 === 1 ? 'Marche jusqu’au plot suivant. ' : ''}Bip court : départ du palier suivant.` });
   }
   b.add('cooldown', 'Fin du test', 3);
-  return b.build();
+  return { ...b.build(), suivi: { v0: INTERMITTENT.v0, pas: INTERMITTENT.pas } };
 }
 
 /**
@@ -314,7 +314,7 @@ export function compileIft(depuis = 1): Timeline {
     b.add('recover', `Marche jusqu’à la ligne ${d.arrivee}`, IFT.restSec, { ...pos, note: `Palier ${p} validé à ${formatKmh(v)}. Avance, ne reviens pas en arrière. Bip court : départ du palier suivant.` });
   });
   b.add('cooldown', 'Fin du test', 3);
-  return b.build();
+  return { ...b.build(), suivi: { v0: INTERMITTENT.v0, pas: INTERMITTENT.pas } };
 }
 
 // ---------------------------------------------------------------- Calculateur de VMA : temps à x % de la VMA

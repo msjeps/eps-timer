@@ -26,6 +26,8 @@ export function SuiviGrille({ session }: { session: SessionController }) {
     const dernier = Math.max(...timeline.phases.map((p) => p.position.cycle));
     let arret = null;
     if (e.status === 'completed' || phase?.kind === 'cooldown') arret = arretApresFin(paliers, dernier);
+    // Récupération d'un test intermittent : le palier qui vient de finir est validé.
+    else if (phase?.kind === 'recover') arret = arretApresFin(paliers, phase.position.cycle);
     else if (phase?.kind === 'work') arret = arretPendant(paliers, phase.position.cycle, e.phaseElapsedMs, phase.durationMs);
     if (arret) noterArret(session.debut, test, noms, rang, arret);
   };

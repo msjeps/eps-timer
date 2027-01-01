@@ -6,6 +6,7 @@
 
 ## Priorité 2 (MVP)
 - [x] 30-15 IFT (0.57 à 0.59, en ligne) : écouter la consigne et la bande, essayer avec les trois lignes, comparer si possible au fichier officiel (30-15ift.com) ; voir l’animation sur tablette.
+- [ ] Suivi au Gacon et au 30-15 IFT (0.61) : essayer sur tablette (cases, résultats, export). À voir : des allures en % de VIFT (85 à 100 %).
 - [ ] Palier entamé (0.58) : essayer la saisie du temps dans les deux calculateurs.
 - [ ] Audit scientifique, Cooper : sous 2 324 m la « VMA » calculée est inférieure à la vitesse moyenne du test ; avertir ou afficher la moyenne (à décider).
 - [ ] Audit scientifique, vocabulaire : Luc Léger (navettes) nommé « VMA » ; proposition « V Luc Léger » (à décider).

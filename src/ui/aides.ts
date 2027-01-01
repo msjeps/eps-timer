@@ -7,7 +7,7 @@ export const AIDES: Record<string, string[]> = {
   '#/fractionnes': ['Fractionné : répétitions et séries réglées une à une. Pyramidal : efforts qui montent et descendent par paliers.'],
   '#/fitness': ['HIIT : ateliers et tours. Tabata : effort et récupération. EMOM : un exercice par minute. AMRAP : maximum de tours. Pyramidal : paliers.'],
   '#/collectifs': ['Séance collective : match ou situation avec pauses. Séquence de travail tactique : vos étapes à la suite.'],
-  '#/tests': ['Choisissez le test selon la place, le temps et le nombre d’élèves : chaque fiche donne le matériel et le déroulement.', 'Le suivi élève par élève existe pour le VAMEVAL, le Luc Léger et le Léger-Boucher.'],
+  '#/tests': ['Choisissez le test selon la place, le temps et le nombre d’élèves : chaque fiche donne le matériel et le déroulement.', 'Le suivi élève par élève existe pour le VAMEVAL, le Luc Léger, le Léger-Boucher, le Gacon et le 30-15 IFT.'],
   '#/calculateur': ['Pour un élève à la fois. Pour toute une série : « Calculer les allures », sous les résultats d’un test suivi.'],
   '#/chrono': ['« Démarrer », puis « Tour » à chaque passage. « Pause » suspend ; « Stop » arrête définitivement (annulable 10 secondes).', 'Ensuite, exportez les temps pour Excel, Sheets ou en CSV.'],
   '#/minuteur': ['Réglez le temps, le décompte, les bips de fin et le nombre de fois.', '« Enregistrer » garde ce réglage dans « Mes programmes ».', '« Aperçu du déroulé » montre toutes les phases ; « Démarrer » lance la séance.'],

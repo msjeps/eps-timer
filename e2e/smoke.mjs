@@ -55,7 +55,7 @@ await check('accueil : 8 rubriques, version, pied de page', async () => {
   await page.goto(BASE);
   await page.waitForSelector('.carte-mode');
   assert((await page.locator('.carte-mode').count()) === 8, '8 rubriques attendues');
-  assert(await page.getByText('Version 0.60').isVisible(), 'version absente');
+  assert(await page.getByText('Version 0.61').isVisible(), 'version absente');
   assert(await page.getByText('https://outils-eps.fr par Nathalie Prenois').isVisible(), 'pied de page absent');
   assert(await page.evaluate(() => document.body.classList.contains('mode-sombre')), 'thème sombre par défaut');
   await page.screenshot({ path: `${SHOTS}/accueil.png` });
@@ -804,6 +804,23 @@ await check('import sur une 2e tablette, réimport sans doublon, fichier invalid
   await q.locator('.carte-programme').first().getByRole('button', { name: 'Démarrer' }).click();
   await q.waitForSelector('.seance');
   await other.close();
+});
+
+await check('Suivi en direct au 30-15 IFT et au Gacon', async () => {
+  for (const [route, mesure] of [['test-ift', 'VIFT'], ['test-gacon', 'VMI']]) {
+    await page.goto(`${BASE}#/${route}`);
+    await page.getByRole('checkbox', { name: /consigne/ }).uncheck();
+    await page.getByRole('checkbox', { name: /case par élève/ }).check();
+    await page.getByRole('button', { name: 'Démarrer', exact: true }).click();
+    await page.waitForSelector('.suivi-case');
+    await page.waitForFunction(() => !document.querySelector('.suivi-case').disabled, null, { timeout: 15000 });
+    await page.locator('.suivi-case').first().click();
+    await page.screenshot({ path: `${SHOTS}/suivi-${route}.png` });
+    await stopSession();
+    await page.getByRole('columnheader', { name: `${mesure} (km/h)` }).first().waitFor();
+    assert((await page.getByRole('button', { name: 'Calculer les allures' }).count()) === 0, `allures proposées sur une ${mesure}`);
+  }
+  await page.evaluate(() => localStorage.removeItem('epstimer_suivi'));
 });
 
 await check('Suivi des élèves : autant de cases que le nombre choisi', async () => {

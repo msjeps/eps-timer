@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { nomExport, saveFile, saveTextFile } from '../../platform/files';
-import { bornerNombre, dateFr, lirePrenoms, MAX_SUIVIS, MIN_SUIVIS, suiviCsv, suiviXlsx, vmaFr } from '../../programs/suivi';
+import { bornerNombre, dateFr, lirePrenoms, MAX_SUIVIS, mesureDe, mesureUnique, MIN_SUIVIS, suiviCsv, suiviXlsx, vmaFr, type Mesure } from '../../programs/suivi';
 import { XLSX_TYPE } from '../../engine/xlsx';
 import { reglerSuivi, useSuivi } from '../suiviStore';
 import { AlluresSerie } from './AlluresSerie';
@@ -26,7 +26,7 @@ function lireListe(file: Blob): Promise<string> {
 }
 
 /** Sur l'écran d'un test à paliers : prénoms des élèves suivis et résultats relevés. */
-export function SuiviEleves() {
+export function SuiviEleves({ mesure = 'VMA' }: { mesure?: Mesure }) {
   const s = useSuivi();
   const fichier = useRef<HTMLInputElement>(null);
   const [message, setMessage] = useState('');
@@ -47,8 +47,9 @@ export function SuiviEleves() {
       setMessage('Fichier illisible.');
     }
   };
+  const seriesVma = s.passations.filter((p) => mesureDe(p.test) === 'VMA');
   const exporter = (ext: 'xlsx' | 'csv') => {
-    const nom = nomExport('EPS-TIMER_VMA', ext);
+    const nom = nomExport(`EPS-TIMER_${mesureUnique(s.passations) ?? 'Suivi'}`, ext);
     if (ext === 'xlsx') void saveFile(nom, suiviXlsx(s.passations), XLSX_TYPE);
     else void saveTextFile(nom, suiviCsv(s.passations), 'text/csv;charset=utf-8');
   };
@@ -60,7 +61,7 @@ export function SuiviEleves() {
         Suivi des élèves
       </h2>
       <p className="aide">
-        Touchez la case d’un élève au moment où il décroche : sa VMA est calculée. En cas d’erreur, touchez de nouveau sa case, puis « Annuler l’arrêt ». Sans
+        Touchez la case d’un élève au moment où il décroche : sa {mesure} est calculée. En cas d’erreur, touchez de nouveau sa case, puis « Annuler l’arrêt ». Sans
         prénom, les cases sont numérotées. Les prénoms restent sur cet appareil. À la fin du test, les résultats s’affichent ici, en dessous, avec les boutons
         d’export.
       </p>
@@ -126,7 +127,7 @@ export function SuiviEleves() {
                 <tr>
                   <th scope="col">Élève</th>
                   <th scope="col">Palier validé</th>
-                  <th scope="col">VMA (km/h)</th>
+                  <th scope="col">{mesureDe(p.test)} (km/h)</th>
                 </tr>
               </thead>
               <tbody>
@@ -151,12 +152,19 @@ export function SuiviEleves() {
               Effacer les résultats
             </button>
           </div>
-          <div className="rangee-boutons">
-            <button type="button" className="bouton bouton-secondaire" aria-expanded={allures} onClick={() => setAllures(!allures)}>
-              {allures ? 'Masquer les allures' : 'Calculer les allures'}
-            </button>
-          </div>
-          {allures && <AlluresSerie passations={s.passations} />}
+          {seriesVma.length > 0 && (
+            <>
+              <div className="rangee-boutons">
+                <button type="button" className="bouton bouton-secondaire" aria-expanded={allures} onClick={() => setAllures(!allures)}>
+                  {allures ? 'Masquer les allures' : 'Calculer les allures'}
+                </button>
+              </div>
+              {allures && <AlluresSerie passations={seriesVma} />}
+            </>
+          )}
+          {seriesVma.length < s.passations.length && (
+            <p className="aide">Les allures se calculent à partir d’une VMA : les séries en VMI (Gacon) et en VIFT (30-15 IFT) n’y sont pas reprises.</p>
+          )}
         </>
       )}
       {aEffacer && (

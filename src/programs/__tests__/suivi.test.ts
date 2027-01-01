@@ -1,3 +1,4 @@
+import { compileGacon, compileIft } from '../tests';
 import { describe, expect, it } from 'vitest';
 import { arretApresFin, arretPendant, casesSuivies, lirePrenoms, suiviCsv } from '../suivi';
 import { compileSteppedTest, compileVameval, STEPPED_TESTS } from '../tests';
@@ -54,5 +55,19 @@ describe('tests suivis en direct', () => {
     const csv = suiviCsv([{ id: 0, test: 'Léger-Boucher', noms: ['=1+1', 'Noé'], arrets: { 0: arretPendant(LB, 3, 105_000, 120_000) } }]);
     expect(csv).toContain("'=1+1;2;1:45;9,9");
     expect(csv).toContain('Noé;;;');
+  });
+});
+
+describe('suivi des tests intermittents', () => {
+  const p = (test: string) => ({ id: 0, test, noms: ['A'], arrets: { 0: { palier: 8, ms: 15_000, vma: 11.75 } } });
+  it('Gacon et 30-15 IFT sont suivis : 8 km/h, +0,5 par palier', () => {
+    expect(compileGacon().suivi).toEqual({ v0: 8, pas: 0.5 });
+    expect(compileIft(5).suivi).toEqual({ v0: 8, pas: 0.5 });
+  });
+  it('les exports nomment la mesure', () => {
+    expect(suiviCsv([p('30-15 IFT')])).toContain('VIFT (km/h)');
+    expect(suiviCsv([p('Gacon 45-15')])).toContain('VMI (km/h)');
+    expect(suiviCsv([p('VAMEVAL')])).toContain('VMA (km/h)');
+    expect(suiviCsv([p('VAMEVAL'), p('30-15 IFT')])).toContain('VMA / VMI / VIFT (km/h)');
   });
 });
