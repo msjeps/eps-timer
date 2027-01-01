@@ -23,6 +23,7 @@ import {
   vitesse3624,
   vitesseMoyenne5,
   vmaDepuis3624,
+  vitesseMoyenne12,
   vmaCooper12,
   vmaCooper6,
   vmaEntamee,
@@ -162,6 +163,8 @@ function RepereZone({ pct }: { pct: number }) {
       <dd>{z.intensite}</dd>
       <dt>% FC max</dt>
       <dd>{z.fcm}</dd>
+      <dt>À savoir</dt>
+      <dd>Repères indicatifs, sans source scientifique vérifiée.</dd>
     </dl>
   );
 }
@@ -220,6 +223,7 @@ function TableauAllures({ vma, pctVise, mesure = 'VMA' }: { vma: number; pctVise
           ))
         )}
       </table>
+      {mesure === 'VMA' && <p className="aide">Zones de travail : repères indicatifs, sans source scientifique vérifiée.</p>}
     </div>
   );
 }
@@ -269,7 +273,7 @@ const FORMULES: Record<VmaTest, string> = {
   cooper6: 'VMA = distance en 6 min ÷ 100.',
   cooper5: 'Vitesse moyenne = distance en 5 min × 0,012 (vitesse de référence, pas une VMA rigoureuse).',
   test3624: 'VMI = vitesse moyenne active = plots ÷ 10. La VMA est estimée en divisant par le coefficient choisi. Pour saisir les 10 distances : « Calculateur 36/24 ».',
-  'luc-leger': 'Dernier palier validé + part du palier entamé. En navette, le résultat diffère d’une VMA mesurée sur piste.',
+  'luc-leger': 'VMA estimée à partir du test Luc Léger : dernier palier validé + part du palier entamé. En navette, le résultat diffère d’une VMA mesurée sur piste.',
   vameval: 'VMA = dernier palier validé + part du palier entamé (palier 1 = 8 km/h, puis + 0,5 km/h par palier).',
   'leger-boucher': 'VMA = dernier palier validé + part du palier entamé (1 km/h par palier de 2 min).',
   gacon: 'VMI = dernier palier validé + part des 45 s du palier entamé.',
@@ -339,9 +343,19 @@ export function VmaCalculScreen() {
       {vma !== null ? (
         <>
           <div className="resultat-vma" role="status">
-            <div>{s.test === 'vma' ? 'VMA saisie' : s.test === 'cooper5' ? 'Vitesse de référence' : 'VMA estimée'}</div>
+            <div>{s.test === 'vma' ? 'VMA saisie' : s.test === 'cooper5' ? 'Vitesse de référence' : s.test === 'luc-leger' ? 'VMA estimée à partir du test Luc Léger' : 'VMA estimée'}</div>
             <div className="gros chiffres">{fmt(vma, 1)} km/h</div>
+            {s.test === 'cooper12' && n !== null && (
+              <div>
+                Vitesse moyenne tenue sur les 12 min : <strong>{fmt(vitesseMoyenne12(n), 1)} km/h</strong>
+              </div>
+            )}
           </div>
+          {s.test === 'cooper12' && n !== null && vma < vitesseMoyenne12(n) && (
+            <p className="definition" role="alert">
+              Attention : la formule de Cooper donne ici moins que la vitesse moyenne tenue pendant 12 minutes. La VMA réelle de l’élève est probablement plus élevée que {fmt(vma, 1)} km/h : ne réglez pas les allures sur ce seul résultat.
+            </p>
+          )}
           <TableauAllures vma={vma} />
           <PreparerSeance onChoisir={utiliser} />
         </>
@@ -363,7 +377,7 @@ interface VmiState {
   /** Secondes courues dans le palier entamé. */
   secondes: string;
   /** Coefficient du 36/24 pour estimer la VMA : 100 (brut), 110 ou 115. */
-  coef3624: number;
+  coefVma: number;
 }
 
 function lireVmi(): VmiState {
@@ -373,7 +387,7 @@ function lireVmi(): VmiState {
     test: connu ? (s.test as TestVmi) : 'test3624',
     valeur: connu && typeof s.valeur === 'string' ? s.valeur.slice(0, 8) : '',
     secondes: connu && typeof s.secondes === 'string' ? s.secondes.slice(0, 8) : '',
-    coef3624: (COEFFS_3624 as readonly number[]).indexOf(s.coef3624 as number) >= 0 ? (s.coef3624 as number) : 115,
+    coefVma: (COEFFS_3624 as readonly number[]).indexOf(s.coefVma as number) >= 0 ? (s.coefVma as number) : 100,
   };
 }
 
@@ -392,7 +406,7 @@ export function VmiCalculScreen() {
   else if (n !== null && n > 0) vmi = s.test === 'test3624' ? brute3624(n) : n;
   const horsBornes = vmi !== null && !vmaPlausible(vmi);
   if (horsBornes) vmi = null;
-  const estimee = vmi !== null && s.test === 'test3624' && n !== null ? vma3624(n, s.coef3624) : null;
+  const estimee = vmi !== null && s.test === 'test3624' && n !== null ? vma3624(n, s.coefVma) : null;
   const vmaEstimee = estimee !== null && vmaPlausible(estimee) ? estimee : null;
   const utiliser = (route: '#/vma-distance' | '#/vma-temps') => {
     if (vmaEstimee === null) return;
@@ -416,12 +430,12 @@ export function VmiCalculScreen() {
             <ChampNombre id="plots" label="Nombre total de plots (de 10 m, sur les 10 courses)" value={s.valeur} unit="plots" placeholder="150" pas={1} depart={150} onChange={(v) => set({ valeur: v })} />
             <ChoiceGroup
               label="Coefficient pour estimer la VMA"
-              value={String(s.coef3624)}
+              value={String(s.coefVma)}
               options={COEFFS_3624.map((c) => ({ value: String(c), label: c === 100 ? '100 % (brut)' : `${c} %` }))}
-              onChange={(c) => set({ coef3624: Number(c) })}
+              onChange={(c) => set({ coefVma: Number(c) })}
             />
             <p className="aide">
-              La VMI est la vitesse réellement tenue pendant les courses. Pour estimer la VMA, on suppose que cette vitesse représente environ 110 ou 115 % de la VMA (100 % : aucune correction). Ce coefficient est un paramètre expérimental, pas une validation physiologique.
+              La VMI est la vitesse réellement tenue pendant les courses. Par défaut (100 %), aucune correction. 110 ou 115 % supposent que cette vitesse dépasse la VMA d’autant : un paramètre expérimental, sans publication de référence.
             </p>
           </>
         ) : palier ? (
@@ -437,7 +451,7 @@ export function VmiCalculScreen() {
             <div className="gros chiffres">{fmt(vmi, 1)} km/h</div>
             {vmaEstimee !== null && (
               <div>
-                VMA estimée (coefficient {s.coef3624} %) : <strong>{fmt(vmaEstimee, 1)} km/h</strong>
+                VMA estimée (coefficient {s.coefVma} %) : <strong>{fmt(vmaEstimee, 1)} km/h</strong>
               </div>
             )}
           </div>
@@ -628,10 +642,10 @@ interface State3624 {
   /** Les 10 distances (m), en texte. */
   d: string[];
   total: string;
-  coefs: number[];
+  coefficients: number[];
 }
 
-const DEFAUT_3624: State3624 = { mode: 'detail', d: Array.from({ length: 10 }, () => ''), total: '', coefs: [115] };
+const DEFAUT_3624: State3624 = { mode: 'detail', d: Array.from({ length: 10 }, () => ''), total: '', coefficients: [100] };
 
 function lire3624(): State3624 {
   const s = readJson<Partial<State3624>>(KEYS.vma3624) ?? {};
@@ -639,7 +653,7 @@ function lire3624(): State3624 {
     mode: s.mode === 'total' ? 'total' : 'detail',
     d: Array.from({ length: 10 }, (_, i) => (Array.isArray(s.d) && typeof s.d[i] === 'string' ? (s.d[i] as string).slice(0, 8) : '')),
     total: typeof s.total === 'string' ? s.total.slice(0, 8) : '',
-    coefs: Array.isArray(s.coefs) ? (COEFFS_3624 as readonly number[]).filter((c) => (s.coefs as number[]).indexOf(c) >= 0) : DEFAUT_3624.coefs,
+    coefficients: Array.isArray(s.coefficients) ? (COEFFS_3624 as readonly number[]).filter((c) => (s.coefficients as number[]).indexOf(c) >= 0) : DEFAUT_3624.coefficients,
   };
 }
 
@@ -675,8 +689,8 @@ export function Vma3624Screen() {
   const ok = totalM > 0;
   const nulles = s.mode === 'detail' ? s.d.map((t, i) => (nombre(t) === 0 ? i + 1 : 0)).filter((i) => i > 0) : [];
   const saisi = s.mode === 'detail' ? s.d.some((t) => t.trim() !== '') : s.total.trim() !== '';
-  const coefs = (COEFFS_3624 as readonly number[]).filter((c) => s.coefs.indexOf(c) >= 0);
-  const bascule = (c: number) => set({ coefs: s.coefs.indexOf(c) >= 0 ? s.coefs.filter((x) => x !== c) : [...s.coefs, c] });
+  const coefs = (COEFFS_3624 as readonly number[]).filter((c) => s.coefficients.indexOf(c) >= 0);
+  const bascule = (c: number) => set({ coefficients: s.coefficients.indexOf(c) >= 0 ? s.coefficients.filter((x) => x !== c) : [...s.coefficients, c] });
   const utiliser = () => {
     const c = coefs[0];
     if (c === undefined) return;
@@ -731,13 +745,13 @@ export function Vma3624Screen() {
           <div className="rangee-cases">
             {COEFFS_3624.map((c) => (
               <label key={c} className="ligne-case">
-                <input type="checkbox" checked={s.coefs.indexOf(c) >= 0} onChange={() => bascule(c)} />
+                <input type="checkbox" checked={s.coefficients.indexOf(c) >= 0} onChange={() => bascule(c)} />
                 <span>{c} %</span>
               </label>
             ))}
           </div>
           <span className="aide">
-            On estime que la vitesse moyenne active du 36/24 représente environ 115 % de la VMA. Ce coefficient est un paramètre expérimental, pas une validation physiologique.
+            100 % : vitesse brute, sans correction. 110 ou 115 % supposent que la vitesse moyenne active du 36/24 dépasse la VMA d’autant : un paramètre expérimental, sans publication de référence.
           </span>
         </div>
       </div>

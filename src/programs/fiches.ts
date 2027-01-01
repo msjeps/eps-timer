@@ -1,7 +1,6 @@
 /**
  * Fiches des tests physiques : même présentation pour tous (principe, déroulement, résultat, avantages,
  * inconvénients, matériel). Textes issus des fiches de Nathalie, réécrits et uniformisés.
- * Les notes de fiabilité et de facilité ne sont affichées que si elles ont été fournies.
  */
 export type FamilleTest = 'vma' | 'intermittent';
 
@@ -11,9 +10,6 @@ export interface FicheTest {
   famille: FamilleTest;
   /** Type de test, en quelques mots (ex. « Test progressif et continu »). */
   genre: string;
-  /** Notes sur 10 (texte, ex. « 9,5 »). */
-  fiabilite?: string;
-  facilite?: string;
   principe: string[];
   deroulement: string[];
   resultat: string;
@@ -30,8 +26,6 @@ export const FICHES: Record<string, FicheTest> = {
     title: 'VAMEVAL',
     famille: 'vma',
     genre: 'Test progressif et continu',
-    fiabilite: '9,5',
-    facilite: '8,5',
     principe: [
       'Course continue sur une piste ou un circuit d’au moins 200 m, avec des plots espacés de 20 m.',
       'Départ à 8 km/h, puis +0,5 km/h toutes les minutes. Chaque bip correspond au passage devant un plot.',
@@ -64,8 +58,6 @@ export const FICHES: Record<string, FicheTest> = {
     title: 'Léger-Boucher',
     famille: 'vma',
     genre: 'Test progressif et continu',
-    fiabilite: '9',
-    facilite: '7',
     principe: ['Course continue sur piste, avec des repères tous les 50 m.', 'Paliers de 2 minutes environ (chacun se termine sur un plot), +1 km/h à chaque palier, départ à 8 km/h (ou 9 ou 10 km/h, au choix).'],
     deroulement: [
       'Décompte, puis bip long de départ. Un bip à chaque repère de 50 m.',
@@ -91,8 +83,6 @@ export const FICHES: Record<string, FicheTest> = {
     title: 'Luc Léger (navettes 20 m)',
     famille: 'vma',
     genre: 'Test progressif en navettes',
-    fiabilite: '8',
-    facilite: '9',
     principe: ['Deux lignes distantes de 20 m : allers-retours en suivant la bande sonore.', 'Départ à 8 km/h (ou de 8,5 à 10 km/h, au choix), puis +0,5 km/h chaque minute.'],
     deroulement: [
       'Décompte, puis bip long de départ. À chaque bip, l’élève doit être sur l’une des deux lignes.',
@@ -100,7 +90,7 @@ export const FICHES: Record<string, FicheTest> = {
       'L’élève s’arrête quand il ne peut plus suivre le rythme.',
       'Un départ à 9 km/h ou plus (à partir du palier 3) nécessite un échauffement préalable.',
     ],
-    resultat: 'Vitesse du dernier palier validé + part courue du palier entamé, en navette. Les demi-tours la rendent différente d’une VMA mesurée sur piste : ne comparez pas les deux sans précaution.',
+    resultat: 'VMA estimée à partir du test Luc Léger = vitesse du dernier palier validé + part courue du palier entamé, en navette. Les demi-tours la rendent différente d’une VMA mesurée sur piste : ne comparez pas les deux sans précaution.',
     avantages: [
       'Installation extrêmement simple.',
       'Très adapté aux groupes nombreux.',
@@ -120,8 +110,6 @@ export const FICHES: Record<string, FicheTest> = {
     title: 'Demi-Cooper (6 min)',
     famille: 'vma',
     genre: 'Test de distance sur un temps donné',
-    fiabilite: '6,5',
-    facilite: '9',
     principe: ['Parcourir la plus grande distance possible en 6 minutes.'],
     deroulement: [
       'Préparation de 10 s, décompte, bip long de départ.',
@@ -143,8 +131,6 @@ export const FICHES: Record<string, FicheTest> = {
     title: 'Cooper (12 min)',
     famille: 'vma',
     genre: 'Test de distance sur un temps donné',
-    fiabilite: '5,5',
-    facilite: '8',
     principe: [
       'Même logique que le demi-Cooper, mais sur 12 minutes.',
       'Test historiquement utilisé pour estimer la capacité aérobie, notamment la VO₂max ; beaucoup moins pertinent pour déterminer précisément la VMA.',
@@ -154,7 +140,7 @@ export const FICHES: Record<string, FicheTest> = {
       'À chaque minute, un bip aigu puis la voix annonce le temps écoulé.',
       'Cinq bips courts avant la fin, puis un bip long : on relève la distance parcourue.',
     ],
-    resultat: 'VMA estimée par la formule de Cooper : (distance − 504,9) ÷ 44,73 ÷ 3,5. À prendre comme une vitesse de référence.',
+    resultat: 'VMA estimée par la formule de Cooper : (distance − 504,9) ÷ 44,73 ÷ 3,5. À prendre comme une vitesse de référence : sous environ 2 324 m, elle est plus basse que la vitesse moyenne tenue pendant les 12 minutes.',
     avantages: ['Très facile à organiser.', 'Pas de matériel complexe.', 'Toute la classe peut courir en même temps.', 'Test connu et historique.'],
     inconvenients: [
       'Gestion de l’allure difficile sur 12 minutes.',
@@ -169,8 +155,6 @@ export const FICHES: Record<string, FicheTest> = {
     title: 'Test de 5 minutes',
     famille: 'vma',
     genre: 'Test de distance sur un temps donné',
-    fiabilite: '7',
-    facilite: '9',
     principe: ['Parcourir la plus grande distance possible en 5 minutes.'],
     deroulement: [
       'Préparation de 10 s, décompte, bip long de départ.',
@@ -205,7 +189,7 @@ export const FICHES: Record<string, FicheTest> = {
       'Préparation de 10 s, puis 10 fois : course de 36 s à fond, marche de 24 s pour se replacer au plot le plus proche.',
       'L’observateur ne compte pas le plot de départ et note le nombre de plots franchis à chaque course.',
     ],
-    resultat: 'On additionne les distances des 10 courses de 36 s. Vitesse moyenne active = distance totale ÷ 360 s (en km/h : distance ÷ 100) : c’est la VMI. VMA estimée = VMI ÷ coefficient (environ 115 %). Ce coefficient est un paramètre expérimental, pas une validation physiologique. Le calculateur 36/24 donne les indicateurs tout de suite.',
+    resultat: 'On additionne les distances des 10 courses de 36 s. Vitesse moyenne active = distance totale ÷ 360 s (en km/h : distance ÷ 100) : c’est la VMI. VMA estimée = VMI ÷ coefficient : 100 % par défaut (aucune correction), 110 ou 115 % au choix. Ces deux valeurs sont un paramètre expérimental, sans publication de référence. Le calculateur 36/24 donne les indicateurs tout de suite.',
     avantages: ['Courses courtes, avec récupération active.', 'Plots posés une seule fois.'],
     inconvenients: ['Il faut un observateur par coureur.', 'Le coefficient (100, 110 ou 115 %) est une estimation expérimentale.'],
     materiel: ['Plots tous les 10 m', 'Fiche pour noter les plots'],
@@ -215,7 +199,6 @@ export const FICHES: Record<string, FicheTest> = {
     title: 'Gacon 45-15',
     famille: 'intermittent',
     genre: 'Test intermittent progressif',
-    facilite: '7,5',
     principe: [
       '45 secondes de course, 15 secondes de récupération en marchant jusqu’au plot suivant.',
       'Départ à 8 km/h, +0,5 km/h à chaque palier. La bande-son va jusqu’à 22 km/h (29 paliers).',

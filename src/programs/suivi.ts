@@ -97,13 +97,19 @@ export function mesureUnique(passations: readonly Passation[]): Mesure | null {
   return passations.every((p) => mesureDe(p.test) === m) ? m : null;
 }
 
+/** En-tête de la vitesse : le Luc Léger (navettes) donne une VMA estimée. */
+const enTeteVitesse = (passations: readonly Passation[]) =>
+  passations.length > 0 && passations.every((p) => p.test === 'Luc Léger')
+    ? 'VMA estimée (test Luc Léger)'
+    : (mesureUnique(passations) ?? 'VMA / VMI / VIFT');
+
 const colonnes = (passations: readonly Passation[]) => [
   'Date',
   'Test',
   'Élève',
   'Dernier palier validé',
   'Temps dans le palier suivant',
-  `${mesureUnique(passations) ?? 'VMA / VMI / VIFT'} (km/h)`,
+  `${enTeteVitesse(passations)} (km/h)`,
 ];
 
 /** CSV pour Excel français ; les élèves non relevés restent dans la liste, cases vides. */

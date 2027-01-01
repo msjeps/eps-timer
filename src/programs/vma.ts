@@ -28,6 +28,11 @@ export function vmaCooper12(distanceM: number): number {
   return Math.max(0, (distanceM - 504.9) / 44.73 / 3.5);
 }
 
+/** Vitesse moyenne réellement tenue sur les 12 minutes (km/h). Au-dessus de la formule sous environ 2 324 m. */
+export function vitesseMoyenne12(distanceM: number): number {
+  return distanceM * 0.005;
+}
+
 export function vmaCooper6(distanceM: number): number {
   return Math.max(0, distanceM / 100);
 }
@@ -43,7 +48,7 @@ export function brute3624(plots: number): number {
 }
 
 /** VMA estimée du 36/24 : vitesse brute ÷ (coefficient / 100). 100 % = résultat brut, sans correction. */
-export function vma3624(plots: number, coefPct = 115): number {
+export function vma3624(plots: number, coefPct = 100): number {
   return coefPct > 0 ? brute3624(plots) / (coefPct / 100) : 0;
 }
 
@@ -168,7 +173,7 @@ export function signe(n: number, decimals: number, unit: string): string {
 }
 
 // ---------------------------------------------------------------- Calculateur dédié au 36/24
-/** Coefficients proposés : la vitesse moyenne active représenterait environ 115 % de la VMA (paramètre expérimental). */
+/** Coefficients proposés, 100 % (sans correction) par défaut ; 110 et 115 % : paramètre expérimental, sans publication de référence. */
 export const COEFFS_3624 = [100, 110, 115] as const;
 export const SEC_COURSE_3624 = 36;
 

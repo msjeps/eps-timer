@@ -55,7 +55,7 @@ await check('accueil : 8 rubriques, version, pied de page', async () => {
   await page.goto(BASE);
   await page.waitForSelector('.carte-mode');
   assert((await page.locator('.carte-mode').count()) === 8, '8 rubriques attendues');
-  assert(await page.getByText('Version 0.61').isVisible(), 'version absente');
+  assert(await page.getByText('Version 0.62').isVisible(), 'version absente');
   assert(await page.getByText('https://outils-eps.fr par Nathalie Prenois').isVisible(), 'pied de page absent');
   assert(await page.evaluate(() => document.body.classList.contains('mode-sombre')), 'thème sombre par défaut');
   await page.screenshot({ path: `${SHOTS}/accueil.png` });
@@ -349,8 +349,8 @@ await check('tests à paliers : Luc Léger, Léger-Boucher, Cooper', async () =>
   assert((await totalText()).includes('35 min 33 s'), `Léger-Boucher : ${await totalText()}`);
   await page.goto(BASE + '#/tests');
   await page.getByRole('button', { name: /Cooper \(12 min\)/ }).click();
-  await page.waitForSelector('text=5,5 / 10');
-  assert(await page.getByText('5,5 / 10').isVisible(), 'fiche Cooper : fiabilité');
+  await page.waitForSelector('h2:has-text("Avantages")');
+  assert(await page.getByText('2 324 m').isVisible(), 'fiche Cooper : limite de la formule');
   await sansConsigne();
   await page.getByRole('button', { name: 'Aperçu du déroulé' }).click();
   await page.waitForSelector('.liste-apercu li');
@@ -975,6 +975,8 @@ await check('Calculateur de VMI : 36/24 (VMA estimée), Gacon, IFT', async () =>
   await page.waitForSelector('h1:has-text("Calculer la VMI / VIFT")');
   const resultat = () => page.locator('.resultat-vma').first().textContent();
   await page.getByRole('textbox', { name: /Nombre total de plots/ }).fill('150');
+  assert((await resultat()).includes('coefficient 100 %'), '36/24 : 100 % par défaut');
+  await page.getByRole('radio', { name: '115 %' }).click();
   assert((await resultat()).includes('15,0 km/h') && (await resultat()).includes('13,0 km/h'), '36/24 : VMI 15, VMA estimée à 115 %');
   await page.getByRole('radio', { name: '110 %' }).click();
   assert((await resultat()).includes('13,6 km/h'), '36/24 : 110 %');
@@ -1007,6 +1009,25 @@ await check('Calculateur de VMI : 36/24 (VMA estimée), Gacon, IFT', async () =>
   await page.screenshot({ path: `${SHOTS}/tests-vma-vmi.png` });
 });
 
+await check('audit scientifique : avertissement Cooper, Luc Léger, fiches sans notes', async () => {
+  await page.evaluate(() => localStorage.clear());
+  await page.goto(BASE + '#/vma-calcul');
+  await page.getByRole('textbox', { name: /Distance parcourue en 12 min/ }).fill('2000');
+  const t = await page.locator('.resultat-vma').first().textContent();
+  assert(t.includes('9,5 km/h') && t.includes('10,0 km/h'), `Cooper 2000 m : ${t}`);
+  assert(await page.getByText('la formule de Cooper donne ici moins').isVisible(), 'avertissement Cooper absent');
+  assert(await page.getByText('Zones de travail : repères indicatifs').isVisible(), 'zones non annoncées indicatives');
+  await page.screenshot({ path: `${SHOTS}/cooper-avertissement.png`, fullPage: true });
+  await page.getByRole('textbox', { name: /Distance parcourue en 12 min/ }).fill('2800');
+  assert((await page.getByText('la formule de Cooper donne ici moins').count()) === 0, 'avertissement à 2800 m');
+  await page.getByRole('radio', { name: 'Luc Léger' }).click();
+  assert((await page.locator('.resultat-vma').first().textContent()).includes('VMA estimée à partir du test Luc Léger'), 'libellé Luc Léger');
+  await page.goto(BASE + '#/luc-leger');
+  await page.waitForSelector('h2:has-text("Avantages")');
+  assert((await page.getByText(/Fiabilité \d|Facilité en EPS/).count()) === 0, 'notes encore affichées');
+  assert(await page.getByText('VMA estimée à partir du test Luc Léger =').isVisible(), 'fiche Luc Léger');
+});
+
 await check('Calculateur 36/24 : 10 distances, total, coefficients', async () => {
   await page.evaluate(() => localStorage.clear());
   await page.goto(BASE + '#/vma-3624');
@@ -1015,9 +1036,9 @@ await check('Calculateur 36/24 : 10 distances, total, coefficients', async () =>
   for (let i = 0; i < 10; i++) await page.locator(`#d3624-${i + 1}`).fill(String(d[i]));
   const t = await page.locator('.tableau-indicateurs').textContent();
   assert(t.includes('1500 m') && t.includes('6 m') && t.includes('15,0 km/h'), `indicateurs : ${t}`);
-  assert(t.includes('13,0 km/h'), `vitesse estimée à 115 % : ${t}`);
-  await page.getByRole('checkbox', { name: '100 %' }).check();
-  assert((await page.locator('.tableau-indicateurs').textContent()).includes('coefficient 100 %'), 'coefficient 100 % coché');
+  assert(await page.getByRole('checkbox', { name: '100 %' }).isChecked() && t.includes('coefficient 100 %'), `100 % coché par défaut : ${t}`);
+  await page.getByRole('checkbox', { name: '115 %' }).check();
+  assert((await page.locator('.tableau-indicateurs').textContent()).includes('13,0 km/h'), 'vitesse estimée à 115 %');
   assert(await page.getByText('paramètre expérimental').first().isVisible(), 'mention du paramètre expérimental');
   await page.getByRole('radio', { name: 'Distance totale' }).click();
   await page.locator('#d3624-total').fill('1400');

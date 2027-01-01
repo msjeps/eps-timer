@@ -26,7 +26,7 @@ function lireListe(file: Blob): Promise<string> {
 }
 
 /** Sur l'écran d'un test à paliers : prénoms des élèves suivis et résultats relevés. */
-export function SuiviEleves({ mesure = 'VMA' }: { mesure?: Mesure }) {
+export function SuiviEleves({ mesure = 'VMA', libelle = mesure }: { mesure?: Mesure; libelle?: string }) {
   const s = useSuivi();
   const fichier = useRef<HTMLInputElement>(null);
   const [message, setMessage] = useState('');
@@ -61,7 +61,7 @@ export function SuiviEleves({ mesure = 'VMA' }: { mesure?: Mesure }) {
         Suivi des élèves
       </h2>
       <p className="aide">
-        Touchez la case d’un élève au moment où il décroche : sa {mesure} est calculée. En cas d’erreur, touchez de nouveau sa case, puis « Annuler l’arrêt ». Sans
+        Touchez la case d’un élève au moment où il décroche : sa {libelle} est calculée. En cas d’erreur, touchez de nouveau sa case, puis « Annuler l’arrêt ». Sans
         prénom, les cases sont numérotées. Les prénoms restent sur cet appareil. À la fin du test, les résultats s’affichent ici, en dessous, avec les boutons
         d’export.
       </p>
@@ -127,7 +127,7 @@ export function SuiviEleves({ mesure = 'VMA' }: { mesure?: Mesure }) {
                 <tr>
                   <th scope="col">Élève</th>
                   <th scope="col">Palier validé</th>
-                  <th scope="col">{mesureDe(p.test)} (km/h)</th>
+                  <th scope="col">{p.test === 'Luc Léger' ? 'VMA estimée' : mesureDe(p.test)} (km/h)</th>
                 </tr>
               </thead>
               <tbody>

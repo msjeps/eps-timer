@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { ajusterSaisie, allures, brute3624, distancePour, ecartDistance, ecartTemps, fmt, fmtTemps, signe, tempsPour, vitesseVisee, vma3624, analyse3624, vitesse3624, vmaDepuis3624, vitesseMoyenne5, vmaCooper12, vmaCooper6, vmaPalier, vmaEntamee } from '../vma';
+import { ajusterSaisie, allures, brute3624, distancePour, ecartDistance, ecartTemps, fmt, fmtTemps, signe, tempsPour, vitesseVisee, vma3624, analyse3624, vitesse3624, vmaDepuis3624, vitesseMoyenne5, vmaCooper12,
+  vitesseMoyenne12, vmaCooper6, vmaPalier, vmaEntamee } from '../vma';
 
 describe('VMA à partir d’un test', () => {
   it('Cooper 12 min : 2400 m ≈ 12,1 km/h, proche de distance ÷ 200', () => {
@@ -9,11 +10,16 @@ describe('VMA à partir d’un test', () => {
   it('demi-Cooper : distance ÷ 100', () => {
     expect(vmaCooper6(1500)).toBe(15);
   });
-  it('36/24 : plots ÷ 10 puis ÷ coefficient (115 % par défaut)', () => {
+  it('36/24 : plots ÷ 10 puis ÷ coefficient (100 % par défaut)', () => {
     expect(brute3624(150)).toBe(15);
-    expect(vma3624(150)).toBeCloseTo(13.043, 3);
-    expect(vma3624(150, 100)).toBe(15);
+    expect(vma3624(150)).toBe(15);
+    expect(vma3624(150, 115)).toBeCloseTo(13.043, 3);
     expect(vma3624(150, 110)).toBeCloseTo(13.636, 3);
+  });
+  it('Cooper : sous 2 324 m environ, la formule passe sous la vitesse moyenne tenue', () => {
+    expect(vitesseMoyenne12(2000)).toBe(10);
+    expect(vmaCooper12(2000)).toBeLessThan(vitesseMoyenne12(2000));
+    expect(vmaCooper12(2800)).toBeGreaterThan(vitesseMoyenne12(2800));
   });
   it('paliers : vitesse du dernier palier validé, bornée', () => {
     expect(vmaPalier('vameval', 1)).toBe(8);

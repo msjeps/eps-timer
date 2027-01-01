@@ -8,13 +8,13 @@
 - [x] 30-15 IFT (0.57 à 0.59, en ligne) : écouter la consigne et la bande, essayer avec les trois lignes, comparer si possible au fichier officiel (30-15ift.com) ; voir l’animation sur tablette.
 - [ ] Suivi au Gacon et au 30-15 IFT (0.61) : essayer sur tablette (cases, résultats, export). À voir : des allures en % de VIFT (85 à 100 %).
 - [ ] Palier entamé (0.58) : essayer la saisie du temps dans les deux calculateurs.
-- [ ] Audit scientifique, Cooper : sous 2 324 m la « VMA » calculée est inférieure à la vitesse moyenne du test ; avertir ou afficher la moyenne (à décider).
-- [ ] Audit scientifique, vocabulaire : Luc Léger (navettes) nommé « VMA » ; proposition « V Luc Léger » (à décider).
-- [ ] Audit scientifique, 36/24 : coefficient 115 % coché d’office ; proposition 100 % (à décider).
-- [ ] Audit scientifique : notes « fiabilité / facilité » sur 10, filières et % FC max sans source (à sourcer, nuancer ou retirer).
+- [x] Audit scientifique, Cooper : vitesse moyenne affichée et avertissement quand la formule passe dessous (0.62).
+- [x] Audit scientifique, vocabulaire : « VMA estimée à partir du test Luc Léger » (0.62).
+- [x] Audit scientifique, 36/24 : coefficient 100 % coché par défaut (0.62).
+- [x] Audit scientifique : notes sur 10 retirées, zones de travail annoncées « repères indicatifs » (0.62). À essayer sur tablette.
 - [ ] Calculateur VMI / VIFT : compléter (distances pour 10 à 60 s, temps sur 50, 100, 200 m, lancer une séance). Pour la VIFT, plage 85 à 100 % (Buchheit).
 - [x] Après audit (01/12/2026) : confirmer avant de remplacer une séance en cours (0.36).
-- [ ] Après audit : empêcher un enregistrement avant la fin du chargement des programmes (n° 20 de AUDIT-SUIVI.md).
+- [x] Après audit : empêcher un enregistrement avant la fin du chargement des programmes (fait en 0.38).
 - [ ] Après audit : mesurer sur P22T « Mes programmes » avec 300 programmes.
 - [x] Phase 2 : accueil, chronomètre, minuteur, écran de séance, plein écran, reprise après fermeture, écran allumé (validée le 24/11/2026).
 - [ ] Lot E : essayer la 0.40 sur appareil (encoches, commandes écran verrouillé). Départ du Luc Léger à 8 km/h confirmé le 22/12/2026.
@@ -27,7 +27,7 @@
 - [ ] Suivi en direct : essayer sur tablette, puis photos des élèves (étape 2, après accord droit à l’image).
 - [ ] Léger-Boucher : écouter la bande au-delà du palier 3 sur un appareil.
 - [ ] Ajouter ESLint (reporté : TypeScript strict fait déjà l'essentiel).
-- [ ] Deux fenêtres ouvertes sur l'appli : détecter via l'événement `storage` et cesser d'écrire dans la 2ᵉ (convention LECONS-TECHNIQUES).
+- [x] Deux fenêtres ouvertes sur l'appli : rien n'est écrasé (fait en 0.38).
 - [ ] Essai sur une vraie tablette P22T : lisibilité à 15 m, double toucher du mode plein écran, fluidité.
 - [x] Phase 3 : éditeurs Tabata, Fractionné (A/B), HIIT, Enchaînement libre, aperçu du déroulé (24/11/2026).
 - [x] Phase 4 : sons, voix, profils, réglages, compensation Bluetooth (25/11/2026).

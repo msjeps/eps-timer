@@ -24,20 +24,6 @@ export function TestFiche({ id, extra }: { id: string; extra?: ReactNode }) {
       <p className="definition">
         <strong>{f.title}</strong> · {f.genre}
       </p>
-      {(f.fiabilite || f.facilite) && (
-        <div className="fiche-notes">
-          {f.fiabilite && (
-            <span className="fiche-note">
-              Fiabilité <strong>{f.fiabilite} / 10</strong>
-            </span>
-          )}
-          {f.facilite && (
-            <span className="fiche-note">
-              Facilité en EPS <strong>{f.facilite} / 10</strong>
-            </span>
-          )}
-        </div>
-      )}
       <Liste titre="Principe" items={f.principe} />
       <Liste titre="Déroulement" items={f.deroulement} />
       {extra}

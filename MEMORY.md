@@ -58,3 +58,4 @@ Faits à retenir entre les sessions de travail.
 - 01/01/2027 (0.60) : à la demande de Nathalie, le 30-15 IFT a un départ au choix de 8 à 10 km/h (paliers 1 à 5, toujours depuis la ligne A). L’animation de la fiche reste celle du palier 1.
 - 01/01/2027 (0.61) : le suivi en direct existe aussi pour Gacon et 30-15 IFT (demande de Nathalie). Les allures « % de VMA » ne reprennent que les séries en VMA.
 - 01/01/2027 : audit scientifique ciblé dans `audit-v2/` (local, non versionné). Le document `EPS_Timer_V2.md` de Nathalie (cahier d’audit V2) reste local aussi.
+- 01/01/2027 : 0.62, décisions de Nathalie sur l'audit scientifique : Cooper = afficher la moyenne et avertir ; Luc Léger = « VMA estimée à partir du test Luc Léger » ; 36/24 = 100 % par défaut ; notes sur 10 retirées, zones « repères indicatifs ».

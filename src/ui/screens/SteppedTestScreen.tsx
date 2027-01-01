@@ -33,7 +33,7 @@ export function SteppedTestScreen({ test }: { test: SteppedTest }) {
           (le palier est aussi écrit à l’écran). Mettez le volume assez fort pour tout le groupe et évitez de mettre en pause pendant le test.
         </p>
       </div>
-      <SuiviEleves />
+      <SuiviEleves {...(test.id === 'luc-leger' ? { libelle: 'VMA estimée à partir du test Luc Léger' } : {})} />
       <EditorFooter
         totalMs={totalDurationMs(timeline)}
         errors={[]}
