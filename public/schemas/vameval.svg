@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 420" font-family="sans-serif" role="img" aria-label="Animation du palier 1 : course continue sur une piste de 200 mètres, un bip à chaque plot tous les 20 mètres.">
+<rect width="720" height="420" fill="#0f1a30"/>
+<text x="360" y="34" fill="#fff" font-size="24" font-weight="700" text-anchor="middle">VAMEVAL : palier 1 (8 km/h)</text>
+<text x="360" y="58" fill="#b8c4da" font-size="14" text-anchor="middle">Animation accélérée 6 fois</text>
+<path d="M360 300 L500 300 A100 100 0 0 0 500 100 L220 100 A100 100 0 0 0 220 300 L360 300" fill="none" stroke="#1d2d4e" stroke-width="34"/><line x1="360" y1="283" x2="360" y2="317" stroke="#fff" stroke-width="3"/>
+<circle cx="360" cy="300" r="7" fill="#f4b942"/>
+<circle cx="478.8319" cy="300" r="7" fill="#f4b942"/>
+<circle cx="582.8619" cy="255.9812" r="7" fill="#f4b942"/>
+<circle cx="582.8619" cy="144.0188" r="7" fill="#f4b942"/>
+<circle cx="478.8319" cy="100" r="7" fill="#f4b942"/>
+<circle cx="360" cy="100" r="7" fill="#f4b942"/>
+<circle cx="241.1681" cy="100" r="7" fill="#f4b942"/>
+<circle cx="137.1381" cy="144.0188" r="7" fill="#f4b942"/>
+<circle cx="137.1381" cy="255.9812" r="7" fill="#f4b942"/>
+<circle cx="241.1681" cy="300" r="7" fill="#f4b942"/>
+<text x="360" y="190" fill="#fff" font-size="18" font-weight="700" text-anchor="middle">Plots tous les 20 m</text>
+<text x="360" y="214" fill="#b8c4da" font-size="14" text-anchor="middle">Piste de 200 m</text>
+<g opacity="0"><circle cx="360" cy="250" r="24" fill="#fff"/><text x="360" y="256" fill="#0f1a30" font-size="16" font-weight="700" text-anchor="middle">BIP</text><animate attributeName="opacity" dur="15s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.0267;0.1;0.1267;0.2;0.2267;0.3;0.3267;0.4;0.4267;0.5;0.5267;0.6;0.6267;0.7;0.7267;0.8;0.8267;0.9;0.9267" values="1;0;1;0;1;0;1;0;1;0;1;0;1;0;1;0;1;0;1;0"/></g>
+<circle r="15" fill="#ff6a2b" stroke="#fff" stroke-width="3"><animateMotion dur="15s" repeatCount="indefinite" path="M360 300 L500 300 A100 100 0 0 0 500 100 L220 100 A100 100 0 0 0 220 300 L360 300"/></circle>
+<text x="360" y="358" fill="#ff6a2b" font-size="20" font-weight="700" text-anchor="middle">À chaque bip, être au plot suivant</text>
+<text x="360" y="396" fill="#b8c4da" font-size="14" text-anchor="middle">+0,5 km/h chaque minute : les bips se rapprochent.</text>
+</svg>

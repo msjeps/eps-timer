@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 420" font-family="sans-serif" role="img" aria-label="Animation des deux premiers paliers : 45 secondes de course jusqu’au plot 1, 15 secondes de marche jusqu’au plot 2, puis retour au départ en 45 secondes.">
+<rect width="720" height="420" fill="#0f1a30"/>
+<text x="360" y="34" fill="#fff" font-size="24" font-weight="700" text-anchor="middle">Gacon 45-15 : paliers 1 et 2</text>
+<text x="360" y="58" fill="#b8c4da" font-size="14" text-anchor="middle">Animation accélérée 6 fois</text>
+<rect x="90" y="140" width="570" height="100" fill="#1d2d4e"/>
+<line x1="90" y1="132" x2="90" y2="248" stroke="#fff" stroke-width="3"/>
+<text x="90" y="122" fill="#fff" font-size="14" font-weight="700" text-anchor="middle">Départ</text>
+<line x1="520" y1="140" x2="520" y2="240" stroke="#f4b942" stroke-width="2" stroke-dasharray="6 6"/>
+<circle cx="520" cy="240" r="7" fill="#f4b942"/>
+<text x="520" y="122" fill="#fff" font-size="14" font-weight="700" text-anchor="middle">Plot 1</text>
+<text x="520" y="266" fill="#b8c4da" font-size="14" text-anchor="middle">100 m</text>
+<line x1="620" y1="140" x2="620" y2="240" stroke="#f4b942" stroke-width="2" stroke-dasharray="6 6"/>
+<circle cx="620" cy="240" r="7" fill="#f4b942"/>
+<text x="620" y="122" fill="#fff" font-size="14" font-weight="700" text-anchor="middle">Plot 2</text>
+<text x="620" y="266" fill="#b8c4da" font-size="14" text-anchor="middle">106,25 m</text>
+<g opacity="0"><circle cx="305" cy="100" r="20" fill="#fff"/><text x="305" y="106" fill="#0f1a30" font-size="16" font-weight="700" text-anchor="middle">BIP</text><animate attributeName="opacity" dur="20s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.02;0.5;0.52" values="1;0;1;0"/></g>
+<g opacity="0"><circle cx="305" cy="100" r="28" fill="#fff"/><text x="305" y="106" fill="#0f1a30" font-size="16" font-weight="700" text-anchor="middle">BIIIP</text><animate attributeName="opacity" dur="20s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.375;0.425;0.875;0.925" values="0;1;0;1;0"/></g>
+<circle cx="90" cy="190" r="15" fill="#ff6a2b" stroke="#fff" stroke-width="3"><animate attributeName="cx" dur="20s" repeatCount="indefinite" calcMode="linear" keyTimes="0;0.375;0.5;0.875;1" values="90;520;620;90;90"/><animate attributeName="fill" dur="20s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.375;0.5;0.875" values="#ff6a2b;#3ecf8e;#ff6a2b;#3ecf8e"/></circle>
+<text opacity="0" x="360" y="320" fill="#ff6a2b" font-size="20" font-weight="700" text-anchor="middle">Palier 1 (8 km/h) : aller, 45 s<animate attributeName="opacity" dur="20s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.375" values="1;0"/></text>
+<text opacity="0" x="360" y="320" fill="#3ecf8e" font-size="20" font-weight="700" text-anchor="middle">Récupération 15 s : marcher jusqu’au plot 2<animate attributeName="opacity" dur="20s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.375;0.5" values="0;1;0"/></text>
+<text opacity="0" x="360" y="320" fill="#ff6a2b" font-size="20" font-weight="700" text-anchor="middle">Palier 2 (8,5 km/h) : retour, 45 s<animate attributeName="opacity" dur="20s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.5;0.875" values="0;1;0"/></text>
+<text opacity="0" x="360" y="320" fill="#3ecf8e" font-size="20" font-weight="700" text-anchor="middle">Récupération 15 s au départ<animate attributeName="opacity" dur="20s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.875" values="0;1"/></text>
+<text x="360" y="354" fill="#fff" font-size="16" text-anchor="middle">Puis départ → plot 3, marche au plot 4, retour, etc.</text>
+<text x="360" y="396" fill="#b8c4da" font-size="14" text-anchor="middle">Schéma non à l’échelle : les plots sont espacés de 6,25 m.</text>
+</svg>

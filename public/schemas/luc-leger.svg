@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 420" font-family="sans-serif" role="img" aria-label="Animation du palier 1 : allers-retours entre deux lignes distantes de 20 mètres, un bip à chaque ligne.">
+<rect width="720" height="420" fill="#0f1a30"/>
+<text x="360" y="34" fill="#fff" font-size="24" font-weight="700" text-anchor="middle">Luc Léger : palier 1 (8 km/h)</text>
+<text x="360" y="58" fill="#b8c4da" font-size="14" text-anchor="middle">Animation accélérée 3 fois</text>
+<rect x="80" y="120" width="560" height="150" fill="#1d2d4e"/>
+<line x1="80" y1="112" x2="80" y2="278" stroke="#fff" stroke-width="3"/>
+<circle cx="80" cy="112" r="7" fill="#f4b942"/><circle cx="80" cy="278" r="7" fill="#f4b942"/>
+<text x="80" y="304" fill="#b8c4da" font-size="14" text-anchor="middle">0 m</text>
+<line x1="640" y1="112" x2="640" y2="278" stroke="#fff" stroke-width="3"/>
+<circle cx="640" cy="112" r="7" fill="#f4b942"/><circle cx="640" cy="278" r="7" fill="#f4b942"/>
+<text x="640" y="304" fill="#b8c4da" font-size="14" text-anchor="middle">20 m</text>
+<g opacity="0"><circle cx="640" cy="150" r="24" fill="#fff"/><text x="640" y="156" fill="#0f1a30" font-size="16" font-weight="700" text-anchor="middle">BIP</text><animate attributeName="opacity" dur="6s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.5;0.6" values="0;1;0"/></g>
+<g opacity="0"><circle cx="80" cy="150" r="24" fill="#fff"/><text x="80" y="156" fill="#0f1a30" font-size="16" font-weight="700" text-anchor="middle">BIP</text><animate attributeName="opacity" dur="6s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.1" values="1;0"/></g>
+<circle cx="80" cy="195" r="15" fill="#ff6a2b" stroke="#fff" stroke-width="3"><animate attributeName="cx" dur="6s" repeatCount="indefinite" calcMode="linear" keyTimes="0;0.5;1" values="80;640;80"/></circle>
+<text x="360" y="358" fill="#ff6a2b" font-size="20" font-weight="700" text-anchor="middle">Bip : un pied sur la ligne, demi-tour</text>
+<text x="360" y="396" fill="#b8c4da" font-size="14" text-anchor="middle">+0,5 km/h chaque minute : les bips se rapprochent.</text>
+</svg>
