@@ -6,7 +6,7 @@ export const SCHEMAS: Record<string, { src: string; alt: string }> = {
   cooper5: { src: './schemas/cooper5.svg', alt: 'Animation : courir 5 minutes le plus loin possible, un bip à chaque minute, puis relever la distance.' },
   cooper6: { src: './schemas/cooper6.svg', alt: 'Animation : courir 6 minutes le plus loin possible, un bip à chaque minute, puis relever la distance.' },
   cooper12: { src: './schemas/cooper12.svg', alt: 'Animation : courir 12 minutes le plus loin possible, un bip à chaque minute, puis relever la distance.' },
-  test3624: { src: './schemas/36-24.svg', alt: 'Animation d’une course : 36 secondes à fond le long de plots tous les 10 mètres, puis 24 secondes de marche jusqu’au plot le plus proche.' },
+  test3624: { src: './schemas/36-24.svg', alt: 'Animation des deux premières courses sur une piste de 400 mètres : 36 secondes à fond le long de plots tous les 10 mètres, puis 24 secondes de marche jusqu’au plot le plus proche, d’où part la course suivante.' },
   gacon: { src: './schemas/gacon.svg', alt: 'Animation des deux premiers paliers : 45 secondes de course jusqu’au plot 1, 15 secondes de marche jusqu’au plot 2, puis retour au départ en 45 secondes.' },
   ift: { src: './schemas/30-15-ift.svg', alt: 'Animation du palier 1 : navettes entre les lignes A (0 m), B (20 m) et C (40 m), un bip à chaque ligne, puis marche jusqu’à la ligne A.' },
 };

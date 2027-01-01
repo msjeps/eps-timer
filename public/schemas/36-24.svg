@@ -1,48 +1,112 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 420" font-family="sans-serif" role="img" aria-label="Animation d’une course : 36 secondes à fond le long de plots tous les 10 mètres, puis 24 secondes de marche jusqu’au plot le plus proche.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 420" font-family="sans-serif" role="img" aria-label="Animation des deux premières courses sur une piste de 400 mètres : 36 secondes à fond le long de plots tous les 10 mètres, puis 24 secondes de marche jusqu’au plot le plus proche, d’où part la course suivante.">
 <rect width="720" height="420" fill="#0f1a30"/>
-<text x="360" y="34" fill="#fff" font-size="24" font-weight="700" text-anchor="middle">Test 36/24 : une course sur 10</text>
-<text x="360" y="58" fill="#b8c4da" font-size="14" text-anchor="middle">Animation accélérée 4 fois</text>
-<rect x="40" y="140" width="640" height="100" fill="#1d2d4e"/>
-<circle cx="60" cy="240" r="7" fill="#f4b942"/>
-<text x="60" y="266" fill="#b8c4da" font-size="14" text-anchor="middle">0 m</text>
-<circle cx="100" cy="240" r="7" fill="#f4b942"/>
-<circle cx="140" cy="240" r="7" fill="#f4b942"/>
-<circle cx="180" cy="240" r="7" fill="#f4b942"/>
-<circle cx="220" cy="240" r="7" fill="#f4b942"/>
-<circle cx="260" cy="240" r="7" fill="#f4b942"/>
-<text x="260" y="266" fill="#b8c4da" font-size="14" text-anchor="middle">50 m</text>
-<circle cx="300" cy="240" r="7" fill="#f4b942"/>
-<circle cx="340" cy="240" r="7" fill="#f4b942"/>
-<circle cx="380" cy="240" r="7" fill="#f4b942"/>
-<circle cx="420" cy="240" r="7" fill="#f4b942"/>
-<circle cx="460" cy="240" r="7" fill="#f4b942"/>
-<text x="460" y="266" fill="#b8c4da" font-size="14" text-anchor="middle">100 m</text>
-<circle cx="500" cy="240" r="7" fill="#f4b942"/>
-<circle cx="540" cy="240" r="7" fill="#f4b942"/>
-<circle cx="580" cy="240" r="7" fill="#f4b942"/>
-<circle cx="620" cy="240" r="7" fill="#f4b942"/>
-<circle cx="660" cy="240" r="7" fill="#f4b942"/>
-<text x="660" y="266" fill="#b8c4da" font-size="14" text-anchor="middle">150 m</text>
-<line x1="60" y1="132" x2="60" y2="248" stroke="#fff" stroke-width="3"/>
-<text x="60" y="122" fill="#fff" font-size="14" font-weight="700" text-anchor="middle">Départ</text>
-<text x="360" y="96" fill="#b8c4da" font-size="14" text-anchor="middle">L’observateur compte les plots franchis</text>
-<text opacity="0" x="360" y="128" fill="#f4b942" font-size="26" font-weight="700" text-anchor="middle">0 plot<animate attributeName="opacity" dur="15s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.0476" values="1;0"/></text>
-<text opacity="0" x="360" y="128" fill="#f4b942" font-size="26" font-weight="700" text-anchor="middle">1 plot<animate attributeName="opacity" dur="15s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.0476;0.0952" values="0;1;0"/></text>
-<text opacity="0" x="360" y="128" fill="#f4b942" font-size="26" font-weight="700" text-anchor="middle">2 plots<animate attributeName="opacity" dur="15s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.0952;0.1429" values="0;1;0"/></text>
-<text opacity="0" x="360" y="128" fill="#f4b942" font-size="26" font-weight="700" text-anchor="middle">3 plots<animate attributeName="opacity" dur="15s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.1429;0.1905" values="0;1;0"/></text>
-<text opacity="0" x="360" y="128" fill="#f4b942" font-size="26" font-weight="700" text-anchor="middle">4 plots<animate attributeName="opacity" dur="15s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.1905;0.2381" values="0;1;0"/></text>
-<text opacity="0" x="360" y="128" fill="#f4b942" font-size="26" font-weight="700" text-anchor="middle">5 plots<animate attributeName="opacity" dur="15s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.2381;0.2857" values="0;1;0"/></text>
-<text opacity="0" x="360" y="128" fill="#f4b942" font-size="26" font-weight="700" text-anchor="middle">6 plots<animate attributeName="opacity" dur="15s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.2857;0.3333" values="0;1;0"/></text>
-<text opacity="0" x="360" y="128" fill="#f4b942" font-size="26" font-weight="700" text-anchor="middle">7 plots<animate attributeName="opacity" dur="15s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.3333;0.381" values="0;1;0"/></text>
-<text opacity="0" x="360" y="128" fill="#f4b942" font-size="26" font-weight="700" text-anchor="middle">8 plots<animate attributeName="opacity" dur="15s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.381;0.4286" values="0;1;0"/></text>
-<text opacity="0" x="360" y="128" fill="#f4b942" font-size="26" font-weight="700" text-anchor="middle">9 plots<animate attributeName="opacity" dur="15s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.4286;0.4762" values="0;1;0"/></text>
-<text opacity="0" x="360" y="128" fill="#f4b942" font-size="26" font-weight="700" text-anchor="middle">10 plots<animate attributeName="opacity" dur="15s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.4762;0.5238" values="0;1;0"/></text>
-<text opacity="0" x="360" y="128" fill="#f4b942" font-size="26" font-weight="700" text-anchor="middle">11 plots<animate attributeName="opacity" dur="15s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.5238;0.5714" values="0;1;0"/></text>
-<text opacity="0" x="360" y="128" fill="#f4b942" font-size="26" font-weight="700" text-anchor="middle">12 plots<animate attributeName="opacity" dur="15s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.5714" values="0;1"/></text>
-<g opacity="0"><circle cx="640" cy="172" r="24" fill="#fff"/><text x="640" y="178" fill="#0f1a30" font-size="16" font-weight="700" text-anchor="middle">BIP</text><animate attributeName="opacity" dur="15s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.04;0.6;0.64" values="1;0;1;0"/></g>
-<circle cx="60" cy="205" r="15" fill="#ff6a2b" stroke="#fff" stroke-width="3"><animate attributeName="cx" dur="15s" repeatCount="indefinite" calcMode="linear" keyTimes="0;0.6;0.7333;1" values="60;564;580;580"/><animate attributeName="fill" dur="15s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.6" values="#ff6a2b;#3ecf8e"/></circle>
-<text opacity="0" x="360" y="320" fill="#ff6a2b" font-size="20" font-weight="700" text-anchor="middle">Course : 36 s à fond<animate attributeName="opacity" dur="15s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.6" values="1;0"/></text>
-<text opacity="0" x="360" y="320" fill="#3ecf8e" font-size="20" font-weight="700" text-anchor="middle">Marche : 24 s pour se replacer au plot le plus proche<animate attributeName="opacity" dur="15s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.6" values="0;1"/></text>
-<text x="360" y="354" fill="#fff" font-size="16" text-anchor="middle">10 courses. La suivante repart de ce plot.</text>
-<text x="360" y="396" fill="#b8c4da" font-size="14" text-anchor="middle">Exemple : 12 plots franchis = 120 m pour cette course.</text>
+<text x="360" y="34" fill="#fff" font-size="24" font-weight="700" text-anchor="middle">Test 36/24 : piste de 400 m</text>
+<text x="360" y="58" fill="#b8c4da" font-size="14" text-anchor="middle">Animation accélérée 6 fois</text>
+<path d="M482.3655 301.7 A105.85 105.85 0 0 0 482.3655 90 L237.6345 90 A105.85 105.85 0 0 0 237.6345 301.7 L482.3655 301.7" fill="none" stroke="#1d2d4e" stroke-width="28"/>
+<line x1="482.3655" y1="287.7" x2="482.3655" y2="315.7" stroke="#fff" stroke-width="4"/>
+<text x="482.3655" y="277.7" fill="#fff" font-size="16" font-weight="700" text-anchor="middle">Départ</text>
+<text x="547.0208" y="103.9751" fill="#b8c4da" font-size="14" text-anchor="start">100 m</text>
+<text x="237.6345" y="75" fill="#b8c4da" font-size="14" text-anchor="middle">200 m</text>
+<text x="172.9792" y="297.7249" fill="#b8c4da" font-size="14" text-anchor="end">300 m</text>
+<circle cx="482.3655" cy="301.7" r="5" fill="#f4b942"/>
+<circle cx="510.8726" cy="297.789" r="5" fill="#f4b942"/>
+<circle cx="537.2731" cy="286.3452" r="5" fill="#f4b942"/>
+<circle cx="559.6161" cy="268.2141" r="5" fill="#f4b942"/>
+<circle cx="576.2506" cy="244.7356" r="5" fill="#f4b942"/>
+<circle cx="585.9474" cy="217.6446" r="5" fill="#f4b942"/>
+<circle cx="587.9899" cy="188.9431" r="5" fill="#f4b942"/>
+<circle cx="582.2272" cy="160.752" r="5" fill="#f4b942"/>
+<circle cx="569.085" cy="135.1545" r="5" fill="#f4b942"/>
+<circle cx="549.5347" cy="114.0421" r="5" fill="#f4b942"/>
+<circle cx="525.0208" cy="98.9751" r="5" fill="#f4b942"/>
+<circle cx="497.3548" cy="91.0667" r="5" fill="#f4b942"/>
+<circle cx="468.5419" cy="90" r="5" fill="#f4b942"/>
+<circle cx="439.6785" cy="90" r="5" fill="#f4b942"/>
+<circle cx="410.8151" cy="90" r="5" fill="#f4b942"/>
+<circle cx="381.9516" cy="90" r="5" fill="#f4b942"/>
+<circle cx="353.0882" cy="90" r="5" fill="#f4b942"/>
+<circle cx="324.2248" cy="90" r="5" fill="#f4b942"/>
+<circle cx="295.3614" cy="90" r="5" fill="#f4b942"/>
+<circle cx="266.4979" cy="90" r="5" fill="#f4b942"/>
+<circle cx="237.6345" cy="90" r="5" fill="#f4b942"/>
+<circle cx="209.1274" cy="93.911" r="5" fill="#f4b942"/>
+<circle cx="182.7269" cy="105.3548" r="5" fill="#f4b942"/>
+<circle cx="160.3839" cy="123.4859" r="5" fill="#f4b942"/>
+<circle cx="143.7494" cy="146.9644" r="5" fill="#f4b942"/>
+<circle cx="134.0526" cy="174.0554" r="5" fill="#f4b942"/>
+<circle cx="132.0101" cy="202.7569" r="5" fill="#f4b942"/>
+<circle cx="137.7728" cy="230.948" r="5" fill="#f4b942"/>
+<circle cx="150.915" cy="256.5455" r="5" fill="#f4b942"/>
+<circle cx="170.4653" cy="277.6579" r="5" fill="#f4b942"/>
+<circle cx="194.9792" cy="292.7249" r="5" fill="#f4b942"/>
+<circle cx="222.6452" cy="300.6333" r="5" fill="#f4b942"/>
+<circle cx="251.4581" cy="301.7" r="5" fill="#f4b942"/>
+<circle cx="280.3215" cy="301.7" r="5" fill="#f4b942"/>
+<circle cx="309.1849" cy="301.7" r="5" fill="#f4b942"/>
+<circle cx="338.0484" cy="301.7" r="5" fill="#f4b942"/>
+<circle cx="366.9118" cy="301.7" r="5" fill="#f4b942"/>
+<circle cx="395.7752" cy="301.7" r="5" fill="#f4b942"/>
+<circle cx="424.6386" cy="301.7" r="5" fill="#f4b942"/>
+<circle cx="453.5021" cy="301.7" r="5" fill="#f4b942"/>
+<circle cx="510.8726" cy="297.789" r="5" fill="#fff" opacity="0"><animate attributeName="opacity" dur="20s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.0238;0.5" values="0;1;0"/></circle>
+<circle cx="537.2731" cy="286.3452" r="5" fill="#fff" opacity="0"><animate attributeName="opacity" dur="20s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.0476;0.5" values="0;1;0"/></circle>
+<circle cx="559.6161" cy="268.2141" r="5" fill="#fff" opacity="0"><animate attributeName="opacity" dur="20s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.0714;0.5" values="0;1;0"/></circle>
+<circle cx="576.2506" cy="244.7356" r="5" fill="#fff" opacity="0"><animate attributeName="opacity" dur="20s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.0952;0.5" values="0;1;0"/></circle>
+<circle cx="585.9474" cy="217.6446" r="5" fill="#fff" opacity="0"><animate attributeName="opacity" dur="20s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.119;0.5" values="0;1;0"/></circle>
+<circle cx="587.9899" cy="188.9431" r="5" fill="#fff" opacity="0"><animate attributeName="opacity" dur="20s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.1429;0.5" values="0;1;0"/></circle>
+<circle cx="582.2272" cy="160.752" r="5" fill="#fff" opacity="0"><animate attributeName="opacity" dur="20s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.1667;0.5" values="0;1;0"/></circle>
+<circle cx="569.085" cy="135.1545" r="5" fill="#fff" opacity="0"><animate attributeName="opacity" dur="20s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.1905;0.5" values="0;1;0"/></circle>
+<circle cx="549.5347" cy="114.0421" r="5" fill="#fff" opacity="0"><animate attributeName="opacity" dur="20s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.2143;0.5" values="0;1;0"/></circle>
+<circle cx="525.0208" cy="98.9751" r="5" fill="#fff" opacity="0"><animate attributeName="opacity" dur="20s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.2381;0.5" values="0;1;0"/></circle>
+<circle cx="497.3548" cy="91.0667" r="5" fill="#fff" opacity="0"><animate attributeName="opacity" dur="20s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.2619;0.5" values="0;1;0"/></circle>
+<circle cx="468.5419" cy="90" r="5" fill="#fff" opacity="0"><animate attributeName="opacity" dur="20s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.2857;0.5" values="0;1;0"/></circle>
+<text opacity="0" x="360" y="210" fill="#f4b942" font-size="34" font-weight="700" text-anchor="middle">0 plot<animate attributeName="opacity" dur="20s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.0238" values="1;0"/></text>
+<text opacity="0" x="360" y="210" fill="#f4b942" font-size="34" font-weight="700" text-anchor="middle">1 plot<animate attributeName="opacity" dur="20s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.0238;0.0476" values="0;1;0"/></text>
+<text opacity="0" x="360" y="210" fill="#f4b942" font-size="34" font-weight="700" text-anchor="middle">2 plots<animate attributeName="opacity" dur="20s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.0476;0.0714" values="0;1;0"/></text>
+<text opacity="0" x="360" y="210" fill="#f4b942" font-size="34" font-weight="700" text-anchor="middle">3 plots<animate attributeName="opacity" dur="20s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.0714;0.0952" values="0;1;0"/></text>
+<text opacity="0" x="360" y="210" fill="#f4b942" font-size="34" font-weight="700" text-anchor="middle">4 plots<animate attributeName="opacity" dur="20s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.0952;0.119" values="0;1;0"/></text>
+<text opacity="0" x="360" y="210" fill="#f4b942" font-size="34" font-weight="700" text-anchor="middle">5 plots<animate attributeName="opacity" dur="20s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.119;0.1429" values="0;1;0"/></text>
+<text opacity="0" x="360" y="210" fill="#f4b942" font-size="34" font-weight="700" text-anchor="middle">6 plots<animate attributeName="opacity" dur="20s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.1429;0.1667" values="0;1;0"/></text>
+<text opacity="0" x="360" y="210" fill="#f4b942" font-size="34" font-weight="700" text-anchor="middle">7 plots<animate attributeName="opacity" dur="20s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.1667;0.1905" values="0;1;0"/></text>
+<text opacity="0" x="360" y="210" fill="#f4b942" font-size="34" font-weight="700" text-anchor="middle">8 plots<animate attributeName="opacity" dur="20s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.1905;0.2143" values="0;1;0"/></text>
+<text opacity="0" x="360" y="210" fill="#f4b942" font-size="34" font-weight="700" text-anchor="middle">9 plots<animate attributeName="opacity" dur="20s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.2143;0.2381" values="0;1;0"/></text>
+<text opacity="0" x="360" y="210" fill="#f4b942" font-size="34" font-weight="700" text-anchor="middle">10 plots<animate attributeName="opacity" dur="20s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.2381;0.2619" values="0;1;0"/></text>
+<text opacity="0" x="360" y="210" fill="#f4b942" font-size="34" font-weight="700" text-anchor="middle">11 plots<animate attributeName="opacity" dur="20s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.2619;0.2857" values="0;1;0"/></text>
+<text opacity="0" x="360" y="210" fill="#f4b942" font-size="34" font-weight="700" text-anchor="middle">12 plots<animate attributeName="opacity" dur="20s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.2857;0.5" values="0;1;0"/></text>
+<text opacity="0" x="360" y="156" fill="#fff" font-size="20" font-weight="700" text-anchor="middle">Course 1 sur 10<animate attributeName="opacity" dur="20s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.5" values="1;0"/></text>
+<circle cx="410.8151" cy="90" r="5" fill="#fff" opacity="0"><animate attributeName="opacity" dur="20s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.5238" values="0;1"/></circle>
+<circle cx="381.9516" cy="90" r="5" fill="#fff" opacity="0"><animate attributeName="opacity" dur="20s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.5476" values="0;1"/></circle>
+<circle cx="353.0882" cy="90" r="5" fill="#fff" opacity="0"><animate attributeName="opacity" dur="20s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.5714" values="0;1"/></circle>
+<circle cx="324.2248" cy="90" r="5" fill="#fff" opacity="0"><animate attributeName="opacity" dur="20s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.5952" values="0;1"/></circle>
+<circle cx="295.3614" cy="90" r="5" fill="#fff" opacity="0"><animate attributeName="opacity" dur="20s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.619" values="0;1"/></circle>
+<circle cx="266.4979" cy="90" r="5" fill="#fff" opacity="0"><animate attributeName="opacity" dur="20s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.6429" values="0;1"/></circle>
+<circle cx="237.6345" cy="90" r="5" fill="#fff" opacity="0"><animate attributeName="opacity" dur="20s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.6667" values="0;1"/></circle>
+<circle cx="209.1274" cy="93.911" r="5" fill="#fff" opacity="0"><animate attributeName="opacity" dur="20s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.6905" values="0;1"/></circle>
+<circle cx="182.7269" cy="105.3548" r="5" fill="#fff" opacity="0"><animate attributeName="opacity" dur="20s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.7143" values="0;1"/></circle>
+<circle cx="160.3839" cy="123.4859" r="5" fill="#fff" opacity="0"><animate attributeName="opacity" dur="20s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.7381" values="0;1"/></circle>
+<circle cx="143.7494" cy="146.9644" r="5" fill="#fff" opacity="0"><animate attributeName="opacity" dur="20s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.7619" values="0;1"/></circle>
+<circle cx="134.0526" cy="174.0554" r="5" fill="#fff" opacity="0"><animate attributeName="opacity" dur="20s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.7857" values="0;1"/></circle>
+<text opacity="0" x="360" y="210" fill="#f4b942" font-size="34" font-weight="700" text-anchor="middle">0 plot<animate attributeName="opacity" dur="20s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.5;0.5238" values="0;1;0"/></text>
+<text opacity="0" x="360" y="210" fill="#f4b942" font-size="34" font-weight="700" text-anchor="middle">1 plot<animate attributeName="opacity" dur="20s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.5238;0.5476" values="0;1;0"/></text>
+<text opacity="0" x="360" y="210" fill="#f4b942" font-size="34" font-weight="700" text-anchor="middle">2 plots<animate attributeName="opacity" dur="20s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.5476;0.5714" values="0;1;0"/></text>
+<text opacity="0" x="360" y="210" fill="#f4b942" font-size="34" font-weight="700" text-anchor="middle">3 plots<animate attributeName="opacity" dur="20s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.5714;0.5952" values="0;1;0"/></text>
+<text opacity="0" x="360" y="210" fill="#f4b942" font-size="34" font-weight="700" text-anchor="middle">4 plots<animate attributeName="opacity" dur="20s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.5952;0.619" values="0;1;0"/></text>
+<text opacity="0" x="360" y="210" fill="#f4b942" font-size="34" font-weight="700" text-anchor="middle">5 plots<animate attributeName="opacity" dur="20s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.619;0.6429" values="0;1;0"/></text>
+<text opacity="0" x="360" y="210" fill="#f4b942" font-size="34" font-weight="700" text-anchor="middle">6 plots<animate attributeName="opacity" dur="20s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.6429;0.6667" values="0;1;0"/></text>
+<text opacity="0" x="360" y="210" fill="#f4b942" font-size="34" font-weight="700" text-anchor="middle">7 plots<animate attributeName="opacity" dur="20s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.6667;0.6905" values="0;1;0"/></text>
+<text opacity="0" x="360" y="210" fill="#f4b942" font-size="34" font-weight="700" text-anchor="middle">8 plots<animate attributeName="opacity" dur="20s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.6905;0.7143" values="0;1;0"/></text>
+<text opacity="0" x="360" y="210" fill="#f4b942" font-size="34" font-weight="700" text-anchor="middle">9 plots<animate attributeName="opacity" dur="20s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.7143;0.7381" values="0;1;0"/></text>
+<text opacity="0" x="360" y="210" fill="#f4b942" font-size="34" font-weight="700" text-anchor="middle">10 plots<animate attributeName="opacity" dur="20s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.7381;0.7619" values="0;1;0"/></text>
+<text opacity="0" x="360" y="210" fill="#f4b942" font-size="34" font-weight="700" text-anchor="middle">11 plots<animate attributeName="opacity" dur="20s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.7619;0.7857" values="0;1;0"/></text>
+<text opacity="0" x="360" y="210" fill="#f4b942" font-size="34" font-weight="700" text-anchor="middle">12 plots<animate attributeName="opacity" dur="20s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.7857" values="0;1"/></text>
+<text opacity="0" x="360" y="156" fill="#fff" font-size="20" font-weight="700" text-anchor="middle">Course 2 sur 10<animate attributeName="opacity" dur="20s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.5" values="0;1"/></text>
+<text x="360" y="178" fill="#b8c4da" font-size="14" text-anchor="middle">L’observateur compte les plots franchis</text>
+<g opacity="0"><circle cx="360" cy="244" r="22" fill="#fff"/><text x="360" y="250" fill="#0f1a30" font-size="16" font-weight="700" text-anchor="middle">BIP</text><animate attributeName="opacity" dur="20s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.03;0.3;0.33;0.5;0.53;0.8;0.83" values="1;0;1;0;1;0;1;0"/></g>
+<circle r="11" fill="#ff6a2b" stroke="#fff" stroke-width="3"><animateMotion dur="20s" repeatCount="indefinite" calcMode="linear" path="M482.3655 301.7 A105.85 105.85 0 0 0 482.3655 90 L237.6345 90 A105.85 105.85 0 0 0 237.6345 301.7 L482.3655 301.7" keyPoints="0;0.315;0.325;0.64;0.65" keyTimes="0;0.3;0.5;0.8;1"/><animate attributeName="fill" dur="20s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.3;0.5;0.8" values="#ff6a2b;#3ecf8e;#ff6a2b;#3ecf8e"/></circle>
+<text opacity="0" x="360" y="350" fill="#ff6a2b" font-size="20" font-weight="700" text-anchor="middle">Course : 36 s à fond<animate attributeName="opacity" dur="20s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.3" values="1;0"/></text>
+<text opacity="0" x="360" y="350" fill="#3ecf8e" font-size="20" font-weight="700" text-anchor="middle">Marche : 24 s pour rejoindre le plot le plus proche<animate attributeName="opacity" dur="20s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.3;0.5" values="0;1;0"/></text>
+<text opacity="0" x="360" y="350" fill="#ff6a2b" font-size="20" font-weight="700" text-anchor="middle">Course : 36 s à fond<animate attributeName="opacity" dur="20s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.5;0.8" values="0;1;0"/></text>
+<text opacity="0" x="360" y="350" fill="#3ecf8e" font-size="20" font-weight="700" text-anchor="middle">Marche : 24 s pour rejoindre le plot le plus proche<animate attributeName="opacity" dur="20s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.8" values="0;1"/></text>
+<text x="360" y="374" fill="#fff" font-size="15" text-anchor="middle">Plots tous les 10 m. La course suivante part de ce plot.</text>
+<text x="360" y="396" fill="#b8c4da" font-size="14" text-anchor="middle">Exemple : 12 plots franchis = 120 m pour la course.</text>
 </svg>

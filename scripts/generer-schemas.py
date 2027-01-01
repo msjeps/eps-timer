@@ -157,22 +157,31 @@ def point_400(m):
     return P_X1 + (d - P_VIRAGE), P_BAS
 
 
+def trace_400():
+    r = nb(P_RAYON)
+    return (f'M{nb(P_X2)} {nb(P_BAS)} A{r} {r} 0 0 0 {nb(P_X2)} {P_HAUT} L{nb(P_X1)} {P_HAUT} '
+            f'A{r} {r} 0 0 0 {nb(P_X1)} {nb(P_BAS)} L{nb(P_X2)} {nb(P_BAS)}')
+
+
+def piste_400():
+    """La piste, la ligne de départ et les repères de distance à l'extérieur."""
+    corps = [f'<path d="{trace_400()}" fill="none" stroke="{SOL}" stroke-width="28"/>',
+             f'<line x1="{nb(P_X2)}" y1="{nb(P_BAS - 14)}" x2="{nb(P_X2)}" y2="{nb(P_BAS + 14)}" stroke="{BLANC}" stroke-width="4"/>',
+             texte(P_X2, P_BAS - 24, 'Départ', 16, BLANC, True)]
+    for m, dx, dy, ancre in ((100, 22, 0, 'start'), (200, 0, -20, 'middle'), (300, -22, 0, 'end')):
+        x, y = point_400(m)
+        corps.append(texte(x + dx, y + dy + 5, f'{m} m', 14, GRIS, ancre=ancre))
+    return corps
+
+
 def test_a_plots(nom, titre, aria, plot_m, accel, bas):
     """VAMEVAL et Léger-Boucher : piste de 400 m, un bip à chaque plot, départ à 8 km/h."""
     nb_plots = 400 // plot_m
     entre = plot_m / (8 / 3.6) / accel
     dur = entre * nb_plots
-    r = nb(P_RAYON)
-    trace = (f'M{nb(P_X2)} {nb(P_BAS)} A{r} {r} 0 0 0 {nb(P_X2)} {P_HAUT} L{nb(P_X1)} {P_HAUT} '
-             f'A{r} {r} 0 0 0 {nb(P_X1)} {nb(P_BAS)} L{nb(P_X2)} {nb(P_BAS)}')
-    corps = [f'<path d="{trace}" fill="none" stroke="{SOL}" stroke-width="28"/>',
-             f'<line x1="{nb(P_X2)}" y1="{nb(P_BAS - 14)}" x2="{nb(P_X2)}" y2="{nb(P_BAS + 14)}" stroke="{BLANC}" stroke-width="4"/>',
-             texte(P_X2, P_BAS - 24, 'Départ', 16, BLANC, True)]
+    trace = trace_400()
+    corps = piste_400()
     corps += [plot(*point_400(plot_m * i), r=6) for i in range(nb_plots)]
-    # Repères de distance, à l'extérieur de la piste.
-    for m, dx, dy, ancre in ((100, 22, 0, 'start'), (200, 0, -20, 'middle'), (300, -22, 0, 'end')):
-        x, y = point_400(m)
-        corps.append(texte(x + dx, y + dy + 5, f'{m} m', 14, GRIS, ancre=ancre))
     corps.append(texte(360, 172, f'Plots tous les {plot_m} m', 18, BLANC, True))
     corps.append(texte(360, 196, f'Piste de 400 m : {nb_plots} plots'))
     corps.append(bip(360, 232, dur, [entre * i for i in range(nb_plots)], duree=min(0.4, entre / 2)))
@@ -222,39 +231,44 @@ def luc_leger():
 
 
 def test_3624():
-    accel = 4
+    """Deux courses sur une piste de 400 m : 126 m en 36 s, puis marche jusqu'au plot le plus proche."""
+    accel = 6
     run, walk = 36 / accel, 24 / accel
-    dur = run + walk
-    x0, pas = 60, 40  # un plot tous les 10 m, 40 px
-    plots = 15
-    couru = 12.6  # 126 m en 36 s
-    corps = [f'<rect x="40" y="140" width="640" height="100" fill="{SOL}"/>']
-    for i in range(plots + 1):
-        x = x0 + pas * i
-        corps.append(plot(x, 240))
-        if i % 5 == 0:
-            corps.append(texte(x, 266, f'{10 * i} m'))
-    corps.append(f'<line x1="{x0}" y1="132" x2="{x0}" y2="248" stroke="{BLANC}" stroke-width="3"/>')
-    corps.append(texte(x0, 122, 'Départ', 14, BLANC, True))
-    # Compteur de l'observateur.
-    corps.append(texte(360, 96, 'L’observateur compte les plots franchis', 14))
-    instants = [run * i / couru for i in range(1, 13)]
-    for n in range(13):
-        debut = 0 if n == 0 else instants[n - 1]
-        fin = dur if n == 12 else instants[n]
-        t = texte(360, 128, f'{n} plot{"s" if n > 1 else ""}', 26, JAUNE, True, dedans=visible(dur, [(debut, fin)]))
-        corps.append(t.replace('<text ', '<text opacity="0" ', 1))
-    corps.append(bip(640, 172, dur, [0, run]))
-    arret, replace = x0 + pas * couru, x0 + pas * 13
-    corps.append(f'<circle cx="{x0}" cy="205" r="15" fill="{ORANGE}" stroke="{BLANC}" stroke-width="3">'
-                 + deplacement('cx', dur, [(0, x0), (run, arret), (run + walk / 3, replace), (dur, replace)])
-                 + paliers('fill', dur, [(0, ORANGE), (run, VERT)]) + '</circle>')
-    corps.append(legende(dur, [(0, run)], 'Course : 36 s à fond', y=320))
-    corps.append(legende(dur, [(run, dur)], 'Marche : 24 s pour se replacer au plot le plus proche', VERT, y=320))
-    corps.append(texte(360, 354, '10 courses. La suivante repart de ce plot.', 16, BLANC))
-    svg('36-24', 'Test 36/24 : une course sur 10', f'Animation accélérée {accel} fois',
-        'Animation d’une course : 36 secondes à fond le long de plots tous les 10 mètres, puis 24 secondes de marche jusqu’au plot le plus proche.',
-        corps, 'Exemple : 12 plots franchis = 120 m pour cette course.')
+    dur = 2 * (run + walk)
+    couru, replace = 126, 130  # mètres par course ; plot le plus proche
+    debuts = [0, run + walk]
+    trace = trace_400()
+    corps = piste_400()
+    corps += [plot(*point_400(10 * i), r=5) for i in range(40)]
+    for c, t0 in enumerate(debuts):
+        fin = t0 + run + walk
+        instants = [t0 + run * 10 * i / couru for i in range(1, 13)]
+        # Les plots comptés s'allument en blanc pendant la course et la marche.
+        for i, t in enumerate(instants, start=1):
+            x, y = point_400(c * replace + 10 * i)
+            corps.append(f'<circle cx="{nb(x)}" cy="{nb(y)}" r="5" fill="{BLANC}" opacity="0">{visible(dur, [(t, fin)])}</circle>')
+        for n in range(13):
+            debut = t0 if n == 0 else instants[n - 1]
+            suite = fin if n == 12 else instants[n]
+            t = texte(360, 210, f'{n} plot{"s" if n > 1 else ""}', 34, JAUNE, True, dedans=visible(dur, [(debut, suite)]))
+            corps.append(t.replace('<text ', '<text opacity="0" ', 1))
+        corps.append(legende(dur, [(t0, fin)], f'Course {c + 1} sur 10', BLANC, y=156))
+    corps.append(texte(360, 178, 'L’observateur compte les plots franchis', 14))
+    corps.append(bip(360, 244, dur, sorted(debuts + [d + run for d in debuts]), r=22))
+    # Positions en fraction de tour : course, marche, course, marche.
+    points = [0, couru, replace, replace + couru, 2 * replace]
+    temps = [0, run, run + walk, 2 * run + walk, dur]
+    corps.append(f'<circle r="11" fill="{ORANGE}" stroke="{BLANC}" stroke-width="3">'
+                 f'<animateMotion dur="{nb(dur)}s" repeatCount="indefinite" calcMode="linear" path="{trace}" '
+                 f'keyPoints="{";".join(nb(m / 400) for m in points)}" keyTimes="{";".join(nb(t / dur) for t in temps)}"/>'
+                 + paliers('fill', dur, [(0, ORANGE), (run, VERT), (run + walk, ORANGE), (2 * run + walk, VERT)]) + '</circle>')
+    for d in debuts:
+        corps.append(legende(dur, [(d, d + run)], 'Course : 36 s à fond', y=350))
+        corps.append(legende(dur, [(d + run, d + run + walk)], 'Marche : 24 s pour rejoindre le plot le plus proche', VERT, y=350))
+    corps.append(texte(360, 374, 'Plots tous les 10 m. La course suivante part de ce plot.', 15, BLANC))
+    svg('36-24', 'Test 36/24 : piste de 400 m', f'Animation accélérée {accel} fois',
+        'Animation des deux premières courses sur une piste de 400 mètres : 36 secondes à fond le long de plots tous les 10 mètres, puis 24 secondes de marche jusqu’au plot le plus proche, d’où part la course suivante.',
+        corps, 'Exemple : 12 plots franchis = 120 m pour la course.')
 
 
 def gacon():

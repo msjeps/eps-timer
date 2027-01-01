@@ -5,6 +5,9 @@
 <path d="M482.3655 301.7 A105.85 105.85 0 0 0 482.3655 90 L237.6345 90 A105.85 105.85 0 0 0 237.6345 301.7 L482.3655 301.7" fill="none" stroke="#1d2d4e" stroke-width="28"/>
 <line x1="482.3655" y1="287.7" x2="482.3655" y2="315.7" stroke="#fff" stroke-width="4"/>
 <text x="482.3655" y="277.7" fill="#fff" font-size="16" font-weight="700" text-anchor="middle">Départ</text>
+<text x="547.0208" y="103.9751" fill="#b8c4da" font-size="14" text-anchor="start">100 m</text>
+<text x="237.6345" y="75" fill="#b8c4da" font-size="14" text-anchor="middle">200 m</text>
+<text x="172.9792" y="297.7249" fill="#b8c4da" font-size="14" text-anchor="end">300 m</text>
 <circle cx="482.3655" cy="301.7" r="6" fill="#f4b942"/>
 <circle cx="585.9474" cy="217.6446" r="6" fill="#f4b942"/>
 <circle cx="525.0208" cy="98.9751" r="6" fill="#f4b942"/>
@@ -13,9 +16,6 @@
 <circle cx="134.0526" cy="174.0554" r="6" fill="#f4b942"/>
 <circle cx="194.9792" cy="292.7249" r="6" fill="#f4b942"/>
 <circle cx="338.0484" cy="301.7" r="6" fill="#f4b942"/>
-<text x="547.0208" y="103.9751" fill="#b8c4da" font-size="14" text-anchor="start">100 m</text>
-<text x="237.6345" y="75" fill="#b8c4da" font-size="14" text-anchor="middle">200 m</text>
-<text x="172.9792" y="297.7249" fill="#b8c4da" font-size="14" text-anchor="end">300 m</text>
 <text x="360" y="172" fill="#fff" font-size="18" font-weight="700" text-anchor="middle">Plots tous les 50 m</text>
 <text x="360" y="196" fill="#b8c4da" font-size="14" text-anchor="middle">Piste de 400 m : 8 plots</text>
 <g opacity="0"><circle cx="360" cy="232" r="24" fill="#fff"/><text x="360" y="238" fill="#0f1a30" font-size="16" font-weight="700" text-anchor="middle">BIP</text><animate attributeName="opacity" dur="15s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.0267;0.125;0.1517;0.25;0.2767;0.375;0.4017;0.5;0.5267;0.625;0.6517;0.75;0.7767;0.875;0.9017" values="1;0;1;0;1;0;1;0;1;0;1;0;1;0;1;0"/></g>

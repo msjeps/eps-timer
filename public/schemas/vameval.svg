@@ -5,6 +5,9 @@
 <path d="M482.3655 301.7 A105.85 105.85 0 0 0 482.3655 90 L237.6345 90 A105.85 105.85 0 0 0 237.6345 301.7 L482.3655 301.7" fill="none" stroke="#1d2d4e" stroke-width="28"/>
 <line x1="482.3655" y1="287.7" x2="482.3655" y2="315.7" stroke="#fff" stroke-width="4"/>
 <text x="482.3655" y="277.7" fill="#fff" font-size="16" font-weight="700" text-anchor="middle">Départ</text>
+<text x="547.0208" y="103.9751" fill="#b8c4da" font-size="14" text-anchor="start">100 m</text>
+<text x="237.6345" y="75" fill="#b8c4da" font-size="14" text-anchor="middle">200 m</text>
+<text x="172.9792" y="297.7249" fill="#b8c4da" font-size="14" text-anchor="end">300 m</text>
 <circle cx="482.3655" cy="301.7" r="6" fill="#f4b942"/>
 <circle cx="537.2731" cy="286.3452" r="6" fill="#f4b942"/>
 <circle cx="576.2506" cy="244.7356" r="6" fill="#f4b942"/>
@@ -25,9 +28,6 @@
 <circle cx="309.1849" cy="301.7" r="6" fill="#f4b942"/>
 <circle cx="366.9118" cy="301.7" r="6" fill="#f4b942"/>
 <circle cx="424.6386" cy="301.7" r="6" fill="#f4b942"/>
-<text x="547.0208" y="103.9751" fill="#b8c4da" font-size="14" text-anchor="start">100 m</text>
-<text x="237.6345" y="75" fill="#b8c4da" font-size="14" text-anchor="middle">200 m</text>
-<text x="172.9792" y="297.7249" fill="#b8c4da" font-size="14" text-anchor="end">300 m</text>
 <text x="360" y="172" fill="#fff" font-size="18" font-weight="700" text-anchor="middle">Plots tous les 20 m</text>
 <text x="360" y="196" fill="#b8c4da" font-size="14" text-anchor="middle">Piste de 400 m : 20 plots</text>
 <g opacity="0"><circle cx="360" cy="232" r="24" fill="#fff"/><text x="360" y="238" fill="#0f1a30" font-size="16" font-weight="700" text-anchor="middle">BIP</text><animate attributeName="opacity" dur="15s" repeatCount="indefinite" calcMode="discrete" keyTimes="0;0.025;0.05;0.075;0.1;0.125;0.15;0.175;0.2;0.225;0.25;0.275;0.3;0.325;0.35;0.375;0.4;0.425;0.45;0.475;0.5;0.525;0.55;0.575;0.6;0.625;0.65;0.675;0.7;0.725;0.75;0.775;0.8;0.825;0.85;0.875;0.9;0.925;0.95;0.975" values="1;0;1;0;1;0;1;0;1;0;1;0;1;0;1;0;1;0;1;0;1;0;1;0;1;0;1;0;1;0;1;0;1;0;1;0;1;0;1;0"/></g>
