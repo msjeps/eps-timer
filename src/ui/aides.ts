@@ -7,6 +7,7 @@ export const AIDES: Record<string, string[]> = {
   '#/programmer': ['Course : Fractionné (répétitions et séries réglées une à une) et Pyramidal (paliers).', 'Fitness : HIIT (ateliers et tours), Tabata (effort et récupération), EMOM (un exercice par minute), AMRAP (maximum de tours).', 'Enchaînement libre : vos propres étapes, à la suite.'],
   '#/tests': ['Choisissez le test selon la place, le temps et le nombre de coureurs : chaque fiche donne le matériel et le déroulement.', 'Le suivi coureur par coureur existe pour le VAMEVAL, le Luc Léger, le Léger-Boucher, le Gacon et le 30-15 IFT.'],
   '#/calculateur': ['Pour un coureur à la fois. Pour toute une série : « Calculer les allures », sous les résultats d’un test suivi.'],
+  '#/calcul-simple': ['Choisissez la valeur cherchée, puis saisissez les deux autres. Le résultat et l’allure au km s’affichent aussitôt.'],
   '#/chrono': ['« Démarrer », puis « Tour » à chaque passage. « Pause » suspend ; « Stop » arrête définitivement (annulable 10 secondes).', 'Après « Stop », exportez les temps pour Excel, Sheets ou en CSV.'],
   '#/minuteur': ['Réglez le temps, le décompte, les bips de fin et le nombre de fois.', '« Enregistrer » garde ce réglage dans « Mes programmes ».', '« Aperçu du déroulé » montre toutes les phases ; « Démarrer » lance la séance.'],
   '#/tabata': ['Réglez l’effort, la récupération, les répétitions et les séries.', '« Enregistrer » garde ce réglage dans « Mes programmes ».', '« Aperçu du déroulé » montre toutes les phases ; « Démarrer » lance la séance.'],

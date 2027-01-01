@@ -32,7 +32,7 @@ export function HelpModal({ onClose }: { onClose: () => void }) {
   return (
     <HelpFrame titre="Aide" onClose={onClose}>
       <h3>Les rubriques de l’accueil</h3>
-      <p>Chronométrer (chronomètre avec export, minuteur, sports collectifs), Programmer (Fractionné, Pyramidal, HIIT, Tabata, EMOM, AMRAP, enchaînement libre), Tester (tests VMA, VMI et VIFT), Calculer (VMA, VMI, allures, temps et distances visés).</p>
+      <p>Chronométrer (chronomètre avec export, minuteur, sports collectifs), Programmer (Fractionné, Pyramidal, HIIT, Tabata, EMOM, AMRAP, enchaînement libre), Tester (tests VMA, VMI et VIFT), Calculer (vitesse, distance, temps, allures, VMA et VMI).</p>
       <h3>Préparer et lancer une séance</h3>
       <p>Sur chaque écran, « ? » explique quoi y faire (pendant une séance : en pause). Choisissez un mode, puis réglez les durées avec − et + (le pas, 1, 5 ou 15 secondes, se choisit en haut de l’écran). « Aperçu du déroulé » montre toutes les phases et l’heure de fin. « Démarrer » lance la séance.</p>
       <h3>Pendant la séance</h3>
@@ -58,6 +58,7 @@ export function HelpModal({ onClose }: { onClose: () => void }) {
       <h3>Allures de toute la série</h3>
       <p>Sous les résultats, « Calculer les allures » : cochez les séries, les pourcentages de VMA, les temps de passage (25 à 1000 m), la vitesse et, au besoin, la distance parcourue en un temps donné. Un tableau par pourcentage, à exporter.</p>
       <h3>Calculer (un coureur)</h3>
+      <p>« Calculateur simple » : choisissez la valeur cherchée (vitesse, temps ou distance), saisissez les deux autres ; l’allure au km est donnée avec le résultat.</p>
       <p>« Calculer la VMA » : à partir d’un test ou d’une VMA connue, avec le tableau des allures, regroupé et coloré par zone travaillée. Sous l’allure visée : filière, zone, intensité et % de la FC max. « Calculer la VMI / VIFT » : 36/24, Gacon 45-15, 30-15 IFT ou VMI connue, avec les allures en % de la VMI (ou de la VIFT) ; le 36/24 donne aussi une VMA estimée. « Calculateur 36/24 » : les 10 distances ou le total (« Coureur suivant » les efface). « Distance à x % » donne le temps visé et le chronomètre ; « Temps à x % » donne la distance à parcourir.</p>
       <h3>Programmes</h3>
       <p>« Enregistrer » garde un réglage dans « Mes programmes » : vous pouvez le mettre en favori, le renommer, le dupliquer ou le supprimer. « Exporter tout » puis « Importer un fichier » pour le sauvegarder ou le passer sur un autre appareil. « Bibliothèque » propose des programmes types.</p>

@@ -1,6 +1,6 @@
 # PROJECT STATUS — EPS TIMER
 
-**Dernière mise à jour : 02/01/2027 — version affichée 0.74**
+**Dernière mise à jour : 02/01/2027 — version affichée 0.75**
 
 ## Organisation
 - Dépôt git local : `~/AndroidStudioProjects/EPS TIMER` (Mac).
@@ -10,6 +10,7 @@
 Phase 6 terminée. Version 0.73 en ligne (02/01/2027). Depuis la 0.62 : animation dans chaque fiche de test (agrandie au toucher), saisie des résultats de 1 à 36 coureurs (Cooper, demi-Cooper, 5 min, 36/24) et comptage des tours pendant la course. Confirmé par Nathalie sur son appareil : animations agrandies sur iPhone (0.66), cases et « tic » des tours (0.71). À faire : essais sur les tablettes (liste dans TODO.md), points restants de l’audit (TODO.md), ajustements restants du 23/12 (éditeur muscu G3, ambiance sonore par programme G4), puis phase 7 (APK) après validation.
 
 ## Terminé
+- 02/01/2027 (version 0.75, non envoyée) : « Calculateur simple » dans Calculer (`src/programs/simple.ts`) : vitesse, temps ou distance à partir des deux autres, avec l’allure au km.
 - 02/01/2027 (version 0.74, non envoyée) : accueil en 4 rubriques en 2 × 2 : Chronométrer (chronomètre, minuteur, sports collectifs), Programmer (course, fitness, enchaînement libre), Tester, Calculer. « Circuits et ateliers » (doublon du HIIT) retiré. Prochain écran demandé : calculateur simple (TODO.md).
 - 01/01/2027 (version 0.73, envoyée le 02/01/2027) : chronomètre, l’export (champs et boutons) n’apparaît qu’après « Stop », sous la liste des tours ; « Activité » et « Nom ou groupe » l’un sous l’autre.
 - 01/01/2027 (version 0.72, envoyée le 01/01/2027) : « coureur » à la place d’« élève » dans les textes, « Suivi du ou des coureurs » ; boutons colorés par action (importer en bleu, exporter en vert, effacer en contour rouge, calculer les allures en violet).

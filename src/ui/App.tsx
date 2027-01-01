@@ -12,7 +12,7 @@ import { installAudioRecovery } from '../audio/player';
 import { navigate, useRoute, type Route } from './router';
 import { AmrapScreen } from './editors/AmrapScreen';
 import { CollectifScreen } from './editors/CollectifScreen';
-import { Vma3624Screen, VmaCalculScreen, VmaDistanceScreen, VmaTempsScreen, VmiCalculScreen } from './screens/VmaScreens';
+import { CalculSimpleScreen, Vma3624Screen, VmaCalculScreen, VmaDistanceScreen, VmaTempsScreen, VmiCalculScreen } from './screens/VmaScreens';
 import { EmomScreen } from './editors/EmomScreen';
 import { PyramidScreen } from './editors/PyramidScreen';
 import { FreeflowScreen } from './editors/FreeflowScreen';
@@ -167,6 +167,8 @@ function Screen({ route, theme, setTheme }: { route: Route; theme: Theme; setThe
       return <TestScreen id="gacon" />;
     case '#/test-ift':
       return <TestScreen id="ift" />;
+    case '#/calcul-simple':
+      return <CalculSimpleScreen />;
     case '#/vma-3624':
       return <Vma3624Screen />;
     case '#/vma-calcul':

@@ -55,7 +55,7 @@ await check('accueil : 4 rubriques, version, pied de page', async () => {
   await page.goto(BASE);
   await page.waitForSelector('.carte-mode');
   assert((await page.locator('.carte-mode').count()) === 4, '4 rubriques attendues');
-  assert(await page.getByText('Version 0.74').isVisible(), 'version absente');
+  assert(await page.getByText('Version 0.75').isVisible(), 'version absente');
   assert(await page.getByText('https://outils-eps.fr par Nathalie Prenois').isVisible(), 'pied de page absent');
   assert(await page.evaluate(() => document.body.classList.contains('mode-sombre')), 'thème sombre par défaut');
   await page.screenshot({ path: `${SHOTS}/accueil.png` });
@@ -910,7 +910,7 @@ await check('Suivi du ou des coureurs : autant de cases que le nombre choisi', a
 await check('Calculateur de VMA : test, allures, distance à x %, temps à x %', async () => {
   await page.evaluate(() => localStorage.clear());
   await page.goto(BASE);
-  await page.getByRole('button', { name: /^Calculer VMA, VMI/ }).click();
+  await page.getByRole('button', { name: /^Calculer/ }).click();
   await page.waitForSelector('h1:has-text("Calculer")');
   assert((await page.locator('.carte-mode:disabled').count()) === 0, 'entrée du calculateur désactivée');
   await page.getByRole('button', { name: /^Calculer la VMA/ }).click();
@@ -1051,6 +1051,25 @@ await check('Calculateur 36/24 : 10 distances, total, coefficients', async () =>
   assert((await page.locator('.tableau-indicateurs').textContent()).includes('14,0 km/h'), 'distance totale seule');
 });
 
+await check('Calculateur simple : deux valeurs donnent la troisième, conservées', async () => {
+  await page.evaluate(() => localStorage.clear());
+  await page.goto(BASE + '#/calculateur');
+  await page.getByRole('button', { name: /^Calculateur simple/ }).click();
+  await page.getByRole('textbox', { name: 'Distance', exact: true }).fill('1000');
+  await page.getByRole('textbox', { name: 'Temps : minutes' }).fill('5');
+  const resultat = () => page.locator('.resultat-vma').textContent();
+  assert((await resultat()).includes('12,0 km/h') && (await resultat()).includes('5:00 au km'), `vitesse : ${await resultat()}`);
+  await page.getByRole('radio', { name: 'Le temps' }).click();
+  await page.getByRole('textbox', { name: 'Vitesse', exact: true }).fill('15');
+  assert((await resultat()).includes('4 min 00,0 s'), `temps : ${await resultat()}`);
+  await page.getByRole('radio', { name: 'La distance' }).click();
+  assert((await resultat()).includes('1250 m') || (await resultat()).includes('1 250 m'), `distance : ${await resultat()}`);
+  await page.reload();
+  await page.waitForSelector('.resultat-vma');
+  assert((await resultat()).includes('4:00 au km'), 'saisie non conservée');
+  await page.screenshot({ path: `${SHOTS}/calcul-simple.png` });
+});
+
 await check('Sports collectifs : séance collective, pauses, rôles, retour', async () => {
   await page.evaluate(() => localStorage.clear());
   await page.goto(BASE);
@@ -1170,7 +1189,7 @@ await check('Pyramidal : exemple, aperçu des paliers, séance, retour à la rub
 await check('éditeurs sur smartphone : rien ne dépasse', async () => {
   const phone = await browser.newContext({ viewport: { width: 360, height: 780 }, deviceScaleFactor: 1 });
   const q = await phone.newPage();
-  for (const route of ['#/tabata', '#/fractionne', '#/hiit', '#/libre', '#/emom', '#/amrap', '#/pyramidal', '#/programmer', '#/chronometrage', '#/collectif', '#/calculateur', '#/vma-calcul', '#/vmi-calcul', '#/vma-distance', '#/vma-temps', '#/vma-3624', '#/tests', '#/test-gacon', '#/test-ift', '#/test-cooper5', '#/luc-leger', '#/vameval', '#/sons', '#/programmes', '#/bibliotheque']) {
+  for (const route of ['#/tabata', '#/fractionne', '#/hiit', '#/libre', '#/emom', '#/amrap', '#/pyramidal', '#/programmer', '#/chronometrage', '#/collectif', '#/calculateur', '#/calcul-simple', '#/vma-calcul', '#/vmi-calcul', '#/vma-distance', '#/vma-temps', '#/vma-3624', '#/tests', '#/test-gacon', '#/test-ift', '#/test-cooper5', '#/luc-leger', '#/vameval', '#/sons', '#/programmes', '#/bibliotheque']) {
     await q.goto(BASE + route);
     await q.waitForSelector('.barre-haut');
     const wide = await q.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);

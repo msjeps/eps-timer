@@ -79,12 +79,13 @@ export const RUBRIQUES: Rubrique[] = [
   },
   {
     title: 'Calculer',
-    text: 'VMA, VMI, allures, temps et distances visés.',
+    text: 'Vitesse, distance, temps, allures, VMA et VMI.',
     icone: 'calcul',
     couleur: 'libre',
     route: '#/calculateur',
     intro: 'Aucune donnée de coureur n’est enregistrée : seuls les derniers chiffres saisis sont gardés sur la tablette.',
     entrees: [
+      { title: 'Calculateur simple', text: 'Vitesse, distance ou temps : deux valeurs donnent la troisième, avec l’allure au km.', route: '#/calcul-simple', icone: 'calcul', couleur: 'libre' },
       { title: 'Calculer la VMA', text: 'À partir d’un Cooper, d’un test de 5 ou 6 min ou d’un palier (Luc Léger, VAMEVAL, Léger-Boucher). Avec les allures.', route: '#/vma-calcul', icone: 'calcul', couleur: 'libre' },
       { title: 'Calculer la VMI / VIFT', text: 'À partir du 36/24, du Gacon 45-15 ou du 30-15 IFT. Avec les allures ; VMA estimée pour le 36/24.', route: '#/vmi-calcul', icone: 'calcul', couleur: 'libre' },
       { title: 'Calculateur 36/24', text: 'Les 10 distances (ou le total) : écart, vitesse moyenne active, vitesse estimée.', route: '#/vma-3624', icone: 'calcul', couleur: 'libre' },
@@ -106,6 +107,7 @@ export const BACK_OF: Record<string, string> = {
   '#/hiit': '#/programmer',
   '#/libre': '#/programmer',
   '#/collectif': '#/chronometrage',
+  '#/calcul-simple': '#/calculateur',
   '#/vma-calcul': '#/calculateur',
   '#/vmi-calcul': '#/calculateur',
   '#/vma-distance': '#/calculateur',

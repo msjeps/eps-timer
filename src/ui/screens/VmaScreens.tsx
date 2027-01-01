@@ -35,6 +35,7 @@ import {
   type VmaTest,
 } from '../../programs/vma';
 import { zoneDe, type Zone } from '../../programs/zones';
+import { VITESSE_SIMPLE_MAX, allureKm, calculer, dureeLisible, type Inconnue } from '../../programs/simple';
 import { ConfirmModal } from '../components/Modal';
 import { ChoiceGroup } from '../components/ChoiceGroup';
 import { DurationField } from '../components/DurationField';
@@ -813,6 +814,91 @@ export function Vma3624Screen() {
         >
           <p>Les distances saisies sont effacées. Notez d’abord le résultat.</p>
         </ConfirmModal>
+      )}
+    </div>
+  );
+}
+
+// ------------------------------------------------------------------ Calculateur simple (vitesse, distance, temps)
+interface SimpleState {
+  inconnue: Inconnue;
+  vitesse: string;
+  distance: string;
+  minutes: string;
+  secondes: string;
+}
+
+const INCONNUES: Inconnue[] = ['vitesse', 'temps', 'distance'];
+
+function lireSimple(): SimpleState {
+  const s = readJson<Partial<SimpleState>>(KEYS.simpleCalc) ?? {};
+  const texte = (v: unknown) => (typeof v === 'string' ? v.slice(0, 8) : '');
+  return {
+    inconnue: INCONNUES.indexOf(s.inconnue as Inconnue) >= 0 ? (s.inconnue as Inconnue) : 'vitesse',
+    vitesse: texte(s.vitesse),
+    distance: texte(s.distance),
+    minutes: texte(s.minutes),
+    secondes: texte(s.secondes),
+  };
+}
+
+export function CalculSimpleScreen() {
+  const [s, setState] = useState<SimpleState>(lireSimple);
+  const set = (patch: Partial<SimpleState>) =>
+    setState((prev) => {
+      const next = { ...prev, ...patch };
+      writeJson(KEYS.simpleCalc, next);
+      return next;
+    });
+
+  // Une case vide du temps vaut zéro ; un texte illisible bloque le calcul.
+  const part = (t: string) => (t.trim() === '' ? 0 : nombre(t));
+  const min = part(s.minutes);
+  const sec = part(s.secondes);
+  const tempsSec = min === null || sec === null ? null : min * 60 + sec;
+  const valeurs = { vitesseKmh: nombre(s.vitesse), distanceM: nombre(s.distance), tempsSec };
+  const r = calculer(s.inconnue, valeurs);
+  const trop = (s.inconnue === 'vitesse' ? ((valeurs.distanceM ?? 0) / (tempsSec || Infinity)) * 3.6 : (valeurs.vitesseKmh ?? 0)) > VITESSE_SIMPLE_MAX;
+
+  return (
+    <div className="page page-editeur">
+      <TopBar title="Calculateur simple" />
+      <div className="section section-effort">
+        <h2 className="titre-carte"><TuileTitre t="Je cherche" />Je cherche</h2>
+        <ChoiceGroup
+          label="Valeur cherchée"
+          value={s.inconnue}
+          options={[{ value: 'vitesse', label: 'La vitesse' }, { value: 'temps', label: 'Le temps' }, { value: 'distance', label: 'La distance' }]}
+          onChange={(v) => set({ inconnue: v })}
+        />
+        {s.inconnue !== 'vitesse' && (
+          <ChampNombre id="s-vitesse" label="Vitesse" value={s.vitesse} unit="km/h" placeholder="12" pas={0.5} depart={10} onChange={(v) => set({ vitesse: v })} />
+        )}
+        {s.inconnue !== 'distance' && (
+          <ChampNombre id="s-distance" label="Distance" value={s.distance} unit="m" placeholder="1000" pas={50} depart={1000} onChange={(v) => set({ distance: v })} />
+        )}
+        {s.inconnue !== 'temps' && (
+          <>
+            <ChampNombre id="s-minutes" label="Temps : minutes" value={s.minutes} unit="min" placeholder="0" pas={1} depart={5} onChange={(v) => set({ minutes: v })} />
+            <ChampNombre id="s-secondes" label="Temps : secondes" value={s.secondes} unit="s" placeholder="0" pas={1} depart={30} onChange={(v) => set({ secondes: v })} />
+          </>
+        )}
+      </div>
+
+      {r ? (
+        <div className="resultat-vma" role="status">
+          <div>{s.inconnue === 'vitesse' ? 'Vitesse' : s.inconnue === 'temps' ? 'Temps' : 'Distance'}</div>
+          <div className="gros chiffres">
+            {s.inconnue === 'vitesse' ? `${fmt(r.vitesseKmh, 1)} km/h` : s.inconnue === 'temps' ? dureeLisible(r.tempsSec) : `${fmt(r.distanceM, 0)} m`}
+          </div>
+          <div>
+            Allure : <strong>{allureKm(r.vitesseKmh)} au km</strong>
+          </div>
+        </div>
+      ) : trop ? (
+        <p className="texte-erreur" role="alert">Résultat impossible : la vitesse dépasse {VITESSE_SIMPLE_MAX} km/h. Vérifiez la saisie.</p>
+      ) : (
+        <p className="aide">Saisissez les deux valeurs connues pour voir le résultat.</p>
       )}
     </div>
   );
