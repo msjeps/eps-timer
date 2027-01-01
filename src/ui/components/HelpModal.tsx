@@ -39,15 +39,15 @@ export function HelpModal({ onClose }: { onClose: () => void }) {
       <p>« Pause » puis « Reprendre ». « Suivant » passe à la phase d’après, « Recommencer » reprend au début de la série ou du bloc. « Arrêter » met fin à la séance. « Son » coupe ou remet les bips. « Plein écran » masque les boutons et agrandit le temps : touchez deux fois rapidement pour les faire revenir. Pendant le VAMEVAL, le Luc Léger et le Léger-Boucher, l’allure est imposée : ni « Suivant » (sauf pour passer la consigne) ni « Recommencer ».</p>
       <p>Si l’appli a été fermée pendant une séance, elle propose à la réouverture de la reprendre.</p>
       <h3>Chronomètre et minuteur</h3>
-      <p>Chronomètre : « Démarrer », puis « Tour » à chaque passage. « Pause » suspend, « Stop » arrête définitivement (annulable pendant 10 secondes). Les temps s’exportent pour Excel ou Sheets, ou en CSV, avec l’activité et le nom si vous les saisissez.</p>
+      <p>Chronomètre : « Démarrer », puis « Tour » à chaque passage. « Pause » suspend, « Stop » arrête définitivement (annulable pendant 10 secondes). Après « Stop », les temps s’exportent pour Excel ou Sheets, ou en CSV, avec l’activité et le nom si vous les saisissez.</p>
       <p>Minuteur : un compte à rebours, avec préparation, bips de fin et répétitions au choix.</p>
       <h3>Fractionné et Pyramidal</h3>
       <p>Fractionné : des répétitions et des séries, avec récupérations et intensités. Pyramidal : des efforts qui montent et/ou descendent par paliers réguliers (30, 45, 60, 45, 30 s par exemple).</p>
       <h3>HIIT, Tabata, EMOM et AMRAP</h3>
-      <p>HIIT (et Circuits) : des ateliers nommés, des tours et des récupérations. Tabata : effort et récupération répétés. EMOM : un exercice à chaque minute ou intervalle. AMRAP : un maximum de tours ; « +1 tour » les compte et le score s’affiche à la fin.</p>
+      <p>HIIT : des circuits ou ateliers nommés, des tours et des récupérations. Tabata : effort et récupération répétés. EMOM : un exercice à chaque minute ou intervalle. AMRAP : un maximum de tours ; « +1 tour » les compte et le score s’affiche à la fin.</p>
       <p>En HIIT, Tabata, EMOM, Pyramidal et AMRAP, le gros chiffre de l’effort peut montrer le temps restant ou le temps écoulé.</p>
-      <h3>Sports collectifs et programmation libre</h3>
-      <p>Séance collective : un temps de match ou de situation, et des pauses. Pour un temps mort, laissez courir le temps, ou touchez « Pause » puis « Reprendre » pour l’arrêter. Les rotations et les rôles (attaque / défense) s’activent au besoin. « Enchaînement libre » : vos propres étapes, l’une après l’autre.</p>
+      <h3>Sports collectifs et enchaînement libre</h3>
+      <p>Dans « Chronométrer », Séance collective : un temps de match ou de situation, et des pauses. Pour un temps mort, laissez courir le temps, ou touchez « Pause » puis « Reprendre » pour l’arrêter. Les rotations et les rôles (attaque / défense) s’activent au besoin. « Enchaînement libre » (dans « Programmer ») : vos propres étapes, l’une après l’autre ; le même outil s’ouvre par « Séquence de travail tactique » dans « Chronométrer ».</p>
       <h3>Tester : les tests physiques</h3>
       <p>VAMEVAL, Léger-Boucher, Luc Léger, Cooper, demi-Cooper, test de 5 min, 36/24, Gacon 45-15 et 30-15 IFT. Chaque test a sa fiche et sa bande-son (bips et annonces). Mettez le volume assez fort et évitez la pause pendant le test. Avant le test, la case « Écouter la consigne » (cochée au départ) lit les explications enregistrées, adaptées à la vitesse de départ choisie ; décochez-la pour démarrer tout de suite. Pendant la consigne, « Passer la consigne » va directement au test. Le 36/24 n’a pas de consigne enregistrée.</p>
       <h3>Suivre les coureurs pendant un test</h3>

@@ -1,9 +1,9 @@
 # Mes programmes, bibliothèque, échange entre tablettes (phase 5)
 
 ## Ce que l'on peut faire
-- **Enregistrer** depuis n'importe quel mode (Minuteur, Tabata, Fractionné, HIIT, Enchaînement libre) : bandeau en haut de l'éditeur, nom + catégorie.
+- **Enregistrer** depuis n'importe quel mode (Minuteur, Tabata, Fractionné, Pyramidal, HIIT, EMOM, AMRAP, Séance collective, Enchaînement libre) : bandeau en haut de l'éditeur, nom + catégorie.
 - Le bandeau indique le programme ouvert et « Modifications non enregistrées » dès qu'un réglage change. « Enregistrer » met à jour le programme, « Enregistrer une copie » en crée un nouveau.
-- **Mes programmes** (accueil) : Démarrer, Modifier (ouvre l'éditeur), favori (★, en tête de liste), et sous « Plus » : Aperçu du déroulé, Renommer (nom et catégorie), Dupliquer, Exporter ce programme, Supprimer (confirmé). Tri : favoris puis ordre alphabétique ; filtres par catégorie quand il y en a plusieurs.
+- **Mes programmes** (roue crantée de l’accueil) : Démarrer, Modifier (ouvre l'éditeur), favori (★, en tête de liste), et sous « Plus » : Aperçu du déroulé, Renommer (nom et catégorie), Dupliquer, Exporter ce programme, Supprimer (confirmé). Tri : favoris puis ordre alphabétique ; filtres par catégorie quand il y en a plusieurs.
 - **Bibliothèque** : 23 programmes types (VMA 30-30, 45-15, pyramides, course en durée, test de Cooper, Laser Run, Tabata, circuits, EMOM, AMRAP, musculation, étirements), en lecture seule : Démarrer, Modifier (ouvre l'éditeur comme modèle, sans le lier), Copier dans Mes programmes.
 - Ouvrir un programme dans un éditeur qui contient un réglage non enregistré demande confirmation (rien n'est perdu sans prévenir).
 - « Revenir à l'exemple » dans un éditeur détache le programme ouvert (on repart d'un réglage neuf).
