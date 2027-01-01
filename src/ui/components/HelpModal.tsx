@@ -32,7 +32,7 @@ export function HelpModal({ onClose }: { onClose: () => void }) {
   return (
     <HelpFrame titre="Aide" onClose={onClose}>
       <h3>Les rubriques de l’accueil</h3>
-      <p>Chronométrage classique (chronomètre, minuteur), Fractionnés, Fitness et préparation physique (HIIT, Tabata, EMOM, Pyramidal, AMRAP), Circuits et ateliers, Sports collectifs, Tests physiques, Calculateur VMA/VMI, Programmation libre.</p>
+      <p>Chronométrer (chronomètre avec export, minuteur, sports collectifs), Programmer (Fractionné, Pyramidal, HIIT, Tabata, EMOM, AMRAP, enchaînement libre), Tester (tests VMA, VMI et VIFT), Calculer (VMA, VMI, allures, temps et distances visés).</p>
       <h3>Préparer et lancer une séance</h3>
       <p>Sur chaque écran, « ? » explique quoi y faire (pendant une séance : en pause). Choisissez un mode, puis réglez les durées avec − et + (le pas, 1, 5 ou 15 secondes, se choisit en haut de l’écran). « Aperçu du déroulé » montre toutes les phases et l’heure de fin. « Démarrer » lance la séance.</p>
       <h3>Pendant la séance</h3>
@@ -48,7 +48,7 @@ export function HelpModal({ onClose }: { onClose: () => void }) {
       <p>En HIIT, Tabata, EMOM, Pyramidal et AMRAP, le gros chiffre de l’effort peut montrer le temps restant ou le temps écoulé.</p>
       <h3>Sports collectifs et programmation libre</h3>
       <p>Séance collective : un temps de match ou de situation, et des pauses. Pour un temps mort, laissez courir le temps, ou touchez « Pause » puis « Reprendre » pour l’arrêter. Les rotations et les rôles (attaque / défense) s’activent au besoin. « Enchaînement libre » : vos propres étapes, l’une après l’autre.</p>
-      <h3>Tests physiques</h3>
+      <h3>Tester : les tests physiques</h3>
       <p>VAMEVAL, Léger-Boucher, Luc Léger, Cooper, demi-Cooper, test de 5 min, 36/24, Gacon 45-15 et 30-15 IFT. Chaque test a sa fiche et sa bande-son (bips et annonces). Mettez le volume assez fort et évitez la pause pendant le test. Avant le test, la case « Écouter la consigne » (cochée au départ) lit les explications enregistrées, adaptées à la vitesse de départ choisie ; décochez-la pour démarrer tout de suite. Pendant la consigne, « Passer la consigne » va directement au test. Le 36/24 n’a pas de consigne enregistrée.</p>
       <h3>Suivre les coureurs pendant un test</h3>
       <p>VAMEVAL, Luc Léger, Léger-Boucher, Gacon 45-15, 30-15 IFT : cochez « Afficher une case par coureur » et réglez le nombre de coureurs (1 à 18 ; prénoms facultatifs, saisis ou importés d’une liste CSV). Touchez la case au moment où le coureur décroche : sa VMA est calculée (VMI au Gacon, VIFT au 30-15 IFT). Pour corriger, touchez de nouveau la case, puis « Annuler l’arrêt ».</p>
@@ -57,7 +57,7 @@ export function HelpModal({ onClose }: { onClose: () => void }) {
       <p>Cooper, demi-Cooper, test de 5 min : en bas de la fiche, réglez la longueur du tour puis, pour chaque coureur (de 1 à 36), les tours complets et les mètres en plus. En cochant « Compter les tours pendant la course », un toucher sur la case du coureur ajoute un tour, avec un « tic » sonore et la case qui passe au vert (un second toucher dans les 3 secondes est ignoré ; « Annuler » corrige) ; il reste à saisir les mètres en plus après la course. 36/24 : le total des plots des 10 courses. La vitesse se calcule aussitôt ; « Calculer les allures » et les exports sont juste en dessous.</p>
       <h3>Allures de toute la série</h3>
       <p>Sous les résultats, « Calculer les allures » : cochez les séries, les pourcentages de VMA, les temps de passage (25 à 1000 m), la vitesse et, au besoin, la distance parcourue en un temps donné. Un tableau par pourcentage, à exporter.</p>
-      <h3>Calculateur VMA/VMI (un coureur)</h3>
+      <h3>Calculer (un coureur)</h3>
       <p>« Calculer la VMA » : à partir d’un test ou d’une VMA connue, avec le tableau des allures, regroupé et coloré par zone travaillée. Sous l’allure visée : filière, zone, intensité et % de la FC max. « Calculer la VMI / VIFT » : 36/24, Gacon 45-15, 30-15 IFT ou VMI connue, avec les allures en % de la VMI (ou de la VIFT) ; le 36/24 donne aussi une VMA estimée. « Calculateur 36/24 » : les 10 distances ou le total (« Coureur suivant » les efface). « Distance à x % » donne le temps visé et le chronomètre ; « Temps à x % » donne la distance à parcourir.</p>
       <h3>Programmes</h3>
       <p>« Enregistrer » garde un réglage dans « Mes programmes » : vous pouvez le mettre en favori, le renommer, le dupliquer ou le supprimer. « Exporter tout » puis « Importer un fichier » pour le sauvegarder ou le passer sur un autre appareil. « Bibliothèque » propose des programmes types.</p>

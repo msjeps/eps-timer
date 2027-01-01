@@ -178,9 +178,7 @@ function Screen({ route, theme, setTheme }: { route: Route; theme: Theme; setThe
     case '#/vma-temps':
       return <VmaTempsScreen />;
     case '#/chronometrage':
-    case '#/fitness':
-    case '#/fractionnes':
-    case '#/collectifs':
+    case '#/programmer':
     case '#/tests':
     case '#/calculateur':
       return <RubriqueScreen route={route} />;

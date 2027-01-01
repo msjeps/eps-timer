@@ -5,6 +5,7 @@
 - [x] Phase 1 : squelette Vite/TS strict, moteur temporel, compilateurs de programmes, tests Vitest avec horloge simulée (24/11/2026).
 
 ## Priorité 2 (MVP)
+- [ ] Après la réorganisation de l’accueil (demande du 02/01/2027) : écran « Calculateur simple » (vitesse, distance, temps : deux valeurs donnent la troisième, avec l’allure au km).
 - [x] Animations agrandies sur iPhone (0.66) : confirmé réglé le 01/01/2027.
 - [x] Cases « +1 tour » et « tic » (0.71) : confirmé sur l’appareil de Nathalie le 01/01/2027.
 - [ ] Animations des tests (0.63 à 0.67) : regarder sur P22T (fluidité, agrandissement en portrait et paysage) ; valider le départ sur la piste de 400 m.

@@ -43,7 +43,7 @@ export function HomeScreen({ theme, onToggleTheme }: HomeScreenProps) {
         </div>
       )}
 
-      <div className="grille-modes">
+      <div className="grille-modes grille-accueil">
         {RUBRIQUES.map((m) => (
           <button
             key={m.title}

@@ -51,18 +51,18 @@ const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
 page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
 
-await check('accueil : 8 rubriques, version, pied de page', async () => {
+await check('accueil : 4 rubriques, version, pied de page', async () => {
   await page.goto(BASE);
   await page.waitForSelector('.carte-mode');
-  assert((await page.locator('.carte-mode').count()) === 8, '8 rubriques attendues');
-  assert(await page.getByText('Version 0.73').isVisible(), 'version absente');
+  assert((await page.locator('.carte-mode').count()) === 4, '4 rubriques attendues');
+  assert(await page.getByText('Version 0.74').isVisible(), 'version absente');
   assert(await page.getByText('https://outils-eps.fr par Nathalie Prenois').isVisible(), 'pied de page absent');
   assert(await page.evaluate(() => document.body.classList.contains('mode-sombre')), 'thème sombre par défaut');
   await page.screenshot({ path: `${SHOTS}/accueil.png` });
 });
 
 await check('aide de chaque écran : bouton « ? », puis en pause seulement', async () => {
-  for (const route of ['fitness', 'tabata', 'fractionne', 'vameval', 'test-ift', 'vma-calcul', 'chrono', 'sons']) {
+  for (const route of ['programmer', 'tabata', 'fractionne', 'vameval', 'test-ift', 'vma-calcul', 'chrono', 'sons']) {
     await page.goto(BASE + '#/' + route);
     await page.getByRole('button', { name: 'Aide de cet écran' }).click();
     assert((await page.getByRole('dialog').locator('p').count()) > 0, `aide vide : ${route}`);
@@ -113,7 +113,7 @@ await check('thème clair / sombre', async () => {
 });
 
 await check('chronomètre : départ, tours, pause, réinitialisation', async () => {
-  await page.getByRole('button', { name: /Chronométrage classique/ }).click();
+  await page.getByRole('button', { name: /^Chronométrer/ }).click();
   await page.getByRole('button', { name: /^Chronomètre/ }).click();
   await page.getByRole('button', { name: 'Démarrer' }).click();
   await page.waitForTimeout(1200);
@@ -246,30 +246,30 @@ const valueIs = async (sel, v) => {
 };
 const totalText = () => page.locator('.pied-editeur-total').textContent();
 
-await check('accueil : les 8 rubriques sont ouvertes', async () => {
+await check('accueil : les 4 rubriques sont ouvertes', async () => {
   await page.goto(BASE);
   assert((await page.locator('.carte-mode:disabled').count()) === 0, 'une carte de mode est encore désactivée');
 });
 
-await check('rubriques : ordre, fitness, tests VMA, test 36/24, retour', async () => {
+await check('rubriques : ordre, programmer, tests VMA, test 36/24, retour', async () => {
   await page.goto(BASE);
   const titres = await page.locator('.carte-mode strong').allTextContents();
   assert(
     JSON.stringify(titres) ===
-      JSON.stringify(['Chronométrage classique', 'Fractionnés', 'Fitness et préparation physique', 'Circuits et ateliers', 'Sports collectifs', 'Tests physiques', 'Calculateur VMA/VMI', 'Programmation libre']),
+      JSON.stringify(['Chronométrer', 'Programmer', 'Tester', 'Calculer']),
     `ordre des rubriques : ${titres.join(' | ')}`,
   );
-  await page.getByRole('button', { name: /Fitness et préparation physique/ }).click();
+  await page.getByRole('button', { name: /^Programmer/ }).click();
   await page.waitForSelector('.barre-haut');
   const fit = await page.locator('.carte-mode strong').allTextContents();
-  assert(JSON.stringify(fit) === JSON.stringify(['HIIT', 'Tabata', 'EMOM', 'Pyramidal', 'AMRAP']), `fitness : ${fit.join(' | ')}`);
+  assert(JSON.stringify(fit) === JSON.stringify(['Fractionné', 'Pyramidal', 'HIIT', 'Tabata', 'EMOM', 'AMRAP', 'Enchaînement libre']), `programmer : ${fit.join(' | ')}`);
   assert(await page.getByText('Every Minute On the Minute').isVisible(), 'sens de EMOM absent de la rubrique');
   await page.getByRole('button', { name: /^EMOM/ }).click();
   await page.waitForSelector('.definition');
   assert(await page.getByText('EMOM : Every Minute On the Minute').isVisible(), 'définition EMOM absente');
   await page.getByRole('button', { name: 'Retour' }).click();
-  await page.waitForSelector('h1:has-text("Fitness et préparation physique")', { timeout: 5000 });
-  assert(await page.getByRole('heading', { name: 'Fitness et préparation physique' }).isVisible(), 'retour vers la rubrique');
+  await page.waitForSelector('h1:has-text("Programmer")', { timeout: 5000 });
+  assert(await page.getByRole('heading', { name: 'Programmer', exact: true }).isVisible(), 'retour vers la rubrique');
   await page.getByRole('button', { name: /^AMRAP/ }).click();
   await page.waitForSelector('.definition');
   assert(await page.getByText('As Many Reps (ou Rounds) As Possible').isVisible(), 'définition AMRAP absente');
@@ -910,8 +910,8 @@ await check('Suivi du ou des coureurs : autant de cases que le nombre choisi', a
 await check('Calculateur de VMA : test, allures, distance à x %, temps à x %', async () => {
   await page.evaluate(() => localStorage.clear());
   await page.goto(BASE);
-  await page.getByRole('button', { name: /^Calculateur VMA\/VMI/ }).click();
-  await page.waitForSelector('h1:has-text("Calculateur VMA/VMI")');
+  await page.getByRole('button', { name: /^Calculer VMA, VMI/ }).click();
+  await page.waitForSelector('h1:has-text("Calculer")');
   assert((await page.locator('.carte-mode:disabled').count()) === 0, 'entrée du calculateur désactivée');
   await page.getByRole('button', { name: /^Calculer la VMA/ }).click();
   await page.waitForSelector('h1:has-text("Calculer la VMA")');
@@ -1054,8 +1054,8 @@ await check('Calculateur 36/24 : 10 distances, total, coefficients', async () =>
 await check('Sports collectifs : séance collective, pauses, rôles, retour', async () => {
   await page.evaluate(() => localStorage.clear());
   await page.goto(BASE);
-  await page.getByRole('button', { name: /^Sports collectifs/ }).click();
-  await page.waitForSelector('h1:has-text("Sports collectifs")');
+  await page.getByRole('button', { name: /^Chronométrer/ }).click();
+  await page.waitForSelector('h1:has-text("Chronométrer")');
   assert((await page.locator('.carte-mode:disabled').count()) === 0, 'une entrée collective est désactivée');
   await page.getByRole('button', { name: /^Séance collective/ }).click();
   await page.waitForSelector('.definition');
@@ -1088,7 +1088,7 @@ await check('Sports collectifs : séance collective, pauses, rôles, retour', as
   await page.goto(BASE + '#/collectif');
   await page.waitForSelector('.barre-haut');
   await page.getByRole('button', { name: /Retour/ }).first().click();
-  await page.waitForSelector('h1:has-text("Sports collectifs")', { timeout: 5000 });
+  await page.waitForSelector('h1:has-text("Chronométrer")', { timeout: 5000 });
 });
 
 await check('EMOM : exemple, minute par minute, exercices qui tournent', async () => {
@@ -1147,7 +1147,7 @@ await check('AMRAP : compteur de tours, score par bloc affiché à la fin', asyn
   await page.getByRole('button', { name: 'Terminer' }).click();
 });
 
-await check('Pyramidal : exemple, aperçu des paliers, séance, accès depuis deux rubriques', async () => {
+await check('Pyramidal : exemple, aperçu des paliers, séance, retour à la rubrique', async () => {
   await page.evaluate(() => localStorage.clear());
   await page.goto(BASE + '#/pyramidal');
   assert((await totalText()).includes('5 min 11 s'), `exemple pyramide : ${await totalText()}`);
@@ -1160,21 +1160,17 @@ await check('Pyramidal : exemple, aperçu des paliers, séance, accès depuis de
   assert((await page.locator('.seance-nom-phase').textContent()) === 'Effort 30 s', 'séance : 1er effort');
   await stopSession();
   // Retour : la rubrique d'où l'on vient.
-  await page.goto(BASE + '#/fractionnes');
-  await page.getByRole('button', { name: /Pyramidal/ }).click();
+  await page.goto(BASE + '#/programmer');
+  await page.getByRole('button', { name: /^Pyramidal/ }).click();
   await page.waitForSelector('h1:has-text("Pyramidal")');
   await page.getByRole('button', { name: 'Retour' }).click();
-  await page.waitForSelector('h1:has-text("Fractionnés")', { timeout: 5000 });
-  await page.getByRole('button', { name: /Fractionné/ }).first().click();
-  await page.waitForSelector('h1:has-text("Fractionné")');
-  await page.goto(BASE + '#/fitness');
-  assert(await page.getByRole('button', { name: /Pyramidal/ }).isVisible(), 'Pyramidal dans Fitness');
+  await page.waitForSelector('h1:has-text("Programmer")', { timeout: 5000 });
 });
 
 await check('éditeurs sur smartphone : rien ne dépasse', async () => {
   const phone = await browser.newContext({ viewport: { width: 360, height: 780 }, deviceScaleFactor: 1 });
   const q = await phone.newPage();
-  for (const route of ['#/tabata', '#/fractionne', '#/hiit', '#/libre', '#/emom', '#/amrap', '#/pyramidal', '#/fractionnes', '#/collectif', '#/calculateur', '#/vma-calcul', '#/vmi-calcul', '#/vma-distance', '#/vma-temps', '#/vma-3624', '#/tests', '#/test-gacon', '#/test-ift', '#/test-cooper5', '#/luc-leger', '#/vameval', '#/sons', '#/programmes', '#/bibliotheque']) {
+  for (const route of ['#/tabata', '#/fractionne', '#/hiit', '#/libre', '#/emom', '#/amrap', '#/pyramidal', '#/programmer', '#/chronometrage', '#/collectif', '#/calculateur', '#/vma-calcul', '#/vmi-calcul', '#/vma-distance', '#/vma-temps', '#/vma-3624', '#/tests', '#/test-gacon', '#/test-ift', '#/test-cooper5', '#/luc-leger', '#/vameval', '#/sons', '#/programmes', '#/bibliotheque']) {
     await q.goto(BASE + route);
     await q.waitForSelector('.barre-haut');
     const wide = await q.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);

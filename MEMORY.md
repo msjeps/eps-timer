@@ -65,3 +65,4 @@ Faits à retenir entre les sessions de travail.
 - 01/01/2027 : 0.69, à la demande de Nathalie, saisie de groupe pour Cooper, demi-Cooper, 5 min et 36/24 (`src/programs/groupe.ts`, `SaisieGroupe.tsx`) ; une série par test, prénoms partagés avec le suivi en direct (36 gardés, 18 suivis en direct).
 - 01/01/2027 : 0.70, minimum 1 coureur (pour se tester seul), titre « Résultats du ou des coureurs testés », tours comptés au toucher pendant Cooper / demi-Cooper / 5 min (`ToursGrille.tsx`).
 - 01/01/2027 : 0.71, chaque toucher répond (« tic », vert ; « déjà compté »), délai de 3 s. Ne jamais ignorer un toucher sans le dire.
+- 02/01/2027 : 0.74, décision de Nathalie : accueil en 4 rubriques avec des verbes (Chronométrer, Programmer, Tester, Calculer) ; les sports collectifs sont dans Chronométrer. Remplace l’accueil en 8 rubriques.

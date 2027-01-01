@@ -3,10 +3,8 @@
  * l'aide complète est dans components/HelpModal.tsx.
  */
 export const AIDES: Record<string, string[]> = {
-  '#/chronometrage': ['Chronomètre : temps écoulé et tours. Minuteur : compte à rebours.'],
-  '#/fractionnes': ['Fractionné : répétitions et séries réglées une à une. Pyramidal : efforts qui montent et descendent par paliers.'],
-  '#/fitness': ['HIIT : ateliers et tours. Tabata : effort et récupération. EMOM : un exercice par minute. AMRAP : maximum de tours. Pyramidal : paliers.'],
-  '#/collectifs': ['Séance collective : match ou situation avec pauses. Séquence de travail tactique : vos étapes à la suite.'],
+  '#/chronometrage': ['Chronomètre : temps écoulé, tours et export. Minuteur : compte à rebours.', 'Sports collectifs. Séance collective : match ou situation avec pauses. Séquence de travail tactique : vos étapes à la suite.'],
+  '#/programmer': ['Course : Fractionné (répétitions et séries réglées une à une) et Pyramidal (paliers).', 'Fitness : HIIT (ateliers et tours), Tabata (effort et récupération), EMOM (un exercice par minute), AMRAP (maximum de tours).', 'Enchaînement libre : vos propres étapes, à la suite.'],
   '#/tests': ['Choisissez le test selon la place, le temps et le nombre de coureurs : chaque fiche donne le matériel et le déroulement.', 'Le suivi coureur par coureur existe pour le VAMEVAL, le Luc Léger, le Léger-Boucher, le Gacon et le 30-15 IFT.'],
   '#/calculateur': ['Pour un coureur à la fois. Pour toute une série : « Calculer les allures », sous les résultats d’un test suivi.'],
   '#/chrono': ['« Démarrer », puis « Tour » à chaque passage. « Pause » suspend ; « Stop » arrête définitivement (annulable 10 secondes).', 'Après « Stop », exportez les temps pour Excel, Sheets ou en CSV.'],

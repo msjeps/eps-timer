@@ -114,7 +114,7 @@ export const LIBRARY: LibraryEntry[] = [
       createdAt: STAMP,
       updatedAt: STAMP,
     },
-    description: 'Minuteur de 12 min avec les 10 dernières secondes bipées. Pour le test avec les annonces chaque minute : Tests physiques, « Cooper (12 min) ».',
+    description: 'Minuteur de 12 min avec les 10 dernières secondes bipées. Pour le test avec les annonces chaque minute : « Tester », puis « Cooper (12 min) ».',
   },
   // ------------------------------------------------------------ Laser Run
   freeflow(

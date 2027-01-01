@@ -9,6 +9,7 @@ Le développement se fait en local (dépôt git sur le Mac). Depuis le 30/11/202
 
 ## Fonctionnalités
 - 9 modes : Chronomètre (tours), Minuteur, Tabata, Fractionné personnalisé (série répétée ou séries différentes, avec intensités), HIIT / circuit, EMOM, AMRAP (avec compteur de tours), Pyramidal (paliers qui montent et descendent), Enchaînement libre d'ateliers.
+- Accueil en quatre rubriques : Chronométrer (chronomètre, minuteur, sports collectifs), Programmer, Tester, Calculer.
 - Tests physiques avec fiche et bande-son : tests VMA (VAMEVAL, Léger-Boucher, Luc Léger, Cooper, demi-Cooper, 5 min) et VMI / VIFT (36/24, Gacon 45-15, 30-15 IFT), avec suivi de 1 à 18 élèves sur les tests à paliers (VAMEVAL, Léger-Boucher, Luc Léger, Gacon, 30-15 IFT), saisie des résultats de 1 à 36 coureurs (tours comptés au toucher pendant la course) pour Cooper, demi-Cooper, 5 min et 36/24, allures de toute la série et export Excel ou CSV ; calculateur de VMA et calculateur de VMI / VIFT (dernier palier validé + temps couru dans le palier entamé). Le 30-15 IFT se court sur trois lignes (0, 20 et 40 m), avec un départ au choix de 8 à 10 km/h. Chaque fiche de test a son animation, agrandie au toucher. Prénoms et résultats restent sur l’appareil.
 - Aide générale, et bouton « ? » sur les écrans de préparation et en séance en pause.
 - Moteur temporel indépendant de l'interface, sans dérive (horloge monotone, échéances absolues).

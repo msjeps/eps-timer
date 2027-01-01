@@ -555,7 +555,12 @@ body.mode-sombre .carte-mode {
   outline-offset: 4px;
 }
 
-/* Écrans moyens et téléphone : 2 colonnes x 4 rangées. */
+/* Accueil : quatre grandes rubriques, en 2 x 2 sur tous les écrans. */
+.grille-accueil {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* Écrans moyens et téléphone : 2 colonnes. */
 @media (max-width: 759px) {
   .grille-modes {
     grid-template-columns: repeat(2, minmax(0, 1fr));
