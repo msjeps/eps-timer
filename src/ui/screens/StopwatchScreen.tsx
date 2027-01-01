@@ -140,29 +140,6 @@ export function StopwatchScreen() {
             Réinitialiser
           </button>
         </div>
-        {stopped && (
-          <div className="chrono-export">
-            <div className="chrono-export-champs">
-              <label>
-                Activité (facultatif)
-                <input type="text" className="champ-texte" maxLength={30} autoComplete="off" value={activity} onChange={(e) => setActivity(e.target.value)} />
-              </label>
-              <label>
-                Nom ou groupe (facultatif)
-                <input type="text" className="champ-texte" maxLength={30} autoComplete="off" value={who} onChange={(e) => setWho(e.target.value)} />
-              </label>
-            </div>
-            <div className="rangee-boutons enroulee">
-              <button type="button" className="bouton bouton-exporter" onClick={() => void exportLaps('xlsx')}>
-                Exporter les temps (Excel / Sheets)
-              </button>
-              <button type="button" className="bouton bouton-exporter" onClick={() => void exportLaps('csv')}>
-                Exporter les temps (CSV)
-              </button>
-            </div>
-            {message && <p className="aide" role="status">{message}</p>}
-          </div>
-        )}
         {snap.laps.length > 0 && (
           <div className="chrono-resume">
             <div>
@@ -193,10 +170,35 @@ export function StopwatchScreen() {
                 </li>
               ))}
             </ol>
-            <button type="button" className="bouton bouton-effacer" style={{ marginTop: 12 }} onClick={() => setConfirmClear(true)}>
-              Effacer les tours
-            </button>
           </>
+        )}
+        {stopped && (
+          <div className="chrono-export">
+            <div className="chrono-export-champs">
+              <label>
+                Activité (facultatif)
+                <input type="text" className="champ-texte" maxLength={30} autoComplete="off" value={activity} onChange={(e) => setActivity(e.target.value)} />
+              </label>
+              <label>
+                Nom ou groupe (facultatif)
+                <input type="text" className="champ-texte" maxLength={30} autoComplete="off" value={who} onChange={(e) => setWho(e.target.value)} />
+              </label>
+            </div>
+            <div className="rangee-boutons enroulee">
+              <button type="button" className="bouton bouton-exporter" onClick={() => void exportLaps('xlsx')}>
+                Exporter les temps (Excel / Sheets)
+              </button>
+              <button type="button" className="bouton bouton-exporter" onClick={() => void exportLaps('csv')}>
+                Exporter les temps (CSV)
+              </button>
+            </div>
+            {message && <p className="aide" role="status">{message}</p>}
+          </div>
+        )}
+        {snap.laps.length > 0 && (
+          <button type="button" className="bouton bouton-effacer" style={{ marginTop: 12 }} onClick={() => setConfirmClear(true)}>
+            Effacer les tours
+          </button>
         )}
       </div>
       {confirmClear && (
