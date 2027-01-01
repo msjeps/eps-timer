@@ -7,10 +7,10 @@
 - 30/11/2026 : premier envoi sur GitHub à la demande de Nathalie, pour tester la version web sur les tablettes avant l'APK. Version de test publiée par GitHub Pages à chaque envoi sur `main` : https://apps.outils-eps.fr/eps-timer/ (utilisable hors connexion depuis la version 0.6).
 
 ## État actuel
-Phase 6 terminée. Version 0.66 en ligne (01/01/2027). Le 01/01/2027 : audit scientifique ciblé (fichier local `audit-v2/`), puis 30-15 IFT refait (0.57), palier entamé (0.58), consigne complétée (0.59), départ au choix (0.60) et suivi des élèves au Gacon et au 30-15 IFT (0.61). À faire : essais sur appareil (dont le 30-15 IFT sur trois lignes et à 10 km/h, le suivi au Gacon et au 30-15 IFT, VMA / VMI et fiches des tests intermittents), points restants de l’audit (TODO.md), ajustements restants du 23/12 (éditeur muscu G3, ambiance sonore par programme G4), puis phase 7 (APK) après validation.
+Phase 6 terminée. Version 0.67 en ligne (01/01/2027). Le 01/01/2027 : audit scientifique ciblé (fichier local `audit-v2/`), puis 30-15 IFT refait (0.57), palier entamé (0.58), consigne complétée (0.59), départ au choix (0.60) et suivi des élèves au Gacon et au 30-15 IFT (0.61). À faire : essais sur appareil (dont le 30-15 IFT sur trois lignes et à 10 km/h, le suivi au Gacon et au 30-15 IFT, VMA / VMI et fiches des tests intermittents), points restants de l’audit (TODO.md), ajustements restants du 23/12 (éditeur muscu G3, ambiance sonore par programme G4), puis phase 7 (APK) après validation.
 
 ## Terminé
-- 01/01/2027 (version 0.67, en local, pas encore envoyée) : animation du Gacon avec 4 plots (paliers 1 à 4). À regarder sur tablette.
+- 01/01/2027 (version 0.67, envoyée le 01/01/2027) : animation du Gacon avec 4 plots (paliers 1 à 4). À regarder sur tablette.
 - 01/01/2027 (version 0.66, envoyée le 01/01/2027) : animations déformées en grand sur iPhone (traînées) : le SVG agrandi est désormais placé dans la page au lieu d’une image. Confirmé réglé sur iPhone par Nathalie le 01/01/2027.
 - 01/01/2027 (version 0.65, envoyée le 01/01/2027) : animation du 36/24 sur une piste de 400 m (plots tous les 10 m, deux courses, plots comptés allumés). À essayer sur tablette.
 - 01/01/2027 (version 0.64, envoyée le 01/01/2027) : animations VAMEVAL et Léger-Boucher sur une piste de 400 m (départ à la ligne d’arrivée, repères à 100, 200 et 300 m) ; toute animation s’ouvre en grand au toucher, « × » pour fermer. À essayer sur tablette.
