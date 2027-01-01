@@ -87,11 +87,11 @@ export const RUBRIQUES: Rubrique[] = [
   },
   {
     title: 'Tests physiques',
-    text: 'Tests VMA (Luc Léger, VAMEVAL, Cooper…) et tests intermittents (36/24, Gacon, 30-15 IFT).',
+    text: 'Tests VMA et VMI / VIFT, avec fiche animée et suivi des élèves.',
     icone: 'tests',
     couleur: 'minuteur',
     route: '#/tests',
-    intro: 'Chaque test a sa fiche (principe, déroulement, avantages, matériel) et sa bande-son. Aucune donnée d’élève n’est saisie ici : les résultats se notent sur la fiche.',
+    intro: 'Chaque test a sa fiche (principe, déroulement, animation, résultat, avantages, inconvénients, matériel) et ses signaux sonores. VAMEVAL, Léger-Boucher, Luc Léger, Gacon 45-15 et 30-15 IFT permettent de suivre les élèves en direct ; leurs prénoms et résultats restent sur cet appareil. Pour le Cooper, le demi-Cooper, le test de 5 min et le 36/24, notez les résultats à part, puis utilisez le calculateur.',
     entrees: [
       { groupe: 'Tests VMA', groupeTexte: 'Ils mesurent, par des tests continus ou par paliers progressifs, la Vitesse Maximale Aérobie : la vitesse la plus rapide que l’on peut maintenir en utilisant de l’oxygène pendant la course.', title: 'VAMEVAL', text: 'Continu : paliers de 1 min, 8 km/h + 0,5 km/h, plots tous les 20 m.', route: '#/vameval', icone: 'tests', couleur: 'minuteur' },
       { title: 'Léger-Boucher', text: 'Continu : paliers d’environ 2 min, 8 km/h + 1 km/h, repères tous les 50 m.', route: '#/leger-boucher', icone: 'tests', couleur: 'minuteur' },
