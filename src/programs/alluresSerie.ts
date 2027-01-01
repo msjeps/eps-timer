@@ -86,7 +86,7 @@ function titres(r: ReglagesAllures, avecSecondes: boolean): string[] {
   return [
     'Date',
     'Test',
-    'Élève',
+    'Coureur',
     'VMA (km/h)',
     '% VMA',
     ...(r.vitesse ? ['Vitesse (km/h)'] : []),

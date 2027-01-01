@@ -127,7 +127,7 @@ export const STEPPED_TESTS: Record<SteppedTestId, SteppedTest> = {
     trackUrl: './tests-vma/LUCLEGER_test.m4a',
     route: '#/luc-leger',
     description: 'Navette de 20 m : 8 km/h au palier 1, puis +0,5 km/h chaque minute, jusqu’à 20,5 km/h (26 paliers).',
-    rule: 'À chaque bip, l’élève doit être à l’une des deux lignes. Le test s’arrête quand il ne peut plus suivre le rythme ; on note son dernier palier validé et le temps couru dans le suivant (VMA estimée à partir du test Luc Léger = vitesse de ce palier + part du palier entamé).',
+    rule: 'À chaque bip, le coureur doit être à l’une des deux lignes. Le test s’arrête quand il ne peut plus suivre le rythme ; on note son dernier palier validé et le temps couru dans le suivant (VMA estimée à partir du test Luc Léger = vitesse de ce palier + part du palier entamé).',
   },
   'leger-boucher': {
     id: 'leger-boucher',
@@ -141,7 +141,7 @@ export const STEPPED_TESTS: Record<SteppedTestId, SteppedTest> = {
     trackUrl: './tests-vma/LEGERBOUCHER_test.m4a',
     route: '#/leger-boucher',
     description: 'Piste avec des plots tous les 50 m : 8 km/h au palier 1, puis +1 km/h toutes les 2 minutes environ (chaque palier se termine sur un plot), jusqu’à 24 km/h (17 paliers).',
-    rule: 'À chaque bip, l’élève doit être à un plot. Le test s’arrête quand il ne peut plus suivre le rythme ; on note son dernier palier validé et le temps couru dans le suivant (VMA = vitesse de ce palier + part du palier entamé). Un palier est validé quand on passe au suivant.',
+    rule: 'À chaque bip, le coureur doit être à un plot. Le test s’arrête quand il ne peut plus suivre le rythme ; on note son dernier palier validé et le temps couru dans le suivant (VMA = vitesse de ce palier + part du palier entamé). Un palier est validé quand on passe au suivant.',
   },
 };
 

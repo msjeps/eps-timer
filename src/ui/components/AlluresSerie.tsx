@@ -30,7 +30,7 @@ export function AlluresSerie({ passations }: { passations: readonly Passation[] 
 
   return (
     <div className="allures-serie">
-      <h3>Allures des élèves</h3>
+      <h3>Allures des coureurs</h3>
       {series.length > 1 && (
         <div className="champ">
           <span className="champ-titre">Séries à prendre</span>
@@ -86,7 +86,7 @@ export function AlluresSerie({ passations }: { passations: readonly Passation[] 
                 <caption>{pct} % de la VMA</caption>
                 <thead>
                   <tr>
-                    <th scope="col">Élève</th>
+                    <th scope="col">Coureur</th>
                     <th scope="col">VMA</th>
                     {r.vitesse && <th scope="col">km/h</th>}
                     {r.distanceTemps && <th scope="col">En {dureeCourte(r.dureeSec)}</th>}
@@ -133,7 +133,7 @@ export function AlluresSerie({ passations }: { passations: readonly Passation[] 
         </>
       ) : (
         <p className="aide" role="status">
-          {r.pcts.length === 0 ? 'Cochez au moins un pourcentage.' : !reglagesComplets(r) ? 'Cochez une distance, la vitesse ou la distance parcourue.' : choisies.length === 0 ? 'Cochez au moins une série.' : 'Aucun élève relevé dans ces séries.'}
+          {r.pcts.length === 0 ? 'Cochez au moins un pourcentage.' : !reglagesComplets(r) ? 'Cochez une distance, la vitesse ou la distance parcourue.' : choisies.length === 0 ? 'Cochez au moins une série.' : 'Aucun coureur relevé dans ces séries.'}
         </p>
       )}
     </div>

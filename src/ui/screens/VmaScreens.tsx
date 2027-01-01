@@ -325,13 +325,13 @@ export function VmaCalculScreen() {
     <div className="page page-editeur">
       <TopBar title="Calculer la VMA" />
       <p className="definition">
-        Saisissez directement la VMA de l’élève, ou choisissez le test passé et saisissez le résultat : l’appli en tire la VMA estimée, puis les allures de 65 à 120 %. Rien n’est enregistré avec un nom d’élève.
+        Saisissez directement la VMA du coureur, ou choisissez le test passé et saisissez le résultat : l’appli en tire la VMA estimée, puis les allures de 65 à 120 %. Rien n’est enregistré avec un nom de coureur.
       </p>
       <div className="section section-effort">
         <h2 className="titre-carte"><TuileTitre t="VMA ou test passé" />VMA ou test passé</h2>
         <ChoiceGroup label="Test passé" value={s.test} options={TESTS.map((t) => ({ value: t, label: LIBELLES[t] }))} onChange={(t) => set({ test: t, valeur: '', secondes: '' })} />
         {s.test === 'vma' ? (
-          <ChampNombre id="vma-directe" label="VMA de l'élève" value={s.valeur} unit="km/h" placeholder="14,1" pas={0.1} depart={14} onChange={(v) => set({ valeur: v })} />
+          <ChampNombre id="vma-directe" label="VMA du coureur" value={s.valeur} unit="km/h" placeholder="14,1" pas={0.1} depart={14} onChange={(v) => set({ valeur: v })} />
         ) : s.test === 'cooper12' || s.test === 'cooper6' || s.test === 'cooper5' ? (
           <ChampNombre id="dist" label={`Distance parcourue en ${s.test === 'cooper12' ? 12 : s.test === 'cooper5' ? 5 : 6} min`} value={s.valeur} unit="m" placeholder="2400" pas={10} depart={s.test === 'cooper12' ? 2400 : s.test === 'cooper5' ? 1000 : 1200} onChange={(v) => set({ valeur: v })} />
         ) : palier ? (
@@ -353,7 +353,7 @@ export function VmaCalculScreen() {
           </div>
           {s.test === 'cooper12' && n !== null && vma < vitesseMoyenne12(n) && (
             <p className="definition" role="alert">
-              Attention : la formule de Cooper donne ici moins que la vitesse moyenne tenue pendant 12 minutes. La VMA réelle de l’élève est probablement plus élevée que {fmt(vma, 1)} km/h : ne réglez pas les allures sur ce seul résultat.
+              Attention : la formule de Cooper donne ici moins que la vitesse moyenne tenue pendant 12 minutes. La VMA réelle du coureur est probablement plus élevée que {fmt(vma, 1)} km/h : ne réglez pas les allures sur ce seul résultat.
             </p>
           )}
           <TableauAllures vma={vma} />
@@ -418,13 +418,13 @@ export function VmiCalculScreen() {
     <div className="page page-editeur">
       <TopBar title="Calculer la VMI / VIFT" />
       <p className="definition">
-        Saisissez directement la VMI de l’élève, ou choisissez le test intermittent passé et saisissez le résultat : l’appli en tire la VMI (ou la VIFT pour le 30-15 IFT), puis les allures de 65 à 120 %. Rien n’est enregistré avec un nom d’élève.
+        Saisissez directement la VMI du coureur, ou choisissez le test intermittent passé et saisissez le résultat : l’appli en tire la VMI (ou la VIFT pour le 30-15 IFT), puis les allures de 65 à 120 %. Rien n’est enregistré avec un nom de coureur.
       </p>
       <div className="section section-effort">
         <h2 className="titre-carte"><TuileTitre t="VMI / VIFT ou test passé" />VMI / VIFT ou test passé</h2>
         <ChoiceGroup label="Test passé" value={s.test} options={TESTS_VMI.map((t) => ({ value: t, label: t === 'vmi' ? 'Je connais la VMI' : LIBELLES[t] }))} onChange={(t) => set({ test: t, valeur: '', secondes: '' })} />
         {s.test === 'vmi' ? (
-          <ChampNombre id="vmi-directe" label="VMI de l'élève" value={s.valeur} unit="km/h" placeholder="15" pas={0.1} depart={15} onChange={(v) => set({ valeur: v })} />
+          <ChampNombre id="vmi-directe" label="VMI du coureur" value={s.valeur} unit="km/h" placeholder="15" pas={0.1} depart={15} onChange={(v) => set({ valeur: v })} />
         ) : s.test === 'test3624' ? (
           <>
             <ChampNombre id="plots" label="Nombre total de plots (de 10 m, sur les 10 courses)" value={s.valeur} unit="plots" placeholder="150" pas={1} depart={150} onChange={(v) => set({ valeur: v })} />
@@ -470,7 +470,7 @@ function Reglages({ s, set }: { s: VmaState; set: (p: Partial<VmaState>) => void
   const vma = nombre(s.vma);
   return (
     <>
-      <ChampNombre id="vma" label="VMA de l'élève" value={s.vma} unit="km/h" placeholder="14,5" pas={0.1} depart={14} onChange={(v) => set({ vma: v })} />
+      <ChampNombre id="vma" label="VMA du coureur" value={s.vma} unit="km/h" placeholder="14,5" pas={0.1} depart={14} onChange={(v) => set({ vma: v })} />
       <div className="champ">
         <label htmlFor="pct">Allure visée</label>
         <Stepper id="pct" value={s.pct} min={30} max={130} label="le pourcentage de VMA" onChange={(v) => set({ pct: v })} />
@@ -539,7 +539,7 @@ export function VmaDistanceScreen() {
             <div className="aide">Soit {fmt(tempsPour(100, vitesseVisee(vma, s.pct)), 1)} s aux 100 m.</div>
           </div>
         ) : (
-          vma !== null ? <HorsBornes quoi="VMA" /> : <p className="aide">Saisissez la VMA de l’élève pour voir le temps visé.</p>
+          vma !== null ? <HorsBornes quoi="VMA" /> : <p className="aide">Saisissez la VMA du coureur pour voir le temps visé.</p>
         )}
       </div>
 
@@ -603,7 +603,7 @@ export function VmaTempsScreen() {
             <div className="gros chiffres">{Math.round(cible)} m</div>
           </div>
         ) : (
-          vma !== null ? <HorsBornes quoi="VMA" /> : <p className="aide">Saisissez la VMA de l’élève pour voir la distance à parcourir.</p>
+          vma !== null ? <HorsBornes quoi="VMA" /> : <p className="aide">Saisissez la VMA du coureur pour voir la distance à parcourir.</p>
         )}
         <SoundOffNotice />
         <button
@@ -703,7 +703,7 @@ export function Vma3624Screen() {
     <div className="page page-editeur">
       <TopBar title="Calculateur 36/24" />
       <p className="definition">
-        Saisissez les distances des 10 courses de 36 s (en mètres), ou seulement la distance totale : les indicateurs s’affichent tout de suite. Rien n’est enregistré avec un nom d’élève.
+        Saisissez les distances des 10 courses de 36 s (en mètres), ou seulement la distance totale : les indicateurs s’affichent tout de suite. Rien n’est enregistré avec un nom de coureur.
       </p>
       <div className="section section-effort">
         <h2 className="titre-carte"><TuileTitre t="Saisie" />Saisie</h2>
@@ -797,12 +797,12 @@ export function Vma3624Screen() {
       )}
       <div className="rangee-boutons">
         <button type="button" className="bouton bouton-discret" disabled={!saisi} onClick={() => setSuivant(true)}>
-          Élève suivant
+          Coureur suivant
         </button>
       </div>
       {suivant && (
         <ConfirmModal
-          title="Passer à l’élève suivant ?"
+          title="Passer au coureur suivant ?"
           confirmLabel="Effacer les distances"
           onCancel={() => setSuivant(false)}
           onConfirm={() => {

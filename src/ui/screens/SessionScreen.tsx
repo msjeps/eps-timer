@@ -238,7 +238,7 @@ function SessionView({ session }: { session: SessionController }) {
   const passation = suivi ? passations.find((p) => p.id === session.debut) : undefined;
   const releves = passation ? Object.keys(passation.arrets).length : 0;
   const tousReleves = passation !== undefined && releves === passation.noms.length;
-  const ouResultats = 'à voir et à exporter sur l’écran du test, en bas, sous « Suivi des élèves »';
+  const ouResultats = 'à voir et à exporter sur l’écran du test, en bas, sous « Suivi du ou des coureurs »';
   const testTours = compterTours ? timeline.tours : undefined;
   const counting = counter !== undefined && phase !== null && phase.kind === 'work' && block > 0;
   const addRound = (delta: number, target = block) => {
@@ -383,7 +383,7 @@ function SessionView({ session }: { session: SessionController }) {
       <div className="seance-alertes">
         {tousReleves && (
           <div className="seance-bandeau" role="status">
-            Tous les élèves sont relevés. Résultats {ouResultats}
+            Tous les coureurs sont relevés. Résultats {ouResultats}
             {completed ? '.' : ' : touchez « Arrêter ».'}
           </div>
         )}

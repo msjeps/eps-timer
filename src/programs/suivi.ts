@@ -55,7 +55,7 @@ export function arretApresFin(p: PaliersSuivis, dernier: number): Arret {
 
 /** Cases affichées : une par élève, avec son prénom ou, à défaut, son numéro. */
 export function casesSuivies(noms: readonly string[], nombre: number): string[] {
-  return Array.from({ length: bornerNombre(nombre) }, (_, i) => noms[i]?.trim() || `Élève ${i + 1}`);
+  return Array.from({ length: bornerNombre(nombre) }, (_, i) => noms[i]?.trim() || `Coureur ${i + 1}`);
 }
 
 const sansAccents = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
@@ -68,7 +68,7 @@ export function lirePrenoms(texte: string): string[] {
   const rangees = lignes.map((l) => l.split(sep).map((c) => c.trim().replace(/^"(.*)"$/, '$1').trim()));
   const entete = rangees[0]!.map(sansAccents);
   let colonne = entete.findIndex((c) => c.startsWith('prenom'));
-  const avecEntete = colonne >= 0 || entete.some((c) => c === 'nom' || c === 'eleve' || c === 'eleves');
+  const avecEntete = colonne >= 0 || entete.some((c) => c === 'nom' || c === 'eleve' || c === 'eleves' || c === 'coureur' || c === 'coureurs');
   if (colonne < 0) colonne = 0;
   return rangees.slice(avecEntete ? 1 : 0).map((r) => (r[colonne] ?? '').slice(0, 30)).filter(Boolean);
 }
@@ -106,7 +106,7 @@ const enTeteVitesse = (passations: readonly Passation[]) =>
 const colonnes = (passations: readonly Passation[]) => [
   'Date',
   'Test',
-  'Élève',
+  'Coureur',
   'Dernier palier validé',
   'Temps dans le palier suivant',
   `${enTeteVitesse(passations)} (km/h)`,

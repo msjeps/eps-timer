@@ -10,7 +10,7 @@ const series: Passation[] = [
 const reglages = { ...ALLURES_DEFAUT, pcts: [100], distances: [100, 200] };
 
 describe('allures de toute la série', () => {
-  it('réunit les séries dans l’ordre des passages, sans les élèves non relevés, groupées par pourcentage', () => {
+  it('réunit les séries dans l’ordre des passages, sans les coureurs non relevés, groupées par pourcentage', () => {
     const l = lignesAllures(series, { ...reglages, pcts: [90, 100] });
     expect(l.map((x) => `${x.pct} ${x.nom}`)).toEqual(['90 Léa', '90 =1+1', '90 Ali', '100 Léa', '100 =1+1', '100 Ali']);
   });
@@ -24,7 +24,7 @@ describe('allures de toute la série', () => {
   });
   it('écrit un CSV français avec tout ce qui est coché, sans formule', () => {
     const csv = alluresCsv(series, { ...reglages, distanceTemps: true });
-    expect(csv.startsWith('\uFEFFDate;Test;Élève;VMA (km/h);% VMA;Vitesse (km/h);Distance en 30 s (m);100 m (s);200 m (s)\r\n')).toBe(true);
+    expect(csv.startsWith('\uFEFFDate;Test;Coureur;VMA (km/h);% VMA;Vitesse (km/h);Distance en 30 s (m);100 m (s);200 m (s)\r\n')).toBe(true);
     expect(csv).toContain(';VAMEVAL;Léa;12,0;100;12,0;100;30,0;60,0\r\n');
     expect(csv).toContain("'=1+1;14,0;");
   });

@@ -43,7 +43,7 @@ export function SuiviEleves({ mesure = 'VMA', libelle = mesure }: { mesure?: Mes
       }
       reglerSuivi({ nombre: bornerNombre(prenoms.length), noms: Array.from({ length: MAX_GROUPE }, (_, i) => prenoms[i] ?? '') });
       const enTrop = prenoms.length - MAX_SUIVIS;
-      setMessage(enTrop > 0 ? `${MAX_SUIVIS} élèves importés, ${enTrop} laissés de côté (${MAX_SUIVIS} au maximum).` : `${prenoms.length} élèves importés.`);
+      setMessage(enTrop > 0 ? `${MAX_SUIVIS} coureurs importés, ${enTrop} laissés de côté (${MAX_SUIVIS} au maximum).` : `${prenoms.length} coureurs importés.`);
     } catch {
       setMessage('Fichier illisible.');
     }
@@ -59,22 +59,22 @@ export function SuiviEleves({ mesure = 'VMA', libelle = mesure }: { mesure?: Mes
     <div className="section fiche-bloc">
       <h2 className="titre-carte">
         <TuileTitre t="Élèves" />
-        Suivi des élèves
+        Suivi du ou des coureurs
       </h2>
       <p className="aide">
-        Touchez la case d’un élève au moment où il décroche : sa {libelle} est calculée. En cas d’erreur, touchez de nouveau sa case, puis « Annuler l’arrêt ». Sans
+        Touchez la case d’un coureur au moment où il décroche : sa {libelle} est calculée. En cas d’erreur, touchez de nouveau sa case, puis « Annuler l’arrêt ». Sans
         prénom, les cases sont numérotées. Les prénoms restent sur cet appareil. À la fin du test, les résultats s’affichent ici, en dessous, avec les boutons
         d’export.
       </p>
       <label className="ligne-case">
         <input type="checkbox" checked={s.actif} onChange={(e) => reglerSuivi({ actif: e.target.checked })} />
-        <span>Afficher une case par élève pendant le test</span>
+        <span>Afficher une case par coureur pendant le test</span>
       </label>
       {s.actif && (
         <>
           <div className="champ">
-            <label htmlFor="nombre-eleves">Nombre d’élèves (de {MIN_SUIVIS} à {MAX_SUIVIS})</label>
-            <Stepper id="nombre-eleves" value={s.nombre} min={MIN_SUIVIS} max={MAX_SUIVIS} label="le nombre d’élèves" onChange={(nombre) => reglerSuivi({ nombre })} />
+            <label htmlFor="nombre-eleves">Nombre de coureurs (de {MIN_SUIVIS} à {MAX_SUIVIS})</label>
+            <Stepper id="nombre-eleves" value={s.nombre} min={MIN_SUIVIS} max={MAX_SUIVIS} label="le nombre de coureurs" onChange={(nombre) => reglerSuivi({ nombre })} />
           </div>
           <div className="suivi-grille">
             {s.noms.slice(0, s.nombre).map((n, i) => (
@@ -84,8 +84,8 @@ export function SuiviEleves({ mesure = 'VMA', libelle = mesure }: { mesure?: Mes
                 type="text"
                 maxLength={30}
                 autoComplete="off"
-                aria-label={`Prénom de l’élève ${i + 1}`}
-                placeholder={`Élève ${i + 1}`}
+                aria-label={`Prénom du coureur ${i + 1}`}
+                placeholder={`Coureur ${i + 1}`}
                 value={n}
                 onChange={(e) => reglerSuivi({ noms: s.noms.map((x, j) => (j === i ? e.target.value : x)) })}
               />
@@ -126,7 +126,7 @@ export function SuiviEleves({ mesure = 'VMA', libelle = mesure }: { mesure?: Mes
               </caption>
               <thead>
                 <tr>
-                  <th scope="col">Élève</th>
+                  <th scope="col">Coureur</th>
                   <th scope="col">Palier validé</th>
                   <th scope="col">{p.test === 'Luc Léger' ? 'VMA estimée' : mesureDe(p.test)} (km/h)</th>
                 </tr>

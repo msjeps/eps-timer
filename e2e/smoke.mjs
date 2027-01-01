@@ -810,7 +810,7 @@ await check('Suivi en direct au 30-15 IFT et au Gacon', async () => {
   for (const [route, mesure] of [['test-ift', 'VIFT'], ['test-gacon', 'VMI']]) {
     await page.goto(`${BASE}#/${route}`);
     await page.getByRole('checkbox', { name: /consigne/ }).uncheck();
-    await page.getByRole('checkbox', { name: /case par élève/ }).check();
+    await page.getByRole('checkbox', { name: /case par coureur/ }).check();
     await page.getByRole('button', { name: 'Démarrer', exact: true }).click();
     await page.waitForSelector('.suivi-case');
     await page.waitForFunction(() => !document.querySelector('.suivi-case').disabled, null, { timeout: 15000 });
@@ -823,30 +823,30 @@ await check('Suivi en direct au 30-15 IFT et au Gacon', async () => {
   await page.evaluate(() => localStorage.removeItem('epstimer_suivi'));
 });
 
-await check('Suivi des élèves : autant de cases que le nombre choisi', async () => {
+await check('Suivi du ou des coureurs : autant de cases que le nombre choisi', async () => {
   const taille = page.viewportSize();
   await page.evaluate(() => localStorage.clear());
   await page.goto(BASE + '#/vameval');
   assert(await page.getByText(/En cas d’erreur, touchez de nouveau sa case/).isVisible(), 'consigne visible sans cocher');
-  await page.getByLabel('Afficher une case par élève pendant le test').check();
+  await page.getByLabel('Afficher une case par coureur pendant le test').check();
   assert((await page.locator('.suivi-nom').count()) === 18, '18 cases au départ');
-  const nombre = page.getByLabel(/^Nombre d’élèves/);
+  const nombre = page.getByLabel(/^Nombre de coureurs/);
   await nombre.fill('6');
   await nombre.press('Enter');
   assert((await page.locator('.suivi-nom').count()) === 6, '6 champs prénom');
-  await page.getByRole('button', { name: 'Diminuer le nombre d’élèves' }).click();
+  await page.getByRole('button', { name: 'Diminuer le nombre de coureurs' }).click();
   assert((await page.locator('.suivi-nom').count()) === 5, 'bouton −');
   await page.locator('.suivi-nom').nth(1).fill('Noé');
   await page.screenshot({ path: `${SHOTS}/suivi-reglage.png`, fullPage: true });
   await page.getByRole('button', { name: 'Démarrer', exact: true }).click();
   await page.waitForSelector('.suivi-case');
   const cases = await page.locator('.suivi-case').allTextContents();
-  assert(cases.join('|') === 'Élève 1|Noé|Élève 3|Élève 4|Élève 5', `cases : ${cases.join('|')}`);
+  assert(cases.join('|') === 'Coureur 1|Noé|Coureur 3|Coureur 4|Coureur 5', `cases : ${cases.join('|')}`);
   await page.screenshot({ path: `${SHOTS}/suivi-seance.png` });
   // Un résultat posé directement : exporter en Excel sans attendre un palier.
   await page.evaluate(() => {
     const s = JSON.parse(localStorage.getItem('epstimer_suivi'));
-    s.passations = [{ id: Date.now(), test: 'VAMEVAL', noms: ['Élève 1', 'Noé'], arrets: { 0: { palier: 3, ms: 21000, vma: 9.175 } } }, { id: Date.now() + 1, test: 'Luc Léger', noms: ['Léa'], arrets: { 0: { palier: 7, ms: 0, vma: 11 } } }];
+    s.passations = [{ id: Date.now(), test: 'VAMEVAL', noms: ['Coureur 1', 'Noé'], arrets: { 0: { palier: 3, ms: 21000, vma: 9.175 } } }, { id: Date.now() + 1, test: 'Luc Léger', noms: ['Léa'], arrets: { 0: { palier: 7, ms: 0, vma: 11 } } }];
     localStorage.setItem('epstimer_suivi', JSON.stringify(s));
   });
   await page.goto(BASE + '#/vameval');
@@ -861,7 +861,7 @@ await check('Suivi des élèves : autant de cases que le nombre choisi', async (
   assert((await page.locator('.allures-serie tbody tr').count()) === 6, 'les deux séries réunies, à 3 pourcentages');
   for (const nom of ['25 m', '1000 m', 'Distance parcourue en un temps donné']) await page.locator('.allures-serie').getByText(nom, { exact: true }).first().click();
   const colonnes = await page.locator('.allures-serie table').first().locator('thead th').allTextContents();
-  assert(colonnes.join('|') === 'Élève|VMA|km/h|En 30 s|25 m|100 m|400 m|1000 m', `colonnes : ${colonnes.join('|')}`);
+  assert(colonnes.join('|') === 'Coureur|VMA|km/h|En 30 s|25 m|100 m|400 m|1000 m', `colonnes : ${colonnes.join('|')}`);
   await page.setViewportSize({ width: 1200, height: 1600 });
   await page.locator('.allures-serie .allures-defile').first().scrollIntoViewIfNeeded();
   await page.screenshot({ path: `${SHOTS}/allures.png`, fullPage: true });
@@ -892,7 +892,7 @@ await check('Suivi des élèves : autant de cases que le nombre choisi', async (
   const tous = page.locator('.suivi-case');
   await tous.first().waitFor();
   for (let i = 0; i < (await tous.count()); i++) await tous.nth(i).click();
-  await page.getByText(/Tous les élèves sont relevés/).waitFor();
+  await page.getByText(/Tous les coureurs sont relevés/).waitFor();
   await page.screenshot({ path: `${SHOTS}/suivi-complet.png` });
   await page.getByRole('button', { name: 'Arrêter', exact: true }).click();
   await page.getByRole('dialog').getByText(/Tous les temps sont à voir et à exporter/).waitFor();
@@ -920,10 +920,10 @@ await check('Calculateur de VMA : test, allures, distance à x %, temps à x %',
   assert((await page.locator('.resultat-vma').first().textContent()).includes('15,0 km/h'), 'demi-Cooper 1500 m');
   assert((await page.locator('.tableau-allures tbody tr:not(.ligne-zone)').count()) === 12, 'tableau des allures de 65 à 120 %');
   await page.getByRole('radio', { name: 'Je connais la VMA' }).click();
-  await page.getByLabel('VMA de l\'élève', { exact: true }).fill('14,1');
-  await page.getByRole('button', { name: 'Augmenter : VMA de l\'élève' }).click();
-  assert((await page.getByLabel('VMA de l\'élève', { exact: true }).inputValue()) === '14,2', 'bouton + du calculateur');
-  await page.getByRole('button', { name: 'Diminuer : VMA de l\'élève' }).click();
+  await page.getByLabel('VMA du coureur', { exact: true }).fill('14,1');
+  await page.getByRole('button', { name: 'Augmenter : VMA du coureur' }).click();
+  assert((await page.getByLabel('VMA du coureur', { exact: true }).inputValue()) === '14,2', 'bouton + du calculateur');
+  await page.getByRole('button', { name: 'Diminuer : VMA du coureur' }).click();
   assert((await page.locator('.resultat-vma').first().textContent()).includes('14,1 km/h'), 'VMA saisie directement');
   const l90 = await page.locator('.tableau-allures tbody tr', { hasText: '90 %' }).textContent();
   assert(l90.includes('12,7'), `ligne 90 % de 14,1 : ${l90}`);
@@ -944,7 +944,7 @@ await check('Calculateur de VMA : test, allures, distance à x %, temps à x %',
   await page.getByRole('textbox', { name: /Distance parcourue en 6 min/ }).fill('1500');
   await page.getByRole('button', { name: /^Distance à x % de la VMA/ }).click();
   await page.waitForSelector('h1:has-text("Distance à x % de la VMA")');
-  assert((await page.getByLabel('VMA de l\'élève', { exact: true }).inputValue()) === '15,0', 'VMA reprise');
+  assert((await page.getByLabel('VMA du coureur', { exact: true }).inputValue()) === '15,0', 'VMA reprise');
   assert((await page.locator('.resultat-vma').first().textContent()).includes('4 min 26,7 s'), 'temps visé 1000 m à 90 %');
   const repere = await page.locator('.repere-zone').textContent();
   for (const t of ['Aérobie', 'Capacité aérobie haute', 'Forte / Difficile', '88 – 92 %']) assert(repere.includes(t), `repères à 90 % : ${repere}`);
@@ -989,7 +989,7 @@ await check('Calculateur de VMI : 36/24 (VMA estimée), Gacon, IFT', async () =>
   await page.setViewportSize(format);
   await page.getByRole('button', { name: /^Distance à x % de la VMA/ }).click();
   await page.waitForSelector('h1:has-text("Distance à x % de la VMA")');
-  assert((await page.getByLabel('VMA de l\'élève', { exact: true }).inputValue()) === '13,6', 'VMA estimée reprise');
+  assert((await page.getByLabel('VMA du coureur', { exact: true }).inputValue()) === '13,6', 'VMA estimée reprise');
   await page.goto(BASE + '#/vmi-calcul');
   await page.getByRole('radio', { name: 'Gacon 45-15' }).click();
   assert((await resultat()).includes('8,0 km/h'), 'Gacon palier 1');

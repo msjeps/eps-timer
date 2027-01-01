@@ -87,11 +87,11 @@ export const RUBRIQUES: Rubrique[] = [
   },
   {
     title: 'Tests physiques',
-    text: 'Tests VMA et VMI / VIFT, avec fiche animée et suivi des élèves.',
+    text: 'Tests VMA et VMI / VIFT, avec fiche animée et suivi du ou des coureurs.',
     icone: 'tests',
     couleur: 'minuteur',
     route: '#/tests',
-    intro: 'Chaque test a sa fiche (principe, déroulement, animation, résultat, avantages, inconvénients, matériel) et ses signaux sonores. VAMEVAL, Léger-Boucher, Luc Léger, Gacon 45-15 et 30-15 IFT permettent de suivre les élèves en direct ; leurs prénoms et résultats restent sur cet appareil. Pour le Cooper, le demi-Cooper, le test de 5 min et le 36/24, saisissez les résultats du groupe après le test.',
+    intro: 'Chaque test a sa fiche (principe, déroulement, animation, résultat, avantages, inconvénients, matériel) et ses signaux sonores. VAMEVAL, Léger-Boucher, Luc Léger, Gacon 45-15 et 30-15 IFT permettent de suivre les coureurs en direct ; leurs prénoms et résultats restent sur cet appareil. Pour le Cooper, le demi-Cooper, le test de 5 min et le 36/24, saisissez les résultats du groupe après le test.',
     entrees: [
       { groupe: 'Tests VMA', groupeTexte: 'Ils mesurent, par des tests continus ou par paliers progressifs, la Vitesse Maximale Aérobie : la vitesse la plus rapide que l’on peut maintenir en utilisant de l’oxygène pendant la course.', title: 'VAMEVAL', text: 'Continu : paliers de 1 min, 8 km/h + 0,5 km/h, plots tous les 20 m.', route: '#/vameval', icone: 'tests', couleur: 'minuteur' },
       { title: 'Léger-Boucher', text: 'Continu : paliers d’environ 2 min, 8 km/h + 1 km/h, repères tous les 50 m.', route: '#/leger-boucher', icone: 'tests', couleur: 'minuteur' },
@@ -110,7 +110,7 @@ export const RUBRIQUES: Rubrique[] = [
     icone: 'calcul',
     couleur: 'libre',
     route: '#/calculateur',
-    intro: 'Aucune donnée d’élève n’est enregistrée : seuls les derniers chiffres saisis sont gardés sur la tablette.',
+    intro: 'Aucune donnée de coureur n’est enregistrée : seuls les derniers chiffres saisis sont gardés sur la tablette.',
     entrees: [
       { title: 'Calculer la VMA', text: 'À partir d’un Cooper, d’un test de 5 ou 6 min ou d’un palier (Luc Léger, VAMEVAL, Léger-Boucher). Avec les allures.', route: '#/vma-calcul', icone: 'calcul', couleur: 'libre' },
       { title: 'Calculer la VMI / VIFT', text: 'À partir du 36/24, du Gacon 45-15 ou du 30-15 IFT. Avec les allures ; VMA estimée pour le 36/24.', route: '#/vmi-calcul', icone: 'calcul', couleur: 'libre' },
