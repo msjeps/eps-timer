@@ -55,7 +55,7 @@ await check('accueil : 8 rubriques, version, pied de page', async () => {
   await page.goto(BASE);
   await page.waitForSelector('.carte-mode');
   assert((await page.locator('.carte-mode').count()) === 8, '8 rubriques attendues');
-  assert(await page.getByText('Version 0.68').isVisible(), 'version absente');
+  assert(await page.getByText('Version 0.69').isVisible(), 'version absente');
   assert(await page.getByText('https://outils-eps.fr par Nathalie Prenois').isVisible(), 'pied de page absent');
   assert(await page.evaluate(() => document.body.classList.contains('mode-sombre')), 'thème sombre par défaut');
   await page.screenshot({ path: `${SHOTS}/accueil.png` });
@@ -1294,6 +1294,25 @@ await check('écran : refus du maintien allumé signalé', async () => {
   await q.getByText('L’écran peut s’éteindre').waitFor({ timeout: 4000 });
   await q.screenshot({ path: `${SHOTS}/lot-b-ecran-paysage.png` });
   await c.close();
+});
+
+await check('saisie de groupe : Cooper et 36/24, calcul, conservation, effacement', async () => {
+  await page.goto(BASE + '#/test-cooper6');
+  await page.getByLabel('Tours, élève 1', { exact: true }).fill('3');
+  await page.getByLabel('Mètres en plus, élève 1', { exact: true }).fill('150');
+  await page.getByText('13,5 km/h').waitFor();
+  await page.reload();
+  await page.getByText('13,5 km/h').waitFor();
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Exporter les résultats (CSV)' }).click()]);
+  assert(readFileSync(await dl.path(), 'utf8').includes(';1350;13,5'), 'CSV de groupe incomplet');
+  await page.getByRole('button', { name: 'Calculer les allures' }).click();
+  await page.getByText('Pourcentages de VMA').waitFor();
+  await page.getByRole('button', { name: 'Effacer les résultats' }).click();
+  await page.getByRole('button', { name: 'Effacer', exact: true }).click();
+  assert((await page.getByText('13,5 km/h').count()) === 0, 'résultats non effacés');
+  await page.goto(BASE + '#/test-3624');
+  await page.getByLabel('Plots, élève 2', { exact: true }).fill('132');
+  await page.getByText('13,2 km/h').waitFor();
 });
 
 await check('aucune erreur JavaScript', async () => {

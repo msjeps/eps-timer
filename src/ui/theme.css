@@ -3077,3 +3077,31 @@ body {
   color: #0f1a30;
   font-size: 32px;
 }
+
+/* ---------------- Saisie des résultats d'un groupe : une ligne par élève ---------------- */
+.saisie-ligne {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 0.8fr) minmax(0, 1fr) minmax(0, 1.2fr);
+  grid-column-gap: 6px;
+  align-items: center;
+  margin-bottom: 6px;
+}
+.saisie-plots .saisie-ligne {
+  grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr) minmax(0, 1.2fr);
+}
+.saisie-ligne .suivi-nom {
+  width: 100%;
+  box-sizing: border-box;
+}
+.saisie-entete {
+  font-weight: 700;
+  font-size: 14px;
+}
+.saisie-vitesse {
+  font-weight: 700;
+  text-align: right;
+}
+.saisie-vitesse small {
+  display: block;
+  font-weight: 400;
+}

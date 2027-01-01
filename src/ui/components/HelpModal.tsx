@@ -53,6 +53,8 @@ export function HelpModal({ onClose }: { onClose: () => void }) {
       <h3>Suivre les élèves pendant un test</h3>
       <p>VAMEVAL, Luc Léger, Léger-Boucher, Gacon 45-15, 30-15 IFT : cochez « Afficher une case par élève » et réglez le nombre d’élèves (2 à 18 ; prénoms facultatifs, saisis ou importés d’une liste CSV). Touchez la case au moment où l’élève décroche : sa VMA est calculée (VMI au Gacon, VIFT au 30-15 IFT). Pour corriger, touchez de nouveau la case, puis « Annuler l’arrêt ».</p>
       <p>Les résultats s’affichent en bas de l’écran du test et s’exportent pour Excel ou Sheets, ou en CSV. Prénoms et résultats restent sur cet appareil jusqu’à « Effacer », et ne sont pas dans la sauvegarde des programmes.</p>
+      <h3>Saisir les résultats d’un groupe</h3>
+      <p>Cooper, demi-Cooper, test de 5 min : en bas de la fiche, réglez la longueur du tour puis, pour chaque élève (36 au maximum), les tours complets et les mètres en plus. 36/24 : le total des plots des 10 courses. La vitesse se calcule aussitôt ; « Calculer les allures » et les exports sont juste en dessous.</p>
       <h3>Allures de toute la série</h3>
       <p>Sous les résultats, « Calculer les allures » : cochez les séries, les pourcentages de VMA, les temps de passage (25 à 1000 m), la vitesse et, au besoin, la distance parcourue en un temps donné. Un tableau par pourcentage, à exporter.</p>
       <h3>Calculateur VMA/VMI (un élève)</h3>

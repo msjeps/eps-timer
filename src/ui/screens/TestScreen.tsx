@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { SuiviEleves } from '../components/SuiviEleves';
+import { SaisieGroupe } from '../components/SaisieGroupe';
 import { StartSpeed } from '../components/StartSpeed';
 import { TuileTitre } from '../components/TuileTitre';
 import { CaseConsigne } from '../components/CaseConsigne';
@@ -123,6 +124,7 @@ export function TestScreen({ id }: { id: TestId }) {
         </div>
       )}
       {(id === 'gacon' || id === 'ift') && <SuiviEleves mesure={id === 'ift' ? 'VIFT' : 'VMI'} />}
+      {(id === 'test3624' || id === 'cooper5' || id === 'cooper6' || id === 'cooper12') && <SaisieGroupe key={id} test={id} />}
       {id === 'test3624' && (
         <div className="rangee-boutons fiche-bloc">
           <button type="button" className="bouton bouton-secondaire" onClick={() => navigate('#/vma-3624')}>

@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { KEYS, readJson, writeJson } from '../platform/storage';
+import { bornerGroupe, MAX_GROUPE, TOUR_DEFAUT, type Ligne, type SerieGroupe, type TestGroupe } from '../programs/groupe';
 import { bornerNombre, MAX_SUIVIS, type Arret, type Passation } from '../programs/suivi';
 
 /** Prénoms et temps relevés : gardés sur cet appareil seulement, jusqu'à effacement volontaire. */
@@ -9,11 +10,15 @@ export interface Suivi {
   nombre: number;
   noms: string[];
   passations: Passation[];
+  /** Saisie à la main (Cooper, 5 min, 36/24) : nombre d’élèves, longueur du tour, une série par test. */
+  nombreGroupe: number;
+  tourM: number;
+  groupe: Partial<Record<TestGroupe, SerieGroupe>>;
 }
 
 function charger(): Suivi {
   const s = readJson<Partial<Suivi>>(KEYS.suivi);
-  const noms = Array.from({ length: MAX_SUIVIS }, (_, i) => (typeof s?.noms?.[i] === 'string' ? s.noms[i]! : ''));
+  const noms = Array.from({ length: MAX_GROUPE }, (_, i) => (typeof s?.noms?.[i] === 'string' ? s.noms[i]! : ''));
   // Avant le réglage du nombre : autant de cases que de prénoms saisis.
   const saisis = noms.map((n) => n.trim()).filter(Boolean);
   const ancien = s?.nombre === undefined;
@@ -21,8 +26,11 @@ function charger(): Suivi {
     actif: s?.actif === true,
     nombre: typeof s?.nombre === 'number' ? bornerNombre(s.nombre) : saisis.length > 0 ? bornerNombre(saisis.length) : MAX_SUIVIS,
     // Anciens prénoms saisis avec des trous : regroupés en tête pour rester affichés.
-    noms: ancien ? Array.from({ length: MAX_SUIVIS }, (_, i) => saisis[i] ?? '') : noms,
+    noms: ancien ? Array.from({ length: MAX_GROUPE }, (_, i) => saisis[i] ?? '') : noms,
     passations: Array.isArray(s?.passations) ? s.passations : [],
+    nombreGroupe: typeof s?.nombreGroupe === 'number' ? bornerGroupe(s.nombreGroupe) : saisis.length > 0 ? bornerGroupe(saisis.length) : 24,
+    tourM: typeof s?.tourM === 'number' && s.tourM >= 50 && s.tourM <= 500 ? s.tourM : TOUR_DEFAUT,
+    groupe: s?.groupe && typeof s.groupe === 'object' ? s.groupe : {},
   };
 }
 
@@ -58,4 +66,23 @@ export function noterArret(id: number, test: string, noms: string[], rang: numbe
   if (arret) arrets[rang] = arret;
   else delete arrets[rang];
   ecrire({ ...s, passations: [...s.passations.filter((x) => x.id !== id), { ...p, arrets }] });
+}
+
+const serieDe = (test: TestGroupe): SerieGroupe => lire().groupe[test] ?? { debut: 0, coef: 100, lignes: [] };
+
+export function reglerSerie(test: TestGroupe, patch: Partial<SerieGroupe>): void {
+  const s = lire();
+  ecrire({ ...s, groupe: { ...s.groupe, [test]: { ...serieDe(test), ...patch } } });
+}
+
+/** Saisie d'un élève ; la série est datée de sa première saisie. */
+export function noterLigne(test: TestGroupe, rang: number, patch: Partial<Ligne>): void {
+  const serie = serieDe(test);
+  const lignes = Array.from({ length: Math.max(serie.lignes.length, rang + 1) }, (_, i) => serie.lignes[i] ?? { a: '', b: '' });
+  lignes[rang] = { ...lignes[rang]!, ...patch };
+  reglerSerie(test, { lignes, debut: serie.debut || Date.now() });
+}
+
+export function effacerSerie(test: TestGroupe): void {
+  reglerSerie(test, { lignes: [], debut: 0 });
 }

@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { nomExport, saveFile, saveTextFile } from '../../platform/files';
 import { bornerNombre, dateFr, lirePrenoms, MAX_SUIVIS, mesureDe, mesureUnique, MIN_SUIVIS, suiviCsv, suiviXlsx, vmaFr, type Mesure } from '../../programs/suivi';
 import { XLSX_TYPE } from '../../engine/xlsx';
+import { MAX_GROUPE } from '../../programs/groupe';
 import { reglerSuivi, useSuivi } from '../suiviStore';
 import { AlluresSerie } from './AlluresSerie';
 import { ConfirmModal } from './Modal';
@@ -9,7 +10,7 @@ import { Stepper } from './Stepper';
 import { TuileTitre } from './TuileTitre';
 
 /** Liste CSV d'Excel : UTF-8, sinon l'ancien codage Windows. */
-function lireListe(file: Blob): Promise<string> {
+export function lireListe(file: Blob): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => {
@@ -40,7 +41,7 @@ export function SuiviEleves({ mesure = 'VMA', libelle = mesure }: { mesure?: Mes
         setMessage('Aucun prénom trouvé dans ce fichier.');
         return;
       }
-      reglerSuivi({ nombre: bornerNombre(prenoms.length), noms: Array.from({ length: MAX_SUIVIS }, (_, i) => prenoms[i] ?? '') });
+      reglerSuivi({ nombre: bornerNombre(prenoms.length), noms: Array.from({ length: MAX_GROUPE }, (_, i) => prenoms[i] ?? '') });
       const enTrop = prenoms.length - MAX_SUIVIS;
       setMessage(enTrop > 0 ? `${MAX_SUIVIS} élèves importés, ${enTrop} laissés de côté (${MAX_SUIVIS} au maximum).` : `${prenoms.length} élèves importés.`);
     } catch {
@@ -174,7 +175,7 @@ export function SuiviEleves({ mesure = 'VMA', libelle = mesure }: { mesure?: Mes
           danger
           onCancel={() => setAEffacer(null)}
           onConfirm={() => {
-            reglerSuivi(aEffacer === 'noms' ? { noms: Array(MAX_SUIVIS).fill('') } : { passations: [] });
+            reglerSuivi(aEffacer === 'noms' ? { noms: Array(MAX_GROUPE).fill('') } : { passations: [] });
             setMessage('');
             setAEffacer(null);
           }}
