@@ -3029,3 +3029,12 @@ body {
   font-size: min(10vw, 8vh);
   margin: 4px 0;
 }
+
+/* Schéma animé d'un test (fiche). */
+.schema-test {
+  display: block;
+  width: 100%;
+  max-width: 720px;
+  height: auto;
+  margin: 0 auto 12px;
+}

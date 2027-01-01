@@ -1,16 +1,16 @@
 # PROJECT STATUS — EPS TIMER
 
-**Dernière mise à jour : 01/01/2027 — version affichée 0.57**
+**Dernière mise à jour : 01/01/2027 — version affichée 0.58**
 
 ## Organisation
 - Dépôt git local : `~/AndroidStudioProjects/EPS TIMER` (Mac).
 - 30/11/2026 : premier envoi sur GitHub à la demande de Nathalie, pour tester la version web sur les tablettes avant l'APK. Version de test publiée par GitHub Pages à chaque envoi sur `main` : https://apps.outils-eps.fr/eps-timer/ (utilisable hors connexion depuis la version 0.6).
 
 ## État actuel
-Phase 6 terminée. Version 0.57 en ligne (01/01/2027). À faire : essais sur appareil (dont VMA / VMI et fiches des tests intermittents), ajustements restants du 23/12 (éditeur muscu G3, ambiance sonore par programme G4), puis phase 7 (APK) après validation.
+Phase 6 terminée. Version 0.58 en ligne (01/01/2027). À faire : essais sur appareil (dont VMA / VMI et fiches des tests intermittents), ajustements restants du 23/12 (éditeur muscu G3, ambiance sonore par programme G4), puis phase 7 (APK) après validation.
 
 ## Terminé
-- 01/01/2027 (version 0.58, locale, pas encore envoyée) : le palier entamé compte pour tous les tests à paliers (décision de Nathalie). Calculateurs VMA et VMI / VIFT : champ facultatif « temps couru dans le palier entamé » ; fiches et textes mis à jour. Pour le 30-15 IFT, la VIFT publiée ne compte que les paliers entiers (indiqué à l’écran). Animation d’illustration : docs/schema-30-15-ift.svg (pas encore dans l’appli). À faire : enregistrer la phrase sur la ligne du milieu (TESTS VMA/ligne-milieu.m4a) puis régénérer la consigne IFT.
+- 01/01/2027 (version 0.58, envoyée le 01/01/2027) : le palier entamé compte pour tous les tests à paliers (décision de Nathalie). Calculateurs VMA et VMI / VIFT : champ facultatif « temps couru dans le palier entamé » ; fiches et textes mis à jour. Pour le 30-15 IFT, la VIFT publiée ne compte que les paliers entiers (indiqué à l’écran). Animation d’illustration dans la fiche du 30-15 IFT (public/schemas/30-15-ift.svg). Envoyée le 01/01/2027. À faire : enregistrer la phrase sur la ligne du milieu (TESTS VMA/ligne-milieu.m4a) puis régénérer la consigne IFT.
 - 01/01/2027 (version 0.57, envoyée le 01/01/2027) : 30-15 IFT remis au protocole de Buchheit. Bande-son refaite (un bip tous les 20 m aux lignes A, B, C ; 0,7 s par demi-tour ; marche vers l’avant jusqu’à la ligne suivante, d’où part le palier suivant) ; fiche, consignes à l’écran et tableau des paliers mis à jour. Les VIFT relevées avec les versions 0.16 à 0.56 ne sont pas comparables. 266 tests unitaires, parcours navigateur et hors connexion OK ; à écouter et essayer sur le terrain.
 - 24/12/2026 (version 0.56, envoyée le 24/12/2026) : fiches Gacon et 36/24 reprises d’après les textes de Nathalie ; résultat en VMI ou VIFT (dernier palier atteint) ; note de fiabilité retirée ; consignes à l’écran du Gacon selon aller ou retour. À essayer sur tablette.
 - 23/12/2026 (version 0.55, envoyée le 23/12/2026) : page des tests, définitions sous « Tests VMA » et « Tests VMI » (ex « Tests intermittents ») ; le 30-15 IFT est nommé VIFT (groupe « Tests VMI / VIFT », « Calculer la VMI / VIFT ») ; « Calculateur VMA/VMI » ; 36/24, Gacon et 30-15 IFT passent dans « Calculer la VMI » (allures en % de VMI sans zones ; VMA estimée pour le 36/24 à 100, 110 ou 115 %). Tests unitaires, parcours navigateur et hors connexion OK ; à essayer sur tablette.

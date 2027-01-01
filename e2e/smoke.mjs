@@ -972,6 +972,8 @@ await check('Calculateur de VMI : 36/24 (VMA estimée), Gacon, IFT', async () =>
   assert((await resultat()).includes('VIFT') && !(await resultat()).includes('VMI'), 'IFT : VIFT seule');
   assert((await page.locator('.tableau-allures thead th').first().textContent()) === '% VIFT', 'allures en % de VIFT');
   assert((await page.getByRole('button', { name: /de la VMA/ }).count()) === 0, 'pas de séance VMA à partir d’une VIFT');
+  await page.goto(BASE + '#/test-ift');
+  await page.waitForFunction(() => document.querySelector('.schema-test')?.naturalWidth > 0);
   for (const route of ['test-3624', 'test-gacon', 'test-ift']) {
     await page.goto(BASE + '#/' + route);
     await page.waitForSelector('h2:has-text("Avantages")');
