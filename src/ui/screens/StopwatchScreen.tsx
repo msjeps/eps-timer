@@ -140,7 +140,7 @@ export function StopwatchScreen() {
             Réinitialiser
           </button>
         </div>
-        {(stopped || snap.laps.length > 0) && (
+        {stopped && (
           <div className="chrono-export">
             <div className="chrono-export-champs">
               <label>

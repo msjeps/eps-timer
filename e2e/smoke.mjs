@@ -55,7 +55,7 @@ await check('accueil : 8 rubriques, version, pied de page', async () => {
   await page.goto(BASE);
   await page.waitForSelector('.carte-mode');
   assert((await page.locator('.carte-mode').count()) === 8, '8 rubriques attendues');
-  assert(await page.getByText('Version 0.72').isVisible(), 'version absente');
+  assert(await page.getByText('Version 0.73').isVisible(), 'version absente');
   assert(await page.getByText('https://outils-eps.fr par Nathalie Prenois').isVisible(), 'pied de page absent');
   assert(await page.evaluate(() => document.body.classList.contains('mode-sombre')), 'thème sombre par défaut');
   await page.screenshot({ path: `${SHOTS}/accueil.png` });
@@ -121,7 +121,9 @@ await check('chronomètre : départ, tours, pause, réinitialisation', async () 
   await page.waitForTimeout(600);
   await page.getByRole('button', { name: 'Tour', exact: true }).click();
   assert((await page.locator('.liste-tours li').count()) === 2, '2 tours attendus');
+  assert((await page.locator('.chrono-export').count()) === 0, 'pas d’export pendant la course');
   await page.getByRole('button', { name: 'Pause' }).click();
+  assert((await page.locator('.chrono-export').count()) === 0, 'pas d’export en pause');
   const a = await page.locator('.chrono-temps').textContent();
   await page.waitForTimeout(500);
   const b = await page.locator('.chrono-temps').textContent();
