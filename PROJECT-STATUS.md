@@ -1,6 +1,6 @@
 # PROJECT STATUS — EPS TIMER
 
-**Dernière mise à jour : 01/01/2027 — version affichée 0.65**
+**Dernière mise à jour : 01/01/2027 — version affichée 0.66**
 
 ## Organisation
 - Dépôt git local : `~/AndroidStudioProjects/EPS TIMER` (Mac).
@@ -10,6 +10,7 @@
 Phase 6 terminée. Version 0.65 en ligne (01/01/2027). Le 01/01/2027 : audit scientifique ciblé (fichier local `audit-v2/`), puis 30-15 IFT refait (0.57), palier entamé (0.58), consigne complétée (0.59), départ au choix (0.60) et suivi des élèves au Gacon et au 30-15 IFT (0.61). À faire : essais sur appareil (dont le 30-15 IFT sur trois lignes et à 10 km/h, le suivi au Gacon et au 30-15 IFT, VMA / VMI et fiches des tests intermittents), points restants de l’audit (TODO.md), ajustements restants du 23/12 (éditeur muscu G3, ambiance sonore par programme G4), puis phase 7 (APK) après validation.
 
 ## Terminé
+- 01/01/2027 (version 0.66, en local, pas encore envoyée) : animations déformées en grand sur iPhone (traînées) : le SVG agrandi est désormais placé dans la page au lieu d’une image. Non reproduit ici (pas de simulateur iOS) : à vérifier sur l’iPhone.
 - 01/01/2027 (version 0.65, envoyée le 01/01/2027) : animation du 36/24 sur une piste de 400 m (plots tous les 10 m, deux courses, plots comptés allumés). À essayer sur tablette.
 - 01/01/2027 (version 0.64, envoyée le 01/01/2027) : animations VAMEVAL et Léger-Boucher sur une piste de 400 m (départ à la ligne d’arrivée, repères à 100, 200 et 300 m) ; toute animation s’ouvre en grand au toucher, « × » pour fermer. À essayer sur tablette.
 - 01/01/2027 (version 0.63, envoyée le 01/01/2027) : une animation dans la fiche de chaque test VMA et VMI (VAMEVAL, Léger-Boucher, Luc Léger, 5 min, demi-Cooper, Cooper, 36/24, Gacon ; 30-15 IFT inchangé). Fichiers produits par `scripts/generer-schemas.py`. À regarder sur tablette.

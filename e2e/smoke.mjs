@@ -55,7 +55,7 @@ await check('accueil : 8 rubriques, version, pied de page', async () => {
   await page.goto(BASE);
   await page.waitForSelector('.carte-mode');
   assert((await page.locator('.carte-mode').count()) === 8, '8 rubriques attendues');
-  assert(await page.getByText('Version 0.65').isVisible(), 'version absente');
+  assert(await page.getByText('Version 0.66').isVisible(), 'version absente');
   assert(await page.getByText('https://outils-eps.fr par Nathalie Prenois').isVisible(), 'pied de page absent');
   assert(await page.evaluate(() => document.body.classList.contains('mode-sombre')), 'thème sombre par défaut');
   await page.screenshot({ path: `${SHOTS}/accueil.png` });
@@ -1000,7 +1000,7 @@ await check('Calculateur de VMI : 36/24 (VMA estimée), Gacon, IFT', async () =>
   await page.goto(BASE + '#/test-ift');
   await page.waitForFunction(() => document.querySelector('.schema-test')?.naturalWidth > 0);
   await page.getByRole('button', { name: 'Agrandir l’animation' }).click();
-  await page.waitForFunction(() => document.querySelector('.schema-plein img')?.naturalWidth > 0);
+  await page.waitForFunction(() => document.querySelector('.schema-plein .schema-grand svg'));
   await page.getByRole('button', { name: 'Fermer' }).click();
   assert((await page.locator('.schema-plein').count()) === 0, 'animation en grand non refermée');
   for (const route of ['test-3624', 'test-gacon', 'test-ift']) {
