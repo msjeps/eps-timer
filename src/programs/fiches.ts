@@ -41,10 +41,10 @@ export const FICHES: Record<string, FicheTest> = {
       'Consigne parlée (facultative), décompte, puis bip long de départ.',
       'Le premier palier dure 2 minutes (échauffement à 8 km/h), les suivants 1 minute, jusqu’à 20 km/h (25 paliers).',
       'Numérotation des paliers dans cette appli : palier 1 = 8 km/h, palier 2 = 8,5 km/h, palier 3 = 9 km/h… palier 25 = 20 km/h (vitesse = 7,5 + palier ÷ 2). D’autres versions du VAMEVAL numérotent autrement : reportez la vitesse, pas seulement le palier.',
-      'La voix annonce chaque palier validé et sa vitesse. L’élève s’arrête quand il ne parvient plus à suivre le rythme ; l’enseignant relève son dernier palier.',
+      'La voix annonce chaque palier validé et sa vitesse. L’élève s’arrête quand il ne parvient plus à suivre le rythme ; l’enseignant relève son dernier palier validé et le temps couru dans le suivant.',
       'Un départ à 9 km/h ou plus (à partir du palier 3) nécessite un échauffement préalable.',
     ],
-    resultat: 'VMA = vitesse du dernier palier validé, directement en km/h. Un palier est validé quand on passe au suivant.',
+    resultat: 'VMA = vitesse du dernier palier validé + part courue du palier entamé. Exemple : 11,5 km/h validé puis 30 s du palier suivant = 11,75 km/h.',
     avantages: [
       'Progressivité très intéressante.',
       'Pas de changement de direction ni de freinage systématique.',
@@ -73,7 +73,7 @@ export const FICHES: Record<string, FicheTest> = {
       'L’élève s’arrête quand il ne peut plus suivre le rythme.',
       'Un départ à 9 km/h ou plus nécessite un échauffement préalable.',
     ],
-    resultat: 'VMA = vitesse du dernier palier validé. Un palier est validé quand on passe au suivant.',
+    resultat: 'VMA = vitesse du dernier palier validé + part courue du palier entamé (temps couru ÷ 2 min × 1 km/h).',
     avantages: [
       'Test progressif et continu.',
       'Bonne validité et bonne fidélité.',
@@ -100,7 +100,7 @@ export const FICHES: Record<string, FicheTest> = {
       'L’élève s’arrête quand il ne peut plus suivre le rythme.',
       'Un départ à 9 km/h ou plus (à partir du palier 3) nécessite un échauffement préalable.',
     ],
-    resultat: 'Vitesse du dernier palier validé en navette. Les demi-tours la rendent différente d’une VMA mesurée sur piste : ne comparez pas les deux sans précaution.',
+    resultat: 'Vitesse du dernier palier validé + part courue du palier entamé, en navette. Les demi-tours la rendent différente d’une VMA mesurée sur piste : ne comparez pas les deux sans précaution.',
     avantages: [
       'Installation extrêmement simple.',
       'Très adapté aux groupes nombreux.',
@@ -226,7 +226,7 @@ export const FICHES: Record<string, FicheTest> = {
       'Le premier plot est à 100 m (plot 1 = 8 km/h). Marche jusqu’au plot 2, puis retour du plot 2 jusqu’au départ (8,5 km/h). Puis du départ jusqu’au plot 3 (9 km/h), récupération jusqu’au plot 4, retour du plot 4 (9,5 km/h) jusqu’au départ, et ainsi de suite. L’écart entre les plots est de 6,25 m.',
       'Pendant la récupération, la voix annonce le palier validé et sa vitesse.',
     ],
-    resultat: 'VMI = vitesse au dernier palier atteint (le plot est atteint avant ou au bip long).',
+    resultat: 'VMI = vitesse du dernier palier validé (plot atteint avant ou au bip long) + part des 45 s courues au palier entamé.',
     avantages: [
       'Format dynamique, très intéressant pour les élèves.',
       'Facile à intégrer dans un cycle de préparation physique, de demi-fond…',
@@ -255,7 +255,7 @@ export const FICHES: Record<string, FicheTest> = {
       'Bip court : nouveau départ. +0,5 km/h à chaque palier, jusqu’à 22 km/h (29 paliers).',
       'Le test s’arrête quand l’élève ne peut plus suivre le rythme, décide de s’arrêter, ou n’atteint pas la zone de 3 m lors de trois signaux consécutifs.',
     ],
-    resultat: 'VIFT = vitesse au dernier palier atteint, réalisé en entier. Les allures calculées à partir d’une VIFT ne valent pas des allures de VMA sur piste.',
+    resultat: 'VIFT = vitesse du dernier palier validé + part des 30 s courues au palier entamé. La VIFT publiée (Buchheit) ne compte que les paliers entiers : à garder en tête pour comparer. Les allures calculées à partir d’une VIFT ne valent pas des allures de VMA sur piste.',
     avantages: [
       'Évalue plusieurs qualités utiles en sports collectifs.',
       'Format dynamique avec récupération, proche des efforts du jeu.',

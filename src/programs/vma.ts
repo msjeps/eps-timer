@@ -6,9 +6,12 @@
  * - demi-Cooper 6 min : VMA = distance / 100 (distance en m, VMA en km/h) ;
  * - test 36/24 : vitesse brute = nombre total de plots (de 10 m) ÷ 10, puis ÷ coefficient au choix (100, 110 ou 115 %, paramètre expérimental) ;
  * - test de 5 min : distance × 0,012 ;
- * - paliers : VMA = vitesse du dernier palier validé ;
+ * - paliers : vitesse du dernier palier validé + part courue du palier entamé ;
  * - VMA connue : saisie directement (ex. 14,1), sans test.
  */
+
+import { arretPendant } from './suivi';
+import { GACON, IFT, STEPPED_TESTS, dureePalier } from './tests';
 
 export type VmaTest = 'vma' | 'cooper12' | 'cooper6' | 'cooper5' | 'test3624' | 'luc-leger' | 'vameval' | 'leger-boucher' | 'gacon' | 'ift';
 
@@ -48,6 +51,23 @@ export function vmaPalier(test: keyof typeof PALIER_TESTS, palier: number): numb
   const t = PALIER_TESTS[test];
   const p = Math.min(t.paliers, Math.max(1, Math.round(palier)));
   return t.v0 + t.pas * (p - 1);
+}
+
+/** Durée de course (s) du palier `palier`. */
+export function dureeCourse(test: keyof typeof PALIER_TESTS, palier: number): number {
+  if (test === 'gacon') return GACON.runSec;
+  if (test === 'ift') return IFT.runSec;
+  if (test === 'vameval') return 60;
+  return dureePalier(STEPPED_TESTS[test], vmaPalier(test, palier));
+}
+
+/** Vitesse après le palier validé `valide` et `sec` secondes courues dans le suivant (même règle que le suivi en direct). */
+export function vmaEntamee(test: keyof typeof PALIER_TESTS, valide: number, sec: number): number {
+  const base = vmaPalier(test, valide);
+  if (!(sec > 0) || valide >= PALIER_TESTS[test].paliers) return base;
+  const t = PALIER_TESTS[test];
+  const surPlot = test === 'leger-boucher' ? { nominalMs: STEPPED_TESTS[test].palierSec * 1000, plotM: STEPPED_TESTS[test].plotM } : undefined;
+  return arretPendant({ v0: t.v0, pas: t.pas, ...(surPlot && { surPlot }) }, valide + 1, sec * 1000, dureeCourse(test, valide + 1) * 1000).vma;
 }
 
 /** En dehors de ces bornes (km/h), la valeur est une erreur de saisie. */

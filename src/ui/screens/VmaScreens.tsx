@@ -25,7 +25,8 @@ import {
   vmaDepuis3624,
   vmaCooper12,
   vmaCooper6,
-  vmaPalier,
+  vmaEntamee,
+  dureeCourse,
   vmaPlausible,
   VMA_MAX,
   VMA_MIN,
@@ -52,12 +53,14 @@ interface VmaState {
   test: VmaTest;
   /** Valeur saisie pour le test choisi (VMA, distance ou palier). */
   valeur: string;
+  /** Secondes courues dans le palier entamé. */
+  secondes: string;
   /** Distance réellement parcourue saisie après une course sur temps. */
   reelleM: string;
 }
 
 const TESTS: VmaTest[] = ['vma', 'cooper12', 'cooper6', 'cooper5', 'luc-leger', 'vameval', 'leger-boucher'];
-const DEFAUT: VmaState = { vma: '', pct: 90, distanceM: 1000, durationSec: 360, test: 'cooper12', valeur: '', reelleM: '' };
+const DEFAUT: VmaState = { secondes: '', vma: '', pct: 90, distanceM: 1000, durationSec: 360, test: 'cooper12', valeur: '', reelleM: '' };
 
 function lire(): VmaState {
   const s = readJson<Partial<VmaState>>(KEYS.vmaCalc) ?? {};
@@ -69,6 +72,7 @@ function lire(): VmaState {
     test: TESTS.indexOf(s.test as VmaTest) >= 0 ? (s.test as VmaTest) : DEFAUT.test,
     // Une valeur saisie pour un test retiré d'ici (36/24, Gacon, IFT) n'a plus de sens : elle est vidée.
     valeur: typeof s.valeur === 'string' && (s.test === undefined || TESTS.indexOf(s.test) >= 0) ? s.valeur.slice(0, 8) : DEFAUT.valeur,
+    secondes: typeof s.secondes === 'string' ? s.secondes.slice(0, 8) : DEFAUT.secondes,
     reelleM: typeof s.reelleM === 'string' ? s.reelleM.slice(0, 8) : DEFAUT.reelleM,
   };
 }
@@ -265,11 +269,11 @@ const FORMULES: Record<VmaTest, string> = {
   cooper6: 'VMA = distance en 6 min ÷ 100.',
   cooper5: 'Vitesse moyenne = distance en 5 min × 0,012 (vitesse de référence, pas une VMA rigoureuse).',
   test3624: 'VMI = vitesse moyenne active = plots ÷ 10. La VMA est estimée en divisant par le coefficient choisi. Pour saisir les 10 distances : « Calculateur 36/24 ».',
-  'luc-leger': 'Vitesse du dernier palier validé en navette : elle diffère d’une VMA mesurée sur piste.',
-  vameval: 'VMA = vitesse du dernier palier validé (palier 1 = 8 km/h, puis + 0,5 km/h par palier).',
-  'leger-boucher': 'VMA = vitesse du dernier palier validé. Un palier est validé quand on passe au suivant.',
-  gacon: 'VMI = vitesse au dernier palier atteint.',
-  ift: 'VIFT = vitesse au dernier palier atteint, réalisé en entier. Ce n’est ni une VMA ni la VMI d’un autre test.',
+  'luc-leger': 'Dernier palier validé + part du palier entamé. En navette, le résultat diffère d’une VMA mesurée sur piste.',
+  vameval: 'VMA = dernier palier validé + part du palier entamé (palier 1 = 8 km/h, puis + 0,5 km/h par palier).',
+  'leger-boucher': 'VMA = dernier palier validé + part du palier entamé (1 km/h par palier de 2 min).',
+  gacon: 'VMI = dernier palier validé + part des 45 s du palier entamé.',
+  ift: 'VIFT = dernier palier validé + part des 30 s du palier entamé. La VIFT publiée (Buchheit) ne compte que les paliers entiers. Ce n’est ni une VMA ni la VMI d’un autre test.',
 };
 
 type TestPalier = keyof typeof PALIER_TESTS;
@@ -283,13 +287,19 @@ function palierSaisi(test: TestPalier, valeur: string): number {
   return Math.min(PALIER_TESTS[test].paliers, Math.max(1, parseInt(valeur, 10) || 1));
 }
 
-function ChampPalier({ test, valeur, onChange }: { test: TestPalier; valeur: string; onChange: (v: string) => void }) {
+function ChampPalier({ test, valeur, secondes, onChange, onSecondes }: { test: TestPalier; valeur: string; secondes: string; onChange: (v: string) => void; onSecondes: (v: string) => void }) {
+  const p = palierSaisi(test, valeur);
   return (
-    <div className="champ">
-      <label htmlFor="palier">Dernier palier {test === 'ift' || test === 'gacon' ? 'atteint' : 'validé'}</label>
-      <Stepper id="palier" value={palierSaisi(test, valeur)} min={1} max={PALIER_TESTS[test].paliers} label="le palier" onChange={(v) => onChange(String(v))} />
-      <span className="aide">Le test compte {PALIER_TESTS[test].paliers} paliers.</span>
-    </div>
+    <>
+      <div className="champ">
+        <label htmlFor="palier">Dernier palier validé</label>
+        <Stepper id="palier" value={p} min={1} max={PALIER_TESTS[test].paliers} label="le palier" onChange={(v) => onChange(String(v))} />
+        <span className="aide">Le test compte {PALIER_TESTS[test].paliers} paliers.</span>
+      </div>
+      {p < PALIER_TESTS[test].paliers && (
+        <ChampNombre id="secondes" label={`Temps couru dans le palier entamé (sur ${Math.round(dureeCourse(test, p + 1))} s, facultatif)`} value={secondes} unit="s" placeholder="0" pas={1} depart={10} onChange={onSecondes} />
+      )}
+    </>
   );
 }
 
@@ -298,7 +308,7 @@ export function VmaCalculScreen() {
   const palier = estPalier(s.test) ? s.test : null;
   const n = nombre(s.valeur);
   let vma: number | null = null;
-  if (palier) vma = vmaPalier(palier, palierSaisi(palier, s.valeur));
+  if (palier) vma = vmaEntamee(palier, palierSaisi(palier, s.valeur), nombre(s.secondes) ?? 0);
   else if (n !== null && n > 0) vma = s.test === 'vma' ? n : s.test === 'cooper12' ? vmaCooper12(n) : s.test === 'cooper6' ? vmaCooper6(n) : vitesseMoyenne5(n);
   const horsBornes = vma !== null && !vmaPlausible(vma);
   if (horsBornes) vma = null;
@@ -315,13 +325,13 @@ export function VmaCalculScreen() {
       </p>
       <div className="section section-effort">
         <h2 className="titre-carte"><TuileTitre t="VMA ou test passé" />VMA ou test passé</h2>
-        <ChoiceGroup label="Test passé" value={s.test} options={TESTS.map((t) => ({ value: t, label: LIBELLES[t] }))} onChange={(t) => set({ test: t, valeur: '' })} />
+        <ChoiceGroup label="Test passé" value={s.test} options={TESTS.map((t) => ({ value: t, label: LIBELLES[t] }))} onChange={(t) => set({ test: t, valeur: '', secondes: '' })} />
         {s.test === 'vma' ? (
           <ChampNombre id="vma-directe" label="VMA de l'élève" value={s.valeur} unit="km/h" placeholder="14,1" pas={0.1} depart={14} onChange={(v) => set({ valeur: v })} />
         ) : s.test === 'cooper12' || s.test === 'cooper6' || s.test === 'cooper5' ? (
           <ChampNombre id="dist" label={`Distance parcourue en ${s.test === 'cooper12' ? 12 : s.test === 'cooper5' ? 5 : 6} min`} value={s.valeur} unit="m" placeholder="2400" pas={10} depart={s.test === 'cooper12' ? 2400 : s.test === 'cooper5' ? 1000 : 1200} onChange={(v) => set({ valeur: v })} />
         ) : palier ? (
-          <ChampPalier test={palier} valeur={s.valeur} onChange={(v) => set({ valeur: v })} />
+          <ChampPalier test={palier} valeur={s.valeur} secondes={s.secondes} onChange={(v) => set({ valeur: v })} onSecondes={(v) => set({ secondes: v })} />
         ) : null}
         <p className="aide">{FORMULES[s.test]}</p>
       </div>
@@ -350,6 +360,8 @@ interface VmiState {
   test: TestVmi;
   /** VMI, plots ou palier, selon le test. */
   valeur: string;
+  /** Secondes courues dans le palier entamé. */
+  secondes: string;
   /** Coefficient du 36/24 pour estimer la VMA : 100 (brut), 110 ou 115. */
   coef3624: number;
 }
@@ -360,6 +372,7 @@ function lireVmi(): VmiState {
   return {
     test: connu ? (s.test as TestVmi) : 'test3624',
     valeur: connu && typeof s.valeur === 'string' ? s.valeur.slice(0, 8) : '',
+    secondes: connu && typeof s.secondes === 'string' ? s.secondes.slice(0, 8) : '',
     coef3624: (COEFFS_3624 as readonly number[]).indexOf(s.coef3624 as number) >= 0 ? (s.coef3624 as number) : 115,
   };
 }
@@ -375,7 +388,7 @@ export function VmiCalculScreen() {
   const palier = estPalier(s.test) ? s.test : null;
   const n = nombre(s.valeur);
   let vmi: number | null = null;
-  if (palier) vmi = vmaPalier(palier, palierSaisi(palier, s.valeur));
+  if (palier) vmi = vmaEntamee(palier, palierSaisi(palier, s.valeur), nombre(s.secondes) ?? 0);
   else if (n !== null && n > 0) vmi = s.test === 'test3624' ? brute3624(n) : n;
   const horsBornes = vmi !== null && !vmaPlausible(vmi);
   if (horsBornes) vmi = null;
@@ -395,7 +408,7 @@ export function VmiCalculScreen() {
       </p>
       <div className="section section-effort">
         <h2 className="titre-carte"><TuileTitre t="VMI / VIFT ou test passé" />VMI / VIFT ou test passé</h2>
-        <ChoiceGroup label="Test passé" value={s.test} options={TESTS_VMI.map((t) => ({ value: t, label: t === 'vmi' ? 'Je connais la VMI' : LIBELLES[t] }))} onChange={(t) => set({ test: t, valeur: '' })} />
+        <ChoiceGroup label="Test passé" value={s.test} options={TESTS_VMI.map((t) => ({ value: t, label: t === 'vmi' ? 'Je connais la VMI' : LIBELLES[t] }))} onChange={(t) => set({ test: t, valeur: '', secondes: '' })} />
         {s.test === 'vmi' ? (
           <ChampNombre id="vmi-directe" label="VMI de l'élève" value={s.valeur} unit="km/h" placeholder="15" pas={0.1} depart={15} onChange={(v) => set({ valeur: v })} />
         ) : s.test === 'test3624' ? (
@@ -412,7 +425,7 @@ export function VmiCalculScreen() {
             </p>
           </>
         ) : palier ? (
-          <ChampPalier test={palier} valeur={s.valeur} onChange={(v) => set({ valeur: v })} />
+          <ChampPalier test={palier} valeur={s.valeur} secondes={s.secondes} onChange={(v) => set({ valeur: v })} onSecondes={(v) => set({ secondes: v })} />
         ) : null}
         <p className="aide">{s.test === 'vmi' ? 'La VMI saisie sert directement au calcul des allures, sans test.' : FORMULES[s.test]}</p>
       </div>

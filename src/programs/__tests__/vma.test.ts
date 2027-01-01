@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ajusterSaisie, allures, brute3624, distancePour, ecartDistance, ecartTemps, fmt, fmtTemps, signe, tempsPour, vitesseVisee, vma3624, analyse3624, vitesse3624, vmaDepuis3624, vitesseMoyenne5, vmaCooper12, vmaCooper6, vmaPalier } from '../vma';
+import { ajusterSaisie, allures, brute3624, distancePour, ecartDistance, ecartTemps, fmt, fmtTemps, signe, tempsPour, vitesseVisee, vma3624, analyse3624, vitesse3624, vmaDepuis3624, vitesseMoyenne5, vmaCooper12, vmaCooper6, vmaPalier, vmaEntamee } from '../vma';
 
 describe('VMA à partir d’un test', () => {
   it('Cooper 12 min : 2400 m ≈ 12,1 km/h, proche de distance ÷ 200', () => {
@@ -116,5 +116,16 @@ describe('ajusterSaisie (boutons − / +)', () => {
 
   it('ne descend jamais sous zéro', () => {
     expect(ajusterSaisie('5', -1, 10, 100)).toBe('0');
+  });
+});
+
+describe('palier entamé', () => {
+  it('ajoute la part courue du palier suivant, comme le suivi en direct', () => {
+    expect(vmaEntamee('vameval', 8, 30)).toBeCloseTo(11.75, 6);
+    expect(vmaEntamee('vameval', 8, 0)).toBe(11.5);
+    expect(vmaEntamee('gacon', 8, 22.5)).toBeCloseTo(11.75, 6);
+    expect(vmaEntamee('ift', 8, 15)).toBeCloseTo(11.75, 6);
+    expect(vmaEntamee('ift', 29, 15)).toBe(22);
+    expect(vmaEntamee('leger-boucher', 4, 60)).toBeCloseTo(11.5, 6);
   });
 });

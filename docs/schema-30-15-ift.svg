@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 420" font-family="sans-serif" role="img" aria-label="Animation du 30-15 IFT : un coureur fait des navettes entre les lignes A, B et C">
+<rect width="720" height="420" fill="#0f1a30"/>
+<text x="360" y="34" fill="#fff" font-size="24" font-weight="700" text-anchor="middle">30-15 IFT : palier 1 (8 km/h)</text>
+<text x="360" y="58" fill="#b8c4da" font-size="14" text-anchor="middle">Animation accélérée 3 fois</text>
+<rect x="80" y="120" width="560" height="150" fill="#1d2d4e"/>
+<rect x="80" y="120" width="42" height="150" fill="#f4b942" opacity="0.28"/>
+<rect x="318" y="120" width="84" height="150" fill="#f4b942" opacity="0.28"/>
+<rect x="598" y="120" width="42" height="150" fill="#f4b942" opacity="0.28"/>
+<line x1="80" y1="112" x2="80" y2="278" stroke="#fff" stroke-width="3"/>
+<text x="80" y="102" fill="#fff" font-size="20" font-weight="700" text-anchor="middle">A</text>
+<text x="80" y="298" fill="#b8c4da" font-size="14" text-anchor="middle">0 m</text>
+<line x1="360" y1="112" x2="360" y2="278" stroke="#fff" stroke-width="3"/>
+<text x="360" y="102" fill="#fff" font-size="20" font-weight="700" text-anchor="middle">B</text>
+<text x="360" y="298" fill="#b8c4da" font-size="14" text-anchor="middle">20 m</text>
+<line x1="640" y1="112" x2="640" y2="278" stroke="#fff" stroke-width="3"/>
+<text x="640" y="102" fill="#fff" font-size="20" font-weight="700" text-anchor="middle">C</text>
+<text x="640" y="298" fill="#b8c4da" font-size="14" text-anchor="middle">40 m</text>
+<text x="360" y="318" fill="#f4b942" font-size="14" text-anchor="middle">Zones de tolérance de 3 m : être dedans à chaque bip</text>
+<circle cx="80" cy="195" r="15" fill="#ff6a2b" stroke="#fff" stroke-width="3"><animate attributeName="cx" dur="15s" repeatCount="indefinite" calcMode="linear" keyTimes="0.0000;0.2000;0.4000;0.4156;0.6156;0.6667;1.0000" values="80;360;640;640;360;289;80"/><animate attributeName="fill" dur="15s" repeatCount="indefinite" calcMode="discrete" keyTimes="0.0000;0.6667" values="#ff6a2b;#3ecf8e"/></circle>
+<g opacity="0"><circle cx="360" cy="150" r="24" fill="#fff"/><text x="360" y="156" font-size="16" font-weight="700" fill="#0f1a30" text-anchor="middle">BIP</text><animate attributeName="opacity" dur="15s" repeatCount="indefinite" calcMode="discrete" keyTimes="0.0000;0.2000;0.2444" values="0;1;0"/></g>
+<g opacity="0"><circle cx="640" cy="150" r="24" fill="#fff"/><text x="640" y="156" font-size="16" font-weight="700" fill="#0f1a30" text-anchor="middle">BIP</text><animate attributeName="opacity" dur="15s" repeatCount="indefinite" calcMode="discrete" keyTimes="0.0000;0.4000;0.4444" values="0;1;0"/></g>
+<g opacity="0"><circle cx="360" cy="150" r="24" fill="#fff"/><text x="360" y="156" font-size="16" font-weight="700" fill="#0f1a30" text-anchor="middle">BIP</text><animate attributeName="opacity" dur="15s" repeatCount="indefinite" calcMode="discrete" keyTimes="0.0000;0.6156;0.6600" values="0;1;0"/></g>
+<text x="360" y="358" fill="#ff8a4c" font-size="20" font-weight="700" text-anchor="middle" opacity="0">Course : 30 s<animate attributeName="opacity" dur="15s" repeatCount="indefinite" calcMode="discrete" keyTimes="0.0000;0.4000" values="1;0"/></text>
+<text x="360" y="358" fill="#f4b942" font-size="20" font-weight="700" text-anchor="middle" opacity="0">Demi-tour : 0,7 s accordée<animate attributeName="opacity" dur="15s" repeatCount="indefinite" calcMode="discrete" keyTimes="0.0000;0.4000;0.4667" values="0;1;0"/></text>
+<text x="360" y="358" fill="#ff8a4c" font-size="20" font-weight="700" text-anchor="middle" opacity="0">Course : 30 s<animate attributeName="opacity" dur="15s" repeatCount="indefinite" calcMode="discrete" keyTimes="0.0000;0.4667;0.6667" values="0;1;0"/></text>
+<text x="360" y="358" fill="#3ecf8e" font-size="20" font-weight="700" text-anchor="middle" opacity="0">Bip long : marcher 15 s vers l’avant jusqu’à la ligne A<animate attributeName="opacity" dur="15s" repeatCount="indefinite" calcMode="discrete" keyTimes="0.0000;0.6667" values="0;1"/></text>
+<text x="360" y="396" fill="#b8c4da" font-size="14" text-anchor="middle">Le palier suivant (+0,5 km/h) repart de la ligne où l’on est arrivé.</text></svg>
