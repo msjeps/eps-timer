@@ -143,10 +143,10 @@ export function SaisieGroupe({ test }: { test: TestGroupe }) {
         </p>
       )}
       <div className="rangee-boutons enroulee">
-        <button type="button" className="bouton bouton-secondaire" onClick={() => fichier.current?.click()}>
+        <button type="button" className="bouton bouton-importer" onClick={() => fichier.current?.click()}>
           Importer une liste CSV
         </button>
-        <button type="button" className="bouton bouton-ghost" disabled={s.noms.every((n) => n === '')} onClick={() => setAEffacer('noms')}>
+        <button type="button" className="bouton bouton-effacer" disabled={s.noms.every((n) => n === '')} onClick={() => setAEffacer('noms')}>
           Effacer les prénoms
         </button>
       </div>
@@ -169,20 +169,20 @@ export function SaisieGroupe({ test }: { test: TestGroupe }) {
       {saisi && (
         <>
           <div className="rangee-boutons enroulee">
-            <button type="button" className="bouton bouton-primaire" onClick={() => exporter('xlsx')}>
+            <button type="button" className="bouton bouton-exporter" onClick={() => exporter('xlsx')}>
               Exporter les résultats (Excel / Sheets)
             </button>
-            <button type="button" className="bouton bouton-secondaire" onClick={() => exporter('csv')}>
+            <button type="button" className="bouton bouton-exporter" onClick={() => exporter('csv')}>
               Exporter les résultats (CSV)
             </button>
-            <button type="button" className="bouton bouton-ghost" onClick={() => setAEffacer('resultats')}>
+            <button type="button" className="bouton bouton-effacer" onClick={() => setAEffacer('resultats')}>
               Effacer les résultats
             </button>
           </div>
           {releves > 0 && (
             <>
               <div className="rangee-boutons">
-                <button type="button" className="bouton bouton-secondaire" aria-expanded={allures} onClick={() => setAllures(!allures)}>
+                <button type="button" className="bouton bouton-allures" aria-expanded={allures} onClick={() => setAllures(!allures)}>
                   {allures ? 'Masquer les allures' : 'Calculer les allures'}
                 </button>
               </div>

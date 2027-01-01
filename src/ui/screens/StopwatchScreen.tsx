@@ -153,10 +153,10 @@ export function StopwatchScreen() {
               </label>
             </div>
             <div className="rangee-boutons enroulee">
-              <button type="button" className="bouton bouton-secondaire" onClick={() => void exportLaps('xlsx')}>
+              <button type="button" className="bouton bouton-exporter" onClick={() => void exportLaps('xlsx')}>
                 Exporter les temps (Excel / Sheets)
               </button>
-              <button type="button" className="bouton bouton-discret" onClick={() => void exportLaps('csv')}>
+              <button type="button" className="bouton bouton-exporter" onClick={() => void exportLaps('csv')}>
                 Exporter les temps (CSV)
               </button>
             </div>
@@ -193,7 +193,7 @@ export function StopwatchScreen() {
                 </li>
               ))}
             </ol>
-            <button type="button" className="bouton bouton-discret" style={{ marginTop: 12 }} onClick={() => setConfirmClear(true)}>
+            <button type="button" className="bouton bouton-effacer" style={{ marginTop: 12 }} onClick={() => setConfirmClear(true)}>
               Effacer les tours
             </button>
           </>

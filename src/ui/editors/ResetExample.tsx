@@ -7,7 +7,7 @@ export function ResetExample({ what, onReset, blank = false }: { what: string; o
   const [ask, setAsk] = useState(false);
   return (
     <>
-      <button type="button" className="bouton bouton-discret bouton-reinit" onClick={() => setAsk(true)}>
+      <button type="button" className={`bouton ${blank ? 'bouton-effacer' : 'bouton-discret'} bouton-reinit`} onClick={() => setAsk(true)}>
         {action}
       </button>
       {ask && (

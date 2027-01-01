@@ -123,10 +123,10 @@ export function AlluresSerie({ passations }: { passations: readonly Passation[] 
             </div>
           ))}
           <div className="rangee-boutons enroulee">
-            <button type="button" className="bouton bouton-primaire" onClick={() => exporter('xlsx')}>
+            <button type="button" className="bouton bouton-exporter" onClick={() => exporter('xlsx')}>
               Exporter les allures (Excel / Sheets)
             </button>
-            <button type="button" className="bouton bouton-secondaire" onClick={() => exporter('csv')}>
+            <button type="button" className="bouton bouton-exporter" onClick={() => exporter('csv')}>
               Exporter les allures (CSV)
             </button>
           </div>

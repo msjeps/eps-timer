@@ -296,6 +296,32 @@ body {
   border: 2px solid var(--couleur-bordure);
 }
 
+/* Une couleur par action sur les données : importer, exporter, effacer, calculer les allures. */
+.bouton-importer {
+  background: #2d6cdf;
+}
+
+.bouton-exporter {
+  background: #167244;
+}
+
+.bouton-allures {
+  background: #66419a;
+}
+
+/* En contour : reconnaissable, sans attirer le doigt. */
+.bouton-effacer {
+  background: transparent;
+  color: #b3261e;
+  border: 2px solid #b3261e;
+  box-shadow: none;
+}
+
+body.mode-sombre .bouton-effacer {
+  color: #ff8a8a;
+  border-color: #ff6b6b;
+}
+
 .bouton-icone {
   width: 52px;
   height: 52px;

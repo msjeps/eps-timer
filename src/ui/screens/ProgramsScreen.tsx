@@ -216,10 +216,10 @@ export function ProgramsScreen() {
           « Exporter tout » met vos programmes dans un fichier : pour les garder, ou les passer sur un autre appareil. « Importer un fichier » les reprend, sans jamais écraser un programme existant.
         </p>
         <div className="rangee-boutons rangee-echange">
-          <button type="button" className="bouton bouton-secondaire" disabled={programs.length === 0} onClick={() => exportList(sortPrograms(programs), 'programmes')}>
+          <button type="button" className="bouton bouton-exporter" disabled={programs.length === 0} onClick={() => exportList(sortPrograms(programs), 'programmes')}>
             Exporter tout
           </button>
-          <button type="button" className="bouton bouton-secondaire" disabled={!loaded} onClick={() => fileRef.current?.click()}>
+          <button type="button" className="bouton bouton-importer" disabled={!loaded} onClick={() => fileRef.current?.click()}>
             Importer un fichier
           </button>
         </div>
@@ -250,7 +250,7 @@ export function ProgramsScreen() {
               </button>
               <button
                 type="button"
-                className="bouton bouton-secondaire"
+                className="bouton bouton-exporter"
                 onClick={() => {
                   const p = dialog.p;
                   setDialog(null);
