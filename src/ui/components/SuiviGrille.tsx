@@ -41,7 +41,7 @@ export function SuiviGrille({ session }: { session: SessionController }) {
           Résultats non enregistrés (stockage plein ou bloqué) : notez-les.
         </div>
       )}
-      <div className="suivi-grille">
+      <div className="suivi-grille" style={noms.length < 3 ? { gridTemplateColumns: `repeat(${noms.length}, minmax(0, 1fr))` } : undefined}>
         {noms.map((nom, i) => {
           const a = passation?.arrets[i];
           return (

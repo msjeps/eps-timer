@@ -8,7 +8,7 @@ import { brute3624, vitesseMoyenne5, vma3624, vmaCooper12, vmaCooper6, vmaPlausi
 
 export type TestGroupe = 'cooper12' | 'cooper6' | 'cooper5' | 'test3624';
 
-export const MIN_GROUPE = 2;
+export const MIN_GROUPE = 1;
 export const MAX_GROUPE = 36;
 export const TOUR_DEFAUT = 400;
 
@@ -54,7 +54,7 @@ export function resultat(test: TestGroupe, l: Ligne | undefined, tourM: number, 
   return { valeur, vitesse: vmaPlausible(v) ? v : null };
 }
 
-export const nomEleve = (noms: readonly string[], i: number) => noms[i]?.trim() || `Élève ${i + 1}`;
+export const nomEleve = (noms: readonly string[], i: number) => noms[i]?.trim() || `Coureur ${i + 1}`;
 
 /** La série sous la forme d'un test suivi, pour le calcul des allures. */
 export function passationGroupe(test: TestGroupe, s: SerieGroupe, noms: readonly string[], nombre: number, tourM: number): Passation {
@@ -72,7 +72,7 @@ function tableau(test: TestGroupe, s: SerieGroupe, noms: readonly string[], nomb
   const titres = [
     'Date',
     'Test',
-    'Élève',
+    'Coureur',
     ...(plots ? ['Plots', 'Distance (m)', 'VMI (km/h)', 'Coefficient (%)'] : ['Distance (m)']),
     `${TITRES_GROUPE[test].vitesse} (km/h)`,
   ];

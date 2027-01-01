@@ -5,7 +5,7 @@
  */
 import { dateHeure, duree, xlsx } from '../engine/xlsx';
 
-export const MIN_SUIVIS = 2;
+export const MIN_SUIVIS = 1;
 export const MAX_SUIVIS = 18;
 
 export const bornerNombre = (n: number) => Math.min(MAX_SUIVIS, Math.max(MIN_SUIVIS, Math.round(n)));

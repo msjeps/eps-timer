@@ -48,7 +48,7 @@ describe('tests suivis en direct', () => {
   it('affiche autant de cases que d’élèves, numérotées sans prénom', () => {
     expect(casesSuivies(['', ''], 6)).toHaveLength(6);
     expect(casesSuivies(['Léa', '', 'Noé', 'Ali'], 3)).toEqual(['Léa', 'Élève 2', 'Noé']);
-    expect(casesSuivies([], 1)).toHaveLength(2);
+    expect(casesSuivies([], 1)).toHaveLength(1);
     expect(casesSuivies([], 40)).toHaveLength(18);
   });
   it('exporte aussi les élèves non relevés et neutralise les formules', () => {

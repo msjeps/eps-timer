@@ -55,7 +55,7 @@ await check('accueil : 8 rubriques, version, pied de page', async () => {
   await page.goto(BASE);
   await page.waitForSelector('.carte-mode');
   assert((await page.locator('.carte-mode').count()) === 8, '8 rubriques attendues');
-  assert(await page.getByText('Version 0.69').isVisible(), 'version absente');
+  assert(await page.getByText('Version 0.70').isVisible(), 'version absente');
   assert(await page.getByText('https://outils-eps.fr par Nathalie Prenois').isVisible(), 'pied de page absent');
   assert(await page.evaluate(() => document.body.classList.contains('mode-sombre')), 'thème sombre par défaut');
   await page.screenshot({ path: `${SHOTS}/accueil.png` });
@@ -1298,8 +1298,8 @@ await check('écran : refus du maintien allumé signalé', async () => {
 
 await check('saisie de groupe : Cooper et 36/24, calcul, conservation, effacement', async () => {
   await page.goto(BASE + '#/test-cooper6');
-  await page.getByLabel('Tours, élève 1', { exact: true }).fill('3');
-  await page.getByLabel('Mètres en plus, élève 1', { exact: true }).fill('150');
+  await page.getByLabel('Tours, coureur 1', { exact: true }).fill('3');
+  await page.getByLabel('Mètres en plus, coureur 1', { exact: true }).fill('150');
   await page.getByText('13,5 km/h').waitFor();
   await page.reload();
   await page.getByText('13,5 km/h').waitFor();
@@ -1310,8 +1310,23 @@ await check('saisie de groupe : Cooper et 36/24, calcul, conservation, effacemen
   await page.getByRole('button', { name: 'Effacer les résultats' }).click();
   await page.getByRole('button', { name: 'Effacer', exact: true }).click();
   assert((await page.getByText('13,5 km/h').count()) === 0, 'résultats non effacés');
+  await page.goto(BASE + '#/test-cooper6');
+  await page.getByLabel(/Compter les tours pendant la course/).check();
+  await page.getByLabel(/Écouter la consigne/).uncheck();
+  await page.getByRole('button', { name: 'Démarrer' }).click();
+  const caseUn = page.getByRole('button', { name: /^Coureur 1 / });
+  await page.waitForFunction(() => !document.querySelector('.suivi-case')?.disabled, null, { timeout: 20000 });
+  await caseUn.click();
+  await caseUn.click();
+  await page.getByRole('button', { name: 'Coureur 1 1 tour' }).waitFor();
+  await page.getByRole('button', { name: 'Annuler le tour de Coureur 1' }).click();
+  await page.getByRole('button', { name: 'Coureur 1 0 tour' }).waitFor();
+  await caseUn.click();
+  await page.getByRole('button', { name: 'Arrêter' }).click();
+  await page.locator('.modale').getByRole('button', { name: 'Arrêter' }).click();
+  assert((await page.getByLabel('Tours, coureur 1', { exact: true }).inputValue()) === '1', 'tour compté non reporté');
   await page.goto(BASE + '#/test-3624');
-  await page.getByLabel('Plots, élève 2', { exact: true }).fill('132');
+  await page.getByLabel('Plots, coureur 2', { exact: true }).fill('132');
   await page.getByText('13,2 km/h').waitFor();
 });
 

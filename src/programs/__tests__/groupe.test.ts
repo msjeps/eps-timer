@@ -22,11 +22,11 @@ describe('résultats de groupe saisis à la main', () => {
   it('allures et CSV : les élèves sans résultat restent listés sans vitesse', () => {
     const s: SerieGroupe = { debut: Date.UTC(2027, 0, 1, 12), coef: 100, lignes: [l('3', '150'), l(''), l('=1')] };
     const p = passationGroupe('cooper6', { ...s, lignes: s.lignes.slice(0, 2) }, ['Léa', ''], 3, 400);
-    expect(p.noms).toEqual(['Léa', 'Élève 2', 'Élève 3']);
+    expect(p.noms).toEqual(['Léa', 'Coureur 2', 'Coureur 3']);
     expect(Object.keys(p.arrets)).toEqual(['0']);
     const csv = groupeCsv('cooper6', { ...s, lignes: s.lignes.slice(0, 2) }, ['=Léa'], 2, 400);
-    expect(csv.startsWith('\uFEFFDate;Test;Élève;Distance (m);VMA (km/h)\r\n')).toBe(true);
+    expect(csv.startsWith('\uFEFFDate;Test;Coureur;Distance (m);VMA (km/h)\r\n')).toBe(true);
     expect(csv).toContain(";'=Léa;1350;13,5\r\n");
-    expect(csv).toContain(';Élève 2;;\r\n');
+    expect(csv).toContain(';Coureur 2;;\r\n');
   });
 });

@@ -16,6 +16,7 @@ import { useEngineView } from '../useEngineView';
 import { useFitText } from '../useFitText';
 import { WakeNotice } from '../components/WakeNotice';
 import { SuiviGrille } from '../components/SuiviGrille';
+import { ToursGrille } from '../components/ToursGrille';
 import { useSuivi } from '../suiviStore';
 
 /** Deux appuis plus rapprochés que ça sur « Suivant » ou « Recommencer » n’en font qu’un. */
@@ -62,7 +63,7 @@ function SessionView({ session }: { session: SessionController }) {
   const [, refreshCounter] = useState(0);
   const lastTap = useRef(0);
   const lastJump = useRef(0);
-  const { actif: suiviActif, passations } = useSuivi();
+  const { actif: suiviActif, passations, compterTours } = useSuivi();
   // « Suivant » / « Recommencer » en attente de confirmation.
   const [confirmJump, setConfirmJump] = useState<'skip' | 'restart' | null>(null);
 
@@ -238,6 +239,7 @@ function SessionView({ session }: { session: SessionController }) {
   const releves = passation ? Object.keys(passation.arrets).length : 0;
   const tousReleves = passation !== undefined && releves === passation.noms.length;
   const ouResultats = 'à voir et à exporter sur l’écran du test, en bas, sous « Suivi des élèves »';
+  const testTours = compterTours ? timeline.tours : undefined;
   const counting = counter !== undefined && phase !== null && phase.kind === 'work' && block > 0;
   const addRound = (delta: number, target = block) => {
     session.addToCounter(target, delta);
@@ -245,7 +247,7 @@ function SessionView({ session }: { session: SessionController }) {
   };
 
   return (
-    <div className={`seance${bigScreen ? ' grand-ecran' : ''}${counting ? ' avec-compteur' : ''}${suivi ? ' avec-suivi' : ''}`} style={{ backgroundColor: background }} onPointerUp={onPointerUp}>
+    <div className={`seance${bigScreen ? ' grand-ecran' : ''}${counting ? ' avec-compteur' : ''}${suivi || testTours ? ' avec-suivi' : ''}`} style={{ backgroundColor: background }} onPointerUp={onPointerUp}>
       <div className="seance-haut">
         <div>
           {!completed && phase && (
@@ -376,6 +378,7 @@ function SessionView({ session }: { session: SessionController }) {
       </div>
 
       {suivi && <SuiviGrille session={session} />}
+      {testTours && <ToursGrille session={session} test={testTours} />}
 
       <div className="seance-alertes">
         {tousReleves && (

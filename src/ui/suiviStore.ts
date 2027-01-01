@@ -13,6 +13,8 @@ export interface Suivi {
   /** Saisie à la main (Cooper, 5 min, 36/24) : nombre d’élèves, longueur du tour, une série par test. */
   nombreGroupe: number;
   tourM: number;
+  /** Cooper et 5 min : cases « +1 tour » sur l’écran de course. */
+  compterTours: boolean;
   groupe: Partial<Record<TestGroupe, SerieGroupe>>;
 }
 
@@ -30,6 +32,7 @@ function charger(): Suivi {
     passations: Array.isArray(s?.passations) ? s.passations : [],
     nombreGroupe: typeof s?.nombreGroupe === 'number' ? bornerGroupe(s.nombreGroupe) : saisis.length > 0 ? bornerGroupe(saisis.length) : 24,
     tourM: typeof s?.tourM === 'number' && s.tourM >= 50 && s.tourM <= 500 ? s.tourM : TOUR_DEFAUT,
+    compterTours: s?.compterTours === true,
     groupe: s?.groupe && typeof s.groupe === 'object' ? s.groupe : {},
   };
 }

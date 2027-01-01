@@ -199,7 +199,7 @@ export function compileCooper(minutes: CooperMinutes): Timeline {
     note: 'Un bip et la voix annoncent chaque minute écoulée. Relève la distance parcourue à la fin du temps.',
   });
   b.add('cooldown', 'Fin du test', 3);
-  return b.build();
+  return { ...b.build(), tours: `cooper${minutes}` };
 }
 
 // ---------------------------------------------------------------- Tests intermittents : Gacon 45-15 et 30-15 IFT

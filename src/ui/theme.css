@@ -3017,6 +3017,21 @@ body {
   margin: 4px 0;
 }
 
+/* Comptage des tours : la grille défile, « Annuler » reste visible dessous. */
+.seance.avec-suivi .suivi-bloc.tours-bloc {
+  overflow: hidden;
+}
+.seance.avec-suivi .tours-bloc .suivi-grille {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+}
+.seance.avec-suivi .tours-annuler {
+  flex: none;
+  min-height: 44px;
+  margin-bottom: 4px;
+}
+
 /* Schéma animé d'un test (fiche). */
 .schema-test {
   display: block;
