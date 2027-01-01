@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { trackPosition } from '../../audio/trackPlayer';
 import { totalDurationMs } from '../../engine/timeline';
-import { INTERMITTENT, STEPPED_TESTS, compileCooper, compileGacon, compileIft, distanceGacon, traverseeIft, compileSteppedTest, compileTest3624, compileVameval, vamevalSpeed, dureePalier } from '../tests';
+import { INTERMITTENT, STEPPED_TESTS, compileCooper, compileGacon, compileIft, distanceGacon, deroulementIft, compileSteppedTest, compileTest3624, compileVameval, vamevalSpeed, dureePalier } from '../tests';
 
 describe('test VMA 36/24', () => {
   const t = compileTest3624();
@@ -109,13 +109,24 @@ describe('Test de 5 min, Gacon 45-15, 30-15 IFT', () => {
     expect(distanceGacon(2)).toBeCloseTo(106.25, 6);
     expect(distanceGacon(29)).toBeCloseTo(275, 6);
   });
+  it('30-15 IFT : lignes tous les 20 m et demi-tours de 0,7 s (exemples de Buchheit)', () => {
+    const d = deroulementIft();
+    // 8,5 km/h depuis A : 69,2 m ; 11,5 km/h : environ 91 m.
+    expect(d[1]!.distanceM).toBeCloseTo((8.5 / 3.6) * 29.3, 6);
+    expect(d[7]!.distanceM).toBeCloseTo((11.5 / 3.6) * 28.6, 6);
+    expect(d[0]!.depart).toBe('A');
+    d.slice(1).forEach((p, i) => expect(p.depart).toBe(d[i]!.arrivee));
+    // Premier palier : B à 9 s, C à 18 s, puis demi-tour et B à 27,7 s.
+    expect(d[0]!.bipsSec.map((s) => Math.round(s * 10) / 10)).toEqual([9, 18, 27.7]);
+    expect(d[0]!.arrivee).toBe('A');
+  });
+
   it('30-15 IFT : 29 paliers de 30 s + 15 s, durée = bande de 1318 s, traversée de 40 m', () => {
     const t = compileIft();
     const w = t.phases.filter((p) => p.kind === 'work');
     expect(w).toHaveLength(29);
     expect(w.every((p) => p.durationMs === 30_000)).toBe(true);
     expect(totalDurationMs(t)).toBe(1_318_000);
-    expect(traverseeIft(1)).toBeCloseTo(18, 6);
     expect(t.tracks).toEqual([{ url: './tests-vma/IFT3015_test.m4a', startMs: 0 }]);
   });
 });

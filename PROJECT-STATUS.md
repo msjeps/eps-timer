@@ -1,6 +1,6 @@
 # PROJECT STATUS — EPS TIMER
 
-**Dernière mise à jour : 24/12/2026 — version affichée 0.56**
+**Dernière mise à jour : 01/01/2027 — version affichée 0.57 (locale)**
 
 ## Organisation
 - Dépôt git local : `~/AndroidStudioProjects/EPS TIMER` (Mac).
@@ -10,6 +10,7 @@
 Phase 6 terminée. Version 0.56 en ligne (24/12/2026). À faire : essais sur appareil (dont VMA / VMI et fiches des tests intermittents), ajustements restants du 23/12 (éditeur muscu G3, ambiance sonore par programme G4), puis phase 7 (APK) après validation.
 
 ## Terminé
+- 01/01/2027 (version 0.57, locale, pas encore envoyée) : 30-15 IFT remis au protocole de Buchheit. Bande-son refaite (un bip tous les 20 m aux lignes A, B, C ; 0,7 s par demi-tour ; marche vers l’avant jusqu’à la ligne suivante, d’où part le palier suivant) ; fiche, consignes à l’écran et tableau des paliers mis à jour. Les VIFT relevées avec les versions 0.16 à 0.56 ne sont pas comparables. 266 tests unitaires, parcours navigateur et hors connexion OK ; à écouter et essayer sur le terrain.
 - 24/12/2026 (version 0.56, envoyée le 24/12/2026) : fiches Gacon et 36/24 reprises d’après les textes de Nathalie ; résultat en VMI ou VIFT (dernier palier atteint) ; note de fiabilité retirée ; consignes à l’écran du Gacon selon aller ou retour. À essayer sur tablette.
 - 23/12/2026 (version 0.55, envoyée le 23/12/2026) : page des tests, définitions sous « Tests VMA » et « Tests VMI » (ex « Tests intermittents ») ; le 30-15 IFT est nommé VIFT (groupe « Tests VMI / VIFT », « Calculer la VMI / VIFT ») ; « Calculateur VMA/VMI » ; 36/24, Gacon et 30-15 IFT passent dans « Calculer la VMI » (allures en % de VMI sans zones ; VMA estimée pour le 36/24 à 100, 110 ou 115 %). Tests unitaires, parcours navigateur et hors connexion OK ; à essayer sur tablette.
 - 23/12/2026 (version 0.54, envoyée le 23/12/2026) : consigne parlée facultative sur tous les tests à bande-son, adaptée à la vitesse de départ (`src/programs/consignes.ts`, fichiers fabriqués par `TESTS VMA/generer-consignes.py`). 265 tests et parcours navigateur OK. Consignes à écouter et à essayer sur tablette.

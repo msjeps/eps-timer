@@ -243,20 +243,41 @@ def bande_gacon(nom, c, tmp, sortie):
     print(f"{nom} : {depart + NB_INTERMITTENT * 60 + 3:g} s, {NB_INTERMITTENT} paliers de 60 s, {os.path.getsize(out) // 1024} Ko")
 
 
+def deroulement_ift():
+    """Bips de chaque palier (s depuis son départ). Même calcul que `deroulementIft` (src/programs/tests.ts).
+
+    Lignes A (0 m), B (20 m), C (40 m) ; un bip à chaque ligne ; 0,7 s par demi-tour (Buchheit, 2008) ;
+    pendant la récupération on marche vers l'avant jusqu'à la ligne suivante, d'où part le palier suivant.
+    """
+    paliers, x, sens = [], 0, 1
+    for p in range(1, NB_INTERMITTENT + 1):
+        v, t, bips = (8 + 0.5 * (p - 1)) / 3.6, 0.0, []
+        while t + 20 / v <= 30:
+            t += 20 / v
+            x += 20 * sens
+            if t < 30 - 0.6:
+                bips.append(t)
+            if x in (0, 40):
+                sens = -sens
+                t += 0.7
+        if 30 - t > 0:                      # arrêt entre deux lignes : marche jusqu'à la suivante
+            x += 20 * sens
+            if x in (0, 40):
+                sens = -sens
+        paliers.append(bips)
+    return paliers
+
+
 def bande_ift(nom, c, tmp, sortie):
-    """30-15 IFT : navette de 40 m ; bip à chaque ligne (144 / v secondes), bip long à 30 s, voix pendant les 15 s de marche."""
+    """30-15 IFT : navette de 40 m ; un bip à chaque ligne (tous les 20 m), bip long à 30 s, voix pendant la marche."""
     depart = DEPART_COOPER
     piste = Piste(depart + NB_INTERMITTENT * 45 + 3)
     en_tete(piste, c, depart)
-    for p in range(1, NB_INTERMITTENT + 1):
-        v = 8 + 0.5 * (p - 1)
+    for p, bips in enumerate(deroulement_ift(), 1):
         t0 = depart + 45 * (p - 1)
-        T = 144.0 / v
         piste.put(BIP_DEPART_PALIER(), t0) if p > 1 else None
-        k = 1
-        while k * T < 30 - 0.6:
-            piste.put(tone(PLOT_HZ, PLOT_DUREE), t0 + k * T)
-            k += 1
+        for b in bips:
+            piste.put(tone(PLOT_HZ, PLOT_DUREE), t0 + b)
         piste.put(BIP_FIN_COURSE(), t0 + 30)
         t = voix_palier(piste, c, p, t0 + 30 + PALIER_DUREE + 0.3)
         assert t < t0 + 44, (p, t - t0)

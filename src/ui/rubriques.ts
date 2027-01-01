@@ -101,7 +101,7 @@ export const RUBRIQUES: Rubrique[] = [
       { title: 'Test de 5 min', text: 'Distance maximale en 5 minutes. Vitesse = distance × 0,012.', route: '#/test-cooper5', icone: 'tests', couleur: 'minuteur' },
       { groupe: 'Tests VMI / VIFT', groupeTexte: 'Ils mesurent la Vitesse Maximale Intermittente : la vitesse maximale qu’un athlète peut soutenir lors d’efforts répétés alternant phases intenses et courtes récupérations. Le 30-15 IFT donne la VIFT (vitesse en fin de test) : elle dépend aussi de la récupération et des changements de direction, et ne se compare pas à la VMI d’un autre test.', title: 'Test 36/24 (Pradet)', text: '10 courses de 36 s, 24 s de marche. Calculateur dédié.', route: '#/test-3624', icone: 'tests', couleur: 'minuteur' },
       { title: 'Gacon 45-15', text: '45 s de course, 15 s de récupération, 8 à 22 km/h.', route: '#/test-gacon', icone: 'tests', couleur: 'minuteur' },
-      { title: '30-15 IFT', text: 'Navette de 40 m, 30 s de course, 15 s de marche, 8 à 22 km/h.', route: '#/test-ift', icone: 'tests', couleur: 'minuteur' },
+      { title: '30-15 IFT', text: 'Navette de 40 m (lignes à 0, 20 et 40 m), 30 s de course, 15 s de marche, 8 à 22 km/h.', route: '#/test-ift', icone: 'tests', couleur: 'minuteur' },
     ],
   },
   {

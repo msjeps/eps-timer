@@ -5,6 +5,7 @@
 - [x] Phase 1 : squelette Vite/TS strict, moteur temporel, compilateurs de programmes, tests Vitest avec horloge simulée (24/11/2026).
 
 ## Priorité 2 (MVP)
+- [ ] 30-15 IFT (0.57) : écouter la bande, essayer avec les trois lignes, comparer si possible au fichier officiel (30-15ift.com) ; envoyer en ligne après accord.
 - [x] Après audit (01/12/2026) : confirmer avant de remplacer une séance en cours (0.36).
 - [ ] Après audit : empêcher un enregistrement avant la fin du chargement des programmes (n° 20 de AUDIT-SUIVI.md).
 - [ ] Après audit : mesurer sur P22T « Mes programmes » avec 300 programmes.

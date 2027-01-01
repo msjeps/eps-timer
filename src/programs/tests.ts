@@ -220,13 +220,60 @@ export function distanceGacon(p: number): number {
   return (vitessePalier(p) * 1000 * 45) / 3600;
 }
 
-/** 30-15 IFT : durée (s) d'une traversée de 40 m à la vitesse du palier. */
-export function traverseeIft(p: number): number {
-  return 40 / (vitessePalier(p) / 3.6);
+export const GACON = { runSec: 45, restSec: 15, trackUrl: './tests-vma/GACON_test.m4a' } as const;
+export const IFT = { runSec: 30, restSec: 15, navetteM: 40, ligneM: 20, demiTourSec: 0.7, trackUrl: './tests-vma/IFT3015_test.m4a' } as const;
+
+/** Lignes du 30-15 IFT : A (0 m), B (20 m), C (40 m). */
+export type LigneIft = 'A' | 'B' | 'C';
+const LIGNES_IFT: LigneIft[] = ['A', 'B', 'C'];
+
+export interface PalierIft {
+  /** Ligne de départ du palier. */
+  depart: LigneIft;
+  /** Distance à courir en 30 s, demi-tours déduits (m). */
+  distanceM: number;
+  /** Bips de passage aux lignes (s depuis le départ du palier). */
+  bipsSec: number[];
+  /** Ligne rejointe en marchant : départ du palier suivant. */
+  arrivee: LigneIft;
 }
 
-export const GACON = { runSec: 45, restSec: 15, trackUrl: './tests-vma/GACON_test.m4a' } as const;
-export const IFT = { runSec: 30, restSec: 15, navetteM: 40, trackUrl: './tests-vma/IFT3015_test.m4a' } as const;
+/**
+ * Déroulement du 30-15 IFT (Buchheit) : un bip à chaque ligne, tous les 20 m ; 0,7 s par demi-tour ;
+ * pendant la récupération, marche vers l'avant jusqu'à la ligne suivante.
+ * Même calcul dans `TESTS VMA/generer-bandes-voix.py` (bande-son).
+ */
+export function deroulementIft(): PalierIft[] {
+  const { runSec, ligneM, navetteM, demiTourSec } = IFT;
+  const nom = (x: number) => LIGNES_IFT[x / ligneM]!;
+  const auBout = (x: number) => x === 0 || x === navetteM;
+  let x = 0;
+  let sens = 1;
+  return Array.from({ length: INTERMITTENT.paliers }, (_, i) => {
+    const v = vitessePalier(i + 1) / 3.6;
+    const depart = nom(x);
+    const bipsSec: number[] = [];
+    let t = 0;
+    let distanceM = 0;
+    while (t + ligneM / v <= runSec) {
+      t += ligneM / v;
+      x += ligneM * sens;
+      distanceM += ligneM;
+      // Un bip trop proche du bip long de fin ne serait pas distinct.
+      if (t < runSec - 0.6) bipsSec.push(t);
+      if (auBout(x)) {
+        sens = -sens;
+        t += demiTourSec;
+      }
+    }
+    if (runSec > t) {
+      distanceM += (runSec - t) * v;
+      x += ligneM * sens;
+      if (auBout(x)) sens = -sens;
+    }
+    return { depart, distanceM, bipsSec, arrivee: nom(x) };
+  });
+}
 
 export function compileGacon(): Timeline {
   const n = INTERMITTENT.paliers;
@@ -249,16 +296,17 @@ export function compileGacon(): Timeline {
 export function compileIft(): Timeline {
   const n = INTERMITTENT.paliers;
   const b = new TimelineBuilder('30-15 IFT', { group: 'Palier', item: 'Course' }, undefined, [{ url: IFT.trackUrl, startMs: 0 }]);
-  b.add('prepare', 'Décompte', INTERMITTENT.prepareSec, { note: 'Départ au bip long, après le décompte. Navette de 40 m, zone de tolérance de 3 m à chaque bout.' });
-  for (let p = 1; p <= n; p++) {
+  b.add('prepare', 'Décompte', INTERMITTENT.prepareSec, { note: 'Départ de la ligne A au bip long. Lignes tous les 20 m, zones de 3 m.' });
+  deroulementIft().forEach((d, i) => {
+    const p = i + 1;
     const v = vitessePalier(p);
     const pos = { cycle: p, cycleCount: n, rep: 1, repCount: 1, groupStart: b.nextIndex };
     b.add('work', `Palier ${p} : ${formatKmh(v)}`, IFT.runSec, {
       ...pos,
-      note: `Un bip toutes les ${nombreFr(traverseeIft(p), 1)} s : sois dans la zone de la ligne à chaque bip. Bip long à 30 s.`,
+      note: `Départ ligne ${d.depart}. À chaque bip, sois dans la zone de la ligne suivante (tous les 20 m). Bip long à 30 s.`,
     });
-    b.add('recover', 'Marche vers la ligne devant toi', IFT.restSec, { ...pos, note: `Palier ${p} validé à ${formatKmh(v)}. Bip court : départ du palier suivant.` });
-  }
+    b.add('recover', `Marche jusqu’à la ligne ${d.arrivee}`, IFT.restSec, { ...pos, note: `Palier ${p} validé à ${formatKmh(v)}. Avance, ne reviens pas en arrière. Bip court : départ du palier suivant.` });
+  });
   b.add('cooldown', 'Fin du test', 3);
   return b.build();
 }

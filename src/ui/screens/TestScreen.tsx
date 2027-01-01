@@ -3,7 +3,7 @@ import { TuileTitre } from '../components/TuileTitre';
 import { CaseConsigne } from '../components/CaseConsigne';
 import { avecConsigne, type ConsigneId } from '../../programs/consignes';
 import { totalDurationMs, type Timeline } from '../../engine/timeline';
-import { INTERMITTENT, compileCooper, compileGacon, compileIft, compileTest3624, distanceGacon, nombreFr, traverseeIft, vitessePalier } from '../../programs/tests';
+import { INTERMITTENT, compileCooper, compileGacon, compileIft, compileTest3624, deroulementIft, distanceGacon, nombreFr, vitessePalier } from '../../programs/tests';
 import { FICHES } from '../../programs/fiches';
 import { EditorFooter } from '../components/EditorFooter';
 import { TestFiche } from '../components/TestFiche';
@@ -76,13 +76,14 @@ function Paliers({ colonnes, valeur }: { colonnes: string[]; valeur: (p: number)
 }
 
 function Tableau({ id }: { id: 'gacon' | 'ift' }) {
+  const ift = deroulementIft();
   return (
     <details className="fiche-bloc fiche-details">
-      <summary>{id === 'gacon' ? 'Tableau des distances par palier' : 'Tableau des bips par palier'}</summary>
+      <summary>{id === 'gacon' ? 'Tableau des distances par palier' : 'Lignes et distances par palier'}</summary>
       {id === 'gacon' ? (
         <Paliers colonnes={['Vitesse', 'Distance en 45 s']} valeur={(p) => [`${nombreFr(vitessePalier(p), 1)} km/h`, `${nombreFr(distanceGacon(p))} m`]} />
       ) : (
-        <Paliers colonnes={['Vitesse', 'Un bip toutes les']} valeur={(p) => [`${nombreFr(vitessePalier(p), 1)} km/h`, `${nombreFr(traverseeIft(p), 1)} s`]} />
+        <Paliers colonnes={['Vitesse', 'En 30 s', 'De → à']} valeur={(p) => [`${nombreFr(vitessePalier(p), 1)} km/h`, `${nombreFr(ift[p - 1]!.distanceM, 1)} m`, `${ift[p - 1]!.depart} → ${ift[p - 1]!.arrivee}`]} />
       )}
     </details>
   );

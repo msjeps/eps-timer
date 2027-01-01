@@ -246,11 +246,12 @@ export const FICHES: Record<string, FicheTest> = {
     genre: 'Test intermittent progressif en navettes',
     principe: [
       'Développé par Martin Buchheit, notamment pour les sports collectifs. Il prend en compte plusieurs qualités à la fois : puissance aérobie, réserve de vitesse anaérobie, capacité de récupération entre les efforts, capacité à accélérer et à changer de direction.',
-      'Navette de 40 m en allers-retours, avec une zone de tolérance de 3 m à chaque extrémité et un signal sonore qui impose la vitesse.',
+      'Navette de 40 m en allers-retours, avec trois lignes : A (0 m), B (20 m, au milieu) et C (40 m), chacune avec une zone de tolérance de 3 m. Un bip impose la vitesse à chaque ligne.',
+      'Les distances à courir tiennent compte du temps des demi-tours (0,7 s chacun).',
     ],
     deroulement: [
-      'Départ à 8 km/h. Course de 30 s entre les deux lignes : à chaque bip, l’élève doit être dans la zone de tolérance.',
-      'Bip long à 30 s : récupération de 15 s en marchant jusqu’à la ligne la plus proche devant soi. La voix annonce le palier validé et sa vitesse.',
+      'Départ de la ligne A à 8 km/h. Course de 30 s : à chaque bip (tous les 20 m), l’élève doit être dans la zone de la ligne.',
+      'Bip long à 30 s : récupération de 15 s en marchant vers l’avant jusqu’à la ligne suivante (A, B ou C), sans revenir en arrière. Le palier suivant part de cette ligne. La voix annonce le palier validé et sa vitesse.',
       'Bip court : nouveau départ. +0,5 km/h à chaque palier, jusqu’à 22 km/h (29 paliers).',
       'Le test s’arrête quand l’élève ne peut plus suivre le rythme, décide de s’arrêter, ou n’atteint pas la zone de 3 m lors de trois signaux consécutifs.',
     ],
@@ -264,6 +265,6 @@ export const FICHES: Record<string, FicheTest> = {
       'Il faut surveiller les zones de tolérance de chaque élève.',
       'Peu d’élèves peuvent passer en même temps sur une navette.',
     ],
-    materiel: ['Double décamètre', 'Plots ou lignes à 40 m, avec des zones de 3 m à chaque bout', AUDIO],
+    materiel: ['Double décamètre', 'Plots ou lignes à 0, 20 et 40 m, avec des zones de 3 m', AUDIO],
   },
 };
