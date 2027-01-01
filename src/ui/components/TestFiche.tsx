@@ -1,6 +1,7 @@
 import { TuileTitre } from './TuileTitre';
 import type { ReactNode } from 'react';
 import { FICHES } from '../../programs/fiches';
+import { SCHEMAS } from '../../programs/schemas';
 
 function Liste({ titre, items }: { titre: string; items: string[] }) {
   return (
@@ -15,10 +16,11 @@ function Liste({ titre, items }: { titre: string; items: string[] }) {
   );
 }
 
-/** Fiche d'un test : présentation identique pour tous les tests physiques. `extra` s'insère après le déroulement. */
+/** Fiche d'un test : présentation identique pour tous les tests physiques. L'animation et `extra` s'insèrent après le déroulement. */
 export function TestFiche({ id, extra }: { id: string; extra?: ReactNode }) {
   const f = FICHES[id];
   if (!f) return null;
+  const schema = SCHEMAS[id];
   return (
     <>
       <p className="definition">
@@ -26,6 +28,7 @@ export function TestFiche({ id, extra }: { id: string; extra?: ReactNode }) {
       </p>
       <Liste titre="Principe" items={f.principe} />
       <Liste titre="Déroulement" items={f.deroulement} />
+      {schema && <img className="schema-test" src={schema.src} width={720} height={420} alt={schema.alt} />}
       {extra}
       <div className="section section-effort fiche-bloc">
         <h2 className="titre-carte"><TuileTitre t="Résultat" />Résultat</h2>

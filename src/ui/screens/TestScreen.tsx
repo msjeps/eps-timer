@@ -108,12 +108,7 @@ export function TestScreen({ id }: { id: TestId }) {
         id={id}
         extra={
           id === 'gacon' || id === 'ift' ? (
-            <>
-              {id === 'ift' && (
-                <img className="schema-test" src="./schemas/30-15-ift.svg" width={720} height={420} alt="Animation du palier 1 : navettes entre les lignes A (0 m), B (20 m) et C (40 m), un bip à chaque ligne, puis marche jusqu’à la ligne A." />
-              )}
-              <Tableau id={id} />
-            </>
+            <Tableau id={id} />
           ) : undefined
         }
       />
