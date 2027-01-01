@@ -61,5 +61,7 @@ Faits à retenir entre les sessions de travail.
 - 01/01/2027 : 0.62, décisions de Nathalie sur l'audit scientifique : Cooper = afficher la moyenne et avertir ; Luc Léger = « VMA estimée à partir du test Luc Léger » ; 36/24 = 100 % par défaut ; notes sur 10 retirées, zones « repères indicatifs ».
 - 01/01/2027 : 0.63, à la demande de Nathalie, animations pour tous les tests VMA et VMI, sur le modèle du 30-15 IFT (`scripts/generer-schemas.py`, liste dans `src/programs/schemas.ts`).
 - 01/01/2027 : 0.64, VAMEVAL et Léger-Boucher sur piste de 400 m depuis la ligne de départ habituelle ; animation agrandie au toucher, « × » pour fermer.
+- 01/01/2027 (0.65 à 0.67) : 36/24 animé sur piste de 400 m ; en grand, le SVG est placé dans la page (traînées sur iPhone avec `<img>`, confirmé réglé) ; Gacon avec 4 plots. Après toute modification : `python3 scripts/generer-schemas.py` (le 30-15 IFT reste écrit à la main).
 - 01/01/2027 : 0.69, à la demande de Nathalie, saisie de groupe pour Cooper, demi-Cooper, 5 min et 36/24 (`src/programs/groupe.ts`, `SaisieGroupe.tsx`) ; une série par test, prénoms partagés avec le suivi en direct (36 gardés, 18 suivis en direct).
 - 01/01/2027 : 0.70, minimum 1 coureur (pour se tester seul), titre « Résultats du ou des coureurs testés », tours comptés au toucher pendant Cooper / demi-Cooper / 5 min (`ToursGrille.tsx`).
+- 01/01/2027 : 0.71, chaque toucher répond (« tic », vert ; « déjà compté »), délai de 3 s. Ne jamais ignorer un toucher sans le dire.

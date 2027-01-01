@@ -5,6 +5,12 @@
 - [x] Phase 1 : squelette Vite/TS strict, moteur temporel, compilateurs de programmes, tests Vitest avec horloge simulée (24/11/2026).
 
 ## Priorité 2 (MVP)
+- [x] Animations agrandies sur iPhone (0.66) : confirmé réglé le 01/01/2027.
+- [x] Cases « +1 tour » et « tic » (0.71) : confirmé sur l’appareil de Nathalie le 01/01/2027.
+- [ ] Animations des tests (0.63 à 0.67) : regarder sur P22T (fluidité, agrandissement en portrait et paysage) ; valider le départ sur la piste de 400 m.
+- [ ] Saisie des résultats (0.69, 0.70) : essayer sur tablette avec une classe (clavier, défilement, export Excel ouvert dans Sheets, données toujours là après fermeture).
+- [ ] Comptage des tours : essayer avec une classe entière (la grille défile) et avec l’enceinte.
+- [ ] À voir selon l’usage : plusieurs groupes par test (une seule série aujourd’hui) ; « Coureur » aussi dans le suivi en direct (il dit encore « Élève »).
 - [x] 30-15 IFT (0.57 à 0.59, en ligne) : écouter la consigne et la bande, essayer avec les trois lignes, comparer si possible au fichier officiel (30-15ift.com) ; voir l’animation sur tablette.
 - [ ] Suivi au Gacon et au 30-15 IFT (0.61) : essayer sur tablette (cases, résultats, export). À voir : des allures en % de VIFT (85 à 100 %).
 - [ ] Palier entamé (0.58) : essayer la saisie du temps dans les deux calculateurs.

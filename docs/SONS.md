@@ -44,3 +44,6 @@ oui/non, et pour chaque événement : oui/non, son, nombre de fois (1-3), bouton
 ## Bandes-son et interruptions (0.36)
 - Les bandes sont débloquées dans le toucher « Démarrer » (iPhone, iPad) et le chronomètre ne part qu'une fois chargées ; sinon : « Réessayer » ou « Lancer sans son ».
 - Après un appel, un verrouillage ou une veille : le son est relancé et les signaux en attente sont annulés (aucun bip en retard).
+
+## Le « tic » des tours (0.71)
+Hors bibliothèque et hors réglages : un son très bref et aigu (`playTick`, `src/audio/player.ts`) confirme chaque tour compté pendant un Cooper, un demi-Cooper ou un test de 5 min. Il suit le bouton « Son » de l’écran de séance.

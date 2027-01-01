@@ -27,7 +27,11 @@ Aucun bug connu (voir les limites ci-dessous).
 - 23/12/2026 (corrigé) : le parcours « deux onglets » échouait par moments parce que le test comptait les programmes avant la fin de leur chargement. L’appli n’était pas en cause.
 - 30-15 IFT (0.57) : bande reconstruite d’après le protocole de Buchheit (0,7 s par demi-tour ajoutée après la ligne), pas copiée du fichier officiel : le placement des bips autour des demi-tours peut différer légèrement. Les VIFT relevées avec les versions 0.16 à 0.56 ne sont pas comparables.
 - 30-15 IFT : la VIFT de l’appli compte le palier entamé (choix de Nathalie), la VIFT publiée seulement les paliers entiers.
-- Animation du 30-15 IFT : textes petits sur un téléphone en portrait.
+- Animations des tests : textes petits sur un téléphone en portrait, même agrandies (tourner le téléphone).
+- Animation agrandie : SVG placé dans la page à cause de Safari (traînées avec `<img>`) ; ne le faire qu’avec les fichiers livrés avec l’appli.
+- Saisie des résultats : une seule série par test ; sans « Effacer », les tours d’un nouveau groupe s’ajoutent aux anciens.
+- Comptage des tours : sur l’appareil qui fait tourner le test seulement ; un second toucher dans les 3 s est ignoré (un tour de 50 m dure bien plus).
+- Son des tours : coupé avec « Son : inactif » ; peut l’être par le mode silencieux de l’iPhone ; pas de vibration sur iPhone.
 - 30-15 IFT : `deroulementIft` (tests.ts) et la bande (`generer-bandes-voix.py`) font le même calcul en double : les modifier ensemble.
 - 30-15 IFT (0.60) : à un départ de 8,5 à 10 km/h, la bande saute les premiers paliers ; le démarrage n’a pas été écouté sur appareil.
 - Suivi (0.61) : comme sur les autres tests, un élève relevé au tout début du palier 1 obtient 7,5 km/h.
