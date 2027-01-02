@@ -76,6 +76,7 @@ eps-timer/
 │  │  ├─ timeline.ts         types Phase / Timeline
 │  │  ├─ sequenceEngine.ts   machine à états des programmes
 │  │  ├─ stopwatch.ts        chronomètre + tours
+│  │  ├─ groupStopwatch.ts   chrono par coureur (ajouté en 0.77)
 │  │  ├─ events.ts           types d'événements (début effort, bip, fin…)
 │  │  └─ __tests__/
 │  ├─ programs/          ← modèles de chaque mode + compilateurs → Timeline

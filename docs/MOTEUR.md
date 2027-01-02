@@ -12,6 +12,7 @@ src/programs/                          src/engine/timeline.ts          sequenceE
 - **Compilateurs** (`src/programs/compile.ts`) : `compileTimer`, `compileTabata`, `compileInterval` (cycle répété A ou cycles différents B), `compileHiit`, `compileFreeflow`, et `compileProgram` pour un programme enregistré. Chacun valide d'abord le modèle (`validateX` renvoie des messages en français) et lève `ProgramValidationError` si besoin.
 - **SequenceEngine** déroule n'importe quelle ligne du temps.
 - **Stopwatch** est le chronomètre du mode 1 (compte vers le haut, tours).
+- **GroupStopwatch** (`groupStopwatch.ts`) est le chrono par coureur (voir §9).
 - **Clock** : `systemClock` (réel) ou `FakeClock` (tests).
 
 ## 2. Le temps
@@ -77,7 +78,7 @@ Garanties testées : chaque bip n'est émis qu'une fois par passage dans une pha
 - Tabata : pas de récupération après le dernier effort d'une série (la pause entre séries la remplace).
 - HIIT : pas de récupération après le dernier atelier d'un tour.
 - Fractionné A : seul le premier cycle est utilisé, répété N fois (1 à 15).
-- Limites (`LIMITS`) : 1 à 15 cycles, phases de 1 s à 60 min, 30 éléments par cycle, minuteur ≤ 23 h 59 min 59 s.
+- Limites (`LIMITS`) : 1 à 15 cycles, phases de 1 s à 60 min, 30 éléments par cycle, minuteur ≤ 6 h.
 
 ## 7. Reprise après fermeture brutale
 
@@ -92,3 +93,22 @@ Garanties testées : chaque bip n'est émis qu'une fois par passage dans une pha
 - L'horloge monotone s'arrête pendant la veille : au retour, `resync()` (src/engine/clock.ts) ajoute le temps perdu, mesuré avec l'heure de l'appareil (écart de plus d'une seconde).
 - Le moteur calcule juste, mais il ne peut pas **faire sonner** un bip si le système gèle l'appli (arrière-plan, écran éteint). D'où l'écran maintenu allumé (phase 2/7) et la planification audio anticipée (phase 4).
 - Précision : celle de `performance.now()` (sub-milliseconde). La précision perçue des bips dépendra de la couche audio.
+
+## 9. Chrono par coureur (`groupStopwatch.ts`, 0.77)
+
+Un temps par coureur, calculé comme `arrivée − départ` : seuls les instants sont gardés, aucun compteur ne tourne.
+
+| Commande | Effet |
+|---|---|
+| `lancer(depart, noms)` | `ensemble` : tous partent à cet instant ; `individuel` : les cases attendent leur premier toucher |
+| `toucher(rang, at)` | départ (mode individuel) puis arrivée ; `at` = instant où le doigt se pose. Renvoie `depart`, `arrivee`, `ignore` ou `arrive` (déjà arrivé) |
+| `reprendre(rang)` | annule une arrivée : le temps repart comme s'il n'avait pas été arrêté |
+| `effacer(rang)` | mode individuel : le coureur n'est plus parti |
+| `annuler()` | défait la dernière action (départ, arrivée ou fin) |
+| `terminer()` | fin de la course ; les coureurs non arrivés restent sans temps |
+| `reset()` | nouvelle course |
+
+- États : `idle`, `running`, `ended` (tous arrivés, ou « Terminer »).
+- Deux touchers sur la même case en moins d'une seconde (`DOUBLE_TOUCHER_MS`) n'en font qu'un.
+- Sauvegarde dans localStorage (`epstimer_chrono_groupe`) : après une fermeture, le temps passé appli fermée est ajouté ; si l'heure de la tablette a reculé, il ne l'est pas.
+- Classement et export : `src/programs/chronoGroupe.ts` (ex æquo au centième affiché).
