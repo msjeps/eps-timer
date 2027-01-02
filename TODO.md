@@ -5,6 +5,7 @@
 - [x] Phase 1 : squelette Vite/TS strict, moteur temporel, compilateurs de programmes, tests Vitest avec horloge simulée (24/11/2026).
 
 ## Priorité 2 (MVP)
+- [ ] Aides (0.80) : en local ; à relire par Nathalie, puis envoyer.
 - [ ] Temps mort technique (0.79) : en ligne ; à essayer.
 - [ ] Temps morts (0.78) : en ligne ; à essayer sur tablette (son de reprise, plein écran).
 - [x] Chrono par coureur (0.77) : en ligne, premier retour de Nathalie positif (02/01/2027).
