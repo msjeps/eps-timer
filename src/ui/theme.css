@@ -3236,6 +3236,7 @@ body {
 :root {
   --couleur-equipe-1: #1b3572;
   --couleur-equipe-2: #6a1b9a;
+  --couleur-equipe-3: #00605a; /* temps mort technique */
 }
 
 .temps-morts {
@@ -3272,6 +3273,19 @@ body {
   background-color: var(--couleur-equipe-2);
 }
 
+.temps-mort.equipe-3 {
+  background-color: var(--couleur-equipe-3);
+}
+
+.temps-morts.trois .equipe-3,
+.temps-morts.un .equipe-3 {
+  grid-column: 1 / -1;
+}
+
+.temps-morts.trois {
+  grid-row-gap: 8px;
+}
+
 .temps-mort small {
   grid-column: 1;
   font-size: 0.85em;
@@ -3302,6 +3316,17 @@ body {
 }
 
 @media (orientation: landscape) and (max-height: 520px) {
+  .temps-morts.trois {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .temps-morts.trois .equipe-3 {
+    grid-column: auto;
+  }
+  .temps-morts.trois .equipe-3 strong {
+    white-space: normal;
+    font-size: 1em;
+    line-height: 1.15;
+  }
   .temps-mort {
     min-height: 48px;
   }

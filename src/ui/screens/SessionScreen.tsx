@@ -18,6 +18,7 @@ import { WakeNotice } from '../components/WakeNotice';
 import { SuiviGrille } from '../components/SuiviGrille';
 import { ToursGrille } from '../components/ToursGrille';
 import { TempsMorts } from '../components/TempsMorts';
+import { TECHNIQUE } from '../../session/timeouts';
 import { useSuivi } from '../suiviStore';
 
 /** Deux appuis plus rapprochés que ça sur « Suivant » ou « Recommencer » n’en font qu’un. */
@@ -224,7 +225,9 @@ function SessionView({ session }: { session: SessionController }) {
   // Le match est bien en pause pendant un temps mort, mais l'écran montre le temps mort.
   const paused = s.status === 'paused' && !timeout;
   const rules = session.engine.getTimeline().tempsMorts;
-  const equipe = timeout && rules ? rules.equipes[timeout.team] : '';
+  const technique = timeout?.team === TECHNIQUE;
+  // Sous le badge : le nom de l'équipe, ou le repère du temps mort technique.
+  const equipe = !timeout || !rules ? '' : timeout.team === TECHNIQUE ? (rules.technique?.repere ?? '') : rules.equipes[timeout.team];
   // En pause, le fond devient presque noir : visible de loin, même sans lire.
   const background = completed ? 'var(--couleur-fin)' : timeout ? `var(--couleur-equipe-${timeout.team + 1})` : paused ? 'var(--couleur-seance)' : phaseColor;
   const bigTime = timeoutText ?? timeText(s);
@@ -261,7 +264,7 @@ function SessionView({ session }: { session: SessionController }) {
         <div>
           {!completed && phase && (
             <>
-              <div className={`badge-phase${paused ? ' en-pause' : ''}`}>{timeout ? 'Temps mort' : paused ? 'Pause' : kindLabel}</div>
+              <div className={`badge-phase${paused ? ' en-pause' : ''}`}>{timeout ? (technique ? 'Temps mort technique' : 'Temps mort') : paused ? 'Pause' : kindLabel}</div>
               {timeout && <div className="seance-nom-phase">{equipe}</div>}
               {!timeout && (paused || phase.label !== kindLabel) && (
                 <div className="seance-nom-phase">{paused && phase.label !== kindLabel ? `${kindLabel} · ${phase.label}` : phase.label}</div>
@@ -291,7 +294,7 @@ function SessionView({ session }: { session: SessionController }) {
 
       {/* Lecteurs d'écran : la phase est annoncée à chaque changement, pas chaque seconde. */}
       <div className="lecteur-seul" role="status">
-        {completed ? 'Terminé' : timeout ? `Temps mort : ${equipe}` : paused ? 'Pause' : phase ? (phase.label === kindLabel ? kindLabel : `${kindLabel} : ${phase.label}`) : ''}
+        {completed ? 'Terminé' : timeout ? `${technique ? 'Temps mort technique' : 'Temps mort'} ${equipe}` : paused ? 'Pause' : phase ? (phase.label === kindLabel ? kindLabel : `${kindLabel} : ${phase.label}`) : ''}
       </div>
 
       <div className="seance-centre">

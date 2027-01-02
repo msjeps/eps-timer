@@ -35,6 +35,7 @@ export function CollectifScreen() {
   const rotationOn = rotationEnabled(m);
   const rolesOn = rolesEnabled(m);
   const timeouts = m.timeouts ?? 0;
+  const technicals = m.technicals ?? 0;
   const [teamA, teamB] = teamNames(m);
   const title = prog.link ? prog.link.name : `${m.periods} × ${Math.round((m.playSec / 60) * 10) / 10} min de ${situation ? 'situation' : 'match'}`;
   const timeline = errors.length === 0 ? compileCollectif(m, title) : null;
@@ -77,13 +78,16 @@ export function CollectifScreen() {
       <div className="section">
         <h2 className="titre-carte"><TuileTitre t="3. Temps morts" icone="pause" couleur="hiit" />3. Temps morts</h2>
         <div className="champ">
-          <label htmlFor="temps-morts">Temps morts par équipe et par {un}</label>
-          <Stepper id="temps-morts" value={timeouts} min={0} max={LIMITS.maxTimeouts} label="le nombre de temps morts" onChange={(v) => update({ timeouts: v })} />
-          <span className="aide">0 = pas de temps mort.</span>
+          <label htmlFor="tm-equipe">Temps morts d'équipe</label>
+          <Switch id="tm-equipe" label="Temps morts d'équipe" checked={timeouts > 0} onChange={(v) => update({ timeouts: v ? 1 : 0 })} />
         </div>
         {timeouts > 0 && (
           <>
-            <DurationField id="duree-tm" label="Durée d'un temps mort" seconds={m.timeoutSec ?? 0} maxSeconds={LIMITS.maxPhaseSec} onChange={(v) => update({ timeoutSec: v })} />
+            <div className="champ">
+              <label htmlFor="temps-morts">Nombre par équipe et par {un}</label>
+              <Stepper id="temps-morts" value={timeouts} min={1} max={LIMITS.maxTimeouts} label="le nombre de temps morts" onChange={(v) => update({ timeouts: v })} />
+            </div>
+            <DurationField id="duree-tm" label="Durée d'un temps mort d'équipe" seconds={m.timeoutSec ?? 0} maxSeconds={LIMITS.maxPhaseSec} onChange={(v) => update({ timeoutSec: v })} />
             <div className="champ">
               <label htmlFor="equipe-a">Nom de l'équipe 1</label>
               <input id="equipe-a" type="text" className="champ-texte" maxLength={LIMITS.maxTeamName} value={m.teamA ?? ''} placeholder="Équipe 1" onChange={(e) => update({ teamA: e.target.value })} />
@@ -92,8 +96,27 @@ export function CollectifScreen() {
               <label htmlFor="equipe-b">Nom de l'équipe 2</label>
               <input id="equipe-b" type="text" className="champ-texte" maxLength={LIMITS.maxTeamName} value={m.teamB ?? ''} placeholder="Équipe 2" onChange={(e) => update({ teamB: e.target.value })} />
             </div>
-            <p className="aide">Pendant le temps de jeu, touchez la case d'une équipe : le chronomètre s'arrête, puis reprend seul à la fin du temps mort. Les temps morts ne comptent pas dans la durée totale.</p>
           </>
+        )}
+        <div className="champ">
+          <label htmlFor="tm-technique">Temps mort technique (volley, badminton…)</label>
+          <Switch id="tm-technique" label="Temps mort technique" checked={technicals > 0} onChange={(v) => update({ technicals: v ? 1 : 0 })} />
+        </div>
+        {technicals > 0 && (
+          <>
+            <div className="champ">
+              <label htmlFor="nombre-tmt">Nombre par {un}</label>
+              <Stepper id="nombre-tmt" value={technicals} min={1} max={LIMITS.maxTimeouts} label="le nombre de temps morts techniques" onChange={(v) => update({ technicals: v })} />
+            </div>
+            <DurationField id="duree-tmt" label="Durée du temps mort technique" seconds={m.technicalSec ?? 0} maxSeconds={LIMITS.maxPhaseSec} onChange={(v) => update({ technicalSec: v })} />
+            <div className="champ">
+              <label htmlFor="repere-tmt">Repère pour l'arbitre (facultatif)</label>
+              <input id="repere-tmt" type="text" className="champ-texte" maxLength={LIMITS.maxTechnicalNote} value={m.technicalNote ?? ''} placeholder="ex. à 11 points" onChange={(e) => update({ technicalNote: e.target.value })} />
+            </div>
+          </>
+        )}
+        {(timeouts > 0 || technicals > 0) && (
+          <p className="aide">Pendant le temps de jeu, touchez la case : le chronomètre s'arrête, puis reprend seul à la fin. L'appli ne compte pas les points : le temps mort technique se touche quand le score l'impose. Les temps morts ne comptent pas dans la durée totale.</p>
         )}
       </div>
 

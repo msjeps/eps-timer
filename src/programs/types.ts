@@ -31,6 +31,8 @@ export const LIMITS = {
   /** Temps morts par équipe et par période ; longueur d’un nom d’équipe. */
   maxTimeouts: 5,
   maxTeamName: 20,
+  /** Longueur du repère du temps mort technique (« à 11 points »). */
+  maxTechnicalNote: 30,
   maxRotation: 12,
   /** Pyramidale : nombre de paliers (de la base au sommet). */
   maxPyramidLevels: 15,
@@ -229,6 +231,11 @@ export interface CollectifModel {
   timeouts?: number;
   /** Durée d'un temps mort. */
   timeoutSec?: number;
+  /** Temps morts techniques (imposés par le règlement) par période (0 ou absent : aucun). */
+  technicals?: number;
+  technicalSec?: number;
+  /** Quand l'arbitre le déclenche, en clair (ex. « à 11 points »). */
+  technicalNote?: string;
   /** Noms des deux équipes (vides = « Équipe 1 » / « Équipe 2 »). */
   teamA?: string;
   teamB?: string;

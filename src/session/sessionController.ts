@@ -7,7 +7,7 @@ import type { EngineEvent } from '../engine/events';
 import { SequenceEngine, type PersistedSession } from '../engine/sequenceEngine';
 import type { Timeline } from '../engine/timeline';
 import { KEYS, readJson, remove, writeJson } from '../platform/storage';
-import { readBook, timeoutTimeline, usedTimeouts, withTimeout, type ActiveTimeout, type Team, type TimeoutBook } from './timeouts';
+import { readBook, TECHNIQUE, timeoutTimeline, usedTimeouts, withTimeout, type ActiveTimeout, type Team, type TimeoutBook } from './timeouts';
 
 /**
  * Pilote d'une séance : relie le moteur au navigateur.
@@ -289,7 +289,7 @@ export class SessionController {
     if (this.timeout) return;
     // Recommencer la période : ses temps morts sont rendus.
     const period = this.engine.getSnapshot().phase?.position.rep ?? 0;
-    if (period > 0 && this.timeouts[period - 1]) this.timeouts[period - 1] = [0, 0];
+    if (period > 0 && this.timeouts[period - 1]) this.timeouts[period - 1] = [0, 0, 0];
     // Recommencer le bloc : son score repart de zéro.
     const block = this.engine.getSnapshot().phase?.position.cycle ?? 0;
     if (this.timeline.counter && block > 0 && this.counts[block - 1]) this.counts[block - 1] = 0;
@@ -304,22 +304,24 @@ export class SessionController {
   startTimeout(team: Team): void {
     const rules = this.timeline.tempsMorts;
     if (!rules || this.timeout) return;
+    const rule = team === TECHNIQUE ? rules.technique : rules;
+    if (!rule) return;
     const wasRunning = this.engine.getStatus() === 'running';
     this.pause(); // avance d'abord le moteur : la période vient peut-être de finir
     const s = this.engine.peek();
     const period = s.phase?.position.rep ?? 0;
-    if (s.status !== 'paused' || s.phase?.kind !== 'work' || usedTimeouts(this.timeouts, period, team) >= rules.parPeriode) {
+    if (s.status !== 'paused' || s.phase?.kind !== 'work' || usedTimeouts(this.timeouts, period, team) >= rule.parPeriode) {
       if (wasRunning && this.engine.getStatus() === 'paused') this.resume();
       return;
     }
     this.timeouts = withTimeout(this.timeouts, period, team, 1);
-    const timeline = timeoutTimeline(rules.dureeMs, s.phase.sounds.countdownFrom ?? 3);
+    const timeline = timeoutTimeline(rule.dureeMs, s.phase.sounds.countdownFrom ?? 3);
     const engine = new SequenceEngine(timeline, this.clock);
     const cues = new CueScheduler(timeline, getActiveSettings, () => this.soundEnabled, () => this.clock.now());
     engine.onEvents((events) => {
       if (this.soundEnabled) cues.onEvents(events);
     });
-    this.timeout = { engine, cues, wasRunning, timer: null, view: { team, period, remainingSec: Math.ceil(rules.dureeMs / 1000) } };
+    this.timeout = { engine, cues, wasRunning, timer: null, view: { team, period, remainingSec: Math.ceil(rule.dureeMs / 1000) } };
     engine.start();
     this.save();
     this.notifyTimeout();

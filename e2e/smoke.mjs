@@ -55,7 +55,7 @@ await check('accueil : 4 rubriques, version, pied de page', async () => {
   await page.goto(BASE);
   await page.waitForSelector('.carte-mode');
   assert((await page.locator('.carte-mode').count()) === 4, '4 rubriques attendues');
-  assert(await page.getByText('Version 0.78').isVisible(), 'version absente');
+  assert(await page.getByText('Version 0.79').isVisible(), 'version absente');
   assert(await page.getByText('https://outils-eps.fr par Nathalie Prenois').isVisible(), 'pied de page absent');
   assert(await page.evaluate(() => document.body.classList.contains('mode-sombre')), 'thème sombre par défaut');
   await page.screenshot({ path: `${SHOTS}/accueil.png` });
@@ -1116,8 +1116,11 @@ await check('Séance collective : temps morts par équipe, quota par période', 
   await page.waitForSelector('.definition');
   const regler = async (id, v) => { await page.locator(id).fill(v); await page.locator(id).press('Enter'); };
   await regler('#jeu', '5:00');
-  await page.getByRole('button', { name: 'Augmenter le nombre de temps morts' }).click();
+  await page.getByRole('switch', { name: 'Temps morts d\'équipe' }).click();
   await regler('#duree-tm', '3');
+  await page.getByRole('switch', { name: 'Temps mort technique' }).click();
+  await regler('#duree-tmt', '3');
+  await page.locator('#repere-tmt').fill('à 11 points');
   await page.locator('#equipe-a').fill('Rouges');
   await page.getByRole('button', { name: 'Démarrer', exact: true }).click();
   await page.waitForSelector('.temps-morts');
@@ -1138,6 +1141,13 @@ await check('Séance collective : temps morts par équipe, quota par période', 
   await page.locator('.temps-mort.equipe-2').click();
   await page.getByRole('button', { name: 'Reprendre le jeu' }).click();
   await page.waitForSelector('.badge-phase:has-text("Temps de match")');
+  const technique = page.locator('.temps-mort.equipe-3');
+  await technique.click();
+  assert((await page.locator('.badge-phase').textContent()) === 'Temps mort technique', 'temps mort technique non affiché');
+  await page.waitForTimeout(700);
+  await page.screenshot({ path: `${SHOTS}/temps-mort-technique.png` });
+  await page.waitForSelector('.badge-phase:has-text("Temps de match")', { timeout: 6000 });
+  assert(await technique.isDisabled(), 'quota technique non bloqué');
   await stopSession();
 });
 

@@ -35,5 +35,6 @@ Aucun bug connu (voir les limites ci-dessous).
 - 30-15 IFT : `deroulementIft` (tests.ts) et la bande (`generer-bandes-voix.py`) font le même calcul en double : les modifier ensemble.
 - 30-15 IFT (0.60) : à un départ de 8,5 à 10 km/h, la bande saute les premiers paliers ; le démarrage n’a pas été écouté sur appareil.
 - Suivi (0.61) : comme sur les autres tests, un élève relevé au tout début du palier 1 obtient 7,5 km/h.
+- Sports à sets (volley, badminton) : la séance collective exige une durée de jeu ; un set finit au score, il faut alors une durée large puis « Suivant ».
 - Temps morts (0.78) : si l’appli est fermée pendant un temps mort, la séance reprend en pause et le temps mort reste compté. Son non vérifié sur un vrai appareil.
 - Chrono par coureur (0.77) : une seule course à la fois, à exporter avant « Nouvelle course » ; sur un même appareil seulement. Un second toucher sur la même case dans la seconde qui suit est ignoré. Arrivées groupées avec une classe entière : pas encore essayées (la grille peut défiler).

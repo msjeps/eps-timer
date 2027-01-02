@@ -211,6 +211,12 @@ export function validateCollectif(m: CollectifModel): string[] {
     if (!m.timeoutSec) e.push('Réglez la durée du temps mort.');
     else checkDuration(e, 'Durée du temps mort', m.timeoutSec, false);
   }
+  checkCount(e, 'Temps morts techniques', m.technicals ?? 0, 0, LIMITS.maxTimeouts);
+  if ((m.technicals ?? 0) > 0) {
+    if (!m.technicalSec) e.push('Réglez la durée du temps mort technique.');
+    else checkDuration(e, 'Durée du temps mort technique', m.technicalSec, false);
+  }
+  if ((m.technicalNote ?? '').length > LIMITS.maxTechnicalNote) e.push(`Repère du temps mort technique : ${LIMITS.maxTechnicalNote} caractères au maximum.`);
   if (teamNames(m).some((n) => n.length > LIMITS.maxTeamName)) e.push(`Noms d’équipe : ${LIMITS.maxTeamName} caractères au maximum.`);
   if (m.rotation.length > LIMITS.maxRotation) e.push(`Noms qui défilent : ${LIMITS.maxRotation} au maximum.`);
   if (m.roleA.length > LIMITS.maxRoleLength || m.roleB.length > LIMITS.maxRoleLength) e.push(`Rôles : ${LIMITS.maxRoleLength} caractères au maximum.`);
@@ -428,7 +434,10 @@ export function compileCollectif(m: CollectifModel, name = 'Séance collective')
   }
   const tl: Timeline = { ...b.build(), noVoice: true };
   const parPeriode = m.timeouts ?? 0;
-  return parPeriode > 0 ? { ...tl, tempsMorts: { parPeriode, dureeMs: (m.timeoutSec ?? 0) * 1000, equipes: [t1, t2] } } : tl;
+  const techniques = m.technicals ?? 0;
+  if (parPeriode === 0 && techniques === 0) return tl;
+  const technique = techniques > 0 ? { parPeriode: techniques, dureeMs: (m.technicalSec ?? 0) * 1000, repere: (m.technicalNote ?? '').trim() } : undefined;
+  return { ...tl, tempsMorts: { parPeriode, dureeMs: (m.timeoutSec ?? 0) * 1000, equipes: [t1, t2], ...(technique ? { technique } : {}) } };
 }
 
 function pyramidLabel(sec: number): string {

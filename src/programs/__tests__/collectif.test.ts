@@ -5,7 +5,7 @@ import { totalDurationMs } from '../../engine/timeline';
 import { compileCollectif, compileProgram, validateCollectif, validateProgram } from '../compile';
 import { defaultCollectif } from '../defaults';
 import { isCollectif, isProgram } from '../shape';
-import { readBook, usedTimeouts, withTimeout } from '../../session/timeouts';
+import { readBook, TECHNIQUE, usedTimeouts, withTimeout } from '../../session/timeouts';
 
 /** Un match réglé : 4 périodes de 5 min, 2 min de pause. */
 const match = () => ({ ...defaultCollectif(), prepareSec: 10, periods: 4, playSec: 300, recoverSec: 120 });
@@ -107,7 +107,18 @@ describe('séance collective', () => {
     expect([usedTimeouts(book, 2, 1), usedTimeouts(book, 2, 0), usedTimeouts(book, 1, 1)]).toEqual([1, 0, 0]);
     book = withTimeout(book, 2, 1, -1);
     expect(usedTimeouts(book, 2, 1)).toBe(0);
-    expect(readBook([[1, -3], 'x'])).toEqual([[1, 0], [0, 0]]);
+    expect(readBook([[1, -3], 'x'])).toEqual([[1, 0, 0], [0, 0, 0]]);
+  });
+
+  it('temps mort technique : seul ou avec ceux des équipes, quota à part', () => {
+    const seul = compileCollectif({ ...match(), technicals: 1, technicalSec: 60, technicalNote: ' à 11 points ' }).tempsMorts;
+    expect(seul?.parPeriode).toBe(0);
+    expect(seul?.technique).toEqual({ parPeriode: 1, dureeMs: 60_000, repere: 'à 11 points' });
+    const deux = compileCollectif({ ...match(), timeouts: 2, timeoutSec: 30, technicals: 1, technicalSec: 60 }).tempsMorts;
+    expect([deux?.parPeriode, deux?.technique?.parPeriode]).toEqual([2, 1]);
+    expect(validateCollectif({ ...match(), technicals: 1 })).toEqual(['Réglez la durée du temps mort technique.']);
+    const book = withTimeout([], 1, TECHNIQUE, 1);
+    expect([usedTimeouts(book, 1, TECHNIQUE), usedTimeouts(book, 1, 0)]).toEqual([1, 0]);
   });
 
   it('validation', () => {

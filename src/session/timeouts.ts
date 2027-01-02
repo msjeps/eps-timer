@@ -2,13 +2,16 @@ import type { Timeline } from '../engine/timeline';
 
 /**
  * Temps morts (séance collective) : le match est en pause, un second moteur
- * compte le temps mort. Quota par équipe ET par période (mi-temps).
+ * compte le temps mort. Quota par équipe ET par période (mi-temps) ; le temps
+ * mort technique a son propre quota par période.
  */
 
-export type Team = 0 | 1;
+/** 0 et 1 : les équipes. */
+export type Team = 0 | 1 | typeof TECHNIQUE;
+export const TECHNIQUE = 2;
 
-/** used[période - 1] = [temps morts pris par l'équipe 1, par l'équipe 2]. */
-export type TimeoutBook = [number, number][];
+/** used[période - 1] = [temps morts pris par l'équipe 1, par l'équipe 2, techniques]. */
+export type TimeoutBook = [number, number, number][];
 
 export interface ActiveTimeout {
   team: Team;
@@ -23,8 +26,8 @@ export function usedTimeouts(book: TimeoutBook, period: number, team: Team): num
 /** Nouveau registre avec un temps mort de plus (delta = 1) ou de moins (-1). */
 export function withTimeout(book: TimeoutBook, period: number, team: Team, delta: number): TimeoutBook {
   const next: TimeoutBook = [];
-  for (let i = 0; i < Math.max(book.length, period); i++) next.push([book[i]?.[0] ?? 0, book[i]?.[1] ?? 0]);
-  const row = next[period - 1] as [number, number];
+  for (let i = 0; i < Math.max(book.length, period); i++) next.push([book[i]?.[0] ?? 0, book[i]?.[1] ?? 0, book[i]?.[2] ?? 0]);
+  const row = next[period - 1] as [number, number, number];
   row[team] = Math.max(0, row[team] + delta);
   return next;
 }
@@ -33,7 +36,7 @@ export function withTimeout(book: TimeoutBook, period: number, team: Team, delta
 export function readBook(v: unknown): TimeoutBook {
   if (!Array.isArray(v)) return [];
   const count = (n: unknown) => (typeof n === 'number' && n >= 0 ? n : 0);
-  return v.map((row) => (Array.isArray(row) ? [count(row[0]), count(row[1])] : [0, 0]) as [number, number]);
+  return v.map((row) => (Array.isArray(row) ? [count(row[0]), count(row[1]), count(row[2])] : [0, 0, 0]) as [number, number, number]);
 }
 
 /**
