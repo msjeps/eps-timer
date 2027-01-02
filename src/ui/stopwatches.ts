@@ -1,4 +1,5 @@
 import { systemClock } from '../engine/clock';
+import { GroupStopwatch } from '../engine/groupStopwatch';
 import { Stopwatch } from '../engine/stopwatch';
 import { persistStopwatch } from '../platform/persistStopwatch';
 import { KEYS } from '../platform/storage';
@@ -14,3 +15,6 @@ function kept(key: string): Stopwatch {
 export const stopwatch = kept(KEYS.stopwatch);
 /** Calculateur « Distance à x % de la VMA ». */
 export const distanceStopwatch = kept(KEYS.distanceStopwatch);
+/** Chrono par coureur. */
+export const groupStopwatch = new GroupStopwatch(systemClock);
+persistStopwatch(groupStopwatch, systemClock, KEYS.groupStopwatch);

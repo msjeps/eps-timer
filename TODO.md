@@ -5,6 +5,7 @@
 - [x] Phase 1 : squelette Vite/TS strict, moteur temporel, compilateurs de programmes, tests Vitest avec horloge simulée (24/11/2026).
 
 ## Priorité 2 (MVP)
+- [ ] Chrono par coureur (0.77) : essayer sur tablette et iPhone avec une classe (arrivées groupées, annulation, export ouvert dans Sheets).
 - [x] Écran « Calculateur simple » (0.75, 02/01/2027).
 - [ ] Calculateur simple et accueil en 4 rubriques (0.74, 0.75) : essayer sur tablette.
 - [x] Animations agrandies sur iPhone (0.66) : confirmé réglé le 01/01/2027.

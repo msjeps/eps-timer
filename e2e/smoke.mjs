@@ -55,7 +55,7 @@ await check('accueil : 4 rubriques, version, pied de page', async () => {
   await page.goto(BASE);
   await page.waitForSelector('.carte-mode');
   assert((await page.locator('.carte-mode').count()) === 4, '4 rubriques attendues');
-  assert(await page.getByText('Version 0.76').isVisible(), 'version absente');
+  assert(await page.getByText('Version 0.77').isVisible(), 'version absente');
   assert(await page.getByText('https://outils-eps.fr par Nathalie Prenois').isVisible(), 'pied de page absent');
   assert(await page.evaluate(() => document.body.classList.contains('mode-sombre')), 'thème sombre par défaut');
   await page.screenshot({ path: `${SHOTS}/accueil.png` });
@@ -1189,7 +1189,7 @@ await check('Pyramidal : exemple, aperçu des paliers, séance, retour à la rub
 await check('éditeurs sur smartphone : rien ne dépasse', async () => {
   const phone = await browser.newContext({ viewport: { width: 360, height: 780 }, deviceScaleFactor: 1 });
   const q = await phone.newPage();
-  for (const route of ['#/tabata', '#/fractionne', '#/hiit', '#/libre', '#/emom', '#/amrap', '#/pyramidal', '#/programmer', '#/chronometrage', '#/collectif', '#/calculateur', '#/calcul-simple', '#/vma-calcul', '#/vmi-calcul', '#/vma-distance', '#/vma-temps', '#/vma-3624', '#/tests', '#/test-gacon', '#/test-ift', '#/test-cooper5', '#/luc-leger', '#/vameval', '#/sons', '#/programmes', '#/bibliotheque']) {
+  for (const route of ['#/tabata', '#/fractionne', '#/hiit', '#/libre', '#/emom', '#/amrap', '#/pyramidal', '#/programmer', '#/chronometrage', '#/chrono-groupe', '#/collectif', '#/calculateur', '#/calcul-simple', '#/vma-calcul', '#/vmi-calcul', '#/vma-distance', '#/vma-temps', '#/vma-3624', '#/tests', '#/test-gacon', '#/test-ift', '#/test-cooper5', '#/luc-leger', '#/vameval', '#/sons', '#/programmes', '#/bibliotheque']) {
     await q.goto(BASE + route);
     await q.waitForSelector('.barre-haut');
     const wide = await q.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
@@ -1267,6 +1267,71 @@ await check('chronomètre conservé après rechargement', async () => {
   await q.waitForTimeout(300);
   assert(await q.getByRole('button', { name: 'Pause' }).isVisible(), 'chrono arrêté après rechargement');
   assert(seconds((await q.locator('.chrono-temps').textContent()).replace(/\.\d+$/, '')) >= 1, 'temps perdu');
+  await c.close();
+});
+
+await check('chrono par coureur : départ commun, arrivées, correction, rechargement, export', async () => {
+  const { c, q } = await fresh({ viewport: { width: 390, height: 844 }, acceptDownloads: true });
+  await q.getByRole('button', { name: /^Chronométrer/ }).click();
+  await q.getByRole('button', { name: /^Chrono par coureur/ }).click();
+  await q.locator('#nombre-chrono').fill('4');
+  await q.locator('#nombre-chrono').blur();
+  await q.getByLabel('Prénom du coureur 1').fill('Léa');
+  await q.screenshot({ path: `${SHOTS}/chrono-groupe-reglages.png`, fullPage: true });
+  await q.getByRole('button', { name: 'Démarrer', exact: true }).click();
+  await q.waitForTimeout(1200);
+  assert((await q.getByText('Exporter').count()) === 0, 'pas d’export pendant la course');
+  await q.locator('.case-coureur', { hasText: 'Léa' }).click();
+  await q.locator('.case-coureur', { hasText: 'Coureur 3' }).click();
+  assert((await q.locator('.case-arrive').count()) === 2, '2 arrivées attendues');
+  const lea = await q.locator('.case-arrive strong').first().textContent();
+  assert(lea >= '00:01.10' && lea <= '00:03.00', `temps inattendu ${lea}`);
+  await q.getByRole('button', { name: 'Annuler l’arrivée : Coureur 3' }).click();
+  assert((await q.locator('.case-arrive').count()) === 1, 'arrivée non annulée');
+  await q.screenshot({ path: `${SHOTS}/chrono-groupe-course.png` });
+  await q.reload();
+  await q.waitForSelector('.case-arrive');
+  assert((await q.locator('.case-arrive strong').textContent()) === lea, 'temps perdu au rechargement');
+  await q.waitForTimeout(1100);
+  await q.locator('.case-coureur', { hasText: 'Léa' }).click();
+  await q.getByRole('dialog').getByRole('button', { name: 'Garder ce temps' }).click();
+  await q.locator('.case-coureur', { hasText: 'Coureur 2' }).click();
+  await q.getByRole('button', { name: 'Terminer', exact: true }).click();
+  await q.getByRole('dialog').getByRole('button', { name: 'Terminer' }).click();
+  assert((await q.locator('.suivi-resultats tbody tr').first().textContent()).startsWith('1Léa'), 'classement');
+  const [f] = await Promise.all([q.waitForEvent('download'), q.getByRole('button', { name: 'Exporter les temps (CSV)' }).click()]);
+  assert(/^EPS-TIMER_Chrono-coureurs_\d{2}-\d{2}-\d{4}_\d{2}h\d{2}\.csv$/.test(f.suggestedFilename()), f.suggestedFilename());
+  const csv = readFileSync(await f.path(), 'utf8').trim().split('\r\n');
+  assert(csv.length === 5 && /;Léa;00:0\d,\d\d;\d,\d\d;1$/.test(csv[1]) && csv[4].endsWith(';Coureur 4;;;'), csv.join(' / '));
+  const [x] = await Promise.all([q.waitForEvent('download'), q.getByRole('button', { name: 'Exporter les temps (Excel / Sheets)' }).click()]);
+  await x.saveAs(`${SHOTS}/chrono-groupe.xlsx`);
+  await q.screenshot({ path: `${SHOTS}/chrono-groupe-fin.png`, fullPage: true });
+  await q.getByRole('button', { name: 'Nouvelle course' }).click();
+  await q.getByRole('dialog').getByRole('button', { name: 'Effacer les temps' }).click();
+  assert((await q.getByLabel('Prénom du coureur 1').inputValue()) === 'Léa', 'prénoms gardés');
+  await c.close();
+});
+
+await check('chrono par coureur : départs un par un, 36 coureurs sur tablette', async () => {
+  const { c, q } = await fresh({ viewport: { width: 960, height: 600 } });
+  await q.goto(`${BASE}#/chrono-groupe`);
+  await q.getByRole('radio', { name: 'Un par un' }).click();
+  await q.locator('#nombre-chrono').fill('36');
+  await q.locator('#nombre-chrono').blur();
+  await q.getByRole('button', { name: 'Afficher les cases' }).click();
+  assert((await q.locator('.case-pret').count()) === 36, '36 cases attendues');
+  await q.locator('.case-coureur').nth(0).click();
+  await q.waitForTimeout(600);
+  await q.locator('.case-coureur').nth(1).click();
+  await q.locator('.case-coureur').nth(1).click(); // double toucher : ne doit pas arrêter
+  assert((await q.locator('.case-en-course').count()) === 2, 'double toucher pris pour une arrivée');
+  await q.waitForTimeout(1300);
+  assert((await q.locator('.case-en-course strong').first().textContent()) === '00:01', 'temps du coureur non affiché');
+  await q.locator('.case-coureur').nth(0).click();
+  await q.locator('.case-coureur').nth(1).click();
+  const t = (await q.locator('.case-arrive strong').allTextContents()).map(seconds);
+  assert(t.length === 2, '2 arrivées attendues');
+  await q.screenshot({ path: `${SHOTS}/chrono-groupe-tablette.png` });
   await c.close();
 });
 

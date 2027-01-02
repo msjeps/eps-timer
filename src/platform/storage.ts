@@ -10,6 +10,8 @@ export const KEYS = {
   session: 'epstimer_session',
   stopwatch: 'epstimer_chrono',
   distanceStopwatch: 'epstimer_chrono_distance',
+  /** Chrono par coureur : prénoms et temps de la course (données d'élèves, jamais envoyées). */
+  groupStopwatch: 'epstimer_chrono_groupe',
   timerSettings: 'epstimer_timer_settings',
   /** Pas des boutons − / + des durées : 1, 5 ou 15 secondes. */
   durationStep: 'epstimer_duration_step',

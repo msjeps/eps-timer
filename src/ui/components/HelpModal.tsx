@@ -32,7 +32,7 @@ export function HelpModal({ onClose }: { onClose: () => void }) {
   return (
     <HelpFrame titre="Aide" onClose={onClose}>
       <h3>Les rubriques de l’accueil</h3>
-      <p>Chronométrer (chronomètre avec export, minuteur, sports collectifs), Programmer (Fractionné, Pyramidal, HIIT, Tabata, EMOM, AMRAP, enchaînement libre), Tester (tests VMA, VMI et VIFT), Calculer (vitesse, distance, temps, allures, VMA et VMI).</p>
+      <p>Chronométrer (chronomètre avec export, chrono par coureur, minuteur, sports collectifs), Programmer (Fractionné, Pyramidal, HIIT, Tabata, EMOM, AMRAP, enchaînement libre), Tester (tests VMA, VMI et VIFT), Calculer (vitesse, distance, temps, allures, VMA et VMI).</p>
       <h3>Préparer et lancer une séance</h3>
       <p>Sur chaque écran, « ? » explique quoi y faire (pendant une séance : en pause). Choisissez un mode, puis réglez les durées avec − et + (le pas, 1, 5 ou 15 secondes, se choisit en haut de l’écran). « Aperçu du déroulé » montre toutes les phases et l’heure de fin. « Démarrer » lance la séance.</p>
       <h3>Pendant la séance</h3>
@@ -40,6 +40,7 @@ export function HelpModal({ onClose }: { onClose: () => void }) {
       <p>Si l’appli a été fermée pendant une séance, elle propose à la réouverture de la reprendre.</p>
       <h3>Chronomètre et minuteur</h3>
       <p>Chronomètre : « Démarrer », puis « Tour » à chaque passage. « Pause » suspend, « Stop » arrête définitivement (annulable pendant 10 secondes). Après « Stop », les temps s’exportent pour Excel ou Sheets, ou en CSV, avec l’activité et le nom si vous les saisissez.</p>
+      <p>Chrono par coureur : une case pour chacun, de 1 à 36. Départ commun, ou un par un en touchant la case ; un toucher à l’arrivée arrête le temps du coureur. « Annuler » défait le dernier toucher. À la fin : classement et export.</p>
       <p>Minuteur : un compte à rebours, avec préparation, bips de fin et répétitions au choix.</p>
       <h3>Fractionné et Pyramidal</h3>
       <p>Fractionné : des répétitions et des séries, avec récupérations et intensités. Pyramidal : des efforts qui montent et/ou descendent par paliers réguliers (30, 45, 60, 45, 30 s par exemple).</p>

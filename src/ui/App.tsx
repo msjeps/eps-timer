@@ -24,6 +24,7 @@ import { SteppedTestScreen } from './screens/SteppedTestScreen';
 import { TestScreen } from './screens/TestScreen';
 import { VamevalScreen } from './screens/VamevalScreen';
 import { RubriqueScreen } from './screens/RubriqueScreen';
+import { ChronoGroupeScreen } from './screens/ChronoGroupeScreen';
 import { HomeScreen } from './screens/HomeScreen';
 import { LibraryScreen } from './screens/LibraryScreen';
 import { ProgramsScreen } from './screens/ProgramsScreen';
@@ -123,6 +124,8 @@ function Screen({ route, theme, setTheme }: { route: Route; theme: Theme; setThe
   switch (route) {
     case '#/chrono':
       return <StopwatchScreen />;
+    case '#/chrono-groupe':
+      return <ChronoGroupeScreen />;
     case '#/minuteur':
       return <TimerScreen />;
     case '#/tabata':

@@ -3164,3 +3164,69 @@ body {
   display: block;
   font-weight: 400;
 }
+
+/* ---------------- Chrono par coureur : bleu en course, vert arrivé ---------------- */
+.chrono-groupe-depart {
+  width: 100%;
+  min-height: 72px;
+}
+.chrono-groupe-temps {
+  font-size: min(15vw, 22vh);
+}
+.chrono-groupe-bilan {
+  margin: 4px 0 10px;
+  text-align: center;
+  font-size: 1.1em;
+  font-weight: 600;
+}
+.chrono-groupe-commandes {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  grid-gap: 8px;
+}
+.chrono-groupe-commandes .bouton {
+  min-width: 0;
+  min-height: 56px;
+  padding: 6px 8px;
+  font-size: 0.9em;
+  letter-spacing: 0;
+  text-transform: none;
+}
+/* Une seule ligne : un prénom long ne doit pas décaler les cases sous le doigt. */
+.chrono-groupe-commandes .bouton span {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.case-coureur {
+  min-width: 0;
+  min-height: 72px;
+  padding: 6px 4px;
+  font: inherit;
+  font-weight: 600;
+  color: var(--couleur-texte);
+  background: var(--couleur-carte);
+  border: 2px solid var(--couleur-choix-bordure);
+  border-radius: 10px;
+  overflow: hidden;
+  touch-action: manipulation;
+}
+.case-coureur strong {
+  display: block;
+  min-height: 1.3em;
+  font-size: 1.1em;
+}
+.case-coureur.case-en-course {
+  color: #fff;
+  background: #1f4fa8;
+  border-color: #1f4fa8;
+}
+.case-coureur.case-arrive {
+  color: #fff;
+  background: #146c3a;
+  border-color: #146c3a;
+}
+.case-coureur:active:not(:disabled) {
+  transform: scale(0.94);
+}

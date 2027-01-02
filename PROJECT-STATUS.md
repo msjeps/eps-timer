@@ -1,6 +1,6 @@
 # PROJECT STATUS — EPS TIMER
 
-**Dernière mise à jour : 02/01/2027 — version affichée 0.76**
+**Dernière mise à jour : 02/01/2027 — version affichée 0.77**
 
 ## Organisation
 - Dépôt git local : `~/AndroidStudioProjects/EPS TIMER` (Mac).
@@ -10,6 +10,7 @@
 Phase 6 terminée. Version 0.76 en ligne (02/01/2027). Depuis la 0.74 : accueil en 4 rubriques et calculateur simple, à essayer sur tablette. Depuis la 0.62 : animation dans chaque fiche de test (agrandie au toucher), saisie des résultats de 1 à 36 coureurs (Cooper, demi-Cooper, 5 min, 36/24) et comptage des tours pendant la course. Confirmé par Nathalie sur son appareil : animations agrandies sur iPhone (0.66), cases et « tic » des tours (0.71). À faire : essais sur les tablettes (liste dans TODO.md), points restants de l’audit (TODO.md), ajustements restants du 23/12 (éditeur muscu G3, ambiance sonore par programme G4), puis phase 7 (APK) après validation.
 
 ## Terminé
+- 02/01/2027 (version 0.77, pas encore envoyée) : « Chrono par coureur » dans Chronométrer (`src/engine/groupStopwatch.ts`, `src/programs/chronoGroupe.ts`, `src/ui/screens/ChronoGroupeScreen.tsx`), demandé par Nathalie sur le principe de CO-EPS : 1 à 36 cases, départ commun ou un par un, toucher = arrivée, annulation, classement, export Excel / CSV. Liste de prénoms commune avec les tests. Gardé au rechargement. À essayer sur tablette et iPhone.
 - 02/01/2027 (version 0.76, envoyée le 02/01/2027) : aide mise à jour (place des sports collectifs et de l’enchaînement libre, export après « Stop ») et fichiers de suivi.
 - 02/01/2027 (version 0.75, envoyée le 02/01/2027) : « Calculateur simple » dans Calculer (`src/programs/simple.ts`) : vitesse, temps ou distance à partir des deux autres, avec l’allure au km.
 - 02/01/2027 (version 0.74, envoyée le 02/01/2027 avec la 0.75) : accueil en 4 rubriques en 2 × 2 : Chronométrer (chronomètre, minuteur, sports collectifs), Programmer (course, fitness, enchaînement libre), Tester, Calculer. « Circuits et ateliers » (doublon du HIIT) retiré. Prochain écran demandé : calculateur simple (TODO.md).

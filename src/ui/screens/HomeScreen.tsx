@@ -10,7 +10,7 @@ import { SettingsModal } from '../components/SettingsModal';
 import { navigate } from '../router';
 import { noterOrigine, RUBRIQUES } from '../rubriques';
 import { APP_VERSION } from '../version';
-import { stopwatch } from '../stopwatches';
+import { groupStopwatch, stopwatch } from '../stopwatches';
 
 interface HomeScreenProps {
   theme: 'sombre' | 'clair';
@@ -20,7 +20,9 @@ interface HomeScreenProps {
 export function HomeScreen({ theme, onToggleTheme }: HomeScreenProps) {
   const session = useSyncExternalStore(subscribeActiveSession, getActiveSession);
   const sessionLive = session?.isLive() === true;
-  const stopwatchRunning = useSyncExternalStore(stopwatch.subscribe, stopwatch.getSnapshot).status === 'running';
+  const seulEnMarche = useSyncExternalStore(stopwatch.subscribe, stopwatch.getSnapshot).status === 'running';
+  const groupeEnMarche = useSyncExternalStore(groupStopwatch.subscribe, groupStopwatch.getSnapshot).status === 'running';
+  const stopwatchRunning = seulEnMarche || groupeEnMarche;
   const [help, setHelp] = useState(false);
   const [settings, setSettings] = useState(false);
 
