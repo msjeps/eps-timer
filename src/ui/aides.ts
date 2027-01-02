@@ -69,7 +69,8 @@ export const AIDES: Record<string, string[]> = {
   '#/fractionne': editeur(
     '« Une série répétée » ou « Séries différentes ». Réglez d’abord la répétition 1 : les cartes ajoutées la recopient.',
     'La pause entre les séries remplace la récupération de fin de série. Récupération finale au choix.',
-    'Sur chaque carte : « Intensité », « Couleur » et « Sons ». « Annuler » rattrape une suppression.',
+    'Sur chaque carte : « % VMA », « Intensité », « Couleur » et « Sons ». « Annuler » rattrape une suppression.',
+    '« % VMA » est facultatif : il s’affiche pendant l’effort et l’exemple donne la distance à 10 et 14 km/h.',
     '« Tout effacer », en bas, repart d’un réglage vide.',
   ),
   '#/pyramidal': editeur(

@@ -6,6 +6,8 @@ import { INTENSITY_LABELS, isIntensity, type Intensity } from '../../engine/time
 import type { StepStyle } from '../../programs/types';
 import { DurationInput } from '../components/DurationInput';
 import { ItemTools } from '../components/ItemTools';
+import { Stepper } from '../components/Stepper';
+import { distanceVma, PCT_DEFAUT, PCT_MAX, PCT_MIN, PCT_PAS } from '../../programs/parVma';
 
 export interface DurationSpec {
   key: string;
@@ -32,6 +34,8 @@ interface StepCardProps<K extends string> {
   intensity?: { value: Intensity | undefined; onChange: (v: Intensity | undefined) => void };
   /** Intensité rangée derrière un bouton, comme « Couleur » et « Sons ». */
   intensityOnDemand?: boolean;
+  /** Pourcentage de la VMA, facultatif (fractionné) ; `seconds` sert à l’exemple de distance. */
+  pctVma?: { value: number | undefined; seconds: number; onChange: (v: number | undefined) => void };
   durations: DurationSpec[];
   /** Contenu supplémentaire sous les durées (ex. « durée commune »). */
   after?: ReactNode;
@@ -68,6 +72,7 @@ export function StepCard<K extends string>(p: StepCardProps<K>) {
   const [showColors, setShowColors] = useState(false);
   const [showSounds, setShowSounds] = useState(false);
   const [showIntensity, setShowIntensity] = useState(false);
+  const [showPct, setShowPct] = useState(false);
   const customSounds = [p.sounds.startSound, p.sounds.endSound, p.sounds.voice].filter((v) => v !== undefined).length;
   const shownColor = p.color ?? p.autoColor;
   return (
@@ -94,6 +99,26 @@ export function StepCard<K extends string>(p: StepCardProps<K>) {
             options={INTENSITY_CHOICES}
             onChange={(v) => p.intensity?.onChange(isIntensity(v) ? v : undefined)}
           />
+        </>
+      )}
+      {p.pctVma && showPct && (
+        <>
+          <div className="etiquette-mini">Pourcentage de la VMA</div>
+          {p.pctVma.value === undefined ? (
+            <button type="button" className="bouton-outil" onClick={() => p.pctVma?.onChange(PCT_DEFAUT)}>
+              Fixer un pourcentage
+            </button>
+          ) : (
+            <>
+              <Stepper id={`${p.id}-pct`} value={p.pctVma.value} min={PCT_MIN} max={PCT_MAX} step={PCT_PAS} label={`le pourcentage de VMA : ${p.what}`} onChange={p.pctVma.onChange} />
+              <p className="aide">
+                Soit {distanceVma(10, p.pctVma.value, p.pctVma.seconds)} m à 10 km/h et {distanceVma(14, p.pctVma.value, p.pctVma.seconds)} m à 14 km/h.
+              </p>
+              <button type="button" className="bouton-outil" onClick={() => p.pctVma?.onChange(undefined)}>
+                Retirer le pourcentage
+              </button>
+            </>
+          )}
         </>
       )}
       <div className="carte-etape-durees">
@@ -131,6 +156,11 @@ export function StepCard<K extends string>(p: StepCardProps<K>) {
         onDelete={p.onDelete}
         extra={
           <>
+            {p.pctVma && (
+              <button type="button" className="bouton-outil" aria-expanded={showPct} onClick={() => setShowPct(!showPct)}>
+                % VMA{p.pctVma.value !== undefined ? ` : ${p.pctVma.value}` : ''}
+              </button>
+            )}
             {p.intensity && p.intensityOnDemand && (
               <button type="button" className="bouton-outil" aria-expanded={showIntensity} onClick={() => setShowIntensity(!showIntensity)}>
                 Intensité{p.intensity.value ? ` : ${INTENSITY_LABELS[p.intensity.value].toLowerCase()}` : ''}

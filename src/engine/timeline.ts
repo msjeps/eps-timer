@@ -73,6 +73,8 @@ export interface Phase {
   voice?: string;
   /** Intensité de l'effort (fractionné), affichée pendant la séance. */
   intensity?: Intensity;
+  /** Pourcentage de la VMA visé pendant l’effort (fractionné). */
+  pctVma?: number;
   /** Consigne libre affichée pendant la phase (ex. contenu d'un AMRAP). */
   note?: string;
   /** Affichage seul : le gros chiffre montre le temps écoulé de la phase, le temps restant passe en petit. */

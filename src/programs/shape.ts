@@ -1,4 +1,5 @@
 import { isIntensity } from '../engine/timeline';
+import { isPctVma } from './parVma';
 import type {
   AmrapModel,
   CollectifModel, EmomModel, PyramidModel, FreeflowModel, HiitModel, IntervalCycle, IntervalModel, Program, ProgramCategory, ProgramMode, Sequence, StepStyle, TabataModel, TimerModel } from './types';
@@ -40,7 +41,7 @@ export function isTabata(v: unknown): v is TabataModel {
 
 function isSequence(v: unknown): v is Sequence {
   return (
-    isObj(v) && isId(v.id) && isStr(v.name) && SEQ_KINDS.indexOf(v.kind as string) >= 0 && nums(v, ['workSec', 'recoverSec']) && (v.intensity === undefined || isIntensity(v.intensity)) && styleOk(v)
+    isObj(v) && isId(v.id) && isStr(v.name) && SEQ_KINDS.indexOf(v.kind as string) >= 0 && nums(v, ['workSec', 'recoverSec']) && (v.intensity === undefined || isIntensity(v.intensity)) && (v.pctVma === undefined || isPctVma(v.pctVma)) && styleOk(v)
   );
 }
 

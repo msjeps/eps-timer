@@ -297,6 +297,7 @@ export function compileInterval(m: IntervalModel, name = 'Fractionné'): Timelin
         ...(seq.endSound !== undefined ? { endSound: seq.endSound } : {}),
         ...(seq.voice !== undefined ? { voice: seq.voice } : {}),
         ...(seq.intensity !== undefined ? { intensity: seq.intensity } : {}),
+        ...(seq.pctVma !== undefined && seq.kind === 'work' ? { pctVma: seq.pctVma } : {}),
       };
       b.add(seq.kind, seq.name, seq.workSec, { ...pos, ...style });
       // En fin de série, la pause remplace la récupération ; après le tout dernier effort, rien.

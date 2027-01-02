@@ -260,6 +260,20 @@ function CycleEditor({ cycle, lastRecovery, heading, what, tools, onChange, onDe
             }}
             // Une répétition est un effort. Le choix du type ne reste que pour les anciens programmes qui en ont un autre.
             {...(s.kind !== 'work' ? { kind: { value: s.kind, options: SEQUENCE_KINDS, onChange: (kind: Sequence['kind']) => setSeq(i, { kind }) } } : {})}
+            {...(s.kind === 'work'
+              ? {
+                  pctVma: {
+                    value: s.pctVma,
+                    seconds: s.workSec,
+                    onChange: (pctVma: number | undefined) => {
+                      const next: Sequence = { ...s };
+                      if (pctVma === undefined) delete next.pctVma;
+                      else next.pctVma = pctVma;
+                      setSeqs(replaceItem(seqs, i, next));
+                    },
+                  },
+                }
+              : {})}
             durations={[
               { key: 'duree', label: 'Durée', seconds: s.workSec, min: 0, max: LIMITS.maxPhaseSec, onChange: (workSec) => setSeq(i, { workSec }) },
               {

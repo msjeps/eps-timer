@@ -46,7 +46,7 @@ export function HelpModal({ onClose }: { onClose: () => void }) {
       <p>Séquence de travail tactique : ouvre l’enchaînement libre, décrit plus bas.</p>
 
       <h3>Programmer : les sept modes</h3>
-      <p>Fractionné : une série répétée ou des séries différentes, avec répétitions, récupérations, intensités et récupération finale. Pyramidal : des efforts qui montent, descendent, ou les deux, par paliers réguliers (30, 45, 60, 45, 30 s par exemple), avec une récupération fixe, égale à l’effort ou en pourcentage.</p>
+      <p>Fractionné : une série répétée ou des séries différentes, avec répétitions, récupérations, intensités, pourcentage de VMA facultatif et récupération finale. Pyramidal : des efforts qui montent, descendent, ou les deux, par paliers réguliers (30, 45, 60, 45, 30 s par exemple), avec une récupération fixe, égale à l’effort ou en pourcentage.</p>
       <p>HIIT : des ateliers nommés, une durée commune ou propre à chacun, des tours et des récupérations. Tabata : effort et récupération répétés, en séries. EMOM : un exercice à chaque minute ou intervalle. AMRAP : un maximum de tours ; « +1 tour » les compte et le score, corrigeable, s’affiche à la fin.</p>
       <p>Enchaînement libre : vos propres étapes (effort, récupération, repos, transition, atelier), l’une après l’autre, répétées en plusieurs passages si besoin.</p>
 

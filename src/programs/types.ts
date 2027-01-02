@@ -89,6 +89,8 @@ export interface Sequence extends StepStyle {
   kind: SequenceKind;
   /** Intensité facultative (facile, modéré, intense, maximal). */
   intensity?: Intensity;
+  /** Pourcentage de la VMA visé, facultatif. */
+  pctVma?: number;
   workSec: number;
   /** Récupération après la séquence (0 = aucune). */
   recoverSec: number;
