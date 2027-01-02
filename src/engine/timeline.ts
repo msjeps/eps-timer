@@ -107,6 +107,8 @@ export interface Timeline {
   suivi?: { v0: number; pas: number; surPlot?: { nominalMs: number; plotM: number } };
   /** Cooper, demi-Cooper, 5 min : les tours de chaque coureur peuvent être comptés au toucher pendant la course. */
   tours?: 'cooper5' | 'cooper6' | 'cooper12';
+  /** Temps morts à la demande pendant le temps de jeu : le chronomètre s'arrête, puis reprend seul. */
+  tempsMorts?: { parPeriode: number; dureeMs: number; equipes: [string, string] };
   /** Aucune annonce vocale pendant la séance : les bips seulement (sports collectifs). */
   noVoice?: boolean;
   /** Pas de « Fin de séance », ni dite ni écrite : le signal de fin suffit (minuteur). */

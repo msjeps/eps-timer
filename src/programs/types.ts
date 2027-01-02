@@ -28,6 +28,9 @@ export const LIMITS = {
   maxNoteLength: 300,
   /** Séance collective : périodes, noms qui défilent, longueur d'un rôle. */
   maxCollectifPeriods: 30,
+  /** Temps morts par équipe et par période ; longueur d’un nom d’équipe. */
+  maxTimeouts: 5,
+  maxTeamName: 20,
   maxRotation: 12,
   /** Pyramidale : nombre de paliers (de la base au sommet). */
   maxPyramidLevels: 15,
@@ -209,7 +212,7 @@ export interface PyramidModel {
 
 // ----------------------------------------------------------------- Séance collective
 /**
- * Sport collectif : des périodes de jeu, avec pause et changement entre deux
+ * Sport collectif : des périodes de jeu, avec une pause entre deux
  * périodes, des noms qui défilent (ateliers, postes, équipes, terrains) et deux rôles qui s'inversent.
  */
 export interface CollectifModel {
@@ -220,8 +223,15 @@ export interface CollectifModel {
   playSec: number;
   /** Récupération entre deux périodes (0 = aucune). */
   recoverSec: number;
-  /** Temps de changement de poste / d'atelier / de terrain entre deux périodes (0 = aucun). */
-  changeSec: number;
+  /** Ancien réglage « Changement » (programmes d'avant la 0.78) : ajouté à la pause. */
+  changeSec?: number;
+  /** Temps morts par équipe et par période (0 ou absent : aucun). */
+  timeouts?: number;
+  /** Durée d'un temps mort. */
+  timeoutSec?: number;
+  /** Noms des deux équipes (vides = « Équipe 1 » / « Équipe 2 »). */
+  teamA?: string;
+  teamB?: string;
   /** Ce que l'on chronomètre (absent : match). */
   activity?: 'match' | 'situation';
   /** Rotations et rôles : affichés seulement si activés (absent, anciens programmes : activés s'ils sont remplis). */

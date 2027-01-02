@@ -5,6 +5,7 @@
 - [x] Phase 1 : squelette Vite/TS strict, moteur temporel, compilateurs de programmes, tests Vitest avec horloge simulée (24/11/2026).
 
 ## Priorité 2 (MVP)
+- [ ] Temps morts (0.78) : à envoyer sur la version web de test, puis à essayer sur tablette (son de reprise, plein écran).
 - [x] Chrono par coureur (0.77) : en ligne, premier retour de Nathalie positif (02/01/2027).
 - [ ] Chrono par coureur : essayer avec une classe entière, sur tablette et iPhone (arrivées groupées, annulation, export ouvert dans Sheets).
 - [x] Écran « Calculateur simple » (0.75, 02/01/2027).

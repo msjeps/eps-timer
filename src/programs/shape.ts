@@ -100,7 +100,9 @@ export function isEmom(v: unknown): v is EmomModel {
 export function isCollectif(v: unknown): v is CollectifModel {
   return (
     isObj(v) &&
-    nums(v, ['prepareSec', 'periods', 'playSec', 'recoverSec', 'changeSec', 'countdownFrom']) &&
+    nums(v, ['prepareSec', 'periods', 'playSec', 'recoverSec', 'countdownFrom']) &&
+    [v.changeSec, v.timeouts, v.timeoutSec].every((n) => n === undefined || isNum(n)) &&
+    [v.teamA, v.teamB].every((n) => n === undefined || isStr(n)) &&
     (v.activity === undefined || v.activity === 'match' || v.activity === 'situation') &&
     (v.rotationOn === undefined || typeof v.rotationOn === 'boolean') &&
     (v.rolesOn === undefined || typeof v.rolesOn === 'boolean') &&

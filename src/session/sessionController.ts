@@ -7,6 +7,7 @@ import type { EngineEvent } from '../engine/events';
 import { SequenceEngine, type PersistedSession } from '../engine/sequenceEngine';
 import type { Timeline } from '../engine/timeline';
 import { KEYS, readJson, remove, writeJson } from '../platform/storage';
+import { readBook, timeoutTimeline, usedTimeouts, withTimeout, type ActiveTimeout, type Team, type TimeoutBook } from './timeouts';
 
 /**
  * Pilote d'une séance : relie le moteur au navigateur.
@@ -33,9 +34,13 @@ interface StoredSession {
   counts?: number[];
   /** Heure de lancement : identifie la passation d'un test suivi. */
   debut?: number;
+  /** Temps morts pris, par période. */
+  timeouts?: TimeoutBook;
 }
 
 const SAVE_EVERY_MS = 15_000;
+/** Rythme d'avancement du temps mort (le temps affiché vient toujours de l'échéance). */
+const TIMEOUT_TICK_MS = 100;
 
 const hasScores = (counts: number[]) => counts.some((n) => n > 0);
 
@@ -53,7 +58,10 @@ export class SessionController {
   private readonly trackPlayer: TrackPlayer | null;
   private readonly onVisibility = () => {
     this.save(); // recale d'abord l'horloge après une veille
-    if (document.visibilityState === 'visible') this.pump();
+    if (document.visibilityState === 'visible') {
+      this.tickTimeout();
+      this.pump();
+    }
   };
   private readonly onPageHide = () => this.save();
   private readonly clock: Clock;
@@ -68,6 +76,17 @@ export class SessionController {
   counts: number[] = [];
   /** Heure de lancement (renouvelée par « Recommencer »). */
   debut = 0;
+  /** Temps morts pris : quota par équipe et par période. */
+  timeouts: TimeoutBook = [];
+  private timeout: {
+    engine: SequenceEngine;
+    cues: CueScheduler;
+    view: ActiveTimeout;
+    /** Le match tournait au moment de la demande (« Annuler » le relance alors). */
+    wasRunning: boolean;
+    timer: ReturnType<typeof setTimeout> | null;
+  } | null = null;
+  private readonly timeoutListeners = new Set<() => void>();
 
   constructor(timeline: Timeline, meta: SessionMeta, clock: Clock = systemClock) {
     this.timeline = timeline;
@@ -79,8 +98,8 @@ export class SessionController {
     this.cues = new CueScheduler(timeline, getActiveSettings, () => this.soundEnabled && !this.trackPlayer, () => clock.now());
     this.offEvents = this.engine.onEvents((events) => this.handleEvents(events));
     // Veille rattrapée ou son interrompu : rien de ce qui était prévu ne doit sonner en retard.
-    this.offClock = clock.onJump(() => this.cues.flush());
-    this.offAudio = onAudioInterrupted(() => this.cues.flush());
+    this.offClock = clock.onJump(() => this.flushCues());
+    this.offAudio = onAudioInterrupted(() => this.flushCues());
     this.trackPlayer?.subscribe(() => this.trackListeners.forEach((l) => l()));
     if (this.trackPlayer) this.bindMediaControls(true);
     window.addEventListener('pageshow', this.onVisibility);
@@ -114,9 +133,15 @@ export class SessionController {
     if (typeof MediaMetadata === 'function') media.metadata = on ? new MediaMetadata({ title: this.meta.title, artist: 'EPS TIMER' }) : null;
   }
 
+  private flushCues(): void {
+    this.cues.flush();
+    this.timeout?.cues.flush();
+  }
+
   setSound(enabled: boolean): void {
     this.soundEnabled = enabled;
     this.updateCues();
+    this.tickTimeout();
   }
 
   /** Programme / annule les sons à venir selon l'état du moteur. */
@@ -180,6 +205,8 @@ export class SessionController {
   /** Démarre. Avec une bande-son, seulement quand elle est chargée (sinon le test serait muet). */
   start(): void {
     this.counts = []; // « Recommencer » : les scores repartent de zéro.
+    this.closeTimeout();
+    this.timeouts = [];
     this.debut = Date.now();
     if (!this.trackPlayer) {
       this.run();
@@ -229,12 +256,18 @@ export class SessionController {
   }
 
   resume(): void {
+    // Pendant un temps mort, « Reprendre » veut dire : reprendre le jeu maintenant.
+    if (this.timeout) {
+      this.endTimeout();
+      return;
+    }
     this.engine.resume();
     this.updateCues();
     this.pump();
   }
 
   skip(): void {
+    if (this.timeout) return;
     this.engine.skip();
     this.updateCues();
     this.pump();
@@ -253,6 +286,10 @@ export class SessionController {
   }
 
   restartGroup(): void {
+    if (this.timeout) return;
+    // Recommencer la période : ses temps morts sont rendus.
+    const period = this.engine.getSnapshot().phase?.position.rep ?? 0;
+    if (period > 0 && this.timeouts[period - 1]) this.timeouts[period - 1] = [0, 0];
     // Recommencer le bloc : son score repart de zéro.
     const block = this.engine.getSnapshot().phase?.position.cycle ?? 0;
     if (this.timeline.counter && block > 0 && this.counts[block - 1]) this.counts[block - 1] = 0;
@@ -261,8 +298,101 @@ export class SessionController {
     this.pump();
   }
 
+  // ---------------------------------------------------------------- temps morts
+
+  /** Demande un temps mort : le match s'arrête, le temps mort démarre. */
+  startTimeout(team: Team): void {
+    const rules = this.timeline.tempsMorts;
+    if (!rules || this.timeout) return;
+    const wasRunning = this.engine.getStatus() === 'running';
+    this.pause(); // avance d'abord le moteur : la période vient peut-être de finir
+    const s = this.engine.peek();
+    const period = s.phase?.position.rep ?? 0;
+    if (s.status !== 'paused' || s.phase?.kind !== 'work' || usedTimeouts(this.timeouts, period, team) >= rules.parPeriode) {
+      if (wasRunning && this.engine.getStatus() === 'paused') this.resume();
+      return;
+    }
+    this.timeouts = withTimeout(this.timeouts, period, team, 1);
+    const timeline = timeoutTimeline(rules.dureeMs, s.phase.sounds.countdownFrom ?? 3);
+    const engine = new SequenceEngine(timeline, this.clock);
+    const cues = new CueScheduler(timeline, getActiveSettings, () => this.soundEnabled, () => this.clock.now());
+    engine.onEvents((events) => {
+      if (this.soundEnabled) cues.onEvents(events);
+    });
+    this.timeout = { engine, cues, wasRunning, timer: null, view: { team, period, remainingSec: Math.ceil(rules.dureeMs / 1000) } };
+    engine.start();
+    this.save();
+    this.notifyTimeout();
+    this.tickTimeout();
+  }
+
+  /** « Reprendre le jeu » avant la fin (avec le signal de reprise), ou fin normale. */
+  private endTimeout(): void {
+    const t = this.timeout;
+    if (!t) return;
+    // Avant la fin : les bips prévus sont annulés et le signal de reprise sonne tout de suite.
+    if (t.engine.getSnapshot().index === 0) {
+      t.cues.cancelFuture();
+      t.engine.skip();
+    }
+    // À la fin normale, le signal déjà programmé finit de sonner : on ne l'annule pas.
+    this.closeTimeout(false);
+    this.resume();
+  }
+
+  /** Toucher par erreur : le temps mort est rendu à l'équipe. */
+  cancelTimeout(): void {
+    const t = this.timeout;
+    if (!t) return;
+    this.timeouts = withTimeout(this.timeouts, t.view.period, t.view.team, -1);
+    this.closeTimeout();
+    if (t.wasRunning) this.resume();
+    this.save();
+  }
+
+  private closeTimeout(silence = true): void {
+    const t = this.timeout;
+    if (!t) return;
+    if (t.timer) clearTimeout(t.timer);
+    if (silence) t.cues.dispose();
+    this.timeout = null;
+    this.notifyTimeout();
+  }
+
+  private tickTimeout(): void {
+    const t = this.timeout;
+    if (!t || this.disposed) return;
+    if (t.timer) clearTimeout(t.timer);
+    t.timer = null;
+    t.engine.tick();
+    const s = t.engine.getSnapshot();
+    t.cues.update({ status: s.status, index: s.index, phaseEndsAt: t.engine.phaseEndsAt() });
+    if (s.index > 0 || s.status === 'completed') {
+      this.endTimeout();
+      return;
+    }
+    const remainingSec = Math.ceil(s.phaseRemainingMs / 1000);
+    if (remainingSec !== t.view.remainingSec) {
+      t.view = { ...t.view, remainingSec };
+      this.notifyTimeout();
+    }
+    t.timer = setTimeout(() => this.tickTimeout(), TIMEOUT_TICK_MS);
+  }
+
+  getTimeout = (): ActiveTimeout | null => this.timeout?.view ?? null;
+
+  subscribeTimeout = (l: () => void): (() => void) => {
+    this.timeoutListeners.add(l);
+    return () => this.timeoutListeners.delete(l);
+  };
+
+  private notifyTimeout(): void {
+    this.timeoutListeners.forEach((l) => l());
+  }
+
   /** Arrête et oublie la séance. */
   stop(): void {
+    this.closeTimeout();
     this.waiting = false;
     this.engine.stop();
     this.cues.dispose();
@@ -280,7 +410,7 @@ export class SessionController {
       this.clearSaved();
       return;
     }
-    const stored: StoredSession = { v: 1, meta: this.meta, timeline: this.timeline, engine: this.engine.serialize(), counts: this.counts, debut: this.debut };
+    const stored: StoredSession = { v: 1, meta: this.meta, timeline: this.timeline, engine: this.engine.serialize(), counts: this.counts, debut: this.debut, timeouts: this.timeouts };
     writeJson(KEYS.session, stored);
   }
 
@@ -289,6 +419,7 @@ export class SessionController {
   }
 
   dispose(): void {
+    this.closeTimeout();
     this.disposed = true;
     if (this.trackPlayer) this.bindMediaControls(false);
     this.cues.dispose();
@@ -334,6 +465,7 @@ export class SessionController {
     }
     if (Array.isArray(stored.counts)) c.counts = stored.counts.filter((n) => typeof n === 'number' && n >= 0);
     c.debut = stored.debut ?? Date.now();
+    c.timeouts = readBook(stored.timeouts);
     c.engine.tick();
     c.pump();
     return c;

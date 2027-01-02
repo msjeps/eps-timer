@@ -5,6 +5,7 @@ import { totalDurationMs } from '../../engine/timeline';
 import { compileCollectif, compileProgram, validateCollectif, validateProgram } from '../compile';
 import { defaultCollectif } from '../defaults';
 import { isCollectif, isProgram } from '../shape';
+import { readBook, usedTimeouts, withTimeout } from '../../session/timeouts';
 
 /** Un match réglé : 4 périodes de 5 min, 2 min de pause. */
 const match = () => ({ ...defaultCollectif(), prepareSec: 10, periods: 4, playSec: 300, recoverSec: 120 });
@@ -26,12 +27,12 @@ describe('séance collective', () => {
     expect(t.labels).toEqual({ group: 'Série', item: 'Période', restart: 'la période' });
   });
 
-  it('pas de récupération ni de changement après la dernière période', () => {
+  it('pas de pause après la dernière période ; l’ancien « Changement » est ajouté à la pause', () => {
     const t = compileCollectif({ ...base(), periods: 3, recoverSec: 60, changeSec: 20 });
     const kinds = t.phases.map((p) => p.kind);
     expect(kinds[kinds.length - 1]).toBe('work');
-    expect(kinds.filter((k) => k === 'recover')).toHaveLength(2);
-    expect(kinds.filter((k) => k === 'transition')).toHaveLength(2);
+    expect(t.phases.filter((p) => p.kind === 'recover').map((p) => p.durationMs)).toEqual([80_000, 80_000]);
+    expect(kinds).not.toContain('transition');
   });
 
   it('les noms défilent et le suivant est annoncé', () => {
@@ -40,7 +41,7 @@ describe('séance collective', () => {
     const work = t.phases.filter((p) => p.kind === 'work');
     expect(work.map((p) => p.label)).toEqual(['A', 'B', 'A']);
     expect(work[0]?.note).toContain('Ensuite : B');
-    const change = t.phases.find((p) => p.kind === 'transition');
+    const change = t.phases.find((p) => p.kind === 'recover');
     expect(change?.note).toContain('Ensuite : B');
   });
 
@@ -89,8 +90,24 @@ describe('séance collective', () => {
 
   it('au départ, toutes les durées sont à 00:00 et il faut régler le temps de jeu', () => {
     const d = defaultCollectif();
-    expect([d.prepareSec, d.playSec, d.recoverSec, d.changeSec]).toEqual([0, 0, 0, 0]);
+    expect([d.prepareSec, d.playSec, d.recoverSec, d.timeouts]).toEqual([0, 0, 0, 0]);
     expect(validateCollectif(d)).toEqual(['Réglez la durée de jeu pour démarrer.']);
+  });
+
+  it('temps morts : réglages transmis à la séance, noms par défaut, durée obligatoire', () => {
+    expect(compileCollectif(match()).tempsMorts).toBeUndefined();
+    const t = compileCollectif({ ...match(), timeouts: 2, timeoutSec: 30, teamA: ' Rouges ', teamB: '' });
+    expect(t.tempsMorts).toEqual({ parPeriode: 2, dureeMs: 30_000, equipes: ['Rouges', 'Équipe 2'] });
+    expect(totalDurationMs(t)).toBe(totalDurationMs(compileCollectif(match())));
+    expect(validateCollectif({ ...match(), timeouts: 1, timeoutSec: 0 })).toEqual(['Réglez la durée du temps mort.']);
+  });
+
+  it('temps morts : quota par équipe et par période', () => {
+    let book = withTimeout([], 2, 1, 1);
+    expect([usedTimeouts(book, 2, 1), usedTimeouts(book, 2, 0), usedTimeouts(book, 1, 1)]).toEqual([1, 0, 0]);
+    book = withTimeout(book, 2, 1, -1);
+    expect(usedTimeouts(book, 2, 1)).toBe(0);
+    expect(readBook([[1, -3], 'x'])).toEqual([[1, 0], [0, 0]]);
   });
 
   it('validation', () => {

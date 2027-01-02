@@ -189,14 +189,29 @@ export function validatePyramid(m: PyramidModel): string[] {
   return e;
 }
 
+/** Pause entre deux périodes, ancien « Changement » compris. */
+export function pauseSec(m: CollectifModel): number {
+  return m.recoverSec + (m.changeSec ?? 0);
+}
+
+/** Noms des deux équipes, avec le nom par défaut s'ils sont vides. */
+export function teamNames(m: CollectifModel): [string, string] {
+  return [(m.teamA ?? '').trim() || 'Équipe 1', (m.teamB ?? '').trim() || 'Équipe 2'];
+}
+
 export function validateCollectif(m: CollectifModel): string[] {
   const e: string[] = [];
   checkDuration(e, 'Préparation', m.prepareSec, true);
   checkCount(e, 'Nombre de périodes', m.periods, 1, LIMITS.maxCollectifPeriods);
   if (m.playSec === 0) e.push('Réglez la durée de jeu pour démarrer.');
   else checkDuration(e, 'Durée de jeu d’une période', m.playSec, false);
-  checkDuration(e, 'Pause entre les périodes', m.recoverSec, true);
-  checkDuration(e, 'Changement entre les périodes', m.changeSec, true);
+  checkDuration(e, 'Pause entre les périodes', pauseSec(m), true);
+  checkCount(e, 'Temps morts par équipe', m.timeouts ?? 0, 0, LIMITS.maxTimeouts);
+  if ((m.timeouts ?? 0) > 0) {
+    if (!m.timeoutSec) e.push('Réglez la durée du temps mort.');
+    else checkDuration(e, 'Durée du temps mort', m.timeoutSec, false);
+  }
+  if (teamNames(m).some((n) => n.length > LIMITS.maxTeamName)) e.push(`Noms d’équipe : ${LIMITS.maxTeamName} caractères au maximum.`);
   if (m.rotation.length > LIMITS.maxRotation) e.push(`Noms qui défilent : ${LIMITS.maxRotation} au maximum.`);
   if (m.roleA.length > LIMITS.maxRoleLength || m.roleB.length > LIMITS.maxRoleLength) e.push(`Rôles : ${LIMITS.maxRoleLength} caractères au maximum.`);
   checkCount(e, 'Bips de fin', m.countdownFrom, 0, LIMITS.maxCountdown);
@@ -392,10 +407,11 @@ export function compileCollectif(m: CollectifModel, name = 'Séance collective')
   const rot = all.some((n) => n !== '') ? all : []; // un nom vide garde sa place
   const a = m.roleA.trim();
   const c = m.roleB.trim();
+  const [t1, t2] = teamNames(m);
   const roles = rolesEnabled(m) && a !== '' && c !== '';
   const nameOf = (p: number) => (rot.length > 0 ? (rot[(p - 1) % rot.length] as string) : '');
   /** Rôles de la période p : ils s'inversent à chaque période. */
-  const roleNote = (p: number) => (!roles ? '' : p % 2 === 1 ? `Équipe 1 : ${a} · Équipe 2 : ${c}` : `Équipe 1 : ${c} · Équipe 2 : ${a}`);
+  const roleNote = (p: number) => (!roles ? '' : p % 2 === 1 ? `${t1} : ${a} · ${t2} : ${c}` : `${t1} : ${c} · ${t2} : ${a}`);
   const join = (...parts: string[]) => parts.filter((s) => s !== '').join(' — ');
   const countdownFrom = m.countdownFrom;
   for (let p = 1; p <= m.periods; p++) {
@@ -407,11 +423,12 @@ export function compileCollectif(m: CollectifModel, name = 'Séance collective')
     if (p < m.periods) {
       const upcoming = join(nameOf(p + 1) !== '' ? `Ensuite : ${nameOf(p + 1)}` : '', roleNote(p + 1));
       const between = { cycleCount: 1, groupStart: start, countdownFrom, note: upcoming };
-      b.add('recover', 'Pause', m.recoverSec, { ...between, kindLabel: 'Pause' });
-      b.add('transition', 'Changement', m.changeSec, { ...between, kindLabel: 'Changement' });
+      b.add('recover', 'Pause', pauseSec(m), { ...between, kindLabel: 'Pause' });
     }
   }
-  return { ...b.build(), noVoice: true };
+  const tl: Timeline = { ...b.build(), noVoice: true };
+  const parPeriode = m.timeouts ?? 0;
+  return parPeriode > 0 ? { ...tl, tempsMorts: { parPeriode, dureeMs: (m.timeoutSec ?? 0) * 1000, equipes: [t1, t2] } } : tl;
 }
 
 function pyramidLabel(sec: number): string {

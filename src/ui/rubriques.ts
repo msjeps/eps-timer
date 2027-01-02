@@ -39,7 +39,7 @@ export const RUBRIQUES: Rubrique[] = [
       { groupe: 'Temps', title: 'Chronomètre', text: 'Temps écoulé, tours, meilleur tour.', route: '#/chrono', icone: 'chrono', couleur: 'chrono' },
       { title: 'Chrono par coureur', text: 'Une case par coureur, à toucher à l’arrivée. Départ commun ou un par un.', route: '#/chrono-groupe', icone: 'chrono', couleur: 'chrono' },
       { title: 'Minuteur', text: 'Compte à rebours avec préparation et répétitions.', route: '#/minuteur', icone: 'minuteur', couleur: 'minuteur' },
-      { groupe: 'Sports collectifs', title: 'Séance collective', text: 'Temps de match ou de situation, pauses ; rotations et rôles en option.', route: '#/collectif', icone: 'collectif', couleur: 'emom' },
+      { groupe: 'Sports collectifs', title: 'Séance collective', text: 'Temps de match ou de situation, pauses, temps morts ; rotations et rôles en option.', route: '#/collectif', icone: 'collectif', couleur: 'emom' },
       { title: 'Séquence de travail tactique', text: 'Enchaînement de séquences de travail.', route: '#/libre', icone: 'libre', couleur: 'libre' },
     ],
   },

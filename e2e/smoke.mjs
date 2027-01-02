@@ -55,7 +55,7 @@ await check('accueil : 4 rubriques, version, pied de page', async () => {
   await page.goto(BASE);
   await page.waitForSelector('.carte-mode');
   assert((await page.locator('.carte-mode').count()) === 4, '4 rubriques attendues');
-  assert(await page.getByText('Version 0.77').isVisible(), 'version absente');
+  assert(await page.getByText('Version 0.78').isVisible(), 'version absente');
   assert(await page.getByText('https://outils-eps.fr par Nathalie Prenois').isVisible(), 'pied de page absent');
   assert(await page.evaluate(() => document.body.classList.contains('mode-sombre')), 'thème sombre par défaut');
   await page.screenshot({ path: `${SHOTS}/accueil.png` });
@@ -1108,6 +1108,37 @@ await check('Sports collectifs : séance collective, pauses, rôles, retour', as
   await page.waitForSelector('.barre-haut');
   await page.getByRole('button', { name: /Retour/ }).first().click();
   await page.waitForSelector('h1:has-text("Chronométrer")', { timeout: 5000 });
+});
+
+await check('Séance collective : temps morts par équipe, quota par période', async () => {
+  await page.evaluate(() => localStorage.clear());
+  await page.goto(BASE + '#/collectif');
+  await page.waitForSelector('.definition');
+  const regler = async (id, v) => { await page.locator(id).fill(v); await page.locator(id).press('Enter'); };
+  await regler('#jeu', '5:00');
+  await page.getByRole('button', { name: 'Augmenter le nombre de temps morts' }).click();
+  await regler('#duree-tm', '3');
+  await page.locator('#equipe-a').fill('Rouges');
+  await page.getByRole('button', { name: 'Démarrer', exact: true }).click();
+  await page.waitForSelector('.temps-morts');
+  const rouges = page.locator('.temps-mort.equipe-1');
+  assert((await rouges.textContent()).includes('0/1'), 'compteur de départ');
+  await rouges.click();
+  assert((await page.locator('.badge-phase').textContent()) === 'Temps mort', 'temps mort non affiché');
+  await page.getByRole('button', { name: 'Annuler le temps mort' }).click();
+  assert((await rouges.textContent()).includes('0/1'), 'temps mort non rendu');
+  await rouges.click();
+  await page.waitForTimeout(700); // fin du fondu de couleur
+  const fond = await page.locator('.seance').evaluate((e) => getComputedStyle(e).backgroundColor);
+  assert(fond === 'rgb(27, 53, 114)', `fond du temps mort : ${fond}`);
+  await page.screenshot({ path: `${SHOTS}/temps-mort.png` });
+  await page.waitForSelector('.badge-phase:has-text("Temps de match")', { timeout: 6000 });
+  assert((await rouges.textContent()).includes('1/1') && (await rouges.isDisabled()), 'quota non bloqué');
+  await page.screenshot({ path: `${SHOTS}/temps-mort-apres.png` });
+  await page.locator('.temps-mort.equipe-2').click();
+  await page.getByRole('button', { name: 'Reprendre le jeu' }).click();
+  await page.waitForSelector('.badge-phase:has-text("Temps de match")');
+  await stopSession();
 });
 
 await check('EMOM : exemple, minute par minute, exercices qui tournent', async () => {

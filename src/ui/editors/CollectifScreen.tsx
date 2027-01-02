@@ -1,7 +1,7 @@
 import { TuileTitre } from '../components/TuileTitre';
 import { totalDurationMs } from '../../engine/timeline';
 import { KEYS } from '../../platform/storage';
-import { compileCollectif, rolesEnabled, rotationEnabled, validateCollectif } from '../../programs/compile';
+import { compileCollectif, pauseSec, rolesEnabled, rotationEnabled, teamNames, validateCollectif } from '../../programs/compile';
 import { defaultCollectif, newId } from '../../programs/defaults';
 import { isCollectif } from '../../programs/shape';
 import { LIMITS, type CollectifModel } from '../../programs/types';
@@ -34,6 +34,8 @@ export function CollectifScreen() {
   const un = situation ? 'situation' : 'période';
   const rotationOn = rotationEnabled(m);
   const rolesOn = rolesEnabled(m);
+  const timeouts = m.timeouts ?? 0;
+  const [teamA, teamB] = teamNames(m);
   const title = prog.link ? prog.link.name : `${m.periods} × ${Math.round((m.playSec / 60) * 10) / 10} min de ${situation ? 'situation' : 'match'}`;
   const timeline = errors.length === 0 ? compileCollectif(m, title) : null;
   const meta = { title, returnTo: ROUTE };
@@ -68,13 +70,35 @@ export function CollectifScreen() {
 
       <div className="section">
         <h2 className="titre-carte"><TuileTitre t="2. Pauses" />2. Pauses</h2>
-        <DurationField id="recup" label={`Pause entre deux ${un}s`} seconds={m.recoverSec} maxSeconds={LIMITS.maxPhaseSec} onChange={(v) => update({ recoverSec: v })} />
-        <DurationField id="chgt" label="Changement (poste, terrain)" seconds={m.changeSec} maxSeconds={LIMITS.maxPhaseSec} onChange={(v) => update({ changeSec: v })} />
-        <p className="aide">00:00 = pas de pause, ou pas de changement.</p>
+        <DurationField id="recup" label={`Pause entre deux ${un}s`} seconds={pauseSec(m)} maxSeconds={LIMITS.maxPhaseSec} onChange={(v) => update({ recoverSec: v, changeSec: 0 })} />
+        <p className="aide">00:00 = pas de pause. Elle sert aussi à changer de poste ou de terrain.</p>
       </div>
 
       <div className="section">
-        <h2 className="titre-carte"><TuileTitre t="3. Options" />3. Options</h2>
+        <h2 className="titre-carte"><TuileTitre t="3. Temps morts" icone="pause" couleur="hiit" />3. Temps morts</h2>
+        <div className="champ">
+          <label htmlFor="temps-morts">Temps morts par équipe et par {un}</label>
+          <Stepper id="temps-morts" value={timeouts} min={0} max={LIMITS.maxTimeouts} label="le nombre de temps morts" onChange={(v) => update({ timeouts: v })} />
+          <span className="aide">0 = pas de temps mort.</span>
+        </div>
+        {timeouts > 0 && (
+          <>
+            <DurationField id="duree-tm" label="Durée d'un temps mort" seconds={m.timeoutSec ?? 0} maxSeconds={LIMITS.maxPhaseSec} onChange={(v) => update({ timeoutSec: v })} />
+            <div className="champ">
+              <label htmlFor="equipe-a">Nom de l'équipe 1</label>
+              <input id="equipe-a" type="text" className="champ-texte" maxLength={LIMITS.maxTeamName} value={m.teamA ?? ''} placeholder="Équipe 1" onChange={(e) => update({ teamA: e.target.value })} />
+            </div>
+            <div className="champ">
+              <label htmlFor="equipe-b">Nom de l'équipe 2</label>
+              <input id="equipe-b" type="text" className="champ-texte" maxLength={LIMITS.maxTeamName} value={m.teamB ?? ''} placeholder="Équipe 2" onChange={(e) => update({ teamB: e.target.value })} />
+            </div>
+            <p className="aide">Pendant le temps de jeu, touchez la case d'une équipe : le chronomètre s'arrête, puis reprend seul à la fin du temps mort. Les temps morts ne comptent pas dans la durée totale.</p>
+          </>
+        )}
+      </div>
+
+      <div className="section">
+        <h2 className="titre-carte"><TuileTitre t="4. Options" />4. Options</h2>
         <div className="champ">
           <label htmlFor="rotations-actives">Rotations (ateliers, terrains, équipes)</label>
           <Switch
@@ -140,11 +164,11 @@ export function CollectifScreen() {
         {rolesOn && (
           <>
             <div className="champ">
-              <label htmlFor="role-a">Rôle de l'équipe 1 au début</label>
+              <label htmlFor="role-a">Rôle de {teamA} au début</label>
               <input id="role-a" type="text" className="champ-texte" maxLength={LIMITS.maxRoleLength} value={m.roleA} placeholder="Attaque" onChange={(e) => update({ roleA: e.target.value })} />
             </div>
             <div className="champ">
-              <label htmlFor="role-b">Rôle de l'équipe 2 au début</label>
+              <label htmlFor="role-b">Rôle de {teamB} au début</label>
               <input id="role-b" type="text" className="champ-texte" maxLength={LIMITS.maxRoleLength} value={m.roleB} placeholder="Défense" onChange={(e) => update({ roleB: e.target.value })} />
             </div>
             <p className="aide">Les rôles s'inversent à chaque {un}. Les deux champs doivent être remplis.</p>
@@ -153,7 +177,7 @@ export function CollectifScreen() {
       </div>
 
       <div className="section">
-        <h2 className="titre-carte"><TuileTitre t="4. Signaux" />4. Signaux</h2>
+        <h2 className="titre-carte"><TuileTitre t="5. Signaux" />5. Signaux</h2>
         <DurationField id="prepa" label="Décompte avant le départ" seconds={m.prepareSec} maxSeconds={600} onChange={(v) => update({ prepareSec: v })} />
         <div className="champ">
           <label htmlFor="bips">Bips de fin</label>

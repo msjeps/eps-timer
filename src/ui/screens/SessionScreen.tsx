@@ -17,6 +17,7 @@ import { useFitText } from '../useFitText';
 import { WakeNotice } from '../components/WakeNotice';
 import { SuiviGrille } from '../components/SuiviGrille';
 import { ToursGrille } from '../components/ToursGrille';
+import { TempsMorts } from '../components/TempsMorts';
 import { useSuivi } from '../suiviStore';
 
 /** Deux appuis plus rapprochés que ça sur « Suivant » ou « Recommencer » n’en font qu’un. */
@@ -54,6 +55,7 @@ function SessionView({ session }: { session: SessionController }) {
   const s = useEngineView(session.engine);
   const tracks = useSyncExternalStore(session.subscribeTracks, session.trackState);
   const waiting = useSyncExternalStore(session.subscribeTracks, () => session.isWaiting());
+  const timeout = useSyncExternalStore(session.subscribeTimeout, session.getTimeout);
   // Plein écran : plus aucun bouton, temps encore plus grand (vidéoprojecteur, tablette posée).
   const [bigScreen, setBigScreen] = useState(false);
   const [confirmStop, setConfirmStop] = useState(false);
@@ -99,7 +101,7 @@ function SessionView({ session }: { session: SessionController }) {
 
   const togglePause = () => {
     unlockAudio();
-    if (s.status === 'paused') session.resume();
+    if (session.getTimeout() || s.status === 'paused') session.resume();
     else if (s.status === 'preparing' || s.status === 'running') session.pause();
   };
   const doJump = (kind: 'skip' | 'restart') => {
@@ -168,8 +170,10 @@ function SessionView({ session }: { session: SessionController }) {
   }, []);
 
   // Plein écran : deux touchers rapprochés n'importe où font revenir les commandes.
-  const onPointerUp = () => {
+  const onPointerUp = (e: React.PointerEvent) => {
     if (!bigScreen) return;
+    // Toucher une case « Temps mort » ne compte pas pour sortir du plein écran.
+    if ((e.target as HTMLElement).closest('.temps-morts')) return;
     const now = Date.now();
     if (now - lastTap.current < 450) {
       exitBigScreen();
@@ -179,8 +183,10 @@ function SessionView({ session }: { session: SessionController }) {
     }
   };
 
+  // Pendant un temps mort, le gros chiffre est celui du temps mort.
+  const timeoutText = timeout ? (timeout.remainingSec < 60 ? String(timeout.remainingSec) : formatCountdown(timeout.remainingSec * 1000)) : null;
   // Longueur du gros temps, calculée ici : les hooks précèdent tout retour anticipé.
-  const fitTime = useFitText(timeText(s).length);
+  const fitTime = useFitText((timeoutText ?? timeText(s)).length);
 
   if (waiting) {
     return (
@@ -215,10 +221,13 @@ function SessionView({ session }: { session: SessionController }) {
   // Le fond prend la couleur de la phase (bleu préparation, orange effort, vert récupération…) : lisible de loin.
   const phaseColor = phase ? screenColor(phase.color) : 'var(--couleur-seance)';
   const kindLabel = phase ? (phase.kindLabel ?? KIND_LABEL[phase.kind]) : '';
-  const paused = s.status === 'paused';
+  // Le match est bien en pause pendant un temps mort, mais l'écran montre le temps mort.
+  const paused = s.status === 'paused' && !timeout;
+  const rules = session.engine.getTimeline().tempsMorts;
+  const equipe = timeout && rules ? rules.equipes[timeout.team] : '';
   // En pause, le fond devient presque noir : visible de loin, même sans lire.
-  const background = completed ? 'var(--couleur-fin)' : paused ? 'var(--couleur-seance)' : phaseColor;
-  const bigTime = timeText(s);
+  const background = completed ? 'var(--couleur-fin)' : timeout ? `var(--couleur-equipe-${timeout.team + 1})` : paused ? 'var(--couleur-seance)' : phaseColor;
+  const bigTime = timeoutText ?? timeText(s);
   const timeline = session.engine.getTimeline();
   const fixedPace = timeline.fixedPace === true;
   // Tests à paliers et fitness : temps depuis le signal de départ, préparation non comprise.
@@ -252,8 +261,9 @@ function SessionView({ session }: { session: SessionController }) {
         <div>
           {!completed && phase && (
             <>
-              <div className={`badge-phase${paused ? ' en-pause' : ''}`}>{paused ? 'Pause' : kindLabel}</div>
-              {(paused || phase.label !== kindLabel) && (
+              <div className={`badge-phase${paused ? ' en-pause' : ''}`}>{timeout ? 'Temps mort' : paused ? 'Pause' : kindLabel}</div>
+              {timeout && <div className="seance-nom-phase">{equipe}</div>}
+              {!timeout && (paused || phase.label !== kindLabel) && (
                 <div className="seance-nom-phase">{paused && phase.label !== kindLabel ? `${kindLabel} · ${phase.label}` : phase.label}</div>
               )}
               {phase.note && <div className="seance-note">{phase.note}</div>}
@@ -281,7 +291,7 @@ function SessionView({ session }: { session: SessionController }) {
 
       {/* Lecteurs d'écran : la phase est annoncée à chaque changement, pas chaque seconde. */}
       <div className="lecteur-seul" role="status">
-        {completed ? 'Terminé' : paused ? 'Pause' : phase ? (phase.label === kindLabel ? kindLabel : `${kindLabel} : ${phase.label}`) : ''}
+        {completed ? 'Terminé' : timeout ? `Temps mort : ${equipe}` : paused ? 'Pause' : phase ? (phase.label === kindLabel ? kindLabel : `${kindLabel} : ${phase.label}`) : ''}
       </div>
 
       <div className="seance-centre">
@@ -322,7 +332,25 @@ function SessionView({ session }: { session: SessionController }) {
                 {bigTime}
               </div>
             </div>
+            {rules && phase?.kind === 'work' && (
+              <TempsMorts
+                rules={rules}
+                book={session.timeouts}
+                period={phase.position.rep}
+                active={timeout}
+                onStart={(team) => {
+                  unlockAudio();
+                  session.startTimeout(team);
+                }}
+              />
+            )}
             <div className="seance-infos">
+              {timeout && (
+                <div>
+                  <small>Jeu : reste</small>
+                  <span className="chiffres">{formatCountdown(s.phaseRemainingMs)}</span>
+                </div>
+              )}
               <div>
                 <small>{phase?.countUp ? 'Temps restant' : !paliers ? 'Temps écoulé' : 'Écoulé (palier)'}</small>
                 <span className="chiffres">{phase?.countUp ? formatCountdown(s.phaseRemainingMs) : formatElapsed(s.phaseElapsedMs)}</span>
@@ -411,6 +439,19 @@ function SessionView({ session }: { session: SessionController }) {
       )}
 
       {!completed && (
+        timeout ? (
+        <div className="seance-commandes trois">
+          <button type="button" className="bouton bouton-primaire commande-principale" onClick={togglePause}>
+            Reprendre le jeu
+          </button>
+          <button type="button" className="bouton bouton-ghost" onClick={() => session.cancelTimeout()}>
+            Annuler le temps mort
+          </button>
+          <button type="button" className="bouton bouton-danger" onClick={() => setConfirmStop(true)}>
+            Arrêter
+          </button>
+        </div>
+        ) : (
         <div className={`seance-commandes${fixedPace ? (phase?.label === 'Consigne' ? ' trois' : ' deux') : ''}`}>
           <button type="button" className="bouton bouton-primaire commande-principale" onClick={togglePause}>
             {paused ? 'Reprendre' : 'Pause'}
@@ -429,6 +470,7 @@ function SessionView({ session }: { session: SessionController }) {
             Arrêter
           </button>
         </div>
+        )
       )}
 
       {bigScreen && !fullscreenSupported() && !isInstalled() && (
