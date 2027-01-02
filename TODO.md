@@ -5,7 +5,7 @@
 - [x] Phase 1 : squelette Vite/TS strict, moteur temporel, compilateurs de programmes, tests Vitest avec horloge simulée (24/11/2026).
 
 ## Priorité 2 (MVP)
-- [ ] Groupes de VMA (docs/PLAN-GROUPES-VMA.md) : étapes 1 à 3 faites (0.83, en local) ; 4 écran de séance, 5 aides et essai.
+- [ ] Groupes de VMA (docs/PLAN-GROUPES-VMA.md) : étapes 1 à 4 faites (0.84, en local) ; 5 aides et essai.
 - [ ] Aides (0.80) : en ligne ; à relire par Nathalie.
 - [ ] Temps mort technique (0.79) : en ligne ; à essayer.
 - [ ] Temps morts (0.78) : en ligne ; à essayer sur tablette (son de reprise, plein écran).

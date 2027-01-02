@@ -1650,6 +1650,189 @@ body.mode-sombre .carte-mode {
   white-space: pre-line;
 }
 
+/* Fractionné par VMA : le temps se réduit, la grille prend la place libre. */
+.seance.avec-vma .seance-centre {
+  justify-content: flex-start;
+}
+
+.seance.avec-vma .seance-zone-temps {
+  flex: 0 0 17vh;
+}
+
+.seance.avec-vma .badge-phase {
+  font-size: min(5vw, 5vh);
+}
+
+.seance.avec-vma .seance-infos {
+  grid-auto-flow: column;
+  font-size: min(3vw, 2.6vh);
+  margin-top: 0;
+}
+
+.seance.avec-vma .seance-infos small {
+  display: inline;
+  margin-right: 6px;
+}
+
+.seance.avec-vma .seance-suivante {
+  margin: 0 0 4px;
+  font-size: min(3vw, 2.6vh);
+}
+
+.seance-grille {
+  flex: 1 1 0;
+  align-self: stretch;
+  min-height: 0;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: minmax(min-content, 1fr);
+  grid-gap: 8px;
+  margin: 8px 8px 4px;
+  padding: 0;
+  list-style: none;
+}
+
+.seance-grille li {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  padding: 2px 8px;
+  border: 3px solid var(--couleur-blanc);
+  border-radius: 12px;
+  background: var(--couleur-blanc);
+  color: #0b1426;
+  text-align: center;
+}
+
+.seance-grille li.atteint {
+  background: #0b1426;
+  color: var(--couleur-blanc);
+}
+
+.case-vma-tete {
+  font-weight: 700;
+  font-size: min(2.4vw, 2.6vh);
+}
+
+.case-vma-tete small {
+  margin-left: 8px;
+  font-size: 0.75em;
+  font-weight: 600;
+}
+
+.case-vma-valeur {
+  font-size: min(6vw, 8vh);
+  font-weight: 700;
+  line-height: 1.05;
+  white-space: nowrap;
+}
+
+.seance-grille.dense .case-vma-valeur {
+  font-size: min(4vw, 7vh);
+}
+
+.case-vma-noms {
+  font-size: max(12px, min(1.4vw, 1.9vh));
+  line-height: 1.2;
+  overflow-wrap: break-word;
+}
+
+/* Tout doit tenir sans défiler : la tête, les commandes et la barre se resserrent. */
+.seance.avec-vma .seance-haut > div:first-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.seance.avec-vma .seance-haut > div:first-child > * {
+  margin: 0 12px 0 0;
+}
+
+.seance.avec-vma .seance-suivante {
+  display: none;
+}
+
+.seance.avec-vma .barre-progression {
+  height: 8px;
+  margin-bottom: 8px;
+}
+
+.seance.avec-vma .seance-commandes {
+  padding-bottom: 10px;
+}
+
+.seance.avec-vma .seance-commandes .bouton {
+  min-height: 60px;
+}
+
+/* Plus de 12 VMA : six colonnes, pour rester sur trois rangées. */
+@media (orientation: landscape) {
+  .seance-grille.dense {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+/* Écran peu haut : les prénoms ne tiennent pas. */
+@media (orientation: landscape) and (max-height: 600px) {
+  .seance-grille .case-vma-noms {
+    display: none;
+  }
+  .seance-grille .case-vma-valeur {
+    font-size: 6vh;
+  }
+  .seance-grille li {
+    padding: 0 4px;
+  }
+  .seance.avec-vma .seance-zone-temps {
+    flex-basis: 13vh;
+  }
+  .seance.avec-vma .seance-commandes .bouton {
+    min-height: 48px;
+  }
+  .seance.avec-vma .seance-infos {
+    display: none;
+  }
+}
+
+@media (orientation: portrait) {
+  .seance-grille {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .seance-grille .case-vma-tete {
+    font-size: min(3.4vw, 2vh);
+  }
+  .seance-grille .case-vma-valeur {
+    font-size: min(9vw, 4.5vh);
+  }
+}
+
+/* Téléphone : trois colonnes, sans les prénoms (ils restent sur « VMA de la classe »). */
+@media (max-width: 560px) {
+  .seance.avec-vma .seance-zone-temps {
+    flex-basis: 11vh;
+  }
+  .seance.avec-vma .seance-commandes .bouton {
+    min-height: 48px;
+  }
+  .seance-grille {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-gap: 5px;
+  }
+  .seance-grille li {
+    padding: 1px 2px;
+    border-width: 2px;
+  }
+  .seance-grille .case-vma-tete small,
+  .seance-grille .case-vma-noms {
+    display: none;
+  }
+  .seance-grille .case-vma-valeur {
+    font-size: min(7.5vw, 4vh);
+  }
+}
+
 .seance-compteur {
   display: flex;
   justify-content: center;

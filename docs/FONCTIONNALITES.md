@@ -1,4 +1,4 @@
-# Fonctionnalités d’EPS TIMER (version 0.83)
+# Fonctionnalités d’EPS TIMER (version 0.84)
 
 Liste établie d’après le code le 02/01/2027. À tenir à jour avec les aides (`src/ui/aides.ts` pour les boutons « ? », `src/ui/components/HelpModal.tsx` pour l’aide générale).
 
@@ -32,6 +32,7 @@ Liste établie d’après le code le 02/01/2027. À tenir à jour avec les aides
 - Durée totale, aperçu du déroulé (avec l’heure de fin), Démarrer.
 
 ## Pendant la séance
+- Fractionné par VMA : une case par VMA de la classe (distance, ou temps à réaliser avec « ✓ » une fois atteint), nombre de coureurs et prénoms ; valeurs de l’effort suivant pendant la préparation et les récupérations.
 - Fond de la couleur de la phase, grand temps, phase suivante, progression.
 - Pause, Reprendre, Suivant, Recommencer, Arrêter ; son actif ou non ; plein écran.
 - Écran maintenu allumé quand l’appareil le permet.

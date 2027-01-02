@@ -18,6 +18,9 @@ import { WakeNotice } from '../components/WakeNotice';
 import { SuiviGrille } from '../components/SuiviGrille';
 import { ToursGrille } from '../components/ToursGrille';
 import { TempsMorts } from '../components/TempsMorts';
+import { GrilleVma } from '../components/GrilleVma';
+import { casesVma, effortAffiche } from '../../programs/grilleVma';
+import { chargerClasse } from '../classeStore';
 import { TECHNIQUE } from '../../session/timeouts';
 import { useSuivi } from '../suiviStore';
 
@@ -63,6 +66,7 @@ function SessionView({ session }: { session: SessionController }) {
   const [aide, setAide] = useState(false);
   const [soundOn, setSoundOn] = useState(() => readJson<boolean>(KEYS.soundOn) !== false);
   const [banner, setBanner] = useState<string | null>(null);
+  const [classe] = useState(chargerClasse);
   const [, refreshCounter] = useState(0);
   const lastTap = useRef(0);
   const lastJump = useRef(0);
@@ -253,13 +257,16 @@ function SessionView({ session }: { session: SessionController }) {
   const ouResultats = 'à voir et à exporter sur l’écran du test, en bas, sous « Suivi du ou des coureurs »';
   const testTours = compterTours ? timeline.tours : undefined;
   const counting = counter !== undefined && phase !== null && phase.kind === 'work' && block > 0;
+  // Fractionné par VMA : l’effort en cours ou à venir, et ses valeurs pour chaque VMA de la classe.
+  const effort = completed || classe.lignes.length === 0 ? null : effortAffiche(timeline.phases, s.index);
+  const grille = effort ? casesVma(effort, classe) : null;
   const addRound = (delta: number, target = block) => {
     session.addToCounter(target, delta);
     refreshCounter((n) => n + 1);
   };
 
   return (
-    <div className={`seance${bigScreen ? ' grand-ecran' : ''}${counting ? ' avec-compteur' : ''}${suivi || testTours ? ' avec-suivi' : ''}`} style={{ backgroundColor: background }} onPointerUp={onPointerUp}>
+    <div className={`seance${bigScreen ? ' grand-ecran' : ''}${counting ? ' avec-compteur' : ''}${suivi || testTours ? ' avec-suivi' : ''}${grille ? ' avec-vma' : ''}`} style={{ backgroundColor: background }} onPointerUp={onPointerUp}>
       <div className="seance-haut">
         <div>
           {!completed && phase && (
@@ -341,6 +348,7 @@ function SessionView({ session }: { session: SessionController }) {
                 {bigTime}
               </div>
             </div>
+            {grille && <GrilleVma cases={grille} ecouleS={phase?.kind === 'work' && phase.distanceM !== undefined ? s.phaseElapsedMs / 1000 : null} />}
             {rules && phase?.kind === 'work' && (
               <TempsMorts
                 rules={rules}

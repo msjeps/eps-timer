@@ -72,6 +72,7 @@ export const AIDES: Record<string, string[]> = {
     'Sur chaque carte : « % VMA », « Intensité », « Couleur » et « Sons ». « Annuler » rattrape une suppression.',
     '« % VMA » est facultatif : il s’affiche pendant l’effort et l’exemple donne la distance à 10 et 14 km/h.',
     '« En distance » : le chrono monte et l’effort dure le temps de la VMA la plus lente, tirée des « VMA de la classe » ou, à défaut, réglée à la main.',
+    'Avec les « VMA de la classe », la séance affiche une case par VMA : la distance (effort en temps) ou le temps à réaliser (effort en distance, « ✓ » quand il est atteint).',
     '« Tout effacer », en bas, repart d’un réglage vide.',
   ),
   '#/classe-vma': [

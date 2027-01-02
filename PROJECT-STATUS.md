@@ -1,6 +1,6 @@
 # PROJECT STATUS — EPS TIMER
 
-**Dernière mise à jour : 02/01/2027 — version affichée 0.83**
+**Dernière mise à jour : 02/01/2027 — version affichée 0.84**
 
 ## Organisation
 - Dépôt git local : `~/AndroidStudioProjects/EPS TIMER` (Mac).
@@ -10,6 +10,7 @@
 Phase 6 terminée. Version 0.77 en ligne (02/01/2027). Depuis la 0.74 : accueil en 4 rubriques, calculateur simple et chrono par coureur, à essayer sur tablette. Depuis la 0.62 : animation dans chaque fiche de test (agrandie au toucher), saisie des résultats de 1 à 36 coureurs (Cooper, demi-Cooper, 5 min, 36/24) et comptage des tours pendant la course. Confirmé par Nathalie sur son appareil : animations agrandies sur iPhone (0.66), cases et « tic » des tours (0.71). À faire : essais sur les tablettes (liste dans TODO.md), points restants de l’audit (TODO.md), ajustements restants du 23/12 (éditeur muscu G3, ambiance sonore par programme G4), puis phase 7 (APK) après validation.
 
 ## Terminé
+- 02/01/2027 (version 0.84, en local) : groupes de VMA, étape 4 : grille des VMA en séance, sans défilement aux tailles essayées (12 et 16 VMA, 36 prénoms ; prénoms masqués sur téléphone et écran peu haut).
 - 02/01/2027 (version 0.83, en local) : groupes de VMA, étape 3 : écran « VMA de la classe » (reprise d’un test ou choix à la main) ; il fixe la VMA la plus lente.
 - 02/01/2027 (version 0.82, en local) : groupes de VMA, étape 2 : effort en distance (chrono montant, durée calée sur la VMA la plus lente, saisie dans l’éditeur en attendant l’écran des VMA de la classe).
 - 02/01/2027 (version 0.81, en local) : séance par groupes de VMA, étape 1 sur 5 : « % VMA » facultatif sur les efforts du fractionné, calcul des distances par VMA (docs/PLAN-GROUPES-VMA.md). La grille des distances en séance vient à l’étape 4.
