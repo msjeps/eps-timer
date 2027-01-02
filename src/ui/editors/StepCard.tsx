@@ -7,7 +7,8 @@ import type { StepStyle } from '../../programs/types';
 import { DurationInput } from '../components/DurationInput';
 import { ItemTools } from '../components/ItemTools';
 import { Stepper } from '../components/Stepper';
-import { distanceVma, PCT_DEFAUT, PCT_MAX, PCT_MIN, PCT_PAS } from '../../programs/parVma';
+import { dureeCourte } from '../../programs/alluresSerie';
+import { DIST_DEFAUT, DIST_MAX, DIST_MIN, DIST_PAS, distanceVma, PCT_DEFAUT, PCT_MAX, PCT_MIN, PCT_PAS, tempsVma } from '../../programs/parVma';
 
 export interface DurationSpec {
   key: string;
@@ -35,7 +36,9 @@ interface StepCardProps<K extends string> {
   /** Intensité rangée derrière un bouton, comme « Couleur » et « Sons ». */
   intensityOnDemand?: boolean;
   /** Pourcentage de la VMA, facultatif (fractionné) ; `seconds` sert à l’exemple de distance. */
-  pctVma?: { value: number | undefined; seconds: number; onChange: (v: number | undefined) => void };
+  pctVma?: { value: number | undefined; seconds: number; metres: number | undefined; onChange: (v: number | undefined) => void };
+  /** Effort en temps (`metres` absent) ou en distance (fractionné). */
+  effort?: { metres: number | undefined; onChange: (v: number | undefined) => void };
   durations: DurationSpec[];
   /** Contenu supplémentaire sous les durées (ex. « durée commune »). */
   after?: ReactNode;
@@ -66,6 +69,11 @@ function tint(hex: string, alpha: number): string {
   const n = parseInt(hex.slice(1), 16);
   return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
 }
+
+const temps = (vma: number, pct: number, metres: number) => {
+  const t = tempsVma(vma, pct, metres);
+  return t < 60 ? `${String(t).replace('.', ',')} s` : dureeCourte(t);
+};
 
 /** Carte d'édition d'un élément de liste (séquence, atelier, étape). */
 export function StepCard<K extends string>(p: StepCardProps<K>) {
@@ -101,6 +109,28 @@ export function StepCard<K extends string>(p: StepCardProps<K>) {
           />
         </>
       )}
+      {p.effort && (
+        <>
+          <ChoiceGroup
+            label={`Effort : ${p.what}`}
+            value={p.effort.metres === undefined ? 'temps' : 'distance'}
+            options={[
+              { value: 'temps', label: 'En temps' },
+              { value: 'distance', label: 'En distance' },
+            ]}
+            onChange={(v) => {
+              p.effort?.onChange(v === 'distance' ? (p.effort.metres ?? DIST_DEFAUT) : undefined);
+              if (v === 'distance') setShowPct(true);
+            }}
+          />
+          {p.effort.metres !== undefined && (
+            <div className="champ">
+              <label htmlFor={`${p.id}-metres`}>Distance (m)</label>
+              <Stepper id={`${p.id}-metres`} value={p.effort.metres} min={DIST_MIN} max={DIST_MAX} step={DIST_PAS} label={`la distance : ${p.what}`} onChange={p.effort.onChange} />
+            </div>
+          )}
+        </>
+      )}
       {p.pctVma && showPct && (
         <>
           <div className="etiquette-mini">Pourcentage de la VMA</div>
@@ -112,11 +142,15 @@ export function StepCard<K extends string>(p: StepCardProps<K>) {
             <>
               <Stepper id={`${p.id}-pct`} value={p.pctVma.value} min={PCT_MIN} max={PCT_MAX} step={PCT_PAS} label={`le pourcentage de VMA : ${p.what}`} onChange={p.pctVma.onChange} />
               <p className="aide">
-                Soit {distanceVma(10, p.pctVma.value, p.pctVma.seconds)} m à 10 km/h et {distanceVma(14, p.pctVma.value, p.pctVma.seconds)} m à 14 km/h.
+                {p.pctVma.metres === undefined
+                  ? `Soit ${distanceVma(10, p.pctVma.value, p.pctVma.seconds)} m à 10 km/h et ${distanceVma(14, p.pctVma.value, p.pctVma.seconds)} m à 14 km/h.`
+                  : `Soit ${temps(10, p.pctVma.value, p.pctVma.metres)} à 10 km/h et ${temps(14, p.pctVma.value, p.pctVma.metres)} à 14 km/h.`}
               </p>
-              <button type="button" className="bouton-outil" onClick={() => p.pctVma?.onChange(undefined)}>
-                Retirer le pourcentage
-              </button>
+              {p.pctVma.metres === undefined && (
+                <button type="button" className="bouton-outil" onClick={() => p.pctVma?.onChange(undefined)}>
+                  Retirer le pourcentage
+                </button>
+              )}
             </>
           )}
         </>

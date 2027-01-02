@@ -91,6 +91,8 @@ export interface Sequence extends StepStyle {
   intensity?: Intensity;
   /** Pourcentage de la VMA visé, facultatif. */
   pctVma?: number;
+  /** Effort en distance (m) : `workSec` est alors ignoré. */
+  workM?: number;
   workSec: number;
   /** Récupération après la séquence (0 = aucune). */
   recoverSec: number;

@@ -14,6 +14,7 @@ import {
   type TabataModel,
   type TimerModel,
 } from './types';
+import { DIST_MAX, DIST_MIN, dureeEffort, isDistance, PCT_DEFAUT, VMA_LENTE_DEFAUT } from './parVma';
 
 /**
  * Compilateurs : transforment chaque modèle de programme en ligne du temps.
@@ -91,7 +92,9 @@ function validateCycle(e: string[], cycle: IntervalCycle, label: string): void {
   checkItems(e, `${label} – répétitions`, cycle.sequences.length);
   cycle.sequences.forEach((s, i) => {
     const name = `${label}, répétition ${i + 1}`;
-    if (s.workSec === 0) e.push(`${name} : réglez la durée de l’effort pour démarrer.`);
+    if (s.kind === 'work' && s.workM !== undefined) {
+      if (!isDistance(s.workM)) e.push(`${name} : la distance va de ${DIST_MIN} à ${DIST_MAX} m.`);
+    } else if (s.workSec === 0) e.push(`${name} : réglez la durée de l’effort pour démarrer.`);
     else checkDuration(e, `${name} (effort)`, s.workSec, false);
     checkDuration(e, `${name} (récupération)`, s.recoverSec, true);
   });
@@ -278,7 +281,7 @@ export function compileTabata(m: TabataModel, name = 'Tabata'): Timeline {
   return { ...b.build(), showElapsed: true };
 }
 
-export function compileInterval(m: IntervalModel, name = 'Fractionné'): Timeline {
+export function compileInterval(m: IntervalModel, name = 'Fractionné', vmaLente = VMA_LENTE_DEFAUT): Timeline {
   ensureValid(validateInterval(m));
   const first = m.cycles[0];
   const cycles: IntervalCycle[] =
@@ -298,8 +301,10 @@ export function compileInterval(m: IntervalModel, name = 'Fractionné'): Timelin
         ...(seq.voice !== undefined ? { voice: seq.voice } : {}),
         ...(seq.intensity !== undefined ? { intensity: seq.intensity } : {}),
         ...(seq.pctVma !== undefined && seq.kind === 'work' ? { pctVma: seq.pctVma } : {}),
+        // En distance, le chrono monte : chacun le compare à son temps.
+        ...(seq.workM !== undefined && seq.kind === 'work' ? { distanceM: seq.workM, pctVma: seq.pctVma ?? PCT_DEFAUT, countUp: true } : {}),
       };
-      b.add(seq.kind, seq.name, seq.workSec, { ...pos, ...style });
+      b.add(seq.kind, seq.name, dureeEffort(seq, vmaLente), { ...pos, ...style });
       // En fin de série, la pause remplace la récupération ; après le tout dernier effort, rien.
       const endOfSeries = si === count - 1;
       if (!endOfSeries || (c < cycles.length && m.betweenCyclesSec === 0)) b.add('recover', 'Récupération', seq.recoverSec, pos);
@@ -487,14 +492,14 @@ export function compileAmrap(m: AmrapModel, name = 'AMRAP'): Timeline {
 }
 
 /** Compile n'importe quel programme enregistré. */
-export function compileProgram(p: Program): Timeline {
+export function compileProgram(p: Program, vmaLente?: number): Timeline {
   switch (p.mode) {
     case 'timer':
       return compileTimer(p.data, p.name);
     case 'tabata':
       return compileTabata(p.data, p.name);
     case 'interval':
-      return compileInterval(p.data, p.name);
+      return compileInterval(p.data, p.name, vmaLente);
     case 'hiit':
       return compileHiit(p.data, p.name);
     case 'freeflow':

@@ -71,6 +71,7 @@ export const AIDES: Record<string, string[]> = {
     'La pause entre les séries remplace la récupération de fin de série. Récupération finale au choix.',
     'Sur chaque carte : « % VMA », « Intensité », « Couleur » et « Sons ». « Annuler » rattrape une suppression.',
     '« % VMA » est facultatif : il s’affiche pendant l’effort et l’exemple donne la distance à 10 et 14 km/h.',
+    '« En distance » : le chrono monte et l’effort dure le temps de la VMA la plus lente, à régler dans « La classe ».',
     '« Tout effacer », en bas, repart d’un réglage vide.',
   ),
   '#/pyramidal': editeur(

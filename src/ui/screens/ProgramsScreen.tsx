@@ -46,6 +46,8 @@ function summarize(p: Program): Summary {
   const errors = validateProgram(p);
   const base = `${MODE_LABELS[p.mode]} · ${CATEGORY_LABELS[p.category]}`;
   if (errors.length > 0) return { text: `${base} · à corriger`, ok: false };
+  // En distance, la durée dépend de la classe : le résumé gardé en mémoire ne la fige pas.
+  if (p.mode === 'interval' && p.data.cycles.some((c) => c.sequences.some((q) => q.workM !== undefined))) return { text: `${base} · durée selon la classe`, ok: true };
   return { text: `${base} · ${formatDurationLabel(totalDurationMs(compileProgram(p)))}`, ok: true };
 }
 

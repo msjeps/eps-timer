@@ -1,10 +1,11 @@
 import { TuileTitre } from '../components/TuileTitre';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { formatDurationLabel } from '../../engine/format';
 import { totalDurationMs } from '../../engine/timeline';
-import { KEYS } from '../../platform/storage';
+import { KEYS, readJson, writeJson } from '../../platform/storage';
 import { DEFAULT_PHASE_COLORS } from '../../programs/builder';
 import { compileInterval, validateInterval } from '../../programs/compile';
+import { dureeEffort, PCT_DEFAUT, lireVmaLente, VMA_LENTE_MAX, VMA_LENTE_MIN } from '../../programs/parVma';
 import { defaultInterval, newCycle, newId, newSequence } from '../../programs/defaults';
 import { isInterval } from '../../programs/shape';
 import { LIMITS, withStyle, type IntervalCycle, type IntervalModel, type Sequence } from '../../programs/types';
@@ -27,9 +28,9 @@ import { StepCard } from './StepCard';
 const ROUTE = '#/fractionne';
 
 /** Durée d'une série ; sa dernière récupération ne compte que si elle est jouée. */
-function cycleSeconds(c: IntervalCycle, lastRecovery: boolean): number {
+function cycleSeconds(c: IntervalCycle, lastRecovery: boolean, vmaLente: number): number {
   const last = c.sequences[c.sequences.length - 1];
-  return c.sequences.reduce((t, s) => t + s.workSec + s.recoverSec, 0) - (lastRecovery || !last ? 0 : last.recoverSec);
+  return c.sequences.reduce((t, s) => t + dureeEffort(s, vmaLente) + s.recoverSec, 0) - (lastRecovery || !last ? 0 : last.recoverSec);
 }
 
 function copySequence(s: Sequence): Sequence {
@@ -52,8 +53,10 @@ export function IntervalScreen() {
   const cycleCount = repeat ? m.repeatCount : m.cycles.length;
 
   const errors = validateInterval(m);
+  const [vmaLente, setVmaLente] = useState(() => lireVmaLente(readJson(KEYS.vmaLente)));
+  const enDistance = shown.some((c) => c.sequences.some((s) => s.kind === 'work' && s.workM !== undefined));
   const title = prog.link ? prog.link.name : repeat ? `Fractionné, ${m.repeatCount} série${m.repeatCount > 1 ? 's' : ''}` : `Fractionné, ${m.cycles.length} série${m.cycles.length > 1 ? 's' : ''}`;
-  const timeline = errors.length === 0 ? compileInterval(m, title) : null;
+  const timeline = errors.length === 0 ? compileInterval(m, title, vmaLente) : null;
   const meta = { title, returnTo: ROUTE };
 
   const setCycle = (ci: number, c: IntervalCycle) => update({ cycles: replaceItem(m.cycles, ci, c) });
@@ -101,9 +104,33 @@ export function IntervalScreen() {
         </p>
       )}
 
+      {enDistance && (
+        <div className="section">
+          <h2 className="titre-carte"><TuileTitre t="La classe" />La classe</h2>
+          <div className="champ">
+            <label htmlFor="vma-lente">VMA la plus lente (km/h)</label>
+            <Stepper
+              id="vma-lente"
+              value={Math.round(vmaLente * 10)}
+              min={VMA_LENTE_MIN * 10}
+              max={VMA_LENTE_MAX * 10}
+              step={5}
+              scale={10}
+              label="la VMA la plus lente"
+              onChange={(v) => {
+                setVmaLente(v / 10);
+                writeJson(KEYS.vmaLente, v / 10);
+              }}
+            />
+            <p className="aide">En distance, chaque effort dure le temps qu’il faut à cette VMA : vérifiez-la avant chaque classe.</p>
+          </div>
+        </div>
+      )}
+
       {shown.map((cycle, ci) => (
         <CycleEditor
           key={cycle.id}
+          vmaLente={vmaLente}
           cycle={cycle}
           heading={repeat ? 'La série' : `Série ${ci + 1}`}
           lastRecovery={m.betweenCyclesSec === 0 && (repeat ? cycleCount > 1 : ci < cycleCount - 1)}
@@ -196,6 +223,7 @@ export function IntervalScreen() {
 }
 
 interface CycleEditorProps {
+  vmaLente: number;
   cycle: IntervalCycle;
   heading: string;
   /** La récupération de la dernière répétition est-elle jouée (série suivie d'une autre, sans pause) ? */
@@ -208,7 +236,7 @@ interface CycleEditorProps {
   onRemoveLast: (count: number) => void;
 }
 
-function CycleEditor({ cycle, lastRecovery, heading, what, tools, onChange, onDeleteSequence, onRemoveLast }: CycleEditorProps) {
+function CycleEditor({ vmaLente, cycle, lastRecovery, heading, what, tools, onChange, onDeleteSequence, onRemoveLast }: CycleEditorProps) {
   const seqs = cycle.sequences;
   const setSeqs = (sequences: Sequence[]) => onChange({ ...cycle, sequences });
   const setSeq = (i: number, patch: Partial<Sequence>) => {
@@ -229,7 +257,7 @@ function CycleEditor({ cycle, lastRecovery, heading, what, tools, onChange, onDe
         <TuileTitre t={heading} />
         {heading}
         <span className="sous-titre">
-          {n} répétition{n > 1 ? 's' : ''} · {formatDurationLabel(cycleSeconds(cycle, lastRecovery) * 1000)}
+          {n} répétition{n > 1 ? 's' : ''} · {formatDurationLabel(cycleSeconds(cycle, lastRecovery, vmaLente) * 1000)}
         </span>
       </h2>
       {tools}
@@ -262,9 +290,22 @@ function CycleEditor({ cycle, lastRecovery, heading, what, tools, onChange, onDe
             {...(s.kind !== 'work' ? { kind: { value: s.kind, options: SEQUENCE_KINDS, onChange: (kind: Sequence['kind']) => setSeq(i, { kind }) } } : {})}
             {...(s.kind === 'work'
               ? {
+                  effort: {
+                    metres: s.workM,
+                    onChange: (workM: number | undefined) => {
+                      const next: Sequence = { ...s };
+                      if (workM === undefined) delete next.workM;
+                      else {
+                        next.workM = workM;
+                        next.pctVma = s.pctVma ?? PCT_DEFAUT;
+                      }
+                      setSeqs(replaceItem(seqs, i, next));
+                    },
+                  },
                   pctVma: {
-                    value: s.pctVma,
+                    value: s.workM === undefined ? s.pctVma : (s.pctVma ?? PCT_DEFAUT),
                     seconds: s.workSec,
+                    metres: s.workM,
                     onChange: (pctVma: number | undefined) => {
                       const next: Sequence = { ...s };
                       if (pctVma === undefined) delete next.pctVma;
@@ -275,7 +316,9 @@ function CycleEditor({ cycle, lastRecovery, heading, what, tools, onChange, onDe
                 }
               : {})}
             durations={[
-              { key: 'duree', label: 'Durée', seconds: s.workSec, min: 0, max: LIMITS.maxPhaseSec, onChange: (workSec) => setSeq(i, { workSec }) },
+              ...(s.kind === 'work' && s.workM !== undefined
+                ? []
+                : [{ key: 'duree', label: 'Durée', seconds: s.workSec, min: 0, max: LIMITS.maxPhaseSec, onChange: (workSec: number) => setSeq(i, { workSec }) }]),
               {
                 key: 'recup',
                 label: 'Récupération après',

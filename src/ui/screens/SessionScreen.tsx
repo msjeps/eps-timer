@@ -271,7 +271,12 @@ function SessionView({ session }: { session: SessionController }) {
               )}
               {phase.note && <div className="seance-note">{phase.note}</div>}
               {phase.intensity && <div className="seance-intensite">Intensité : {INTENSITY_LABELS[phase.intensity].toLowerCase()}</div>}
-              {phase.pctVma !== undefined && <div className="seance-intensite">{phase.pctVma} % de la VMA</div>}
+              {phase.pctVma !== undefined && (
+                <div className="seance-intensite">
+                  {phase.distanceM !== undefined ? `${phase.distanceM} m à ` : ''}
+                  {phase.pctVma} % de la VMA
+                </div>
+              )}
             </>
           )}
         </div>

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { compileInterval } from '../compile';
+import { compileInterval, validateInterval } from '../compile';
 import { defaultInterval } from '../defaults';
-import { arrondirVma, distanceVma, isPctVma } from '../parVma';
+import { arrondirVma, distanceVma, isPctVma, lireVmaLente, tempsVma } from '../parVma';
 import { isInterval } from '../shape';
 import type { IntervalModel } from '../types';
 
@@ -30,5 +30,32 @@ describe('fractionné par VMA', () => {
     const avec = compileInterval(modele(105));
     expect(avec.phases.filter((p) => p.pctVma !== undefined).every((p) => p.kind === 'work' && p.pctVma === 105)).toBe(true);
     expect(avec.phases.map((p) => p.durationMs)).toEqual(sans.phases.map((p) => p.durationMs));
+  });
+});
+
+describe('effort en distance', () => {
+  const distance = (workM: number, pctVma?: number): IntervalModel => {
+    const m = modele(pctVma);
+    m.cycles[0]!.sequences[0] = { ...m.cycles[0]!.sequences[0]!, workSec: 0, workM };
+    return m;
+  };
+  it('donne le temps à la seconde, au dixième sous 60 m', () => {
+    expect([8.5, 10, 12, 15].map((v) => tempsVma(v, 100, 100))).toEqual([42, 36, 30, 24]);
+    expect(tempsVma(15, 100, 50)).toBe(12);
+    expect(tempsVma(14, 100, 30)).toBe(7.7);
+  });
+  it('dure le temps de la VMA la plus lente, chrono montant', () => {
+    const p = compileInterval(distance(100), 'x', 10).phases.find((q) => q.kind === 'work')!;
+    expect([p.durationMs, p.distanceM, p.pctVma, p.countUp]).toEqual([36_000, 100, 100, true]);
+    expect(compileInterval(distance(100)).phases.find((q) => q.kind === 'work')!.durationMs).toBe(42_000);
+    expect(compileInterval(distance(100, 110), 'x', 10).phases.find((q) => q.kind === 'work')!.durationMs).toBe(33_000);
+  });
+  it('reste valable sans durée, et refuse une distance hors limites', () => {
+    expect(validateInterval(distance(100))).toEqual([]);
+    expect(isInterval(distance(100))).toBe(true);
+    expect(isInterval(distance(5))).toBe(false);
+  });
+  it('ignore une VMA enregistrée illisible', () => {
+    expect([9.5, 0, '9', null].map(lireVmaLente)).toEqual([9.5, 8.5, 8.5, 8.5]);
   });
 });

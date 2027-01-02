@@ -75,6 +75,8 @@ export interface Phase {
   intensity?: Intensity;
   /** Pourcentage de la VMA visé pendant l’effort (fractionné). */
   pctVma?: number;
+  /** Effort en distance (m) : la durée vaut pour la VMA la plus lente de la classe. */
+  distanceM?: number;
   /** Consigne libre affichée pendant la phase (ex. contenu d'un AMRAP). */
   note?: string;
   /** Affichage seul : le gros chiffre montre le temps écoulé de la phase, le temps restant passe en petit. */

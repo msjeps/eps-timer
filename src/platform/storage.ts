@@ -38,6 +38,8 @@ export const KEYS = {
   suivi: 'epstimer_suivi',
   /** Réglages des allures de série (aucune donnée d'élève). */
   allures: 'epstimer_allures',
+  /** VMA la plus lente de la classe (efforts en distance). */
+  vmaLente: 'epstimer_vma_lente',
   /** Copie de secours de « Mes programmes » (la base principale est IndexedDB). */
   programsMirror: 'epstimer_programmes_secours',
   /** Programmes abîmés écartés au chargement (gardés, jamais effacés). */

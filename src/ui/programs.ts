@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { compileProgram } from '../programs/compile';
+import { lireVmaLente } from '../programs/parVma';
 import { newId } from '../programs/defaults';
 import { MODE_ROUTES } from '../programs/labels';
 import type { Program, ProgramCategory, ProgramMode } from '../programs/types';
@@ -148,11 +149,14 @@ export function openInEditor(p: Program, linked: boolean): void {
   navigate(MODE_ROUTES[p.mode]);
 }
 
+/** VMA la plus lente réglée sur cet appareil (efforts en distance). */
+const vmaLenteEnregistree = () => lireVmaLente(readJson(KEYS.vmaLente));
+
 export function startSaved(p: Program, returnTo: string): void {
-  startProgram(compileProgram(p), { title: p.name, returnTo });
+  startProgram(compileProgram(p, vmaLenteEnregistree()), { title: p.name, returnTo });
 }
 
 export function previewSaved(p: Program, returnTo: string): void {
   // « Modifier » dans l'aperçu ouvre ce programme dans son éditeur.
-  openPreview(compileProgram(p), { title: p.name, returnTo }, p);
+  openPreview(compileProgram(p, vmaLenteEnregistree()), { title: p.name, returnTo }, p);
 }

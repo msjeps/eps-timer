@@ -84,7 +84,7 @@ export function PreviewScreen() {
                 {phase.kindLabel ?? DEFAULT_LABELS[phase.kind]}
               </span>
               <span className="apercu-nom">
-                {[phase.label !== (phase.kindLabel ?? DEFAULT_LABELS[phase.kind]) ? phase.label : '', phase.intensity ? INTENSITY_LABELS[phase.intensity].toLowerCase() : '', phase.pctVma !== undefined ? `${phase.pctVma} % VMA` : ''].filter((t) => t !== '').join(' · ')}
+                {[phase.label !== (phase.kindLabel ?? DEFAULT_LABELS[phase.kind]) ? phase.label : '', phase.intensity ? INTENSITY_LABELS[phase.intensity].toLowerCase() : '', phase.distanceM !== undefined ? `${phase.distanceM} m` : '', phase.pctVma !== undefined ? `${phase.pctVma} % VMA` : ''].filter((t) => t !== '').join(' · ')}
               </span>
               <span className="apercu-duree chiffres">{formatDurationShort(phase.durationMs / 1000)}</span>
             </div>

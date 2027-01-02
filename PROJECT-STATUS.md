@@ -1,6 +1,6 @@
 # PROJECT STATUS — EPS TIMER
 
-**Dernière mise à jour : 02/01/2027 — version affichée 0.81**
+**Dernière mise à jour : 02/01/2027 — version affichée 0.82**
 
 ## Organisation
 - Dépôt git local : `~/AndroidStudioProjects/EPS TIMER` (Mac).
@@ -10,6 +10,7 @@
 Phase 6 terminée. Version 0.77 en ligne (02/01/2027). Depuis la 0.74 : accueil en 4 rubriques, calculateur simple et chrono par coureur, à essayer sur tablette. Depuis la 0.62 : animation dans chaque fiche de test (agrandie au toucher), saisie des résultats de 1 à 36 coureurs (Cooper, demi-Cooper, 5 min, 36/24) et comptage des tours pendant la course. Confirmé par Nathalie sur son appareil : animations agrandies sur iPhone (0.66), cases et « tic » des tours (0.71). À faire : essais sur les tablettes (liste dans TODO.md), points restants de l’audit (TODO.md), ajustements restants du 23/12 (éditeur muscu G3, ambiance sonore par programme G4), puis phase 7 (APK) après validation.
 
 ## Terminé
+- 02/01/2027 (version 0.82, en local) : groupes de VMA, étape 2 : effort en distance (chrono montant, durée calée sur la VMA la plus lente, saisie dans l’éditeur en attendant l’écran des VMA de la classe).
 - 02/01/2027 (version 0.81, en local) : séance par groupes de VMA, étape 1 sur 5 : « % VMA » facultatif sur les efforts du fractionné, calcul des distances par VMA (docs/PLAN-GROUPES-VMA.md). La grille des distances en séance vient à l’étape 4.
 - 02/01/2027 (version 0.80, envoyée le 02/01/2027) : aide générale réorganisée et complétée, aide « ? » de chaque rubrique et de chaque écran revue d’après le code (tests : suivi et saisie des coureurs), aide en pause complétée, liste des fonctionnalités (docs/FONCTIONNALITES.md). Rubriques en orange et fonctions en bleu dans les aides. 294 tests unitaires, parcours navigateur et hors connexion OK.
 - 02/01/2027 (version 0.79, envoyée le 02/01/2027) : temps mort technique. Deux interrupteurs « Temps morts d’équipe » et « Temps mort technique » ; le technique a son nombre par période, sa durée, un repère facultatif (« à 11 points ») et sa case. Déclenché au toucher : l’appli ne compte pas les points.
