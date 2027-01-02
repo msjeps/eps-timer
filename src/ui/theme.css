@@ -2130,6 +2130,50 @@ body.mode-sombre .carte-mode {
   margin-bottom: 16px;
 }
 
+.grille-vma {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+  grid-gap: 8px;
+}
+
+.bouton-vma {
+  min-height: 56px;
+  border: 2px solid var(--couleur-choix-bordure);
+  border-radius: 10px;
+  background: var(--couleur-carte);
+  color: var(--couleur-texte);
+  font-family: var(--police);
+  font-size: 1.15em;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.bouton-vma[aria-pressed='true'] {
+  border-color: var(--couleur-primaire);
+  background: var(--couleur-primaire);
+  color: var(--couleur-blanc);
+}
+
+.bouton-vma:disabled {
+  opacity: 0.35;
+}
+
+.liste-classe {
+  margin: 8px 0 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.liste-classe li {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--couleur-bordure);
+}
+
+.liste-classe strong {
+  display: inline-block;
+  min-width: 6.5em;
+}
+
 .aide-contenu .aide-rubrique {
   color: var(--couleur-aide-rubrique);
 }

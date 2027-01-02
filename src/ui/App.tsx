@@ -24,6 +24,7 @@ import { SteppedTestScreen } from './screens/SteppedTestScreen';
 import { TestScreen } from './screens/TestScreen';
 import { VamevalScreen } from './screens/VamevalScreen';
 import { RubriqueScreen } from './screens/RubriqueScreen';
+import { ClasseVmaScreen } from './screens/ClasseVmaScreen';
 import { ChronoGroupeScreen } from './screens/ChronoGroupeScreen';
 import { HomeScreen } from './screens/HomeScreen';
 import { LibraryScreen } from './screens/LibraryScreen';
@@ -132,6 +133,8 @@ function Screen({ route, theme, setTheme }: { route: Route; theme: Theme; setThe
       return <TabataScreen />;
     case '#/fractionne':
       return <IntervalScreen />;
+    case '#/classe-vma':
+      return <ClasseVmaScreen />;
     case '#/hiit':
       return <HiitScreen />;
     case '#/libre':

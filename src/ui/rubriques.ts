@@ -105,6 +105,7 @@ export const BACK_OF: Record<string, string> = {
   '#/emom': '#/programmer',
   '#/amrap': '#/programmer',
   '#/fractionne': '#/programmer',
+  '#/classe-vma': '#/fractionne',
   '#/pyramidal': '#/programmer',
   '#/hiit': '#/programmer',
   '#/libre': '#/programmer',

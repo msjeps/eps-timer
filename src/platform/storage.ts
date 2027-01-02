@@ -40,6 +40,8 @@ export const KEYS = {
   allures: 'epstimer_allures',
   /** VMA la plus lente de la classe (efforts en distance). */
   vmaLente: 'epstimer_vma_lente',
+  /** VMA de la classe et prénoms (données d’élèves, jamais envoyées). */
+  classeVma: 'epstimer_classe_vma',
   /** Copie de secours de « Mes programmes » (la base principale est IndexedDB). */
   programsMirror: 'epstimer_programmes_secours',
   /** Programmes abîmés écartés au chargement (gardés, jamais effacés). */

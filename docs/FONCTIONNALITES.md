@@ -1,4 +1,4 @@
-# Fonctionnalités d’EPS TIMER (version 0.82)
+# Fonctionnalités d’EPS TIMER (version 0.83)
 
 Liste établie d’après le code le 02/01/2027. À tenir à jour avec les aides (`src/ui/aides.ts` pour les boutons « ? », `src/ui/components/HelpModal.tsx` pour l’aide générale).
 
@@ -16,7 +16,7 @@ Liste établie d’après le code le 02/01/2027. À tenir à jour avec les aides
 - **Séquence de travail tactique** : ouvre l’enchaînement libre.
 
 ## Programmer
-- **Fractionné** : une série répétée ou des séries différentes, répétitions, intensités, pourcentage de VMA (facultatif, affiché pendant l’effort), effort en temps ou en distance (durée calée sur la VMA la plus lente de la classe), récupérations, pause entre séries, récupération finale.
+- **Fractionné** : une série répétée ou des séries différentes, répétitions, intensités, pourcentage de VMA (facultatif, affiché pendant l’effort), effort en temps ou en distance (durée calée sur la VMA la plus lente de la classe), écran « VMA de la classe » (reprise d’un test ou choix à la main, 16 VMA au plus, qui est à quelle VMA), récupérations, pause entre séries, récupération finale.
 - **Pyramidal** : montant, descendant ou les deux, base, ajout par palier, sommet joué deux fois, récupération fixe, égale à l’effort ou en pourcentage, plusieurs pyramides.
 - **HIIT / circuit** : ateliers nommés, durée commune ou propre, récupérations, tours, récupération finale.
 - **Tabata** : effort, récupération, répétitions, séries, récupération entre séries.

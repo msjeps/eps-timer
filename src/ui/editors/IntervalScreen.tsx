@@ -19,13 +19,20 @@ import { ItemTools } from '../components/ItemTools';
 import { Stepper } from '../components/Stepper';
 import { TopBar } from '../components/TopBar';
 import { UndoBar } from '../components/UndoBar';
+import { nombreCoureurs, vmaLenteDe } from '../../programs/classe';
+import { vmaFr } from '../../programs/suivi';
+import { chargerClasse } from '../classeStore';
 import { openPreview, startProgram } from '../launch';
+import { navigate } from '../router';
 import { insertAfter, moveItem, removeItem, replaceItem, useDraft } from '../useDraft';
 import { SEQUENCE_KINDS } from './kinds';
 import { ResetExample } from './ResetExample';
 import { StepCard } from './StepCard';
 
 const ROUTE = '#/fractionne';
+
+/** Au moins un effort en distance ou avec un pourcentage : la classe sert. */
+const enDistanceOuPct = (cycles: IntervalCycle[]) => cycles.some((c) => c.sequences.some((s) => s.kind === 'work' && (s.workM !== undefined || s.pctVma !== undefined)));
 
 /** Durée d'une série ; sa dernière récupération ne compte que si elle est jouée. */
 function cycleSeconds(c: IntervalCycle, lastRecovery: boolean, vmaLente: number): number {
@@ -53,7 +60,10 @@ export function IntervalScreen() {
   const cycleCount = repeat ? m.repeatCount : m.cycles.length;
 
   const errors = validateInterval(m);
-  const [vmaLente, setVmaLente] = useState(() => lireVmaLente(readJson(KEYS.vmaLente)));
+  const [classe] = useState(chargerClasse);
+  const [vmaManuelle, setVmaManuelle] = useState(() => lireVmaLente(readJson(KEYS.vmaLente)));
+  const vmaLente = vmaLenteDe(classe) ?? vmaManuelle;
+  const parVma = enDistanceOuPct(shown);
   const enDistance = shown.some((c) => c.sequences.some((s) => s.kind === 'work' && s.workM !== undefined));
   const title = prog.link ? prog.link.name : repeat ? `Fractionné, ${m.repeatCount} série${m.repeatCount > 1 ? 's' : ''}` : `Fractionné, ${m.cycles.length} série${m.cycles.length > 1 ? 's' : ''}`;
   const timeline = errors.length === 0 ? compileInterval(m, title, vmaLente) : null;
@@ -104,26 +114,38 @@ export function IntervalScreen() {
         </p>
       )}
 
-      {enDistance && (
+      {parVma && (
         <div className="section">
           <h2 className="titre-carte"><TuileTitre t="La classe" />La classe</h2>
-          <div className="champ">
-            <label htmlFor="vma-lente">VMA la plus lente (km/h)</label>
-            <Stepper
-              id="vma-lente"
-              value={Math.round(vmaLente * 10)}
-              min={VMA_LENTE_MIN * 10}
-              max={VMA_LENTE_MAX * 10}
-              step={5}
-              scale={10}
-              label="la VMA la plus lente"
-              onChange={(v) => {
-                setVmaLente(v / 10);
-                writeJson(KEYS.vmaLente, v / 10);
-              }}
-            />
-            <p className="aide">En distance, chaque effort dure le temps qu’il faut à cette VMA : vérifiez-la avant chaque classe.</p>
-          </div>
+          {classe.lignes.length > 0 ? (
+            <p>
+              {classe.lignes.length} VMA{nombreCoureurs(classe) > 0 ? `, ${nombreCoureurs(classe)} coureurs` : ''}, de {vmaFr(classe.lignes[0]!.vma)} à {vmaFr(classe.lignes[classe.lignes.length - 1]!.vma)} km/h.
+              {enDistance ? ` Les efforts en distance durent le temps de la VMA ${vmaFr(vmaLente)}.` : ''}
+            </p>
+          ) : (
+            enDistance && (
+              <div className="champ">
+                <label htmlFor="vma-lente">VMA la plus lente (km/h)</label>
+                <Stepper
+                  id="vma-lente"
+                  value={Math.round(vmaManuelle * 10)}
+                  min={VMA_LENTE_MIN * 10}
+                  max={VMA_LENTE_MAX * 10}
+                  step={5}
+                  scale={10}
+                  label="la VMA la plus lente"
+                  onChange={(v) => {
+                    setVmaManuelle(v / 10);
+                    writeJson(KEYS.vmaLente, v / 10);
+                  }}
+                />
+                <p className="aide">En distance, chaque effort dure le temps qu’il faut à cette VMA : vérifiez-la avant chaque classe.</p>
+              </div>
+            )
+          )}
+          <button type="button" className="bouton bouton-secondaire" onClick={() => navigate('#/classe-vma')}>
+            VMA de la classe
+          </button>
         </div>
       )}
 

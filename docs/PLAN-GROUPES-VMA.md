@@ -70,8 +70,8 @@ En distance, la case d’une VMA change d’aspect quand son temps est atteint :
 - Distances ou temps en grand dans les cases (à confirmer à l’écran, étape 4).
 
 ## Avancement
-- Étapes 1 et 2 faites (0.81, 0.82).
-- En attendant l’étape 3, la VMA la plus lente se règle dans le fractionné (« La classe »), 8,5 km/h au départ. L’étape 3 la tirera des VMA de la classe.
+- Étapes 1 à 3 faites (0.81 à 0.83). Le Test de 5 min (vitesse moyenne) n’est pas repris.
+- La VMA la plus lente vient des VMA de la classe ; sans classe, elle se règle dans le fractionné (8,5 km/h au départ).
 
 ## Risques à garder en tête
 - **Lisibilité** : avec 12 cases, les chiffres sont bien plus petits que le temps actuel. Lisibles à quelques mètres sur tablette, sans doute pas à 15 m. À vérifier à l’étape 3, avant d’aller plus loin.

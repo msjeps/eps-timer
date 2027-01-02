@@ -71,9 +71,14 @@ export const AIDES: Record<string, string[]> = {
     'La pause entre les séries remplace la récupération de fin de série. Récupération finale au choix.',
     'Sur chaque carte : « % VMA », « Intensité », « Couleur » et « Sons ». « Annuler » rattrape une suppression.',
     '« % VMA » est facultatif : il s’affiche pendant l’effort et l’exemple donne la distance à 10 et 14 km/h.',
-    '« En distance » : le chrono monte et l’effort dure le temps de la VMA la plus lente, à régler dans « La classe ».',
+    '« En distance » : le chrono monte et l’effort dure le temps de la VMA la plus lente, tirée des « VMA de la classe » ou, à défaut, réglée à la main.',
     '« Tout effacer », en bas, repart d’un réglage vide.',
   ),
+  '#/classe-vma': [
+    '« Reprendre un test » : cochez un test de cet appareil (le plus récent est proposé), puis « Reprendre ces résultats ».',
+    'Ou touchez les VMA présentes, 16 au plus. Toucher une VMA choisie la retire.',
+    'Les VMI, VIFT et le test de 5 min (vitesse moyenne) ne sont pas repris. Les prénoms restent sur cet appareil.',
+  ],
   '#/pyramidal': editeur(
     'Choisissez la forme (montante, descendante ou les deux), la base, l’ajout à chaque palier et le nombre de paliers.',
     'Récupération : durée fixe, égale à l’effort ou en pourcentage. La liste des paliers se met à jour.',
