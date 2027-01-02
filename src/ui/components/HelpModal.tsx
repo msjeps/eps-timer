@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react';
+import { surligner } from './Surligne';
 
 /** Cadre commun à l’aide générale et aux aides d’écran. */
 export function HelpFrame({ titre, onClose, children }: { titre: string; onClose: () => void; children: ReactNode }) {
@@ -21,7 +22,7 @@ export function HelpFrame({ titre, onClose, children }: { titre: string; onClose
             {'×'}
           </button>
         </div>
-        <div className="aide-contenu">{children}</div>
+        <div className="aide-contenu">{surligner(children)}</div>
       </div>
     </div>
   );

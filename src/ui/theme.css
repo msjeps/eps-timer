@@ -25,6 +25,9 @@
   --couleur-bandeau: #14213d; /* bandeaux flottants */
   --couleur-meilleur: #1e9e5a; /* meilleur tour */
   --couleur-favori: #c98a00; /* étoile des favoris */
+  /* Noms mis en couleur dans les aides. */
+  --couleur-aide-rubrique: #b83d00;
+  --couleur-aide-fonction: #1a5cc8;
   --couleur-inactif: #cccccc; /* interrupteur éteint */
   /* Un liseré par mode (charte §5). */
   --couleur-mode-chrono: #2d6cdf;
@@ -87,6 +90,8 @@ body.mode-sombre {
   --couleur-bouton-secondaire: #2d4f9e;
   --couleur-choix-bordure: #6f8fd8;
   --couleur-meilleur: #5fd394;
+  --couleur-aide-rubrique: #ff8f4d;
+  --couleur-aide-fonction: #6fbaff;
   --verre-chrono: rgba(45, 108, 223, 0.42);
   --verre-minuteur: rgba(232, 82, 10, 0.4);
   --verre-tabata: rgba(198, 40, 40, 0.42);
@@ -2123,6 +2128,14 @@ body.mode-sombre .carte-mode {
 
 .modale .aide-contenu p {
   margin-bottom: 16px;
+}
+
+.aide-contenu .aide-rubrique {
+  color: var(--couleur-aide-rubrique);
+}
+
+.aide-contenu .aide-fonction {
+  color: var(--couleur-aide-fonction);
 }
 
 .champ-texte {
